@@ -89,6 +89,13 @@ b{font-weight:700;color:var(--ink)}
 .figure.q .qimg img{width:100%;display:block}
 .figure.q .ans{display:none;border-top:1px dashed var(--line2);background:#fbfcfe;padding:12px 16px 14px}
 .figure.q .ans img{width:100%;display:block}
+
+/* 题目图：加载中占位（宽高已由属性占好，不会跳动） */
+.figure.q img.lazy-q{background:linear-gradient(100deg,#f1f4f9 25%,#e6edf6 45%,#f1f4f9 65%);
+  background-size:220% 100%;animation:qload 1.5s linear infinite;border-radius:6px}
+.figure.q img.lazy-q.ready{background:none;animation:none}
+@keyframes qload{0%{background-position:120% 0}100%{background-position:-40% 0}}
+
 .figure.q.open .ans{display:block}
 .figure.q .qhint{font-size:13.5px;font-weight:700;color:var(--cyan-d);text-align:right;
   padding:4px 16px 12px}
@@ -412,12 +419,12 @@ body.show-notes .note{display:block}
     <h2>交流电的基础概念（第 1–2 题）</h2>
   </div>
   <figure class="figure q r" data-q="01" tabindex="0" role="button">
-    <div class="qimg"><img src="quiz/q01.png" alt="第 1 题" loading="lazy"></div>
+    <div class="qimg"><img data-src="quiz/q01.png" alt="第 1 题" width="1217" height="499" class="lazy-q"></div>
     <div class="ans"><img data-src="quiz/a01.png" alt="第 1 题答案"></div>
     <div class="qhint">点一下看答案</div>
   </figure>
   <figure class="figure q r" data-q="02" tabindex="0" role="button">
-    <div class="qimg"><img src="quiz/q02.png" alt="第 2 题" loading="lazy"></div>
+    <div class="qimg"><img data-src="quiz/q02.png" alt="第 2 题" width="1217" height="295" class="lazy-q"></div>
     <div class="ans"><img data-src="quiz/a02.png" alt="第 2 题答案"></div>
     <div class="qhint">点一下看答案</div>
   </figure>
@@ -541,12 +548,12 @@ body.show-notes .note{display:block}
     <h2>中性面与 φ₀ 面（第 3–4 题）</h2>
   </div>
   <figure class="figure q r" data-q="03" tabindex="0" role="button">
-    <div class="qimg"><img src="quiz/q03.png" alt="第 3 题" loading="lazy"></div>
+    <div class="qimg"><img data-src="quiz/q03.png" alt="第 3 题" width="1217" height="297" class="lazy-q"></div>
     <div class="ans"><img data-src="quiz/a03.png" alt="第 3 题答案"></div>
     <div class="qhint">点一下看答案</div>
   </figure>
   <figure class="figure q r" data-q="04" tabindex="0" role="button">
-    <div class="qimg"><img src="quiz/q04.png" alt="第 4 题" loading="lazy"></div>
+    <div class="qimg"><img data-src="quiz/q04.png" alt="第 4 题" width="1217" height="626" class="lazy-q"></div>
     <div class="ans"><img data-src="quiz/a04.png" alt="第 4 题答案"></div>
     <div class="qhint">点一下看答案</div>
   </figure>
@@ -700,27 +707,27 @@ body.show-notes .note{display:block}
     <h2>表达式推导与计算（第 5–9 题）</h2>
   </div>
   <figure class="figure q r" data-q="05" tabindex="0" role="button">
-    <div class="qimg"><img src="quiz/q05.png" alt="第 5 题" loading="lazy"></div>
+    <div class="qimg"><img data-src="quiz/q05.png" alt="第 5 题" width="1217" height="525" class="lazy-q"></div>
     <div class="ans"><img data-src="quiz/a05.png" alt="第 5 题答案"></div>
     <div class="qhint">点一下看答案</div>
   </figure>
   <figure class="figure q r" data-q="06" tabindex="0" role="button">
-    <div class="qimg"><img src="quiz/q06.png" alt="第 6 题" loading="lazy"></div>
+    <div class="qimg"><img data-src="quiz/q06.png" alt="第 6 题" width="1217" height="500" class="lazy-q"></div>
     <div class="ans"><img data-src="quiz/a06.png" alt="第 6 题答案"></div>
     <div class="qhint">点一下看答案</div>
   </figure>
   <figure class="figure q r" data-q="07" tabindex="0" role="button">
-    <div class="qimg"><img src="quiz/q07.png" alt="第 7 题" loading="lazy"></div>
+    <div class="qimg"><img data-src="quiz/q07.png" alt="第 7 题" width="1217" height="602" class="lazy-q"></div>
     <div class="ans"><img data-src="quiz/a07.png" alt="第 7 题答案"></div>
     <div class="qhint">点一下看答案</div>
   </figure>
   <figure class="figure q r" data-q="08" tabindex="0" role="button">
-    <div class="qimg"><img src="quiz/q08.png" alt="第 8 题" loading="lazy"></div>
+    <div class="qimg"><img data-src="quiz/q08.png" alt="第 8 题" width="1217" height="356" class="lazy-q"></div>
     <div class="ans"><img data-src="quiz/a08.png" alt="第 8 题答案"></div>
     <div class="qhint">点一下看答案</div>
   </figure>
   <figure class="figure q r" data-q="09" tabindex="0" role="button">
-    <div class="qimg"><img src="quiz/q09.png" alt="第 9 题" loading="lazy"></div>
+    <div class="qimg"><img data-src="quiz/q09.png" alt="第 9 题" width="1217" height="493" class="lazy-q"></div>
     <div class="ans"><img data-src="quiz/a09.png" alt="第 9 题答案"></div>
     <div class="qhint">点一下看答案</div>
   </figure>
@@ -834,22 +841,22 @@ body.show-notes .note{display:block}
     <h2>四个“值”的用法（第 10–13 题）</h2>
   </div>
   <figure class="figure q r" data-q="10" tabindex="0" role="button">
-    <div class="qimg"><img src="quiz/q10.png" alt="第 10 题" loading="lazy"></div>
+    <div class="qimg"><img data-src="quiz/q10.png" alt="第 10 题" width="1217" height="201" class="lazy-q"></div>
     <div class="ans"><img data-src="quiz/a10.png" alt="第 10 题答案"></div>
     <div class="qhint">点一下看答案</div>
   </figure>
   <figure class="figure q r" data-q="11" tabindex="0" role="button">
-    <div class="qimg"><img src="quiz/q11.png" alt="第 11 题" loading="lazy"></div>
+    <div class="qimg"><img data-src="quiz/q11.png" alt="第 11 题" width="1217" height="439" class="lazy-q"></div>
     <div class="ans"><img data-src="quiz/a11.png" alt="第 11 题答案"></div>
     <div class="qhint">点一下看答案</div>
   </figure>
   <figure class="figure q r" data-q="12" tabindex="0" role="button">
-    <div class="qimg"><img src="quiz/q12.png" alt="第 12 题" loading="lazy"></div>
+    <div class="qimg"><img data-src="quiz/q12.png" alt="第 12 题" width="1217" height="808" class="lazy-q"></div>
     <div class="ans"><img data-src="quiz/a12.png" alt="第 12 题答案"></div>
     <div class="qhint">点一下看答案</div>
   </figure>
   <figure class="figure q r" data-q="13" tabindex="0" role="button">
-    <div class="qimg"><img src="quiz/q13.png" alt="第 13 题" loading="lazy"></div>
+    <div class="qimg"><img data-src="quiz/q13.png" alt="第 13 题" width="1217" height="296" class="lazy-q"></div>
     <div class="ans"><img data-src="quiz/a13.png" alt="第 13 题答案"></div>
     <div class="qhint">点一下看答案</div>
   </figure>
@@ -942,27 +949,27 @@ body.show-notes .note{display:block}
     <h2>中性面与有效值综合（第 14–18 题）</h2>
   </div>
   <figure class="figure q r" data-q="14" tabindex="0" role="button">
-    <div class="qimg"><img src="quiz/q14.png" alt="第 14 题" loading="lazy"></div>
+    <div class="qimg"><img data-src="quiz/q14.png" alt="第 14 题" width="1217" height="538" class="lazy-q"></div>
     <div class="ans"><img data-src="quiz/a14.png" alt="第 14 题答案"></div>
     <div class="qhint">点一下看答案</div>
   </figure>
   <figure class="figure q r" data-q="15" tabindex="0" role="button">
-    <div class="qimg"><img src="quiz/q15.png" alt="第 15 题" loading="lazy"></div>
+    <div class="qimg"><img data-src="quiz/q15.png" alt="第 15 题" width="1217" height="510" class="lazy-q"></div>
     <div class="ans"><img data-src="quiz/a15.png" alt="第 15 题答案"></div>
     <div class="qhint">点一下看答案</div>
   </figure>
   <figure class="figure q r" data-q="16" tabindex="0" role="button">
-    <div class="qimg"><img src="quiz/q16.png" alt="第 16 题" loading="lazy"></div>
+    <div class="qimg"><img data-src="quiz/q16.png" alt="第 16 题" width="1217" height="246" class="lazy-q"></div>
     <div class="ans"><img data-src="quiz/a16.png" alt="第 16 题答案"></div>
     <div class="qhint">点一下看答案</div>
   </figure>
   <figure class="figure q r" data-q="17" tabindex="0" role="button">
-    <div class="qimg"><img src="quiz/q17.png" alt="第 17 题" loading="lazy"></div>
+    <div class="qimg"><img data-src="quiz/q17.png" alt="第 17 题" width="1217" height="716" class="lazy-q"></div>
     <div class="ans"><img data-src="quiz/a17.png" alt="第 17 题答案"></div>
     <div class="qhint">点一下看答案</div>
   </figure>
   <figure class="figure q r" data-q="18" tabindex="0" role="button">
-    <div class="qimg"><img src="quiz/q18.png" alt="第 18 题" loading="lazy"></div>
+    <div class="qimg"><img data-src="quiz/q18.png" alt="第 18 题" width="1217" height="545" class="lazy-q"></div>
     <div class="ans"><img data-src="quiz/a18.png" alt="第 18 题答案"></div>
     <div class="qhint">点一下看答案</div>
   </figure>
@@ -1008,17 +1015,17 @@ body.show-notes .note{display:block}
     <h2>与交流电有关的电路（第 19–21 题）</h2>
   </div>
   <figure class="figure q r" data-q="19" tabindex="0" role="button">
-    <div class="qimg"><img src="quiz/q19.png" alt="第 19 题" loading="lazy"></div>
+    <div class="qimg"><img data-src="quiz/q19.png" alt="第 19 题" width="1217" height="528" class="lazy-q"></div>
     <div class="ans"><img data-src="quiz/a19.png" alt="第 19 题答案"></div>
     <div class="qhint">点一下看答案</div>
   </figure>
   <figure class="figure q r" data-q="20" tabindex="0" role="button">
-    <div class="qimg"><img src="quiz/q20.png" alt="第 20 题" loading="lazy"></div>
+    <div class="qimg"><img data-src="quiz/q20.png" alt="第 20 题" width="1217" height="617" class="lazy-q"></div>
     <div class="ans"><img data-src="quiz/a20.png" alt="第 20 题答案"></div>
     <div class="qhint">点一下看答案</div>
   </figure>
   <figure class="figure q r" data-q="21" tabindex="0" role="button">
-    <div class="qimg"><img src="quiz/q21.png" alt="第 21 题" loading="lazy"></div>
+    <div class="qimg"><img data-src="quiz/q21.png" alt="第 21 题" width="1217" height="620" class="lazy-q"></div>
     <div class="ans"><img data-src="quiz/a21.png" alt="第 21 题答案"></div>
     <div class="qhint">点一下看答案</div>
   </figure>
@@ -1072,22 +1079,22 @@ body.show-notes .note{display:block}
     <h2>不同模型的有效值（第 22–25 题）</h2>
   </div>
   <figure class="figure q r" data-q="22" tabindex="0" role="button">
-    <div class="qimg"><img src="quiz/q22.png" alt="第 22 题" loading="lazy"></div>
+    <div class="qimg"><img data-src="quiz/q22.png" alt="第 22 题" width="1217" height="395" class="lazy-q"></div>
     <div class="ans"><img data-src="quiz/a22.png" alt="第 22 题答案"></div>
     <div class="qhint">点一下看答案</div>
   </figure>
   <figure class="figure q r" data-q="23" tabindex="0" role="button">
-    <div class="qimg"><img src="quiz/q23.png" alt="第 23 题" loading="lazy"></div>
+    <div class="qimg"><img data-src="quiz/q23.png" alt="第 23 题" width="1217" height="340" class="lazy-q"></div>
     <div class="ans"><img data-src="quiz/a23.png" alt="第 23 题答案"></div>
     <div class="qhint">点一下看答案</div>
   </figure>
   <figure class="figure q r" data-q="24" tabindex="0" role="button">
-    <div class="qimg"><img src="quiz/q24.png" alt="第 24 题" loading="lazy"></div>
+    <div class="qimg"><img data-src="quiz/q24.png" alt="第 24 题" width="1217" height="439" class="lazy-q"></div>
     <div class="ans"><img data-src="quiz/a24.png" alt="第 24 题答案"></div>
     <div class="qhint">点一下看答案</div>
   </figure>
   <figure class="figure q r" data-q="25" tabindex="0" role="button">
-    <div class="qimg"><img src="quiz/q25.png" alt="第 25 题" loading="lazy"></div>
+    <div class="qimg"><img data-src="quiz/q25.png" alt="第 25 题" width="1217" height="341" class="lazy-q"></div>
     <div class="ans"><img data-src="quiz/a25.png" alt="第 25 题答案"></div>
     <div class="qhint">点一下看答案</div>
   </figure>
@@ -1143,17 +1150,17 @@ body.show-notes .note{display:block}
     <h2>成果检验（第 26–28 题）</h2>
   </div>
   <figure class="figure q r" data-q="26" tabindex="0" role="button">
-    <div class="qimg"><img src="quiz/q26.png" alt="第 26 题" loading="lazy"></div>
+    <div class="qimg"><img data-src="quiz/q26.png" alt="第 26 题" width="1217" height="166" class="lazy-q"></div>
     <div class="ans"><img data-src="quiz/a26.png" alt="第 26 题答案"></div>
     <div class="qhint">点一下看答案</div>
   </figure>
   <figure class="figure q r" data-q="27" tabindex="0" role="button">
-    <div class="qimg"><img src="quiz/q27.png" alt="第 27 题" loading="lazy"></div>
+    <div class="qimg"><img data-src="quiz/q27.png" alt="第 27 题" width="1217" height="500" class="lazy-q"></div>
     <div class="ans"><img data-src="quiz/a27.png" alt="第 27 题答案"></div>
     <div class="qhint">点一下看答案</div>
   </figure>
   <figure class="figure q r" data-q="28" tabindex="0" role="button">
-    <div class="qimg"><img src="quiz/q28.png" alt="第 28 题" loading="lazy"></div>
+    <div class="qimg"><img data-src="quiz/q28.png" alt="第 28 题" width="1217" height="441" class="lazy-q"></div>
     <div class="ans"><img data-src="quiz/a28.png" alt="第 28 题答案"></div>
     <div class="qhint">点一下看答案</div>
   </figure>
@@ -1218,6 +1225,52 @@ body.show-notes .note{display:block}
     });
   }, { rootMargin: '0px 0px -10% 0px', threshold: 0.05 });
   document.querySelectorAll('.r').forEach(function (el) { io.observe(el); });
+
+  /* ---------- 题目图：按顺序一张一张加载（前面的先来） ---------- */
+  const qimgs = Array.prototype.slice.call(document.querySelectorAll('img.lazy-q'));
+  let busy = false;
+
+  function pickNext() {
+    const vh = window.innerHeight || 800;
+    // 视口附近优先，其余按文档顺序（从头往后）
+    const near = qimgs.find(function (im) {
+      if (im.dataset.loaded) return false;
+      const r = im.getBoundingClientRect();
+      return r.top < vh + 700 && r.bottom > -400;
+    });
+    if (near) return near;
+    return qimgs.find(function (im) { return !im.dataset.loaded; });
+  }
+
+  function pump() {
+    if (busy) return;
+    const im = pickNext();
+    if (!im) return;
+    busy = true;
+    im.dataset.loaded = '1';
+    im.addEventListener('load', function () {
+      busy = false;
+      im.classList.add('ready');
+      setTimeout(pump, 35);
+    }, { once: true });
+    im.addEventListener('error', function () {
+      busy = false;
+      setTimeout(pump, 500);
+    }, { once: true });
+    im.src = im.dataset.src;
+  }
+
+  let tick = 0;
+  window.addEventListener('scroll', function () {
+    if (++tick % 5) return;
+    if (!busy) pump();
+  }, { passive: true });
+
+  if (qimgs.length) {
+    if (document.readyState === 'complete') setTimeout(pump, 120);
+    else window.addEventListener('load', function () { setTimeout(pump, 120); });
+  }
+
 
   /* ---------- 顶部进度 ---------- */
   const bar = document.getElementById('progress');
