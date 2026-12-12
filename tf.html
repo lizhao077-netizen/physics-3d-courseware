@@ -200,6 +200,21 @@ tbody td:first-child{border-left:1px solid var(--line);border-radius:13px 0 0 13
 tbody td:last-child{border-right:1px solid var(--line);border-radius:0 13px 13px 0}
 tbody tr{box-shadow:var(--shadow)}
 
+/* ---------- 题目正文（文字 + 裁剪配图） ---------- */
+.figure.q .qtext{font-size:17.5px;line-height:1.85;color:var(--ink)}
+.figure.q .qline{margin:0 0 8px;text-align:justify}
+.figure.q .qline .qno{color:var(--cyan-d);margin-right:2px}
+.figure.q .qopt{display:inline-block;width:48%;vertical-align:top;margin:0 0 2px;font-size:17.5px}
+.figure.q .qfigs{margin:12px 0 10px;display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end}
+.figure.q .qfigs img{display:block;max-height:175px;max-width:100%}
+.figure.q .qfigs.row img{max-height:150px}
+.figure.q .qfigs .cap{font-size:14px;color:var(--dim);text-align:center;margin-top:4px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.86em;line-height:1.15;margin:0 .18em}
+.fr>span:first-child{border-bottom:1px solid currentColor;padding:0 .18em}
+.fr>span:last-child{padding:0 .18em}
+.rt{border-top:1px solid currentColor;padding:0 1px;margin-right:-1px}
+
 </style>
 </head>
 <body>
@@ -391,22 +406,22 @@ tbody tr{box-shadow:var(--shadow)}
     <h2>练一练 · 变压器的基本关系</h2>
   </div>
   <figure class="figure q r" data-q="01" tabindex="0" role="button">
-    <div class="qimg"><img data-src="tf-quiz/q01.png" alt="第 1 题" width="1203" height="251" class="lazy-q"></div>
+    <div class="qtext"><p class="qline"><b class="qno">1.</b> 如图所示，可以将电压升高供给电灯的变压器是________</p><div class="qfigs"><figure style="margin:0"><img src="tf-quiz/fig-q01-1.png" alt=""></figure><figure style="margin:0"><img src="tf-quiz/fig-q01-2.png" alt=""></figure><figure style="margin:0"><img src="tf-quiz/fig-q01-3.png" alt=""></figure><figure style="margin:0"><img src="tf-quiz/fig-q01-4.png" alt=""></figure></div></div>
     <div class="ans"><img data-src="tf-quiz/a01.png" alt="第 1 题答案"></div>
     <div class="qhint">点一下看答案</div>
   </figure>
   <figure class="figure q r" data-q="02" tabindex="0" role="button">
-    <div class="qimg"><img data-src="tf-quiz/q02.png" alt="第 2 题" width="1203" height="429" class="lazy-q"></div>
+    <div class="qtext"><p class="qline"><b class="qno">2.</b> 普通的交流电流表不能直接接在高压输电线路上测量电流，通常要通过电流互感器来连接．图中电流互感器 <i>ab</i> 一侧线圈的匝数较少，工作时电流为 <i>I</i><sub>ab</sub>；<i>cd</i> 一侧线圈的匝数较多，工作时电流为 <i>I</i><sub>cd</sub>．为了使电流表能正常工作，则（　　）</p><div class="qfigs"><figure style="margin:0"><img src="tf-quiz/fig-q02-1.png" alt=""></figure></div><p class="qopt"><b>A.</b> <i>ab</i> 接 <i>MN</i>、<i>cd</i> 接 <i>PQ</i>，<i>I</i><sub>ab</sub> &lt; <i>I</i><sub>cd</sub></p><p class="qopt"><b>B.</b> <i>ab</i> 接 <i>MN</i>、<i>cd</i> 接 <i>PQ</i>，<i>I</i><sub>ab</sub> &gt; <i>I</i><sub>cd</sub></p><p class="qopt"><b>C.</b> <i>ab</i> 接 <i>PQ</i>、<i>cd</i> 接 <i>MN</i>，<i>I</i><sub>ab</sub> &lt; <i>I</i><sub>cd</sub></p><p class="qopt"><b>D.</b> <i>ab</i> 接 <i>PQ</i>、<i>cd</i> 接 <i>MN</i>，<i>I</i><sub>ab</sub> &gt; <i>I</i><sub>cd</sub></p><div style="clear:both"></div></div>
     <div class="ans"><img data-src="tf-quiz/a02.png" alt="第 2 题答案"></div>
     <div class="qhint">点一下看答案</div>
   </figure>
   <figure class="figure q r" data-q="03" tabindex="0" role="button">
-    <div class="qimg"><img data-src="tf-quiz/q03.png" alt="第 3 题" width="1203" height="400" class="lazy-q"></div>
+    <div class="qtext"><p class="qline"><b class="qno">3.</b> 如图所示，理想变压器原、副线圈的匝数比 <i>n</i><sub>1</sub>∶<i>n</i><sub>2</sub> = 4∶1，原线圈两端连接光滑导轨，副线圈与电阻 <i>R</i> 相连组成闭合回路．当直导线 <i>AB</i> 在匀强磁场中沿导轨匀速地向右做切割磁感线运动时，电流表 <i>A</i><sub>1</sub> 的读数为 12 mA，那么电流表 <i>A</i><sub>2</sub> 的读数为（　　）</p><div class="qfigs"><figure style="margin:0"><img src="tf-quiz/fig-q03-1.png" alt=""></figure></div><p class="qopt"><b>A.</b> 0</p><p class="qopt"><b>B.</b> 3 mA</p><p class="qopt"><b>C.</b> 48 mA</p><p class="qopt"><b>D.</b> 与 <i>R</i> 大小有关</p><div style="clear:both"></div></div>
     <div class="ans"><img data-src="tf-quiz/a03.png" alt="第 3 题答案"></div>
     <div class="qhint">点一下看答案</div>
   </figure>
   <figure class="figure q r" data-q="04" tabindex="0" role="button">
-    <div class="qimg"><img data-src="tf-quiz/q04.png" alt="第 4 题" width="1203" height="76" class="lazy-q"></div>
+    <div class="qtext"><p class="qline"><b class="qno">4.</b> 一理想变压器原副线圈匝数比为 20∶1，原线圈接入 220 V 电压时，将副线圈拆去 18 匝，输出电压为 8 V，则该变压器原线圈的匝数应为（　　）</p><p class="qopt"><b>A.</b> 495 匝</p><p class="qopt"><b>B.</b> 1320 匝</p><p class="qopt"><b>C.</b> 2640 匝</p><p class="qopt"><b>D.</b> 990 匝</p><div style="clear:both"></div></div>
     <div class="ans"><img data-src="tf-quiz/a04.png" alt="第 4 题答案"></div>
     <div class="qhint">点一下看答案</div>
   </figure>
@@ -458,27 +473,27 @@ tbody tr{box-shadow:var(--shadow)}
     <h2>练一练 · 变压器的动态分析</h2>
   </div>
   <figure class="figure q r" data-q="05" tabindex="0" role="button">
-    <div class="qimg"><img data-src="tf-quiz/q05.png" alt="第 5 题" width="1203" height="428" class="lazy-q"></div>
+    <div class="qtext"><p class="qline"><b class="qno">5.</b> 如图所示，在铁芯上、下分别绕有匝数 <i>n</i><sub>1</sub> = 800 和 <i>n</i><sub>2</sub> = 200 的两个线圈，上线圈两端与 <i>u</i> = 51 sin 314<i>t</i> V 的交流电源相连，将下线圈两端接交流电压表，则交流电压表的读数可能是（　　）</p><div class="qfigs"><figure style="margin:0"><img src="tf-quiz/fig-q05-1.png" alt=""></figure></div><p class="qopt"><b>A.</b> 2.0 V</p><p class="qopt"><b>B.</b> 9.0 V</p><p class="qopt"><b>C.</b> 12.7 V</p><p class="qopt"><b>D.</b> 144.0 V</p><div style="clear:both"></div></div>
     <div class="ans"><img data-src="tf-quiz/a05.png" alt="第 5 题答案"></div>
     <div class="qhint">点一下看答案</div>
   </figure>
   <figure class="figure q r" data-q="06" tabindex="0" role="button">
-    <div class="qimg"><img data-src="tf-quiz/q06.png" alt="第 6 题" width="1203" height="406" class="lazy-q"></div>
+    <div class="qtext"><p class="qline"><b class="qno">6.</b> 如图所示，理想变压器原线圈的输入电压 <i>u</i> 一定，电路中的电表均为理想电表，当滑动变阻器的滑动片由上向下滑动时，下列说法正确的是（　　）</p><div class="qfigs"><figure style="margin:0"><img src="tf-quiz/fig-q06-1.png" alt=""></figure></div><p class="qopt"><b>A.</b> 电流表 <i>A</i><sub>1</sub> 示数减小</p><p class="qopt"><b>B.</b> 电流表 <i>A</i><sub>2</sub> 示数增大</p><p class="qopt"><b>C.</b> 电压表 <i>V</i><sub>1</sub> 示数减小</p><p class="qopt"><b>D.</b> 电压表 <i>V</i><sub>2</sub> 示数增大</p><div style="clear:both"></div></div>
     <div class="ans"><img data-src="tf-quiz/a06.png" alt="第 6 题答案"></div>
     <div class="qhint">点一下看答案</div>
   </figure>
   <figure class="figure q r" data-q="07" tabindex="0" role="button">
-    <div class="qimg"><img data-src="tf-quiz/q07.png" alt="第 7 题" width="1203" height="457" class="lazy-q"></div>
+    <div class="qtext"><p class="qline"><b class="qno">7.</b> 如图所示，理想变压器原线圈接在交流电源上，图中各电表均为理想电表．下列说法正确的是（　　）</p><div class="qfigs"><figure style="margin:0"><img src="tf-quiz/fig-q07-1.png" alt=""></figure></div><p class="qopt"><b>A.</b> 当滑动变阻器的滑动触头 <i>P</i> 向上滑动时，<i>R</i><sub>1</sub> 消耗的功率变大</p><p class="qopt"><b>B.</b> 当滑动变阻器的滑动触头 <i>P</i> 向上滑动时，电压表 V 示数变大</p><p class="qopt"><b>C.</b> 当滑动变阻器的滑动触头 <i>P</i> 向上滑动时，电流表 <i>A</i><sub>1</sub> 示数变大</p><p class="qopt"><b>D.</b> 若闭合开关 S，则电流表 <i>A</i><sub>1</sub> 示数变大、<i>A</i><sub>2</sub> 示数变大</p><div style="clear:both"></div></div>
     <div class="ans"><img data-src="tf-quiz/a07.png" alt="第 7 题答案"></div>
     <div class="qhint">点一下看答案</div>
   </figure>
   <figure class="figure q r" data-q="08" tabindex="0" role="button">
-    <div class="qimg"><img data-src="tf-quiz/q08.png" alt="第 8 题" width="1203" height="365" class="lazy-q"></div>
+    <div class="qtext"><p class="qline"><b class="qno">8.</b> 如图，一理想变压器原线圈接入一交流电源，副线圈电路中 <i>R</i><sub>1</sub>、<i>R</i><sub>2</sub>、<i>R</i><sub>3</sub> 和 <i>R</i><sub>4</sub> 均为固定电阻，开关 S 是闭合的．<i>V</i><sub>1</sub> 和 <i>V</i><sub>2</sub> 为理想电压表，读数分别为 <i>U</i><sub>1</sub> 和 <i>U</i><sub>2</sub>；<i>A</i><sub>1</sub>、<i>A</i><sub>2</sub> 和 <i>A</i><sub>3</sub> 为理想电流表，读数分别为 <i>I</i><sub>1</sub>、<i>I</i><sub>2</sub> 和 <i>I</i><sub>3</sub>．现断开 S，<i>U</i><sub>1</sub> 数值不变，下列推断中正确的是（　　）</p><div class="qfigs"><figure style="margin:0"><img src="tf-quiz/fig-q08-1.png" alt=""></figure></div><p class="qopt"><b>A.</b> <i>U</i><sub>2</sub> 变小、<i>I</i><sub>3</sub> 变小</p><p class="qopt"><b>B.</b> <i>U</i><sub>2</sub> 不变、<i>I</i><sub>3</sub> 变大</p><p class="qopt"><b>C.</b> <i>I</i><sub>1</sub> 变小、<i>I</i><sub>2</sub> 变小</p><p class="qopt"><b>D.</b> <i>I</i><sub>1</sub> 变大、<i>I</i><sub>2</sub> 变大</p><div style="clear:both"></div></div>
     <div class="ans"><img data-src="tf-quiz/a08.png" alt="第 8 题答案"></div>
     <div class="qhint">点一下看答案</div>
   </figure>
   <figure class="figure q r" data-q="09" tabindex="0" role="button">
-    <div class="qimg"><img data-src="tf-quiz/q09.png" alt="第 9 题" width="1203" height="528" class="lazy-q"></div>
+    <div class="qtext"><p class="qline"><b class="qno">9.</b> 如图所示，理想变压器的原线圈连接一只理想交流电流表，副线圈匝数可以通过滑动触头 <i>Q</i> 来调节，在副线圈两端连接了定值电阻 <i>R</i><sub>0</sub> 和滑动变阻器 <i>R</i>，<i>P</i> 为滑动变阻器的滑动触头，在原线圈上加一电压为 <i>U</i> 的正弦交流电，则（　　）</p><div class="qfigs"><figure style="margin:0"><img src="tf-quiz/fig-q09-1.png" alt=""></figure></div><p class="qopt"><b>A.</b> 保持 <i>Q</i> 的位置不动，将 <i>P</i> 向上滑动时，电流表读数变大</p><p class="qopt"><b>B.</b> 保持 <i>Q</i> 的位置不动，将 <i>P</i> 向上滑动时，电流表读数变小</p><p class="qopt"><b>C.</b> 保持 <i>P</i> 的位置不动，将 <i>Q</i> 向上滑动时，电流表读数变大</p><p class="qopt"><b>D.</b> 保持 <i>P</i> 的位置不动，将 <i>Q</i> 向上滑动时，电流表读数变小</p><div style="clear:both"></div></div>
     <div class="ans"><img data-src="tf-quiz/a09.png" alt="第 9 题答案"></div>
     <div class="qhint">点一下看答案</div>
   </figure>
@@ -538,42 +553,42 @@ tbody tr{box-shadow:var(--shadow)}
     <h2>练一练 · 复杂变压器</h2>
   </div>
   <figure class="figure q r" data-q="10" tabindex="0" role="button">
-    <div class="qimg"><img data-src="tf-quiz/q10.png" alt="第 10 题" width="1203" height="509" class="lazy-q"></div>
+    <div class="qtext"><p class="qline"><b class="qno">10.</b> 如图所示是一理想自耦变压器，A、V 分别是理想交流电流表和电压表，在 <i>ab</i> 间接一正弦交流电，若变压器原线圈两端的电压保持不变，将滑动头 <i>P</i> 向下移动一小段距离，则以下说法正确的是（　　）</p><div class="qfigs"><figure style="margin:0"><img src="tf-quiz/fig-q10-1.png" alt=""></figure></div><p class="qopt"><b>A.</b> 电压表和电流表示数都减小</p><p class="qopt"><b>B.</b> 电压表示数减小，电流表示数不变</p><p class="qopt"><b>C.</b> 输出功率不变</p><p class="qopt"><b>D.</b> 输入功率减小</p><div style="clear:both"></div></div>
     <div class="ans"><img data-src="tf-quiz/a10.png" alt="第 10 题答案"></div>
     <div class="qhint">点一下看答案</div>
   </figure>
   <figure class="figure q r" data-q="11" tabindex="0" role="button">
-    <div class="qimg"><img data-src="tf-quiz/q11.png" alt="第 11 题" width="1203" height="525" class="lazy-q"></div>
+    <div class="qtext"><p class="qline"><b class="qno">11.</b> 调压变压器是一种自耦变压器，它的构造如图所示．线圈 <i>AB</i> 绕在一个圆环形的铁芯上，<i>AB</i> 间加上正弦交流电压 <i>U</i>，移动滑动触头 <i>P</i> 的位置，就可以调节输出电压．在输出端连接了滑动变阻器 <i>R</i> 和理想交流电流表，变阻器的滑动触头为 <i>Q</i>，则（　　）</p><div class="qfigs"><figure style="margin:0"><img src="tf-quiz/fig-q11-1.png" alt=""></figure></div><p class="qopt"><b>A.</b> 保持 <i>P</i> 的位置不动，将 <i>Q</i> 向下移动时，电流表的读数变大</p><p class="qopt"><b>B.</b> 保持 <i>P</i> 的位置不动，将 <i>Q</i> 向下移动时，电流表的读数变小</p><p class="qopt"><b>C.</b> 保持 <i>Q</i> 的位置不动，将 <i>P</i> 沿逆时针方向移动时，电流表的读数变大</p><p class="qopt"><b>D.</b> 保持 <i>Q</i> 的位置不动，将 <i>P</i> 沿逆时针方向移动时，电流表的读数变小</p><div style="clear:both"></div></div>
     <div class="ans"><img data-src="tf-quiz/a11.png" alt="第 11 题答案"></div>
     <div class="qhint">点一下看答案</div>
   </figure>
   <figure class="figure q r" data-q="12" tabindex="0" role="button">
-    <div class="qimg"><img data-src="tf-quiz/q12.png" alt="第 12 题" width="1203" height="295" class="lazy-q"></div>
+    <div class="qtext"><p class="qline"><b class="qno">12.</b> 如图所示，理想变压器的线圈匝数分别为 <i>n</i><sub>1</sub> = 2200 匝，<i>n</i><sub>2</sub> = 600 匝，<i>n</i><sub>3</sub> = 3700 匝，已知交流电表 <i>A</i><sub>2</sub> 示数为 0.5 A，<i>A</i><sub>3</sub> 示数为 0.8 A，则电流表 <i>A</i><sub>1</sub> 的示数为________</p><div class="qfigs"><figure style="margin:0"><img src="tf-quiz/fig-q12-1.png" alt=""></figure></div></div>
     <div class="ans"><img data-src="tf-quiz/a12.png" alt="第 12 题答案"></div>
     <div class="qhint">点一下看答案</div>
   </figure>
   <figure class="figure q r" data-q="13" tabindex="0" role="button">
-    <div class="qimg"><img data-src="tf-quiz/q13.png" alt="第 13 题" width="1203" height="560" class="lazy-q"></div>
+    <div class="qtext"><p class="qline"><b class="qno">13.</b> 如图所示，一台理想变压器的原副线圈匝数比为 2∶1，原线圈电路中串联了一只灯泡 <i>A</i>，副线圈电路中并联了三只灯泡 <i>B</i>、<i>C</i> 和 <i>D</i>．这四只灯泡完全相同，且电阻保持恒定，则下列选项中正确的是（　　）</p><div class="qfigs"><figure style="margin:0"><img src="tf-quiz/fig-q13-1.png" alt=""></figure></div><p class="qopt"><b>A.</b> 若 <i>A</i> 正常发光，<i>B</i>、<i>C</i> 和 <i>D</i> 也一定正常发光</p><p class="qopt"><b>B.</b> 若 <i>A</i> 正常发光，<i>B</i>、<i>C</i> 和 <i>D</i> 一定比 <i>A</i> 亮</p><p class="qopt"><b>C.</b> 若 <i>A</i> 正常发光，且消耗功率为 <i>P</i>，则 <i>B</i> 消耗的功率一定为 <span class="fr"><span>4<i>P</i></span><span>9</span></span></p><p class="qopt"><b>D.</b> 若 <i>A</i> 正常发光，且两端的电压为 <i>U</i>，则交流电压表 V 的示数为 <span class="fr"><span>7<i>U</i></span><span>3</span></span></p><div style="clear:both"></div></div>
     <div class="ans"><img data-src="tf-quiz/a13.png" alt="第 13 题答案"></div>
     <div class="qhint">点一下看答案</div>
   </figure>
   <figure class="figure q r" data-q="14" tabindex="0" role="button">
-    <div class="qimg"><img data-src="tf-quiz/q14.png" alt="第 14 题" width="1203" height="327" class="lazy-q"></div>
+    <div class="qtext"><p class="qline"><b class="qno">14.</b> 如图所示，理想变压器的次级有两组线圈，图中三个灯泡的规格相同，四个电表对电路的影响都可忽略不计．开关 S 断开时，灯 <i>L</i><sub>1</sub> 正常发光，这时两电流表示数之比 <i>I</i><sub>1</sub>∶<i>I</i><sub>2</sub> = 1∶4；开关 S 闭合时，三个灯都正常发光，这时两电流表示数之比 <i>I</i><sub>1</sub>′∶<i>I</i><sub>2</sub>′ =________</p><div class="qfigs"><figure style="margin:0"><img src="tf-quiz/fig-q14-1.png" alt=""></figure></div><p class="qline">，两电压表示数之比 <i>U</i><sub>1</sub>∶<i>U</i><sub>2</sub> = ________．</p></div>
     <div class="ans"><img data-src="tf-quiz/a14.png" alt="第 14 题答案"></div>
     <div class="qhint">点一下看答案</div>
   </figure>
   <figure class="figure q r" data-q="15" tabindex="0" role="button">
-    <div class="qimg"><img data-src="tf-quiz/q15.png" alt="第 15 题" width="1203" height="401" class="lazy-q"></div>
+    <div class="qtext"><p class="qline"><b class="qno">15.</b> 一含有理想变压器的电路如图所示，图中电阻 <i>R</i><sub>1</sub>、<i>R</i><sub>2</sub> 和 <i>R</i><sub>3</sub> 的阻值分别为 2 Ω、1 Ω 和 3 Ω，A 为理想交流电流表，<i>U</i> 为正弦交流电压源，输出电压的有效值恒定．该变压器原、副线圈匝数比为 2∶1，当开关 S 断开时，电流表的示数为 <i>I</i>；当 S 闭合时，电流表的示数为（　　）</p><div class="qfigs"><figure style="margin:0"><img src="tf-quiz/fig-q15-1.png" alt=""></figure></div><p class="qopt"><b>A.</b> 2<i>I</i></p><p class="qopt"><b>B.</b> 3<i>I</i></p><p class="qopt"><b>C.</b> 4<i>I</i></p><p class="qopt"><b>D.</b> 5<i>I</i></p><div style="clear:both"></div></div>
     <div class="ans"><img data-src="tf-quiz/a15.png" alt="第 15 题答案"></div>
     <div class="qhint">点一下看答案</div>
   </figure>
   <figure class="figure q r" data-q="16" tabindex="0" role="button">
-    <div class="qimg"><img data-src="tf-quiz/q16.png" alt="第 16 题" width="1203" height="482" class="lazy-q"></div>
+    <div class="qtext"><p class="qline"><b class="qno">16.</b> 如图所示电路中，左边输入正弦交流电，理想变压器原副线圈匝数之比为 2∶1．电阻 <i>R</i><sub>0</sub> = 2 Ω，<i>R</i><sub>1</sub> = 2 Ω，灯泡电阻 <i>R</i><sub>L</sub> = 10 Ω（恒定不变），开关 S 闭合前电流表示数为 1 A，开关 S 闭合后电流表示数为 3 A，且电动机刚好正常工作．其内阻 <i>r</i> = 0.4 Ω，则下列说法正确的是（　　）</p><div class="qfigs"><figure style="margin:0"><img src="tf-quiz/fig-q16-1.png" alt=""></figure></div><p class="qopt"><b>A.</b> 开关闭合后，灯泡变亮</p><p class="qopt"><b>B.</b> 交流电源电压最大值为 <i>U</i><sub>m</sub> = 25<span class="rt">√</span>2 V</p><p class="qopt"><b>C.</b> 电动机规格为“4 V，6 W”</p><p class="qopt"><b>D.</b> 电动机效率为 80%</p><div style="clear:both"></div></div>
     <div class="ans"><img data-src="tf-quiz/a16.png" alt="第 16 题答案"></div>
     <div class="qhint">点一下看答案</div>
   </figure>
   <figure class="figure q r" data-q="17" tabindex="0" role="button">
-    <div class="qimg"><img data-src="tf-quiz/q17.png" alt="第 17 题" width="1203" height="485" class="lazy-q"></div>
+    <div class="qtext"><p class="qline"><b class="qno">17.</b> 在绕制变压器时，某人将两个线圈绕在如图所示变压器铁芯的左右两个臂上．当通以交流电时，每个线圈产生的磁通量都只有一半通过另一个线圈，另一半通过中间的臂．已知线圈 1、2 的匝数之比 <i>n</i><sub>1</sub>∶<i>n</i><sub>2</sub> = 2∶1．在不接负载的情况下（　　）</p><div class="qfigs"><figure style="margin:0"><img src="tf-quiz/fig-q17-1.png" alt=""></figure></div><p class="qopt"><b>A.</b> 当线圈 1 输入电压为 220 V 时，线圈 2 输出电压为 110 V</p><p class="qopt"><b>B.</b> 当线圈 1 输入电压为 220 V 时，线圈 2 输出电压为 55 V</p><p class="qopt"><b>C.</b> 当线圈 2 输入电压为 110 V 时，线圈 1 输出电压为 220 V</p><p class="qopt"><b>D.</b> 当线圈 2 输入电压为 110 V 时，线圈 1 输出电压为 110 V</p><div style="clear:both"></div></div>
     <div class="ans"><img data-src="tf-quiz/a17.png" alt="第 17 题答案"></div>
     <div class="qhint">点一下看答案</div>
   </figure>
@@ -682,42 +697,42 @@ tbody tr{box-shadow:var(--shadow)}
     <h2>练一练 · 远距离输电</h2>
   </div>
   <figure class="figure q r" data-q="18" tabindex="0" role="button">
-    <div class="qimg"><img data-src="tf-quiz/q18.png" alt="第 18 题" width="1203" height="517" class="lazy-q"></div>
+    <div class="qtext"><p class="qline"><b class="qno">18.</b> 如图为远距离高压输电的示意图．关于远距离输电，下列表述正确的是（　　）</p><div class="qfigs"><figure style="margin:0"><img src="tf-quiz/fig-q18-1.png" alt=""></figure></div><p class="qopt"><b>A.</b> 增加输电导线的横截面积不影响输电过程中的电能损失</p><p class="qopt"><b>B.</b> 高压输电是通过减小输电电流来减小电路的发热损耗的</p><p class="qopt"><b>C.</b> 在输送电压一定时，输送的电功率越大，输电过程中的电能损失越小</p><p class="qopt"><b>D.</b> 高压输电必须综合考虑各种因素，不一定是电压越高越好</p><div style="clear:both"></div></div>
     <div class="ans"><img data-src="tf-quiz/a18.png" alt="第 18 题答案"></div>
     <div class="qhint">点一下看答案</div>
   </figure>
   <figure class="figure q r" data-q="19" tabindex="0" role="button">
-    <div class="qimg"><img data-src="tf-quiz/q19.png" alt="第 19 题" width="1203" height="199" class="lazy-q"></div>
+    <div class="qtext"><p class="qline"><b class="qno">19.</b> 中国已投产运行的 1000 kV 特高压输电是目前世界上电压最高的输电工程．假设甲、乙两地原来用 500 kV 的超高压输电，输电线上损耗的电功率为 <i>P</i>．在保持输送电功率和输电线电阻都不变的条件下，现改用 1000 kV 特高压输电，若不考虑其他因素的影响，则输电线上损耗的电功率将变为（　　）</p><p class="qopt"><b>A.</b> <span class="fr"><span><i>P</i></span><span>4</span></span></p><p class="qopt"><b>B.</b> <span class="fr"><span><i>P</i></span><span>2</span></span></p><p class="qopt"><b>C.</b> 2<i>P</i></p><p class="qopt"><b>D.</b> 4<i>P</i></p><div style="clear:both"></div></div>
     <div class="ans"><img data-src="tf-quiz/a19.png" alt="第 19 题答案"></div>
     <div class="qhint">点一下看答案</div>
   </figure>
   <figure class="figure q r" data-q="20" tabindex="0" role="button">
-    <div class="qimg"><img data-src="tf-quiz/q20.png" alt="第 20 题" width="1203" height="186" class="lazy-q"></div>
+    <div class="qtext"><p class="qline"><b class="qno">20.</b> 通过一理想变压器，经同一线路输送相同的电功率 <i>P</i>，原线圈的电压 <i>U</i> 保持不变，输电线路的总电阻为 <i>R</i>．当副线圈与原线圈的匝数比为 <i>k</i> 时，线路损耗的电功率为 <i>P</i><sub>1</sub>；若将副线圈与原线圈的匝数比提高到 <i>nk</i>，线路损耗的电功率为 <i>P</i><sub>2</sub>，则 <i>P</i><sub>1</sub> 和 <span class="fr"><span><i>P</i><sub>2</sub></span><span><i>P</i><sub>1</sub></span></span> 分别为（　　）</p><p class="qopt"><b>A.</b> <span class="fr"><span><i>PR</i></span><span><i>kU</i><sup>2</sup></span></span>，<span class="fr"><span>1</span><span><i>n</i></span></span></p><p class="qopt"><b>B.</b> (<span class="fr"><span><i>P</i></span><span><i>kU</i></span></span>)<sup>2</sup><i>R</i>，<span class="fr"><span>1</span><span><i>n</i></span></span></p><p class="qopt"><b>C.</b> <span class="fr"><span><i>PR</i></span><span><i>kU</i><sup>2</sup></span></span>，<span class="fr"><span>1</span><span><i>n</i><sup>2</sup></span></span></p><p class="qopt"><b>D.</b> (<span class="fr"><span><i>P</i></span><span><i>kU</i></span></span>)<sup>2</sup><i>R</i>，<span class="fr"><span>1</span><span><i>n</i><sup>2</sup></span></span></p><div style="clear:both"></div></div>
     <div class="ans"><img data-src="tf-quiz/a20.png" alt="第 20 题答案"></div>
     <div class="qhint">点一下看答案</div>
   </figure>
   <figure class="figure q r" data-q="21" tabindex="0" role="button">
-    <div class="qimg"><img data-src="tf-quiz/q21.png" alt="第 21 题" width="1203" height="304" class="lazy-q"></div>
+    <div class="qtext"><p class="qline"><b class="qno">21.</b> 某水电站，用总电阻为 2.5 Ω 的输电线输电给 500 km 外的用户，其输出电功率是 3×10<sup>6</sup> kW．现用 500 kV 电压输电，则下列说法正确的是（　　）</p><p class="qopt"><b>A.</b> 输电线上输送的电流大小为 2×10<sup>5</sup> A</p><p class="qopt"><b>B.</b> 输电线上由电阻造成的损失电压为 15 kV</p><p class="qopt"><b>C.</b> 输电线上损失的功率为 9×10<sup>5</sup> kW</p><p class="qopt"><b>D.</b> 输电线上损失的功率为 Δ<i>P</i> = <span class="fr"><span><i>U</i><sup>2</sup></span><span><i>r</i></span></span>，<i>U</i> 为输电电压，<i>r</i> 为输电线的电阻</p><div style="clear:both"></div></div>
     <div class="ans"><img data-src="tf-quiz/a21.png" alt="第 21 题答案"></div>
     <div class="qhint">点一下看答案</div>
   </figure>
   <figure class="figure q r" data-q="22" tabindex="0" role="button">
-    <div class="qimg"><img data-src="tf-quiz/q22.png" alt="第 22 题" width="1203" height="312" class="lazy-q"></div>
+    <div class="qtext"><p class="qline"><b class="qno">22.</b> 图为远距离输电示意图，两变压器均为理想变压器，升压变压器的原、副线圈匝数分别为 <i>n</i><sub>1</sub>、<i>n</i><sub>2</sub>，在原线圈两端接入一电压 <i>u</i> = <i>U</i><sub>m</sub> sin ω<i>t</i> 的交流电源，若输送电功率为 <i>P</i>，输电线的总电阻为 2<i>r</i>，不考虑其它因素的影响，则输电线上损失的电功率为________</p><div class="qfigs"><figure style="margin:0"><img src="tf-quiz/fig-q22-1.png" alt=""></figure></div></div>
     <div class="ans"><img data-src="tf-quiz/a22.png" alt="第 22 题答案"></div>
     <div class="qhint">点一下看答案</div>
   </figure>
   <figure class="figure q r" data-q="23" tabindex="0" role="button">
-    <div class="qimg"><img data-src="tf-quiz/q23.png" alt="第 23 题" width="1203" height="348" class="lazy-q"></div>
+    <div class="qtext"><p class="qline"><b class="qno">23.</b> 如图所示，某发电机输出功率是 100 kW，输出电压是 250 V，从发电机到用户间的输电线总电阻为 8 Ω，要使输电线上的功率损失为 5%，而用户得到的电压正好为 220 V，求升压变压器和降压变压器原、副线圈匝数比分别是（　　）</p><div class="qfigs"><figure style="margin:0"><img src="tf-quiz/fig-q23-1.png" alt=""></figure></div><p class="qopt"><b>A.</b> 16∶1　190∶11</p><p class="qopt"><b>B.</b> 1∶16　11∶190</p><p class="qopt"><b>C.</b> 1∶16　190∶11</p><p class="qopt"><b>D.</b> 16∶1　11∶190</p><div style="clear:both"></div></div>
     <div class="ans"><img data-src="tf-quiz/a23.png" alt="第 23 题答案"></div>
     <div class="qhint">点一下看答案</div>
   </figure>
   <figure class="figure q r" data-q="24" tabindex="0" role="button">
-    <div class="qimg"><img data-src="tf-quiz/q24.png" alt="第 24 题" width="1203" height="277" class="lazy-q"></div>
+    <div class="qtext"><p class="qline"><b class="qno">24.</b> 学校有一台应急备用发电机，内阻 <i>r</i> = 1 Ω，升压变压器的匝数比为 1∶4，降压变压器的匝数比为 4∶1，输电线的总电阻 <i>R</i> = 4 Ω，全校 22 个教室，每个教室用“220 V，40 W”的灯 6 盏，要求所有灯都能正常发光，求：<br>（1）发电机的输出功率．<br>（2）发电机的电动势．<br>（3）整个装置总损耗的电功率．</p></div>
     <div class="ans"><img data-src="tf-quiz/a24.png" alt="第 24 题答案"></div>
     <div class="qhint">点一下看答案</div>
   </figure>
   <figure class="figure q r" data-q="25" tabindex="0" role="button">
-    <div class="qimg"><img data-src="tf-quiz/q25.png" alt="第 25 题" width="1203" height="277" class="lazy-q"></div>
+    <div class="qtext"><p class="qline"><b class="qno">25.</b> 三峡水利工程中某一水电站发电机组设计为：水以 <i>v</i><sub>1</sub> = 3 m/s 的速度流入水轮机后以 <i>v</i><sub>2</sub> = 1 m/s 的速度流出，流出水位比流入水位低 10 m，水流量为 <i>Q</i> = 10 m<sup>3</sup>/s．水轮机效率为 75%，发电机效率为 80%，试求：<br>（1）发电机的输出功率是多少？<br>（2）如果发电机输出电压为 240 V，用户所需电压为 220 V，输电线路中能量损耗为 5%，输电线的电阻共为 12 Ω，那么所需的升、降压变压器的原、副线圈匝数比分别是多少？</p></div>
     <div class="ans"><img data-src="tf-quiz/a25.png" alt="第 25 题答案"></div>
     <div class="qhint">点一下看答案</div>
   </figure>
@@ -750,27 +765,27 @@ tbody tr{box-shadow:var(--shadow)}
     <h2>练一练 · 传感器</h2>
   </div>
   <figure class="figure q r" data-q="26" tabindex="0" role="button">
-    <div class="qimg"><img data-src="tf-quiz/q26.png" alt="第 26 题" width="1203" height="587" class="lazy-q"></div>
+    <div class="qtext"><p class="qline"><b class="qno">26.</b> 电子眼系统通过路面下埋设的感应线来感知汽车的压力．感应线是一个压电薄膜传感器，压电薄膜在受压时两端产生电压，压力越大电压越大，压电薄膜与电容器 <i>C</i> 和电阻 <i>R</i> 组成图甲所示的回路，红灯亮时，如果汽车的前、后轮先后经过感应线，回路中产生两脉冲电流，如图乙所示，即现为“闯红灯”，电子眼拍照，则红灯亮时（　　）</p><div class="qfigs"><figure style="margin:0"><img src="tf-quiz/fig-q26-1.png" alt=""></figure></div><p class="qopt"><b>A.</b> 车轮停在感应线上时，电阻 <i>R</i> 上有恒定电流</p><p class="qopt"><b>B.</b> 车轮经过感应线的过程中，电容器先充电后放电</p><p class="qopt"><b>C.</b> 车轮经过感应线的过程中，电阻 <i>R</i> 上的电流先增加后减小</p><p class="qopt"><b>D.</b> 汽车前轮刚越过感应线，又倒回到线内，仍会被电子眼拍照</p><div style="clear:both"></div></div>
     <div class="ans"><img data-src="tf-quiz/a26.png" alt="第 26 题答案"></div>
     <div class="qhint">点一下看答案</div>
   </figure>
   <figure class="figure q r" data-q="27" tabindex="0" role="button">
-    <div class="qimg"><img data-src="tf-quiz/q27.png" alt="第 27 题" width="1203" height="601" class="lazy-q"></div>
+    <div class="qtext"><p class="qline"><b class="qno">27.</b> 如图是某电子秤的原理图，人只要站在踏板上，仪表 G 就能显示人的体重，踏板下面的传感器 <i>R</i> 实质是一个阻值可随压力大小而变化的电阻，显示体重的仪表 G 实质是理想电流表．如果不计踏板的质量，电阻 <i>R</i> 随人的体重 <i>G</i> 变化的函数关系式为 <i>R</i> = <i>a</i> − <i>kG</i>（<i>a</i>、<i>k</i> 是常量，<i>G</i> 和 <i>R</i> 的单位分别是 N 和 Ω），下列说法正确的是（　　）</p><div class="qfigs"><figure style="margin:0"><img src="tf-quiz/fig-q27-1.png" alt=""></figure></div><p class="qopt"><b>A.</b> 传感器 <i>R</i> 是一个力电传感器</p><p class="qopt"><b>B.</b> 闭合电路测量时，电路中的电流随人的体重均匀变化</p><p class="qopt"><b>C.</b> 该秤零刻度线（即踏板空载时的刻度线）应标在电流表 G 刻度盘的零刻度处</p><p class="qopt"><b>D.</b> 如果要扩大电子秤的量程，滑动变阻器 <i>R</i>′ 接入电路中的电阻应调大</p><div style="clear:both"></div></div>
     <div class="ans"><img data-src="tf-quiz/a27.png" alt="第 27 题答案"></div>
     <div class="qhint">点一下看答案</div>
   </figure>
   <figure class="figure q r" data-q="28" tabindex="0" role="button">
-    <div class="qimg"><img data-src="tf-quiz/q28.png" alt="第 28 题" width="1203" height="552" class="lazy-q"></div>
+    <div class="qtext"><p class="qline"><b class="qno">28.</b> 如图所示是火警报警装置的一部分电路示意图，其中 <i>R</i><sub>2</sub> 是半导体热敏传感器，它的阻值随温度升高而减小，<i>a</i>、<i>b</i> 接报警器，则（　　）</p><div class="qfigs"><figure style="margin:0"><img src="tf-quiz/fig-q28-1.png" alt=""></figure></div><p class="qopt"><b>A.</b> <i>R</i><sub>2</sub> 处发生火情时，电流表示数变小</p><p class="qopt"><b>B.</b> <i>R</i><sub>2</sub> 处发生火情时，电流表示数变大</p><p class="qopt"><b>C.</b> 当 <i>a</i>、<i>b</i> 两点间电压显著变大，报警器开始报警</p><p class="qopt"><b>D.</b> 当 <i>a</i>、<i>b</i> 两点间电压显著变小，报警器开始报警</p><div style="clear:both"></div></div>
     <div class="ans"><img data-src="tf-quiz/a28.png" alt="第 28 题答案"></div>
     <div class="qhint">点一下看答案</div>
   </figure>
   <figure class="figure q r" data-q="29" tabindex="0" role="button">
-    <div class="qimg"><img data-src="tf-quiz/q29.png" alt="第 29 题" width="1203" height="580" class="lazy-q"></div>
+    <div class="qtext"><p class="qline"><b class="qno">29.</b> 某同学设计的散热排风控制电路如图所示，M 为排风扇，<i>R</i><sub>0</sub> 是半导体热敏电阻，其阻值随温度升高而减小，<i>R</i> 是可变电阻，控制开关电路具有下列特性：当 <i>A</i> 点电势 <i>φ</i><sub>A</sub> &lt; <i>φ</i><sub>0</sub> 时，控制开关处于断路状态；当 <i>φ</i><sub>A</sub> ≥ <i>φ</i><sub>0</sub> 时，控制开关接通电路，M 开始运转．下列说法中正确的是（　　）</p><div class="qfigs"><figure style="margin:0"><img src="tf-quiz/fig-q29-1.png" alt=""></figure></div><p class="qopt"><b>A.</b> 环境温度升高时，<i>A</i> 点电势升高</p><p class="qopt"><b>B.</b> 可变电阻 <i>R</i> 阻值调大时，<i>A</i> 点电势降低</p><p class="qopt"><b>C.</b> 可变电阻 <i>R</i> 阻值调大时，排风扇开始工作的临界温度升高</p><p class="qopt"><b>D.</b> 若用金属热电阻代替半导体热敏电阻，电路仍能正常工作</p><div style="clear:both"></div></div>
     <div class="ans"><img data-src="tf-quiz/a29.png" alt="第 29 题答案"></div>
     <div class="qhint">点一下看答案</div>
   </figure>
   <figure class="figure q r" data-q="30" tabindex="0" role="button">
-    <div class="qimg"><img data-src="tf-quiz/q30.png" alt="第 30 题" width="1203" height="513" class="lazy-q"></div>
+    <div class="qtext"><p class="qline"><b class="qno">30.</b> 如图所示为光敏电阻自动计数器的示意图，其中 <i>R</i><sub>1</sub> 为光敏电阻，<i>R</i><sub>2</sub> 为定值电阻．此光电计数器的基本工作原理是（　　）</p><div class="qfigs"><figure style="margin:0"><img src="tf-quiz/fig-q30-1.png" alt=""></figure></div><p class="qopt"><b>A.</b> 当有光照射 <i>R</i><sub>1</sub> 时，信号处理系统获得高电压</p><p class="qopt"><b>B.</b> 当有光照射 <i>R</i><sub>1</sub> 时，信号处理系统获得低电压</p><p class="qopt"><b>C.</b> 信号处理系统每获得一次低电压就计数一次</p><p class="qopt"><b>D.</b> 信号处理系统每获得一次高电压就计数一次</p><div style="clear:both"></div></div>
     <div class="ans"><img data-src="tf-quiz/a30.png" alt="第 30 题答案"></div>
     <div class="qhint">点一下看答案</div>
   </figure>
@@ -785,17 +800,17 @@ tbody tr{box-shadow:var(--shadow)}
     <h2>成果检验</h2>
   </div>
   <figure class="figure q r" data-q="31" tabindex="0" role="button">
-    <div class="qimg"><img data-src="tf-quiz/q31.png" alt="第 31 题" width="1203" height="518" class="lazy-q"></div>
+    <div class="qtext"><p class="qline"><b class="qno">31.</b> 如图所示为理想变压器原线圈所接正弦交流电源两端的 <i>u</i>–<i>t</i> 图像．原、副线圈匝数比 <i>n</i><sub>1</sub>∶<i>n</i><sub>2</sub> = 10∶1，串联在原线圈电路中交流电流表的示数为 1 A，则（　　）</p><div class="qfigs"><figure style="margin:0"><img src="tf-quiz/fig-q31-1.png" alt=""></figure></div><p class="qopt"><b>A.</b> 变压器原线圈所接交流电压的有效值为 220 V</p><p class="qopt"><b>B.</b> 变压器输出端所接电压表的示数为 22<span class="rt">√</span>2 V</p><p class="qopt"><b>C.</b> 变压器输出端交变电流的频率为 50 Hz</p><p class="qopt"><b>D.</b> 变压器的输出功率为 220<span class="rt">√</span>2 W</p><div style="clear:both"></div></div>
     <div class="ans"><img data-src="tf-quiz/a31.png" alt="第 31 题答案"></div>
     <div class="qhint">点一下看答案</div>
   </figure>
   <figure class="figure q r" data-q="32" tabindex="0" role="button">
-    <div class="qimg"><img data-src="tf-quiz/q32.png" alt="第 32 题" width="1203" height="220" class="lazy-q"></div>
+    <div class="qtext"><p class="qline"><b class="qno">32.</b> 如图所示，理想变压器原、副线圈的匝数比为 2∶1，电阻 <i>R</i> = 55 Ω，原线圈两端接一正弦式交变电流，该交变电流电压的有效值为 220 V．电路中交流电压表和电流表的示数分别为（　　）</p><div class="qfigs"><figure style="margin:0"><img src="tf-quiz/fig-q32-1.png" alt=""></figure></div><p class="qopt"><b>A.</b> 110 V、2.0 A</p><p class="qopt"><b>B.</b> 440 V、8.0 A</p><p class="qopt"><b>C.</b> 156 V、1.4 A</p><p class="qopt"><b>D.</b> 55 V、0.5 A</p><div style="clear:both"></div></div>
     <div class="ans"><img data-src="tf-quiz/a32.png" alt="第 32 题答案"></div>
     <div class="qhint">点一下看答案</div>
   </figure>
   <figure class="figure q r" data-q="33" tabindex="0" role="button">
-    <div class="qimg"><img data-src="tf-quiz/q33.png" alt="第 33 题" width="1203" height="200" class="lazy-q"></div>
+    <div class="qtext"><p class="qline"><b class="qno">33.</b> 某电厂向远处输送电能，输电功率一定．原采用电压 <i>U</i><sub>1</sub> 输电，后改用 <i>U</i><sub>2</sub> = 20<i>U</i><sub>1</sub> 的电压输电，不考虑其它的变化，则（　　）</p><p class="qopt"><b>A.</b> 输电电流变为原来的 20 倍</p><p class="qopt"><b>B.</b> 输电线上电压损失变为原来的 <span class="fr"><span>1</span><span>20</span></span></p><p class="qopt"><b>C.</b> 输电线上电能的损失降为原来的 <span class="fr"><span>1</span><span>20</span></span></p><p class="qopt"><b>D.</b> 输电线上电能的损失降为原来的 <span class="fr"><span>1</span><span>400</span></span></p><div style="clear:both"></div></div>
     <div class="ans"><img data-src="tf-quiz/a33.png" alt="第 33 题答案"></div>
     <div class="qhint">点一下看答案</div>
   </figure>
