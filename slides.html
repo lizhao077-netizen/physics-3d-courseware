@@ -1,0 +1,1247 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>交变电流 · 授课课件</title>
+<link rel="icon" href="data:,">
+<style>
+:root{
+  --bg:#f7f8fb; --panel:#ffffff; --ink:#16202f; --ink2:#33415a; --dim:#5f6f86;
+  --line:#e2e7f0; --line2:#cfd7e4;
+  --cyan:#0d9c84; --cyan-d:#0a7d6a; --soft-cyan:#e9f7f4;
+  --amber:#d07a1c; --amber-d:#a85f10; --soft-amber:#fdf3e6;
+  --blue:#2f6fd0; --soft-blue:#ecf2fc;
+  --red:#c9433c; --violet:#6b4ec9;
+  --shadow:0 10px 30px rgba(22,32,47,.07);
+  --shadow-lg:0 22px 60px rgba(22,32,47,.16);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);line-height:1.72;
+  font-family:"Microsoft YaHei","PingFang SC","Source Han Sans SC",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+img,svg,canvas{max-width:100%}
+
+/* ---------- 进度条 ---------- */
+#progress{position:fixed;left:0;top:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,var(--cyan),var(--blue));transition:width .12s linear}
+
+/* ---------- 页面 ---------- */
+.page{padding:72px 0 64px;position:relative}
+.page .wrap{max-width:1040px;margin:0 auto;padding:0 48px;position:relative}
+.page.fresh{border-top:1px solid var(--line)}
+
+.cover{padding:0;min-height:92vh;display:flex;align-items:center;
+  background:linear-gradient(160deg,#ffffff 0%,#f2f6fc 55%,#eaf3f8 100%)}
+.cover .wrap{padding-top:40px;padding-bottom:40px}
+.cover .eyebrow{font-size:15px;letter-spacing:4px;color:var(--cyan-d);font-weight:700}
+.cover h1{font-size:76px;line-height:1.12;margin:18px 0 18px;letter-spacing:2px;font-weight:800}
+.cover .lead{font-size:22px;color:var(--ink2);max-width:760px}
+.cover .rule{width:92px;height:5px;border-radius:3px;margin:26px 0 0;
+  background:linear-gradient(90deg,var(--cyan),var(--blue))}
+
+.divider .bignum{font-size:120px;font-weight:900;line-height:.92;color:#e9eef7;
+  letter-spacing:-2px;margin-bottom:-6px}
+.divider h2{font-size:46px;margin-bottom:12px}
+.divider .lead{font-size:20px;color:var(--dim);max-width:720px}
+
+/* ---------- 标题层级 ---------- */
+.tag{display:inline-block;font-size:13px;letter-spacing:3px;color:var(--cyan-d);
+  font-weight:700;margin-bottom:10px}
+h2{font-size:38px;line-height:1.28;font-weight:800;letter-spacing:.3px;margin-bottom:22px}
+h3{font-size:19px;font-weight:700;color:var(--ink);margin-bottom:8px}
+p{font-size:18px;color:var(--ink2);margin-bottom:14px}
+.lead{font-size:21px;color:var(--ink2)}
+.small{font-size:15.5px;color:var(--dim);line-height:1.85}
+.hl{color:var(--cyan-d);font-weight:700}
+.hl2{color:var(--amber-d);font-weight:700}
+.hl3{color:var(--blue);font-weight:700}
+.warn{color:var(--red);font-weight:700}
+b{font-weight:700;color:var(--ink)}
+
+/* ---------- 版式 ---------- */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.cols.w6{grid-template-columns:1.05fr .95fr}
+.cols.w3{grid-template-columns:repeat(3,1fr)}
+.cols>*{min-width:0}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.stack{display:flex;flex-direction:column;gap:14px}
+.mt{margin-top:20px}.mt2{margin-top:32px}
+.ctr{display:flex;align-items:center;justify-content:center}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;
+  padding:20px 22px;box-shadow:var(--shadow)}
+.card.cy{background:var(--soft-cyan);border-color:#c7e9e2}
+.card.am{background:var(--soft-amber);border-color:#f0dcc0}
+.card p,.card li{font-size:16px;line-height:1.72;color:var(--ink2);margin-bottom:0}
+.card p+p{margin-top:8px}
+
+.figure{background:var(--panel);border:1px solid var(--line);border-radius:18px;
+  padding:14px 16px 8px;box-shadow:var(--shadow)}
+.figure figcaption{font-size:14px;color:var(--dim);text-align:center;padding:8px 0 6px}
+
+/* ---------- 列表 ---------- */
+ul.dot{list-style:none;display:flex;flex-direction:column;gap:11px}
+ul.dot>li{font-size:17.5px;line-height:1.7;color:var(--ink2);padding-left:24px;position:relative}
+ul.dot>li::before{content:"";position:absolute;left:2px;top:.66em;width:8px;height:8px;
+  border-radius:2px;background:var(--cyan);transform:rotate(45deg)}
+ul.num{list-style:none;counter-reset:n;display:flex;flex-direction:column;gap:13px}
+ul.num>li{counter-increment:n;position:relative;padding-left:50px;font-size:17.5px;
+  line-height:1.7;color:var(--ink2)}
+ul.num>li::before{content:counter(n);position:absolute;left:0;top:2px;width:30px;height:30px;
+  border-radius:9px;background:var(--soft-cyan);border:1px solid #bfe4dc;color:var(--cyan-d);
+  font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center}
+
+/* ---------- 公式 ---------- */
+.fml{font-family:"Cambria Math",Georgia,"Times New Roman",serif;font-size:30px;line-height:1.7;
+  text-align:center;color:var(--ink);background:var(--soft-cyan);border:1px solid #c7e9e2;
+  border-radius:14px;padding:14px 20px;margin:16px 0;overflow-x:auto}
+.fml i{font-style:italic;color:var(--cyan-d);padding:0 1px}
+.fml.big{font-size:38px;padding:18px 22px;background:var(--panel);border-color:#cfe9e4;
+  box-shadow:var(--shadow)}
+.fml.am{background:var(--soft-amber);border-color:#f0dcc0}
+.fml.am i{color:var(--amber-d)}
+.fml .op{color:var(--dim);padding:0 6px;font-style:normal}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.72em;line-height:1.18;margin:0 4px}
+.frac>span:first-child{border-bottom:1.5px solid rgba(22,32,47,.5);padding:0 6px 2px}
+
+/* ---------- 表格 ---------- */
+.tbl{width:100%;border-collapse:collapse;font-size:16.5px;background:var(--panel);
+  border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:10px}
+.tbl th{text-align:left;font-weight:700;color:var(--ink);padding:13px 14px;
+  background:#f1f4fa;border-bottom:1px solid var(--line);font-size:15.5px}
+.tbl td{padding:13px 14px;border-bottom:1px solid var(--line);color:var(--ink2);line-height:1.6}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .k{color:var(--amber-d);font-weight:700}
+.tbl.center td,.tbl.center th{text-align:center}
+
+/* ---------- 滚动出现 ---------- */
+.r{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.3,1)}
+.r.on{opacity:1;transform:none}
+
+/* ---------- 备注 ---------- */
+.note{display:none;margin-top:26px;padding:16px 18px;border-radius:12px;
+  background:#fffbe9;border:1px dashed #e8d9a8;font-size:15px;line-height:1.8;color:#6b5c2e}
+.note::before{content:"讲授要点";display:block;font-size:11.5px;letter-spacing:2px;
+  color:#a8873a;font-weight:700;margin-bottom:6px}
+body.show-notes .note{display:block}
+
+/* ---------- 浮动按钮 ---------- */
+#fabs{position:fixed;right:26px;bottom:26px;z-index:55;display:flex;flex-direction:column;
+  gap:10px;align-items:flex-end}
+.fab{display:inline-flex;align-items:center;gap:9px;font-size:14.5px;font-weight:700;
+  color:#fff;background:linear-gradient(180deg,#12a88e,#0b8f79);border:none;border-radius:999px;
+  padding:12px 20px;cursor:pointer;box-shadow:0 10px 26px rgba(11,143,121,.32);
+  transition:transform .15s,box-shadow .15s;font-family:inherit}
+.fab:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(11,143,121,.4)}
+.fab.ghost{background:#fff;color:var(--ink2);border:1px solid var(--line2);
+  box-shadow:0 8px 22px rgba(22,32,47,.1);font-weight:600}
+.fab .dot{width:8px;height:8px;border-radius:50%;background:#fff;opacity:.9}
+.fab.ghost .dot{background:var(--line2)}
+
+/* ---------- 三维演示浮层 ---------- */
+#lab{position:fixed;inset:0;z-index:80;display:none;background:rgba(10,16,26,.55);
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#lab.open{display:flex;align-items:center;justify-content:center}
+#lab .panel{width:min(1180px,94vw);background:#0a1120;border-radius:18px;overflow:hidden;
+  box-shadow:var(--shadow-lg);border:1px solid rgba(255,255,255,.14)}
+#lab .tabs{display:flex;align-items:center;gap:8px;padding:10px 12px;background:#0e1626}
+#lab .tabs button{font-family:inherit;font-size:14px;color:#93a4c4;background:transparent;
+  border:1px solid transparent;border-radius:9px;padding:8px 14px;cursor:pointer}
+#lab .tabs button.on{color:#e9effc;background:rgba(79,227,193,.14);border-color:rgba(79,227,193,.4)}
+#lab .tabs .x{margin-left:auto;color:#93a4c4;font-size:20px;line-height:1;padding:6px 12px}
+#lab .tabs .x:hover{color:#fff}
+#lab .box{height:min(620px,74vh);background:#070b14}
+#lab iframe{width:100%;height:100%;border:0;display:block}
+
+/* ---------- 小按钮 ---------- */
+.ctl{display:inline-flex;align-items:center;gap:9px;font-family:inherit;font-size:15px;
+  color:var(--ink2);background:var(--panel);border:1px solid var(--line2);border-radius:10px;
+  padding:9px 16px;cursor:pointer;transition:.15s;margin-top:6px}
+.ctl:hover{border-color:var(--cyan);color:var(--cyan-d)}
+.ctl .dot{width:8px;height:8px;border-radius:50%;background:var(--cyan)}
+.ck{color:var(--cyan-d);font-weight:700}
+
+/* ---------- 打印 ---------- */
+@media print{
+  #fabs,#progress{display:none}
+  .page{page-break-after:always;padding:24px 0}
+  .r{opacity:1;transform:none}
+}
+
+@media (max-width:860px){
+  .page .wrap{padding:0 26px}
+  .cols,.cols.w6,.cols.w3{grid-template-columns:1fr}
+  .cover h1{font-size:48px}
+  h2{font-size:28px}
+  .fml{font-size:23px}
+  .fml.big{font-size:27px}
+  #fabs{right:14px;bottom:14px}
+}
+
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<!-- ============ 1 封面 ============ -->
+<section class="page cover">
+  <div class="wrap">
+  <div class="tag">高中物理 · 电磁感应与交变电流</div>
+  <h1>交变电流</h1>
+  <div class="rule"></div>
+  <p class="lead">从一场"电流大战"说起 —— 交流电是什么、怎么产生、又该怎么描述它的大小。</p>
+  <aside class="note">开场 3 分钟：故事点到为止，落点在"交流电的电流方向在做周期性变化"。</aside>
+  </div>
+</section>
+
+<!-- ============ 2 电流大战 ============ -->
+<section class="page fresh">
+  <div class="wrap">
+  <div class="hd">
+    <div class="tag">引子</div>
+    <h2>1890 年代，为什么是交流电赢了</h2>
+  </div>
+  <div class="cols">
+    <div class="card r">
+      <h3>直流电 · 爱迪生</h3>
+      <svg viewBox="0 0 220 70" style="width:100%;height:66px;margin:6px 0 10px">
+        <line x1="0" y1="35" x2="220" y2="35" stroke="#2f6fd0" stroke-width="3"/>
+        <line x1="0" y1="35" x2="0" y2="14" stroke="rgba(95,111,134,.4)" stroke-width="1"/>
+        <text x="4" y="12" fill="#8794a8" font-size="11">i</text>
+        <text x="150" y="60" fill="#8794a8" font-size="11">t</text>
+      </svg>
+      <p>大小、方向都不变；只能近距离输送，线路损耗大。</p>
+    </div>
+    <div class="card cy r">
+      <h3>交流电 · 特斯拉</h3>
+      <svg viewBox="0 0 220 70" style="width:100%;height:66px;margin:6px 0 10px">
+        <line x1="0" y1="35" x2="220" y2="35" stroke="rgba(120,160,220,.25)" stroke-width="1"/>
+        <path d="M0,35 C18,4 37,4 55,35 C73,66 92,66 110,35 C128,4 147,4 165,35 C183,66 202,66 220,35"
+              fill="none" stroke="#0d9c84" stroke-width="3"/>
+        <text x="4" y="12" fill="#8794a8" font-size="11">i</text>
+        <text x="150" y="62" fill="#8794a8" font-size="11">t</text>
+      </svg>
+      <p>方向周期性改变；能升压远距离输送，更便宜、更高效。</p>
+    </div>
+  </div>
+  <p class="small mt r">为了抹黑交流电，爱迪生甚至用交流电电死了一头大象 —— 但便宜、能远距离输送的电，最后还是赢了。</p>
+  <p class="mt r" style="font-size:22px">这一节课，先把交流电<span class="hl">长什么样、怎么产生、怎么算</span>弄清楚。</p>
+  </div>
+</section>
+
+<!-- ============ 3 学习目标 ============ -->
+<section class="page fresh">
+  <div class="wrap">
+  <div class="hd">
+    <div class="tag">本讲目标</div>
+    <h2>这节课要做到四件事</h2>
+  </div>
+  <ul class="num">
+    <li class="r">建立正弦式交变电流的模型，用<b>右手定则</b>和<b>法拉第电磁感应定律</b>推出电流的方向与大小。</li>
+    <li class="r">分清<span class="hl2">峰值</span>、<span class="hl">有效值</span>，知道二者关系；会从图像上读出周期和峰值。</li>
+    <li class="r">用"<b>电流的热效应</b>"推导有效值，体会"等效"的思维方法。</li>
+    <li class="r">知道我国家庭电路的频率和电压，知道用电器标注的额定值都是<b>有效值</b>。</li>
+  </ul>
+  </div>
+</section>
+
+<!-- ============ 4 结构 ============ -->
+<section class="page fresh">
+  <div class="wrap">
+  <div class="hd">
+    <div class="tag">本讲结构</div>
+    <h2>两大块，一条主线</h2>
+  </div>
+  <div class="cols">
+    <div class="card cy r">
+      <h3><span class="hl">一、</span>正弦交流电是怎么来的</h3>
+      <ul class="dot" style="margin-top:12px">
+        <li>定义：大小和方向都变</li>
+        <li>发电机：线圈在磁场里转</li>
+        <li>中性面：电流方向在此改变</li>
+        <li>三种推导：切割 / 两边 / 法拉第定律</li>
+        <li>结论：<i>e</i> = <i>NBSω</i> sin <i>ωt</i></li>
+      </ul>
+    </div>
+    <div class="card am r">
+      <h3><span class="hl2">二、</span>有效值与平均值</h3>
+      <ul class="dot am" style="margin-top:12px">
+        <li>周期、频率</li>
+        <li>四个"值"：瞬时、峰值、有效、平均</li>
+        <li>有效值：热效应的等效</li>
+        <li>两种算法：结论法 / 定义法</li>
+        <li>常见波形的有效值</li>
+      </ul>
+    </div>
+  </div>
+  <p class="small mt r">主线：<b>先弄清"怎么变"，再确定"算多大"</b>。每一块讲完，紧跟着一组讲义原题（练一练），讲完就练。</p>
+  </div>
+</section>
+
+<!-- ============ 5 分节一 ============ -->
+<section class="page divider">
+  <div class="wrap">
+  <div class="big">一</div>
+  <h2>正弦交流电是怎么来的</h2>
+  <p class="lead">线圈在匀强磁场里匀速转动，电流就"正弦"起来了</p>
+  </div>
+</section>
+
+<!-- ============ 6 定义 ============ -->
+<section class="page fresh">
+  <div class="wrap">
+  <div class="hd">
+    <div class="tag">一、正弦交流电</div>
+    <h2>什么叫"交变电流"</h2>
+  </div>
+  <p class="r" style="font-size:23px">大小和方向都随时间做<b>周期性变化</b>的电流，叫做交变电流，简称交流。</p>
+  <div class="cols w3 mt">
+    <div class="card r">
+      <h3>恒定电流</h3>
+      <svg viewBox="0 0 120 50" style="width:100%;height:56px">
+        <line x1="0" y1="25" x2="120" y2="25" stroke="rgba(95,111,134,.3)" stroke-width="1"/>
+        <line x1="0" y1="10" x2="120" y2="10" stroke="#2f6fd0" stroke-width="3"/>
+      </svg>
+      <p class="small">大小不变<br>方向不变</p>
+    </div>
+    <div class="card r">
+      <h3>脉动直流</h3>
+      <svg viewBox="0 0 120 50" style="width:100%;height:56px">
+        <line x1="0" y1="25" x2="120" y2="25" stroke="rgba(95,111,134,.3)" stroke-width="1"/>
+        <path d="M0,25 C10,4 20,4 30,25 C40,46 50,46 60,25 C70,4 80,4 90,25 C100,46 110,46 120,25"
+              fill="none" stroke="#6b4ec9" stroke-width="2.4" transform="scale(1,1) translate(0,0)"
+              style="clip-path:inset(0 0 0 0)"/>
+        <path d="M0,25 C10,4 20,4 30,25 C40,46 50,46 60,25 C70,4 80,4 90,25 C100,46 110,46 120,25"
+              fill="none" stroke="#6b4ec9" stroke-width="2.4" opacity=".35" stroke-dasharray="3 3"/>
+      </svg>
+      <p class="small">大小变<br>方向<b>不变</b></p>
+    </div>
+    <div class="card r cy">
+      <h3>交变电流</h3>
+      <svg viewBox="0 0 120 50" style="width:100%;height:56px">
+        <line x1="0" y1="25" x2="120" y2="25" stroke="rgba(95,111,134,.3)" stroke-width="1"/>
+        <path d="M0,25 C10,4 20,4 30,25 C40,46 50,46 60,25 C70,4 80,4 90,25 C100,46 110,46 120,25"
+              fill="none" stroke="#0d9c84" stroke-width="3"/>
+      </svg>
+      <p class="small">大小变<br>方向<b>也变</b></p>
+    </div>
+  </div>
+  <p class="mt r" style="font-size:20px">判断关键：<b>电流的方向有没有周期性改变</b> —— 只看"大小在变"不够。</p>
+  <aside class="note">这里埋一个坑：脉动直流大小在变、方向不变，不算交流 —— 讲义第 1 题就考这个。</aside>
+  </div>
+</section>
+
+<!-- ============ 7 发电机 ============ -->
+<section class="page fresh">
+  <div class="wrap">
+  <div class="hd">
+    <div class="tag">一、正弦交流电</div>
+    <h2>交流发电机的构造</h2>
+  </div>
+  <div class="cols w6">
+    <div class="ctr r">
+      <svg viewBox="0 0 520 330" style="width:100%;height:310px">
+        <!-- 磁极 -->
+        <rect x="18" y="46" width="74" height="238" rx="10" fill="rgba(47,111,208,.1)" stroke="rgba(47,111,208,.5)"/>
+        <text x="46" y="176" fill="#2f6fd0" font-size="26" font-weight="bold">N</text>
+        <rect x="428" y="46" width="74" height="238" rx="10" fill="rgba(47,111,208,.1)" stroke="rgba(47,111,208,.5)"/>
+        <text x="450" y="176" fill="#2f6fd0" font-size="26" font-weight="bold">S</text>
+        <!-- 磁感线 -->
+        <g stroke="rgba(47,111,208,.45)" stroke-width="1.4">
+          <line x1="96" y1="90" x2="424" y2="90" marker-end="url(#ar)"/>
+          <line x1="96" y1="165" x2="424" y2="165" marker-end="url(#ar)"/>
+          <line x1="96" y1="240" x2="424" y2="240" marker-end="url(#ar)"/>
+        </g>
+        <defs><marker id="ar" markerWidth="9" markerHeight="9" refX="7" refY="3.2" orient="auto">
+          <path d="M0,0 L7,3.2 L0,6.4" fill="rgba(47,111,208,.8)"/></marker></defs>
+        <!-- 转轴 -->
+        <line x1="260" y1="24" x2="260" y2="306" stroke="rgba(22,32,47,.45)" stroke-width="2" stroke-dasharray="7 6"/>
+        <text x="268" y="36" fill="#6b7a92" font-size="13">转轴 OO′</text>
+        <!-- 线圈 -->
+        <g fill="none" stroke="#d07a1c" stroke-width="3.4" stroke-linejoin="round">
+          <rect x="186" y="96" width="148" height="140" rx="3" fill="rgba(208,122,28,.09)"/>
+        </g>
+        <text x="178" y="90" fill="#b4661a" font-size="14">a</text>
+        <text x="338" y="90" fill="#b4661a" font-size="14">b</text>
+        <text x="338" y="252" fill="#b4661a" font-size="14">c</text>
+        <text x="178" y="252" fill="#b4661a" font-size="14">d</text>
+        <text x="176" y="176" fill="#d07a1c" font-size="13" text-anchor="end">ab 边</text>
+        <text x="344" y="176" fill="#d07a1c" font-size="13">cd 边</text>
+        <!-- 集电环 -->
+        <circle cx="260" cy="300" r="9" fill="rgba(13,156,132,.18)" stroke="#0d9c84" stroke-width="2"/>
+        <circle cx="260" cy="322" r="9" fill="rgba(13,156,132,.18)" stroke="#0d9c84" stroke-width="2"/>
+        <text x="278" y="318" fill="#0b8a75" font-size="12">集电环与电刷 → 外电路</text>
+      </svg>
+    </div>
+    <div class="stack">
+      <ul class="dot">
+        <li class="r">矩形线圈 <b>abcd</b> 绕 <b>OO′</b> 轴匀速转动</li>
+        <li class="r"><b>ab、cd</b> 两条边在切割磁感线，<b>ad、bc</b> 不切割</li>
+        <li class="r">磁极之间是<b>匀强磁场</b>，磁感应强度 <i>B</i></li>
+        <li class="r">转一周，<b>ab、cd 各由一条边"顶上去"一次</b></li>
+      </ul>
+      <div class="card cy r">
+        <p class="small">线圈转一圈，外电路里的电流方向改变 <b>2 次</b>；这正是交流电的来源。</p>
+      </div>
+    </div>
+  </div>
+  </div>
+</section>
+
+<!-- 练一练：交流电的基础概念 -->
+<section class="page fresh">
+  <div class="wrap">
+  <div class="hd">
+    <div class="tag">练一练 · 讲义原题</div>
+    <h2>交流电的基础概念（第 1–2 题）</h2>
+  </div>
+  <figure class="figure r" style="margin:0 0 20px">
+    <img src="quiz/q01.png" alt="第 1 题" loading="lazy" style="width:100%;display:block">
+  </figure>
+  <figure class="figure r" style="margin:0 0 20px">
+    <img src="quiz/q02.png" alt="第 2 题" loading="lazy" style="width:100%;display:block">
+  </figure>
+  </div>
+</section>
+
+<!-- ============ 8 四个位置（交互） ============ -->
+<section class="page fresh">
+  <div class="wrap">
+  <div class="hd">
+    <div class="tag">一、正弦交流电</div>
+    <h2>转到这四个位置，电流一样吗</h2>
+  </div>
+  <figure class="figure r" style="margin:0">
+      <svg viewBox="0 0 1040 300" style="width:100%;height:auto">
+        <defs>
+          <marker id="fa" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L6,3 L0,6" fill="rgba(47,111,208,.75)"/></marker>
+          <marker id="ca" markerWidth="9" markerHeight="9" refX="6.5" refY="3" orient="auto">
+            <path d="M0,0 L6.5,3 L0,6" fill="#0d9c84"/></marker>
+        </defs>
+        <g transform="translate(10,20)">
+          <text x="105" y="16" fill="#16202f" font-size="17" font-weight="bold" text-anchor="middle">甲 · 中性面</text>
+          <g stroke="rgba(47,111,208,.42)" stroke-width="1.2">
+            <line x1="10" y1="70" x2="196" y2="70" marker-end="url(#fa)"/>
+            <line x1="10" y1="120" x2="196" y2="120" marker-end="url(#fa)"/>
+            <line x1="10" y1="170" x2="196" y2="170" marker-end="url(#fa)"/>
+          </g>
+          <rect x="100" y="60" width="12" height="120" fill="rgba(208,122,28,.1)" stroke="#d07a1c" stroke-width="3"/>
+          <text x="105" y="216" fill="#5f6f86" font-size="14" text-anchor="middle">e = 0，无电流</text>
+        </g>
+        <g transform="translate(270,20)">
+          <text x="105" y="16" fill="#16202f" font-size="17" font-weight="bold" text-anchor="middle">乙 · 平行磁场</text>
+          <g stroke="rgba(47,111,208,.42)" stroke-width="1.2">
+            <line x1="10" y1="70" x2="196" y2="70" marker-end="url(#fa)"/>
+            <line x1="10" y1="120" x2="196" y2="120" marker-end="url(#fa)"/>
+            <line x1="10" y1="170" x2="196" y2="170" marker-end="url(#fa)"/>
+          </g>
+          <rect x="26" y="60" width="158" height="120" fill="rgba(208,122,28,.1)" stroke="#d07a1c" stroke-width="3"/>
+          <path d="M52,150 L52,92" stroke="#0d9c84" stroke-width="3" marker-end="url(#ca)"/>
+          <path d="M158,90 L158,148" stroke="#0d9c84" stroke-width="3" marker-end="url(#ca)"/>
+          <text x="105" y="216" fill="#5f6f86" font-size="14" text-anchor="middle">e 最大，电流最大</text>
+        </g>
+        <g transform="translate(530,20)">
+          <text x="105" y="16" fill="#16202f" font-size="17" font-weight="bold" text-anchor="middle">丙 · 中性面</text>
+          <g stroke="rgba(47,111,208,.42)" stroke-width="1.2">
+            <line x1="10" y1="70" x2="196" y2="70" marker-end="url(#fa)"/>
+            <line x1="10" y1="120" x2="196" y2="120" marker-end="url(#fa)"/>
+            <line x1="10" y1="170" x2="196" y2="170" marker-end="url(#fa)"/>
+          </g>
+          <rect x="100" y="60" width="12" height="120" fill="rgba(208,122,28,.1)" stroke="#d07a1c" stroke-width="3"/>
+          <text x="105" y="216" fill="#5f6f86" font-size="14" text-anchor="middle">e = 0，方向改变</text>
+        </g>
+        <g transform="translate(790,20)">
+          <text x="105" y="16" fill="#16202f" font-size="17" font-weight="bold" text-anchor="middle">丁 · 平行磁场</text>
+          <g stroke="rgba(47,111,208,.42)" stroke-width="1.2">
+            <line x1="10" y1="70" x2="196" y2="70" marker-end="url(#fa)"/>
+            <line x1="10" y1="120" x2="196" y2="120" marker-end="url(#fa)"/>
+            <line x1="10" y1="170" x2="196" y2="170" marker-end="url(#fa)"/>
+          </g>
+          <rect x="26" y="60" width="158" height="120" fill="rgba(208,122,28,.1)" stroke="#d07a1c" stroke-width="3"/>
+          <path d="M52,90 L52,148" stroke="#0d9c84" stroke-width="3" marker-end="url(#ca)"/>
+          <path d="M158,150 L158,92" stroke="#0d9c84" stroke-width="3" marker-end="url(#ca)"/>
+          <text x="105" y="216" fill="#5f6f86" font-size="14" text-anchor="middle">e 最大，方向相反</text>
+        </g>
+        <text x="520" y="272" fill="#8794a8" font-size="14" text-anchor="middle">线圈平面与磁场垂直时（甲、丙）电流为零；平行时（乙、丁）电流最大</text>
+      </svg>
+    </figure>
+  <div class="cols w3 mt">
+    <div class="card r">
+      <h3>甲的判断</h3>
+      <p class="small">线圈平面垂直于磁感线：两条边都<b>不切割</b>，瞬时电动势为 <b>0</b>，电流为 <b>0</b>。</p>
+    </div>
+    <div class="card am r">
+      <h3>乙的判断</h3>
+      <p class="small">线圈平面平行于磁感线：两条边都<b>垂直切割</b>，瞬时电动势<b>最大</b>，电流最大。</p>
+    </div>
+    <div class="card r">
+      <h3>丙、丁</h3>
+      <p class="small">丙与甲同样位置，但电流方向已经<b>反了过来</b>；丁与乙同样最大，方向也相反。</p>
+    </div>
+  </div>
+<aside class="note">先让学生用右手定则自己判甲、乙，再播放动画验证。停在中性面问一句："为什么没有电流？"</aside>
+  </div>
+</section>
+
+<!-- ============ 9 中性面 ============ -->
+<section class="page fresh">
+  <div class="wrap">
+  <div class="hd">
+    <div class="tag">关键概念</div>
+    <h2>中性面：电流方向在这里掉头</h2>
+  </div>
+  <p class="r" style="font-size:24px">线圈平面<b>垂直于磁感线</b>时所处的平面，叫做<b class="hl">中性面</b>。</p>
+  <div class="cols w3 mt">
+    <div class="card r">
+      <h3><span class="hl">Φ 最大</span></h3>
+      <p class="small">此时磁感线垂直穿过线圈，磁通量 <i>Φ</i> = <i>BS</i> 达到最大值。</p>
+    </div>
+    <div class="card r">
+      <h3><span class="hl2">e = 0</span></h3>
+      <p class="small">磁通量变化率 <span style="white-space:nowrap">Δ<i>Φ</i>/Δ<i>t</i></span> = 0，所以瞬时电动势为零、电流为零。</p>
+    </div>
+    <div class="card r">
+      <h3><span class="accent hl3">方向改变</span></h3>
+      <p class="small">每经过一次中性面，电流方向就改变一次；转一圈经过 <b>2 次</b>。</p>
+    </div>
+  </div>
+  <div class="card cy mt r">
+    <p><b>最容易记反的一句话：</b>中性面上 Φ <b>最大</b>，而 e <b>最小（为零）</b> —— 因为决定电动势的是"变化快慢"，不是"有多少"。</p>
+  </div>
+  <aside class="note">最常考、也最容易记反：中性面 Φ 最大、e 为零。板书上下并排写这两行。</aside>
+  </div>
+</section>
+
+<!-- 练一练：中性面与 φ₀ 面 -->
+<section class="page fresh">
+  <div class="wrap">
+  <div class="hd">
+    <div class="tag">练一练 · 讲义原题</div>
+    <h2>中性面与 φ₀ 面（第 3–4 题）</h2>
+  </div>
+  <figure class="figure r" style="margin:0 0 20px">
+    <img src="quiz/q03.png" alt="第 3 题" loading="lazy" style="width:100%;display:block">
+  </figure>
+  <figure class="figure r" style="margin:0 0 20px">
+    <img src="quiz/q04.png" alt="第 4 题" loading="lazy" style="width:100%;display:block">
+  </figure>
+  </div>
+</section>
+
+<!-- ============ 10 计时与分解 ============ -->
+<section class="page fresh">
+  <div class="wrap">
+  <div class="hd">
+    <div class="tag">一、正弦交流电</div>
+    <h2>从中性面开始计时</h2>
+  </div>
+  <div class="cols w6">
+    <div class="stack">
+      <p class="r" style="font-size:21px">线圈转过的角度 <i>θ</i> = <i>ωt</i>。ab 边的线速度 <i>v</i> 沿圆周切线方向，它与磁场的夹角也是 <i>θ</i>。</p>
+      <div class="fml r"><i>v</i><sub>⊥</sub> = <i>v</i> sin <i>θ</i><span class="op">，</span><i>v</i><sub>∥</sub> = <i>v</i> cos <i>θ</i></div>
+      <p class="r" style="font-size:21px">只有<span class="hl2">垂直磁场的分量 v<sub>⊥</sub></span> 才切割磁感线，才对电动势有贡献。</p>
+      <p class="small r">线圈边长 <i>l</i><sub>1</sub>（沿转轴方向）、<i>l</i><sub>2</sub>（垂直转轴方向），<br>ab 边到转轴的距离是 <i>l</i><sub>2</sub>/2，所以 <i>v</i> = <i>ωl</i><sub>2</sub>/2。</p>
+    </div>
+    <div class="ctr r">
+      <svg viewBox="0 0 360 330" style="width:100%;height:320px">
+        <defs>
+          <marker id="ab" markerWidth="9" markerHeight="9" refX="6.5" refY="3.2" orient="auto">
+            <path d="M0,0 L6.5,3.2 L0,6.4" fill="rgba(91,157,255,.8)"/></marker>
+          <marker id="ac" markerWidth="10" markerHeight="10" refX="7" refY="3.4" orient="auto">
+            <path d="M0,0 L7,3.4 L0,6.8" fill="#0d9c84"/></marker>
+        </defs>
+
+        <g stroke="rgba(47,111,208,.45)" stroke-width="1.4">
+          <line x1="8" y1="60" x2="344" y2="60" marker-end="url(#ab)"/>
+          <line x1="8" y1="165" x2="344" y2="165" marker-end="url(#ab)"/>
+          <line x1="8" y1="270" x2="344" y2="270" marker-end="url(#ab)"/>
+        </g>
+        <text x="330" y="48" fill="#2f6fd0" font-size="14">B</text>
+
+        <circle cx="180" cy="165" r="86" fill="none" stroke="rgba(95,111,134,.3)" stroke-dasharray="5 6"/>
+        <circle cx="180" cy="165" r="3" fill="rgba(22,32,47,.45)"/>
+        <text x="186" y="182" fill="#8794a8" font-size="11">转轴</text>
+
+        <line x1="229" y1="95" x2="131" y2="235" stroke="#d07a1c" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="229" cy="95" r="5" fill="#d07a1c"/>
+        <circle cx="131" cy="235" r="5" fill="#d07a1c"/>
+        <text x="192" y="86" fill="#b4661a" font-size="13">ab</text>
+        <text x="112" y="248" fill="#b4661a" font-size="13">cd</text>
+
+        <line x1="229" y1="95" x2="282" y2="95" stroke="#d07a1c" stroke-width="2.2"/>
+        <line x1="229" y1="95" x2="229" y2="131" stroke="#d07a1c" stroke-width="2.2"/>
+        <line x1="282" y1="95" x2="282" y2="131" stroke="#6b7a92" stroke-width="1.6" stroke-dasharray="4 4"/>
+        <line x1="229" y1="131" x2="282" y2="131" stroke="#6b7a92" stroke-width="1.6" stroke-dasharray="4 4"/>
+        <line x1="229" y1="95" x2="282" y2="131" stroke="#0d9c84" stroke-width="3" marker-end="url(#ac)"/>
+
+        <text x="288" y="141" fill="#0b8a75" font-size="15">v</text>
+        <text x="252" y="86" fill="#b4661a" font-size="13">v∥</text>
+        <text x="186" y="128" fill="#b4661a" font-size="13">v⊥</text>
+
+        <path d="M259,95 A30,30 0 0 1 253.6,112.2" fill="none" stroke="#0b8a75" stroke-width="1.4"/>
+        <text x="263" y="111" fill="#0b8a75" font-size="13">θ</text>
+
+        <text x="180" y="318" fill="#8794a8" font-size="12" text-anchor="middle">沿转轴向下看（俯视图）</text>
+      </svg>
+    </div>
+  </div>
+  <aside class="note">v 的分解要在黑板上画一遍：v⊥ = v sinθ 切割磁感线，v∥ = v cosθ 不切割。</aside>
+  </div>
+</section>
+
+<!-- ============ 11 推导一 ============ -->
+<section class="page fresh">
+  <div class="wrap">
+  <div class="hd">
+    <div class="tag">推导 · 第一步</div>
+    <h2>一条边产生的电动势</h2>
+  </div>
+  <div class="stack">
+    <p class="r" style="font-size:22px">ab 边长度 <i>l</i><sub>1</sub>，速度的垂直分量 <i>v</i><sub>⊥</sub> = <i>v</i> sin <i>ωt</i>。</p>
+    <div class="fml r"><i>e</i><sub>1</sub> = <i>Bl</i><sub>1</sub><i>v</i><sub>⊥</sub> = <i>Bl</i><sub>1</sub> · <span class="frac"><span><i>ωl</i><sub>2</sub></span><span>2</span></span> · sin <i>ωt</i></div>
+    <p class="r" style="font-size:22px">cd 边和 ab 边运动方向相反，但在回路里产生的电动势<b>方向相同、互相叠加</b>。</p>
+    <div class="fml r"><i>e</i> = 2<i>e</i><sub>1</sub> = <i>Bl</i><sub>1</sub><i>l</i><sub>2</sub><i>ω</i> sin <i>ωt</i> = <i>BSω</i> sin <i>ωt</i></div>
+  </div>
+  <p class="small mt r">其中 <i>S</i> = <i>l</i><sub>1</sub><i>l</i><sub>2</sub> 是线圈面积。这个结论对<b>从中性面开始计时</b>成立。</p>
+  </div>
+</section>
+
+<!-- ============ 12 匝数与峰值 ============ -->
+<section class="page fresh">
+  <div class="wrap">
+  <div class="hd">
+    <div class="tag">推导 · 结论</div>
+    <h2>匝数、峰值与瞬时值</h2>
+  </div>
+  <p class="r" style="font-size:22px"><i>N</i> 匝线圈，每匝电动势相同、串联相加：</p>
+  <div class="fml big r"><i>e</i> = <i>NBSω</i> sin <i>ωt</i></div>
+  <div class="cols mt">
+    <div class="card cy r">
+      <h3>峰值 <span class="small">（最大值）</span></h3>
+      <div class="fml" style="font-size:31px;margin-top:8px"><i>E</i><sub>m</sub> = <i>NBSω</i></div>
+      <p class="small mt">由 <i>N</i>、<i>B</i>、<i>S</i>、<i>ω</i> 共同决定，和负载无关。</p>
+    </div>
+    <div class="card am r">
+      <h3>瞬间的电流</h3>
+      <div class="fml am" style="font-size:31px;margin-top:8px"><i>i</i> = <span class="frac"><span><i>E</i><sub>m</sub></span><span><i>R</i> + <i>r</i></span></span> sin <i>ωt</i></div>
+      <p class="small mt">纯电阻电路，电流与电动势<b>同相位</b>，也按正弦规律变化。</p>
+    </div>
+  </div>
+  <p class="mt r" style="font-size:20px">按正弦规律变化的电流，叫做<b class="hl">正弦式交变电流</b>，波形就是正弦曲线。</p>
+  </div>
+</section>
+
+<!-- ============ 13 法拉第定律 ============ -->
+<section class="page fresh">
+  <div class="wrap">
+  <div class="hd">
+    <div class="tag">推导 · 换一个角度</div>
+    <h2>用"磁通量的变化率"算一遍</h2>
+  </div>
+  <p class="r" style="font-size:21px">从中性面开始计时，线圈平面与磁场的夹角是 <i>ωt</i>，穿过线圈的磁通量：</p>
+  <div class="fml r"><i>Φ</i> = <i>BS</i> cos <i>ωt</i></div>
+  <p class="r mt" style="font-size:21px">由法拉第电磁感应定律 <i>e</i> = <i>N</i>·Δ<i>Φ</i>/Δ<i>t</i>（取极限即求导）：</p>
+  <div class="fml r"><i>e</i> = −<i>N</i> <span class="frac"><span>d<i>Φ</i></span><span>d<i>t</i></span></span> = <i>NBSω</i> sin <i>ωt</i></div>
+  <div class="card cy mt r">
+    <p><b>两种方法，同一个结果。</b>切割法看"边有没有在切磁感线"，法拉第定律看"磁通量变多快" —— 图像上，就是 <i>Φ</i>–<i>t</i> 曲线的<span class="hl">斜率</span>。</p>
+  </div>
+  <aside class="note">求导那一步别跳；负号只表示方向，算大小时取绝对值。</aside>
+  </div>
+</section>
+
+<!-- ============ 14 三种方法对比 ============ -->
+<section class="page fresh">
+  <div class="wrap">
+  <div class="hd">
+    <div class="tag">归纳</div>
+    <h2>三种视角，一个结论</h2>
+  </div>
+  <table class="tbl">
+    <tr><th style="width:22%">方法</th><th style="width:40%">看什么</th><th>得到的式子</th></tr>
+    <tr class="r"><td class="k">切割磁感线</td><td>ab 边：<i>e</i><sub>1</sub> = <i>Bl</i><sub>1</sub><i>v</i><sub>⊥</sub></td><td><i>e</i><sub>1</sub> = <i>Bl</i><sub>1</sub>(<i>ωl</i><sub>2</sub>/2)sin <i>ωt</i></td></tr>
+    <tr class="r"><td class="k">两条边叠加</td><td>ab、cd 方向相反、串联相加</td><td><i>e</i> = 2<i>e</i><sub>1</sub> = <i>BSω</i> sin <i>ωt</i></td></tr>
+    <tr class="r"><td class="k">法拉第定律</td><td>磁通量 <i>Φ</i> = <i>BS</i> cos <i>ωt</i> 的变化率</td><td><i>e</i> = −<i>N</i>d<i>Φ</i>/d<i>t</i> = <i>NBSω</i> sin <i>ωt</i></td></tr>
+  </table>
+  <div class="fml big mt r"><i>e</i> = <i>NBSω</i> sin <i>ωt</i><span class="op">（从中性面开始计时）</span></div>
+  <p class="small mt r">若从<b>线圈平面与磁场平行</b>时开始计时，式子变成余弦：<i>e</i> = <i>NBSω</i> cos <i>ωt</i>。</p>
+  </div>
+</section>
+
+<!-- 练一练：表达式推导与计算 -->
+<section class="page fresh">
+  <div class="wrap">
+  <div class="hd">
+    <div class="tag">练一练 · 讲义原题</div>
+    <h2>表达式推导与计算（第 5–9 题）</h2>
+  </div>
+  <figure class="figure r" style="margin:0 0 20px">
+    <img src="quiz/q05.png" alt="第 5 题" loading="lazy" style="width:100%;display:block">
+  </figure>
+  <figure class="figure r" style="margin:0 0 20px">
+    <img src="quiz/q06.png" alt="第 6 题" loading="lazy" style="width:100%;display:block">
+  </figure>
+  <figure class="figure r" style="margin:0 0 20px">
+    <img src="quiz/q07.png" alt="第 7 题" loading="lazy" style="width:100%;display:block">
+  </figure>
+  <figure class="figure r" style="margin:0 0 20px">
+    <img src="quiz/q08.png" alt="第 8 题" loading="lazy" style="width:100%;display:block">
+  </figure>
+  <figure class="figure r" style="margin:0 0 20px">
+    <img src="quiz/q09.png" alt="第 9 题" loading="lazy" style="width:100%;display:block">
+  </figure>
+  </div>
+</section>
+
+<!-- ============ 15 图像（交互） ============ -->
+<section class="page fresh">
+  <div class="wrap">
+  <div class="hd">
+    <div class="tag">图像</div>
+    <h2>e–t 图像长什么样</h2>
+  </div>
+    <figure class="figure r" style="margin:0">
+    <svg viewBox="0 0 1000 300" style="width:100%;height:auto">
+      <g stroke="#eef1f7" stroke-width="1.2">
+        <line x1="290" y1="52" x2="290" y2="238"/><line x1="510" y1="52" x2="510" y2="238"/>
+        <line x1="730" y1="52" x2="730" y2="238"/><line x1="950" y1="52" x2="950" y2="238"/>
+      </g>
+      <line x1="66" y1="145" x2="966" y2="145" stroke="#cfd7e4" stroke-width="1.5"/>
+      <line x1="66" y1="238" x2="66" y2="44" stroke="#cfd7e4" stroke-width="1.5"/>
+      <path d="M70,145 C150,57 210,57 290,145 C370,233 430,233 510,145
+               C590,57 650,57 730,145 C810,233 870,233 950,145"
+            fill="none" stroke="#0d9c84" stroke-width="3.6"/>
+      <circle cx="70" cy="145" r="5" fill="#fff" stroke="#5f6f86" stroke-width="2"/>
+      <circle cx="510" cy="145" r="5" fill="#fff" stroke="#5f6f86" stroke-width="2"/>
+      <circle cx="950" cy="145" r="5" fill="#fff" stroke="#5f6f86" stroke-width="2"/>
+      <text x="46" y="52" fill="#5f6f86" font-size="16">e</text>
+      <text x="966" y="168" fill="#5f6f86" font-size="16">t</text>
+      <text x="34" y="68" fill="#5f6f86" font-size="15">Em</text>
+      <line x1="66" y1="57" x2="74" y2="57" stroke="#5f6f86" stroke-width="1.2" stroke-dasharray="3 3"/>
+      <text x="290" y="266" fill="#8794a8" font-size="15" text-anchor="middle">T/4</text>
+      <text x="510" y="266" fill="#8794a8" font-size="15" text-anchor="middle">T/2</text>
+      <text x="730" y="266" fill="#8794a8" font-size="15" text-anchor="middle">3T/4</text>
+      <text x="950" y="266" fill="#8794a8" font-size="15" text-anchor="middle">T</text>
+      <text x="70" y="286" fill="#8794a8" font-size="14" text-anchor="middle">中性面</text>
+      <text x="510" y="286" fill="#8794a8" font-size="14" text-anchor="middle">回到中性面</text>
+    </svg>
+    <figcaption>电动势随时间按正弦规律变化，一个周期 T 对应线圈转一圈</figcaption>
+  </figure>
+  <div class="cols w3 mt">
+    <div class="card r"><h3 class="hl">t = 0</h3><p class="small">在中性面：<i>e</i> = 0，此后电流<b>开始增大</b>。</p></div>
+    <div class="card r"><h3 class="hl2">T/4 处</h3><p class="small">线圈平行于磁场：<i>e</i> 达到<b>峰值 E<sub>m</sub></b>。</p></div>
+    <div class="card r"><h3 class="hl3">T/2 处</h3><p class="small">又回到中性面：<i>e</i> = 0，<b>方向改变</b>。</p></div>
+  </div>
+  <aside class="note">播放时让学生说：曲线最平的地方，线圈转到哪儿了？最陡的地方呢？</aside>
+  </div>
+</section>
+
+<!-- ============ 16 分节二 ============ -->
+<section class="page divider">
+  <div class="wrap">
+  <div class="big">二</div>
+  <h2>有效值与平均值</h2>
+  <p class="lead">交流电一直在变，那"这个电流有多大"到底该怎么说</p>
+  </div>
+</section>
+
+<!-- ============ 17 周期与频率 ============ -->
+<section class="page fresh">
+  <div class="wrap">
+  <div class="hd">
+    <div class="tag">二、有效值与平均值</div>
+    <h2>周期、频率与角速度</h2>
+  </div>
+  <div class="cols">
+    <div class="stack">
+      <div class="card r">
+        <h3>周期 <i>T</i></h3>
+        <p class="small">交变电流完成<b>一次周期性变化</b>所用的时间，单位秒（s）。</p>
+      </div>
+      <div class="card r">
+        <h3>频率 <i>f</i></h3>
+        <p class="small">1 s 内完成周期性变化的次数，单位赫兹（Hz）。</p>
+      </div>
+    </div>
+    <div class="stack">
+      <div class="fml r"><i>f</i> = <span class="frac"><span>1</span><span><i>T</i></span></span><span class="op">，</span><i>ω</i> = 2π<i>f</i> = <span class="frac"><span>2π</span><span><i>T</i></span></span></div>
+      <div class="card cy r">
+        <p class="small">我国民用交流电：<b>f = 50 Hz</b>，<b>T = 0.02 s</b>，<i>ω</i> = 100π ≈ 314 rad/s。</p>
+      </div>
+      <p class="small r">一个周期内，电流方向改变 <b>2 次</b>；1 秒内改变 <b>100 次</b>。</p>
+    </div>
+  </div>
+  </div>
+</section>
+
+<!-- ============ 18 四个值 ============ -->
+<section class="page fresh">
+  <div class="wrap">
+  <div class="hd">
+    <div class="tag">核心对比</div>
+    <h2>描述交流电的四个"值"</h2>
+  </div>
+  <table class="tbl">
+    <tr><th style="width:17%">名称</th><th style="width:38%">含义</th><th>用在哪里</th></tr>
+    <tr class="r"><td class="k">瞬时值</td><td>某一时刻的大小 <i>e</i>、<i>u</i>、<i>i</i></td><td>分析"这一刻"的状态</td></tr>
+    <tr class="r"><td class="k">峰值</td><td>能达到的最大值 <i>E</i><sub>m</sub>、<i>U</i><sub>m</sub>、<i>I</i><sub>m</sub></td><td>判断<b>耐压值</b>、绝缘要求</td></tr>
+    <tr class="r"><td class="k">有效值</td><td>与它热效应相同的直流值</td><td>算<b>电热、电功率</b>；电表读数、铭牌额定值</td></tr>
+    <tr class="r"><td class="k">平均值</td><td>一段时间内 Δ<i>Φ</i>/Δ<i>t</i> 的平均</td><td>算<b>通过的电荷量</b></td></tr>
+  </table>
+  <p class="mt r" style="font-size:20px">题目里没说"峰值"还是"有效值"时，<b class="hl">默认都是有效值</b> —— 比如"家庭电路 220 V"。</p>
+  </div>
+</section>
+
+<!-- 练一练：四个“值”的用法 -->
+<section class="page fresh">
+  <div class="wrap">
+  <div class="hd">
+    <div class="tag">练一练 · 讲义原题</div>
+    <h2>四个“值”的用法（第 10–13 题）</h2>
+  </div>
+  <figure class="figure r" style="margin:0 0 20px">
+    <img src="quiz/q10.png" alt="第 10 题" loading="lazy" style="width:100%;display:block">
+  </figure>
+  <figure class="figure r" style="margin:0 0 20px">
+    <img src="quiz/q11.png" alt="第 11 题" loading="lazy" style="width:100%;display:block">
+  </figure>
+  <figure class="figure r" style="margin:0 0 20px">
+    <img src="quiz/q12.png" alt="第 12 题" loading="lazy" style="width:100%;display:block">
+  </figure>
+  <figure class="figure r" style="margin:0 0 20px">
+    <img src="quiz/q13.png" alt="第 13 题" loading="lazy" style="width:100%;display:block">
+  </figure>
+  </div>
+</section>
+
+<!-- ============ 19 有效值定义 ============ -->
+<section class="page fresh">
+  <div class="wrap">
+  <div class="hd">
+    <div class="tag">核心概念</div>
+    <h2>什么叫"有效值"：让热效应说话</h2>
+  </div>
+  <p class="r" style="font-size:19px">让交流电和直流电分别通过<b>同样大小的电阻</b>，如果在一个周期内产生的<b>热量相等</b>，那么这个直流电的数值就叫做交流电的<b class="hl">有效值</b>。</p>
+  <figure class="figure r" style="margin:0">
+      <svg viewBox="0 0 1000 300" style="width:100%;height:auto">
+        <line x1="60" y1="250" x2="960" y2="250" stroke="#cfd7e4" stroke-width="1.5"/>
+        <line x1="60" y1="250" x2="60" y2="40" stroke="#cfd7e4" stroke-width="1.5"/>
+        <path d="M60,250 C110,250 160,60 210,60 C260,60 310,250 360,250 C410,250 460,60 510,60
+                 C560,60 610,250 660,250 C710,250 760,60 810,60 C860,60 910,250 960,250"
+              fill="none" stroke="#0d9c84" stroke-width="3.2"/>
+        <line x1="60" y1="155" x2="960" y2="155" stroke="#d07a1c" stroke-width="2.4" stroke-dasharray="8 6"/>
+        <text x="70" y="144" fill="#a85f10" font-size="16" font-weight="bold" stroke="#ffffff" stroke-width="5" paint-order="stroke">平均功率 = ½Pm</text>
+        <text x="70" y="52" fill="#0d9c84" font-size="16" font-weight="bold" stroke="#ffffff" stroke-width="5" paint-order="stroke">p = i²R（一直在变）</text>
+        <text x="978" y="272" fill="#5f6f86" font-size="15">t</text>
+      </svg>
+      <figcaption>交流电的功率时大时小，但它的平均值只相当于峰值的一半</figcaption>
+    </figure>
+  <div class="card cy r mt">
+    <p class="small">三个条件缺一不可：<b>同电阻</b>、<b>同时间（一个完整周期）</b>、<b>同热量</b>。"有效"指的是<b>热效应的等效</b>，不是平均值，也不是峰值。</p>
+  </div>
+<aside class="note">两根一样的电阻丝，一根通交流、一根通直流，同样的时间里温度升得一样 —— 这就是等效。</aside>
+  </div>
+</section>
+
+<!-- ============ 20 有效值公式 ============ -->
+<section class="page fresh">
+  <div class="wrap">
+  <div class="hd">
+    <div class="tag">结论</div>
+    <h2>正弦式电流：有效值是峰值的 1/√2</h2>
+  </div>
+  <div class="fml big r"><i>U</i> = <span class="frac"><span><i>U</i><sub>m</sub></span><span>√2</span></span> ≈ 0.707<i>U</i><sub>m</sub><span class="op">，</span><i>I</i> = <span class="frac"><span><i>I</i><sub>m</sub></span><span>√2</span></span><span class="op">，</span><i>E</i> = <span class="frac"><span><i>E</i><sub>m</sub></span><span>√2</span></span></div>
+  <div class="cols mt">
+    <div class="card am r">
+      <h3>家庭电路</h3>
+      <p class="small">220 V 是<b>有效值</b>，对应峰值 <i>U</i><sub>m</sub> = 220×√2 ≈ <b>311 V</b>。<br>电容器的耐压值必须按 <b>311 V</b> 选。</p>
+    </div>
+    <div class="card r">
+      <h3>什么时候能用这个式子</h3>
+      <p class="small">只适用于<b>正弦（余弦）</b>规律变化的交流电。<br>方波、半波、脉冲等，必须回到定义去算。</p>
+    </div>
+  </div>
+  <p class="small mt r">注意：<b>有效值 ≠ 平均值</b>。正弦交流电在整周期内的平均值为 <b>零</b>，但有效值不是零。</p>
+  <aside class="note">220 V 与 311 V 让学生亲手算一遍；电容耐压值要按峰值选。</aside>
+  </div>
+</section>
+
+<!-- ============ 21 有效值算法 ============ -->
+<section class="page fresh">
+  <div class="wrap">
+  <div class="hd">
+    <div class="tag">方法</div>
+    <h2>算有效值的两条路</h2>
+  </div>
+  <div class="cols">
+    <div class="card cy r">
+      <h3>① 结论法（正弦专用）</h3>
+      <div class="fml" style="font-size:29px;margin:10px 0"><i>I</i> = <i>I</i><sub>m</sub> / √2</div>
+      <p class="small">只要波形是完整的正弦（或余弦），直接套公式，最快。</p>
+    </div>
+    <div class="card am r">
+      <h3>② 定义法（通用）</h3>
+      <p class="small">从热效应出发：<b>同电阻、同时间、同热量</b>。</p>
+      <div class="fml am" style="font-size:28px;margin-top:10px"><i>I</i><sup>2</sup><i>RT</i> = <i>Q</i><sub>1</sub> + <i>Q</i><sub>2</sub> + …</div>
+      <p class="small mt">把周期分成几段，每段分别算热量，再相加。</p>
+    </div>
+  </div>
+  <div class="card mt r">
+    <p><b>两条铁律：</b>① 必须取<b class="hl">一个完整周期</b>来算；② 有效值用来算<b class="hl">电热、功率</b>，别拿去算电荷量。</p>
+  </div>
+  </div>
+</section>
+
+<!-- 练一练：中性面与有效值综合 -->
+<section class="page fresh">
+  <div class="wrap">
+  <div class="hd">
+    <div class="tag">练一练 · 讲义原题</div>
+    <h2>中性面与有效值综合（第 14–18 题）</h2>
+  </div>
+  <figure class="figure r" style="margin:0 0 20px">
+    <img src="quiz/q14.png" alt="第 14 题" loading="lazy" style="width:100%;display:block">
+  </figure>
+  <figure class="figure r" style="margin:0 0 20px">
+    <img src="quiz/q15.png" alt="第 15 题" loading="lazy" style="width:100%;display:block">
+  </figure>
+  <figure class="figure r" style="margin:0 0 20px">
+    <img src="quiz/q16.png" alt="第 16 题" loading="lazy" style="width:100%;display:block">
+  </figure>
+  <figure class="figure r" style="margin:0 0 20px">
+    <img src="quiz/q17.png" alt="第 17 题" loading="lazy" style="width:100%;display:block">
+  </figure>
+  <figure class="figure r" style="margin:0 0 20px">
+    <img src="quiz/q18.png" alt="第 18 题" loading="lazy" style="width:100%;display:block">
+  </figure>
+  </div>
+</section>
+
+<!-- ============ 22 平均值 ============ -->
+<section class="page fresh">
+  <div class="wrap">
+  <div class="hd">
+    <div class="tag">另一个"值"</div>
+    <h2>平均值：算电荷量用它</h2>
+  </div>
+  <div class="cols w6">
+    <div class="stack">
+      <div class="fml r"><span style="font-size:32px">Ē</span> = <i>N</i> <span class="frac"><span>Δ<i>Φ</i></span><span>Δ<i>t</i></span></span></div>
+      <div class="fml r"><i>q</i> = <span style="font-size:32px">Ī</span> · Δ<i>t</i> = <span class="frac"><span><i>N</i>Δ<i>Φ</i></span><span><i>R</i> + <i>r</i></span></span></div>
+      <p class="small r">电荷量只与<b>磁通量的变化量</b>有关，与转得多快无关 —— 这是常考点。</p>
+    </div>
+    <div class="stack">
+      <div class="card r">
+        <h3>面积法</h3>
+        <p class="small">i–t 图像曲线下的面积（上正下负）除以时间，就是这段时间的平均电流。</p>
+      </div>
+      <div class="card r">
+        <h3>整周期为零</h3>
+        <p class="small">正弦交流电在<b>任意整数个周期</b>内的平均值为 0，所以"整周期平均电流"不能用。</p>
+      </div>
+      <div class="card am r">
+        <p class="small">平均值与<b>所选时间段</b>有关：取 T/4 和取 T/2，算出来的平均值不同。</p>
+      </div>
+    </div>
+  </div>
+  <aside class="note">强调整周期平均值为零，所以平均电流只能按某一段时间来算。</aside>
+  </div>
+</section>
+
+<!-- 练一练：与交流电有关的电路 -->
+<section class="page fresh">
+  <div class="wrap">
+  <div class="hd">
+    <div class="tag">练一练 · 讲义原题</div>
+    <h2>与交流电有关的电路（第 19–21 题）</h2>
+  </div>
+  <figure class="figure r" style="margin:0 0 20px">
+    <img src="quiz/q19.png" alt="第 19 题" loading="lazy" style="width:100%;display:block">
+  </figure>
+  <figure class="figure r" style="margin:0 0 20px">
+    <img src="quiz/q20.png" alt="第 20 题" loading="lazy" style="width:100%;display:block">
+  </figure>
+  <figure class="figure r" style="margin:0 0 20px">
+    <img src="quiz/q21.png" alt="第 21 题" loading="lazy" style="width:100%;display:block">
+  </figure>
+  </div>
+</section>
+
+<!-- ============ 23 波形表 ============ -->
+<section class="page fresh">
+  <div class="wrap">
+  <div class="hd">
+    <div class="tag">速查</div>
+    <h2>常见波形的有效值</h2>
+  </div>
+  <table class="tbl center">
+    <tr><th style="width:26%">波形</th><th style="width:30%">图像（峰值 <i>I</i><sub>m</sub>）</th><th>有效值</th></tr>
+    <tr class="r"><td>正弦式</td><td><svg viewBox="0 0 140 40" width="150" height="42">
+        <line x1="0" y1="20" x2="140" y2="20" stroke="rgba(95,111,134,.35)"/>
+        <path d="M0,20 C11,2 24,2 35,20 C46,38 58,38 70,20 C81,2 94,2 105,20 C116,38 128,38 140,20"
+              fill="none" stroke="#0d9c84" stroke-width="2.6"/></svg></td>
+      <td><i>I</i><sub>m</sub>/√2 ≈ 0.707<i>I</i><sub>m</sub></td></tr>
+    <tr class="r"><td>正弦半波</td><td><svg viewBox="0 0 140 40" width="150" height="42">
+        <line x1="0" y1="20" x2="140" y2="20" stroke="rgba(95,111,134,.35)"/>
+        <path d="M0,20 C11,2 24,2 35,20 L70,20 C81,2 94,2 105,20 L140,20"
+              fill="none" stroke="#d07a1c" stroke-width="2.6"/></svg></td>
+      <td><i>I</i><sub>m</sub>/2</td></tr>
+    <tr class="r"><td>矩形脉冲</td><td><svg viewBox="0 0 140 40" width="150" height="42">
+        <line x1="0" y1="20" x2="140" y2="20" stroke="rgba(95,111,134,.35)"/>
+        <path d="M0,20 L35,20 L35,5 L70,5 L70,20 L105,20 L105,5 L140,5"
+              fill="none" stroke="#2f6fd0" stroke-width="2.6"/></svg></td>
+      <td><i>I</i><sub>m</sub>/√2</td></tr>
+    <tr class="r"><td>对称方波</td><td><svg viewBox="0 0 140 40" width="150" height="42">
+        <line x1="0" y1="20" x2="140" y2="20" stroke="rgba(95,111,134,.35)"/>
+        <path d="M0,5 L35,5 L35,35 L70,35 L70,5 L105,5 L105,35 L140,35"
+              fill="none" stroke="#6b4ec9" stroke-width="2.6"/></svg></td>
+      <td><i>I</i><sub>m</sub></td></tr>
+    <tr class="r"><td>非对称方波</td><td><svg viewBox="0 0 140 40" width="150" height="42">
+        <line x1="0" y1="20" x2="140" y2="20" stroke="rgba(95,111,134,.35)"/>
+        <path d="M0,8 L35,8 L35,30 L70,30 L70,8 L105,8 L105,30 L140,30"
+              fill="none" stroke="#c9433c" stroke-width="2.6"/></svg></td>
+      <td>√[(<i>I</i><sub>1</sub>²+<i>I</i><sub>2</sub>²)/2]</td></tr>
+  </table>
+  <p class="small mt r">记不住就回到定义：<b>一个周期内热量相等</b>。</p>
+  </div>
+</section>
+
+<!-- 练一练：不同模型的有效值 -->
+<section class="page fresh">
+  <div class="wrap">
+  <div class="hd">
+    <div class="tag">练一练 · 讲义原题</div>
+    <h2>不同模型的有效值（第 22–25 题）</h2>
+  </div>
+  <figure class="figure r" style="margin:0 0 20px">
+    <img src="quiz/q22.png" alt="第 22 题" loading="lazy" style="width:100%;display:block">
+  </figure>
+  <figure class="figure r" style="margin:0 0 20px">
+    <img src="quiz/q23.png" alt="第 23 题" loading="lazy" style="width:100%;display:block">
+  </figure>
+  <figure class="figure r" style="margin:0 0 20px">
+    <img src="quiz/q24.png" alt="第 24 题" loading="lazy" style="width:100%;display:block">
+  </figure>
+  <figure class="figure r" style="margin:0 0 20px">
+    <img src="quiz/q25.png" alt="第 25 题" loading="lazy" style="width:100%;display:block">
+  </figure>
+  </div>
+</section>
+
+<!-- ============ 24 易错点 ============ -->
+<section class="page fresh">
+  <div class="wrap">
+  <div class="hd">
+    <div class="tag">易错点</div>
+    <h2>四个最容易丢分的地方</h2>
+  </div>
+  <ul class="num">
+    <li class="r"><b>中性面不等于"没有磁通量"</b>：中性面上 Φ 最大、e 为零；线圈平行磁场时才是 Φ 为零、e 最大。</li>
+    <li class="r"><b>电表读数、铭牌数值都是有效值</b>，不是峰值；算耐压要乘 √2。</li>
+    <li class="r"><b>算电热用有效值，算电荷量用平均值</b>；两者不能混用。</li>
+    <li class="r"><b>有效值必须取一个完整周期</b>；只算半周期、或分段漏掉某一段，都会错。</li>
+  </ul>
+  </div>
+</section>
+
+<!-- ============ 25 课堂练习 ============ -->
+<section class="page fresh">
+  <div class="wrap">
+  <div class="hd">
+    <div class="tag">课堂练习</div>
+    <h2>试一试</h2>
+  </div>
+  <div class="stack">
+    <div class="card r">
+      <p><b>1.</b> 线圈在匀强磁场中匀速转动，转一周的过程中，感应电流方向改变几次？<span class="ck" style="display:none" data-ans>答：2 次（每次经过中性面改变一次）。</span></p>
+    </div>
+    <div class="card r">
+      <p><b>2.</b> 某正弦交流电压 <i>u</i> = 311 sin 100π<i>t</i> V，它的有效值、频率、周期各是多少？<span class="ck" style="display:none" data-ans>答：U = 311/√2 ≈ 220 V；ω = 100π → f = 50 Hz，T = 0.02 s。</span></p>
+    </div>
+    <div class="card r">
+      <p><b>3.</b> 线圈面积 S，匝数 N，在磁感应强度 B 的匀强磁场中以角速度 ω 匀速转动，从平行于磁场的位置开始计时，电动势的表达式是？<span class="ck" style="display:none" data-ans>答：e = NBSω cos ωt。</span></p>
+    </div>
+  </div>
+  <p class="small mt r">先想 30 秒，再点下面的"显示答案"。</p>
+  <div class="row mt r"><div class="ctl" id="bt-ans"><span class="dot"></span><span class="t">显示答案</span></div></div>
+  <aside class="note">三题分别考：方向改变次数、四值换算、计时起点（从平行面起是余弦）。</aside>
+  </div>
+</section>
+
+
+<!-- 练一练：成果检验 -->
+<section class="page fresh">
+  <div class="wrap">
+  <div class="hd">
+    <div class="tag">练一练 · 讲义原题</div>
+    <h2>成果检验（第 26–28 题）</h2>
+  </div>
+  <figure class="figure r" style="margin:0 0 20px">
+    <img src="quiz/q26.png" alt="第 26 题" loading="lazy" style="width:100%;display:block">
+  </figure>
+  <figure class="figure r" style="margin:0 0 20px">
+    <img src="quiz/q27.png" alt="第 27 题" loading="lazy" style="width:100%;display:block">
+  </figure>
+  <figure class="figure r" style="margin:0 0 20px">
+    <img src="quiz/q28.png" alt="第 28 题" loading="lazy" style="width:100%;display:block">
+  </figure>
+  </div>
+</section>
+
+<!-- ============ 26 小结 ============ -->
+<section class="page fresh">
+  <div class="wrap">
+  <div class="hd">
+    <div class="tag">小结</div>
+    <h2>一张图带走这一节</h2>
+  </div>
+  <div class="cols w3">
+    <div class="card cy r">
+      <h3>怎么产生</h3>
+      <p class="small">线圈在匀强磁场中匀速转动 → 两条边切割磁感线 → 正弦式电流</p>
+    </div>
+    <div class="card r">
+      <h3>关键位置</h3>
+      <p class="small">中性面：Φ 最大、e = 0、方向改变；平行磁场：Φ = 0、e 最大</p>
+    </div>
+    <div class="card am r">
+      <h3>三个式子</h3>
+      <p class="small"><i>e</i> = <i>NBSω</i> sin <i>ωt</i><br><i>E</i><sub>m</sub> = <i>NBSω</i><br><i>U</i> = <i>U</i><sub>m</sub>/√2</p>
+    </div>
+  </div>
+  <div class="fml big mt2 r"><i>e</i> = <i>NBSω</i> sin <i>ωt</i><span class="op">　</span><i>U</i> = <i>U</i><sub>m</sub>/√2<span class="op">　</span><i>q</i> = <i>N</i>Δ<i>Φ</i>/(<i>R</i>+<i>r</i>)</div>
+  <p class="small mt r">作业：讲义"即学即练"类型一、类型二；下节课用 3D 课件把线圈转起来看一遍。</p>
+  </div>
+</section>
+
+
+<div id="fabs">
+  <button class="fab" id="fab-lab">三维演示</button>
+  <button class="fab ghost" id="fab-note"><span class="dot"></span><span class="t">讲授要点</span></button>
+</div>
+
+<div id="lab">
+  <div class="panel">
+    <div class="tabs">
+      <button data-scene="1">线圈转动 · 电动势怎么变</button>
+      <button data-scene="0">两条边 · 一步一步切割</button>
+      <button class="x" title="关闭">×</button>
+    </div>
+    <div class="box"></div>
+  </div>
+</div>
+
+<script>
+/* 课件：滚动阅读 + 三维演示开关 + 备注 */
+(function () {
+  'use strict';
+
+  /* ---------- 滚动出现 ---------- */
+  const io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) {
+        e.target.classList.add('on');
+        io.unobserve(e.target);
+      }
+    });
+  }, { rootMargin: '0px 0px -10% 0px', threshold: 0.05 });
+  document.querySelectorAll('.r').forEach(function (el) { io.observe(el); });
+
+  /* ---------- 顶部进度 ---------- */
+  const bar = document.getElementById('progress');
+  function onScroll() {
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0).toFixed(2) + '%';
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+
+  /* ---------- 备注 ---------- */
+  const noteBtn = document.getElementById('fab-note');
+  function toggleNotes() {
+    const on = document.body.classList.toggle('show-notes');
+    if (noteBtn) noteBtn.querySelector('.t').textContent = on ? '隐藏要点' : '讲授要点';
+  }
+
+  /* ---------- 三维演示开关 ---------- */
+  const lab = document.getElementById('lab');
+  const box = lab.querySelector('.box');
+  const tabs = Array.prototype.slice.call(lab.querySelectorAll('button[data-scene]'));
+  const labBtn = document.getElementById('fab-lab');
+  let frame = null;
+  let scene = -1;
+
+  function load(i) {
+    scene = i;
+    tabs.forEach(function (b) { b.classList.toggle('on', +b.dataset.scene === i); });
+    if (!frame) {
+      frame = document.createElement('iframe');
+      frame.title = '三维演示';
+      frame.setAttribute('allow', 'fullscreen');
+      box.appendChild(frame);
+    }
+    frame.src = 'ac.html?embed=1&scene=' + i + '&zoom=0.7';
+  }
+
+  function openLab(i) {
+    if (typeof i !== 'number') i = scene < 0 ? 1 : scene;
+    load(i);
+    lab.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    if (labBtn) labBtn.textContent = '关闭演示';
+  }
+
+  function closeLab() {
+    lab.classList.remove('open');
+    document.body.style.overflow = '';
+    if (frame) box.removeChild(frame);
+    frame = null;
+    scene = -1;
+    if (labBtn) labBtn.textContent = '三维演示';
+  }
+
+  function toggleLab() {
+    if (lab.classList.contains('open')) closeLab();
+    else openLab();
+  }
+
+  if (labBtn) labBtn.addEventListener('click', toggleLab);
+  tabs.forEach(function (b) {
+    b.addEventListener('click', function () { load(+b.dataset.scene); });
+  });
+  lab.querySelector('.x').addEventListener('click', closeLab);
+  lab.addEventListener('click', function (e) { if (e.target === lab) closeLab(); });
+
+  document.querySelectorAll('[data-open-lab]').forEach(function (el) {
+    el.addEventListener('click', function (e) {
+      e.preventDefault();
+      openLab(+el.getAttribute('data-open-lab'));
+    });
+  });
+
+  if (noteBtn) noteBtn.addEventListener('click', toggleNotes);
+
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && lab.classList.contains('open')) closeLab();
+    if (e.key === 'n' || e.key === 'N') toggleNotes();
+  });
+
+  /* ---------- 给验收脚本用 ---------- */
+  window.__deck = {
+    count: document.querySelectorAll('.page').length,
+    openLab: openLab,
+    closeLab: closeLab,
+    notes: toggleNotes,
+    state: function () {
+      return { lab: lab.classList.contains('open'), scene: scene, notes: document.body.classList.contains('show-notes') };
+    }
+  };
+})();
+
+</script>
+</body>
+</html>
