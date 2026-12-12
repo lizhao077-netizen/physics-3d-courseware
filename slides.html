@@ -152,6 +152,7 @@ body.show-notes .note{display:block}
 /* ---------- 浮动按钮 ---------- */
 #fabs{position:fixed;right:26px;bottom:26px;z-index:55;display:flex;flex-direction:column;
   gap:10px;align-items:flex-end}
+a.fab{text-decoration:none}
 .fab{display:inline-flex;align-items:center;gap:9px;font-size:14.5px;font-weight:700;
   color:#fff;background:linear-gradient(180deg,#12a88e,#0b8f79);border:none;border-radius:999px;
   padding:12px 20px;cursor:pointer;box-shadow:0 10px 26px rgba(11,143,121,.32);
@@ -163,19 +164,6 @@ body.show-notes .note{display:block}
 .fab.ghost .dot{background:var(--line2)}
 
 /* ---------- 三维演示浮层 ---------- */
-#lab{position:fixed;inset:0;z-index:80;display:none;background:rgba(10,16,26,.55);
-  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-#lab.open{display:flex;align-items:center;justify-content:center}
-#lab .panel{width:min(1180px,94vw);background:#0a1120;border-radius:18px;overflow:hidden;
-  box-shadow:var(--shadow-lg);border:1px solid rgba(255,255,255,.14)}
-#lab .tabs{display:flex;align-items:center;gap:8px;padding:10px 12px;background:#0e1626}
-#lab .tabs button{font-family:inherit;font-size:14px;color:#93a4c4;background:transparent;
-  border:1px solid transparent;border-radius:9px;padding:8px 14px;cursor:pointer}
-#lab .tabs button.on{color:#e9effc;background:rgba(79,227,193,.14);border-color:rgba(79,227,193,.4)}
-#lab .tabs .x{margin-left:auto;color:#93a4c4;font-size:20px;line-height:1;padding:6px 12px}
-#lab .tabs .x:hover{color:#fff}
-#lab .box{height:min(620px,74vh);background:#070b14}
-#lab iframe{width:100%;height:100%;border:0;display:block}
 
 /* ---------- 小按钮 ---------- */
 .ctl{display:inline-flex;align-items:center;gap:9px;font-family:inherit;font-size:15px;
@@ -1195,20 +1183,10 @@ body.show-notes .note{display:block}
 
 
 <div id="fabs">
-  <button class="fab" id="fab-lab">三维演示</button>
+  <a class="fab" id="fab-lab" href="ac.html?scene=0" target="_blank" rel="noopener">三维演示</a>
   <button class="fab ghost" id="fab-note"><span class="dot"></span><span class="t">讲授要点</span></button>
 </div>
 
-<div id="lab">
-  <div class="panel">
-    <div class="tabs">
-      <button data-scene="1">线圈转动 · 电动势怎么变</button>
-      <button data-scene="0">两条边 · 一步一步切割</button>
-      <button class="x" title="关闭">×</button>
-    </div>
-    <div class="box"></div>
-  </div>
-</div>
 
 <script>
 /* 课件：滚动阅读 + 三维演示开关 + 备注 */
@@ -1290,66 +1268,9 @@ body.show-notes .note{display:block}
     if (noteBtn) noteBtn.querySelector('.t').textContent = on ? '隐藏要点' : '讲授要点';
   }
 
-  /* ---------- 三维演示开关 ---------- */
-  const lab = document.getElementById('lab');
-  const box = lab.querySelector('.box');
-  const tabs = Array.prototype.slice.call(lab.querySelectorAll('button[data-scene]'));
-  const labBtn = document.getElementById('fab-lab');
-  let frame = null;
-  let scene = -1;
-
-  function load(i) {
-    scene = i;
-    tabs.forEach(function (b) { b.classList.toggle('on', +b.dataset.scene === i); });
-    if (!frame) {
-      frame = document.createElement('iframe');
-      frame.title = '三维演示';
-      frame.setAttribute('allow', 'fullscreen');
-      box.appendChild(frame);
-    }
-    frame.src = 'ac.html?embed=1&scene=' + i + '&zoom=0.7';
-  }
-
-  function openLab(i) {
-    if (typeof i !== 'number') i = scene < 0 ? 1 : scene;
-    load(i);
-    lab.classList.add('open');
-    document.body.style.overflow = 'hidden';
-    if (labBtn) labBtn.textContent = '关闭演示';
-  }
-
-  function closeLab() {
-    lab.classList.remove('open');
-    document.body.style.overflow = '';
-    if (frame) box.removeChild(frame);
-    frame = null;
-    scene = -1;
-    if (labBtn) labBtn.textContent = '三维演示';
-  }
-
-  function toggleLab() {
-    if (lab.classList.contains('open')) closeLab();
-    else openLab();
-  }
-
-  if (labBtn) labBtn.addEventListener('click', toggleLab);
-  tabs.forEach(function (b) {
-    b.addEventListener('click', function () { load(+b.dataset.scene); });
-  });
-  lab.querySelector('.x').addEventListener('click', closeLab);
-  lab.addEventListener('click', function (e) { if (e.target === lab) closeLab(); });
-
-  document.querySelectorAll('[data-open-lab]').forEach(function (el) {
-    el.addEventListener('click', function (e) {
-      e.preventDefault();
-      openLab(+el.getAttribute('data-open-lab'));
-    });
-  });
-
   if (noteBtn) noteBtn.addEventListener('click', toggleNotes);
 
   window.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && lab.classList.contains('open')) closeLab();
     if (e.key === 'n' || e.key === 'N') toggleNotes();
   });
 
@@ -1371,11 +1292,10 @@ body.show-notes .note{display:block}
   /* ---------- 给验收脚本用 ---------- */
   window.__deck = {
     count: document.querySelectorAll('.page').length,
-    openLab: openLab,
-    closeLab: closeLab,
     notes: toggleNotes,
+    labUrl: (document.getElementById('fab-lab') || {}).href || '',
     state: function () {
-      return { lab: lab.classList.contains('open'), scene: scene, notes: document.body.classList.contains('show-notes') };
+      return { notes: document.body.classList.contains('show-notes') };
     }
   };
 })();
