@@ -206,8 +206,8 @@ tbody tr{box-shadow:var(--shadow)}
 .figure.q .qline .qno{color:var(--cyan-d);margin-right:2px}
 .figure.q .qopt{display:inline-block;width:48%;vertical-align:top;margin:0 0 2px;font-size:17.5px}
 .figure.q .qfigs{margin:12px 0 10px;display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end}
-.figure.q .qfigs img{display:block;max-height:175px;max-width:100%}
-.figure.q .qfigs.row img{max-height:150px}
+.figure.q .qfigs img{display:block;max-width:min(100%,430px);height:auto}
+
 .figure.q .qfigs .cap{font-size:14px;color:var(--dim);text-align:center;margin-top:4px}
 .fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
   font-size:.86em;line-height:1.15;margin:0 .18em}
@@ -235,7 +235,7 @@ h2{font-size:clamp(26px,3.1vw,38px)}
 .figure.q .qtext{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
 .figure.q .qopt{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
 .figure.q .atext{font-size:clamp(15px,.4vw + 13px,17.5px)}
-.figure.q .qfigs img{max-height:clamp(120px,17vh,190px)}
+
 .figure.q .qfigs{gap:clamp(10px,1.6vw,22px)}
 .fml{overflow-x:auto;overflow-y:hidden}
 table{display:table;width:100%}
@@ -245,7 +245,7 @@ table{display:table;width:100%}
   .page{padding:48px 0 44px}
   .figure.q .qopt{display:block;width:100%}
   .figure.q .qfigs{justify-content:flex-start}
-  .figure.q .qfigs img{max-height:150px}
+  
   tbody td{font-size:16px;padding:11px 12px}
   thead th{padding:2px 12px 0}
   .note{font-size:14px}
@@ -253,7 +253,7 @@ table{display:table;width:100%}
 @media (max-width:480px){
   .figure.q .qtext{padding:16px 14px 4px}
   .figure.q .qhint{padding-right:14px}
-  .figure.q .qfigs img{max-height:120px}
+  
 }
 
 </style>
@@ -473,13 +473,13 @@ table{display:table;width:100%}
     <h2>交流电的基础概念（第 1–2 题）</h2>
   </div>
   <figure class="figure q r" data-q="01" tabindex="0" role="button">
-    <div class="qimg"><img data-src="quiz/q01.png" alt="第 1 题" width="1217" height="499" class="lazy-q"></div>
-    <div class="ans"><img data-src="quiz/a01.png" alt="第 1 题答案"></div>
+    <div class="qtext"><p class="qline"><b class="qno">1.</b> 如图所示的 4 种电流随时间变化的图像中，属于交变电流的是（　　）</p><div class="qfigs"><figure style="margin:0"><img src="ac-quiz/fig-q01-1.png" alt=""></figure></div></div>
+    <div class="ans"><div class="atext"><p class="alab">【答案】<b>CD</b></p><p class="aexp">交变电流的强弱和方向都随时间改变，正弦式交变电流是按正弦规律变化的交变电流，图像中数值的正、负表示电流方向。</p><p class="aexp">A选项中电流数值总为正，表示电流方向不变，是直流；B选项中图像虽为正弦，但由于电流总是正值，表示电流方向不变，虽然电流大小随时间变化，但也是直流。</p><p class="aexp">C、D选项中电流大小和方向都随时间做周期性变化，是交变电流，故C、D选项正确。</p><p class="aexp">故选CD。</p></div></div>
     <div class="qhint">点一下看答案</div>
   </figure>
   <figure class="figure q r" data-q="02" tabindex="0" role="button">
-    <div class="qimg"><img data-src="quiz/q02.png" alt="第 2 题" width="1217" height="295" class="lazy-q"></div>
-    <div class="ans"><img data-src="quiz/a02.png" alt="第 2 题答案"></div>
+    <div class="qtext"><p class="qline"><b class="qno">2.</b> 图中哪些情况线圈中产生了交变电流（　　）</p><div class="qfigs"><figure style="margin:0"><img src="ac-quiz/fig-q02-1.png" alt=""></figure></div></div>
+    <div class="ans"><div class="atext"><p class="alab">【答案】<b>BCD</b></p><p class="aexp">由交变电流的产生条件可知，轴必须垂直于磁感线，但对线圈的形状及转轴的位置没有特别要求。</p><p class="aexp">故选BCD。</p></div></div>
     <div class="qhint">点一下看答案</div>
   </figure>
   </div>
@@ -602,13 +602,13 @@ table{display:table;width:100%}
     <h2>中性面与 φ₀ 面（第 3–4 题）</h2>
   </div>
   <figure class="figure q r" data-q="03" tabindex="0" role="button">
-    <div class="qimg"><img data-src="quiz/q03.png" alt="第 3 题" width="1217" height="297" class="lazy-q"></div>
-    <div class="ans"><img data-src="quiz/a03.png" alt="第 3 题答案"></div>
+    <div class="qtext"><p class="qline"><b class="qno">3.</b> 如图所示为演示交变电流的装置图，关于这个实验，正确的说法是（　　）</p><p class="qopt"><b>A.</b> 线圈每转动一周，电流方向改变一次</p><p class="qopt"><b>B.</b> 图示位置为中性面，线圈中无感应电流</p><p class="qopt"><b>C.</b> 图示位置，<i>ab</i> 边的感应电流方向为由 <i>a</i> → <i>b</i></p><p class="qopt"><b>D.</b> 线圈平面与磁场方向平行时，磁通量变化率为零</p><div style="clear:both"></div></div>
+    <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">A．一圈两次，故A错误；</p><p class="aexp">B．图示位置磁通量线圈与磁场平行，磁通量为零，不是中性面，故B错误；</p><p class="aexp">C．由楞次定律判断图示位置，ab边的感应电流方向为a→b，C正确；</p><p class="aexp">D．线圈平面与磁场方向平行时，磁通量为零，磁通量变化率反而最大，故D错误。故选C。</p></div></div>
     <div class="qhint">点一下看答案</div>
   </figure>
   <figure class="figure q r" data-q="04" tabindex="0" role="button">
-    <div class="qimg"><img data-src="quiz/q04.png" alt="第 4 题" width="1217" height="626" class="lazy-q"></div>
-    <div class="ans"><img data-src="quiz/a04.png" alt="第 4 题答案"></div>
+    <div class="qtext"><p class="qline"><b class="qno">4.</b> 一矩形线圈，在匀强磁场中绕垂直于磁场方向并位于线圈平面内的固定轴转动，线圈中的感应电动势 <i>e</i> 随时间 <i>t</i> 的变化规律如图所示，下列说法正确的是（　　）</p><div class="qfigs"><figure style="margin:0"><img src="ac-quiz/fig-q04-1.png" alt=""></figure></div><p class="qopt"><b>A.</b> <i>t</i><sub>1</sub> 和 <i>t</i><sub>3</sub> 时刻穿过线圈的磁通量为零</p><p class="qopt"><b>B.</b> <i>t</i><sub>1</sub> 和 <i>t</i><sub>3</sub> 时刻穿过线圈的磁通量变化率为零</p><p class="qopt"><b>C.</b> 图线反映了从线圈平面与磁场方向垂直的时刻开始计时的情况</p><p class="qopt"><b>D.</b> 每当感应电动势 <i>e</i> 变换方向时，穿过线圈的磁通量都最大</p><div style="clear:both"></div></div>
+    <div class="ans"><div class="atext"><p class="alab">【答案】<b>BD</b></p></div></div>
     <div class="qhint">点一下看答案</div>
   </figure>
   </div>
@@ -761,28 +761,28 @@ table{display:table;width:100%}
     <h2>表达式推导与计算（第 5–9 题）</h2>
   </div>
   <figure class="figure q r" data-q="05" tabindex="0" role="button">
-    <div class="qimg"><img data-src="quiz/q05.png" alt="第 5 题" width="1217" height="525" class="lazy-q"></div>
-    <div class="ans"><img data-src="quiz/a05.png" alt="第 5 题答案"></div>
+    <div class="qtext"><p class="qline"><b class="qno">5.</b> 如图所示，<i>ACD</i> 是由均匀细导线制成的边长为 <i>d</i> 的等边三角形线框，它以 <i>AD</i> 为转轴，在磁感应强度为 <i>B</i> 的恒定匀强磁场中以恒定的角速度 <i>ω</i> 转动（俯视为逆时针旋转），磁场方向与 <i>AD</i> 垂直．已知三角形每条边的电阻都等于 <i>R</i>，取图示线框平面转至与磁场平行的时刻为 <i>t</i> = 0，求任意时刻 <i>t</i> 线框中的电流，并给出能够推广的结论？</p><div class="qfigs"><figure style="margin:0"><img src="ac-quiz/fig-q05-1.png" alt=""></figure></div></div>
+    <div class="ans"><div class="atext"><p class="alab">【答案】<b><span class="fr"><span><span class="rt">√</span>3<i>B</i>ω<i>d</i><sup>2</sup></span><span>12<i>R</i></span></span>cos ω<i>t</i></b></p></div></div>
     <div class="qhint">点一下看答案</div>
   </figure>
   <figure class="figure q r" data-q="06" tabindex="0" role="button">
-    <div class="qimg"><img data-src="quiz/q06.png" alt="第 6 题" width="1217" height="500" class="lazy-q"></div>
-    <div class="ans"><img data-src="quiz/a06.png" alt="第 6 题答案"></div>
+    <div class="qtext"><p class="qline"><b class="qno">6.</b> 如图所示，虚线右侧有垂直于纸面向里的匀强磁场，磁感应强度大小为 <i>B</i>，边长为 <i>L</i> 的单匝正方形线圈的中轴线位于磁场边界并与磁场垂直，线圈每边电阻为 <i>R</i>，线圈绕中轴线以角速度 <i>ω</i> 匀速转动，从线圈平面与磁场垂直位置开始计时，经过时间 <i>t</i> 时，线圈中的感应电流的表达式是（　　）</p><div class="qfigs"><figure style="margin:0"><img src="ac-quiz/fig-q06-1.png" alt=""></figure></div><p class="qopt"><b>A.</b> <span class="fr"><span><i>BL</i><sup>2</sup><i>ω</i></span><span>8<i>R</i></span></span> sin <i>ωt</i></p><p class="qopt"><b>B.</b> <span class="fr"><span><i>BL</i><sup>2</sup><i>ω</i></span><span>8<i>R</i></span></span> sin <i>ωt</i></p><p class="qopt"><b>C.</b> <span class="fr"><span><i>BL</i><sup>2</sup><i>ω</i></span><span>4<i>R</i></span></span> cos <i>ωt</i></p><p class="qopt"><b>D.</b> <span class="fr"><span><i>BL</i><sup>2</sup><i>ω</i></span><span>4<i>R</i></span></span> cos <i>ωt</i></p><div style="clear:both"></div></div>
+    <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">A．如果整个空间都有磁场，时刻<i>t</i>线圈中感应电动势为：<i>e</i>=<i>BS</i>ωsin ω<i>t</i>，由于磁通量只有一半，故实际感应电动势为：<i>e</i>=<span class="fr"><span>1</span><span>2</span></span><i>BS</i>ωsin ω<i>t</i>，</p><p class="aexp">故时刻<i>t</i>线圈中电流的瞬时值<i>i</i>=<span class="fr"><span><i>e</i></span><span>4<i>R</i></span></span>=<span class="fr"><span><i>BL</i><sup>2</sup>ω</span><span>8<i>R</i></span></span>sin ω<i>t</i>，故ACD错误，B正确。</p><p class="aexp">故选B。</p></div></div>
     <div class="qhint">点一下看答案</div>
   </figure>
   <figure class="figure q r" data-q="07" tabindex="0" role="button">
-    <div class="qimg"><img data-src="quiz/q07.png" alt="第 7 题" width="1217" height="602" class="lazy-q"></div>
-    <div class="ans"><img data-src="quiz/a07.png" alt="第 7 题答案"></div>
+    <div class="qtext"><p class="qline"><b class="qno">7.</b> 如图所示，直角三角形导线框 <i>OPQ</i> 放置在磁感应强度大小为 <i>B</i>、方向垂直于 <i>OQ</i> 向右的匀强磁场中，且 <i>OP</i> 边的长度为 <i>l</i>，∠<i>POQ</i> = <i>θ</i>．当导线框绕 <i>OQ</i> 边以角速度 <i>ω</i> 逆时针转动（从 <i>O</i> 向 <i>Q</i> 观察）时，下列说法正确的是（　　）</p><div class="qfigs"><figure style="margin:0"><img src="ac-quiz/fig-q07-1.png" alt=""></figure></div><p class="qopt"><b>A.</b> 导线框 <i>OPQ</i> 内无感应电流</p><p class="qopt"><b>B.</b> 导线框 <i>OPQ</i> 内产生大小恒定、方向周期性变化的交变电流</p><p class="qopt"><b>C.</b> <i>P</i> 点的电势始终大于 <i>O</i> 点的电势</p><p class="qopt"><b>D.</b> 如果截去导线 <i>PQ</i>，则 <i>P</i>、<i>O</i> 两点的电势差的最大值为 <span class="fr"><span>1</span><span>2</span></span><i>Bl</i><sup>2</sup><i>ω</i> sin <i>θ</i> cos <i>θ</i></p><div style="clear:both"></div></div>
+    <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">A．导线框<i>OPQ</i>内，只有边长<i>OP</i>做切割磁感线运动，产生的感应电动势，根据法拉第电磁感应定律可求得感应电动势的大小为</p><p class="aexp"><i>E</i>=<i>Bl</i>·<span class="fr"><span><i>l</i>sinθ</span><span>2</span></span>·ωcosθsin ω<i>t</i>=<span class="fr"><span>1</span><span>2</span></span><i>Bl</i><sup>2</sup>ωsinθcosθsin ω<i>t</i>，故导线框<i>OPQ</i>内产生正弦式交变电流，故AB错误；</p><p class="aexp">C．由于导体框<i>OPQ</i>内产生正弦式交变电流，<i>P</i>点的电动势与<i>O</i>点的电动势大小成周期性变化，故C错误；</p><p class="aexp">D．如果截取导线<i>PQ</i>，则没有感应电流，但<i>PQ</i>两点的电势差</p><p class="aexp"><i>U</i>=<i>BL</i><span class="fr"><span><i>l</i>sinθ</span><span>2</span></span>ωcosθsin ω<i>t</i>=<span class="fr"><span>1</span><span>2</span></span><i>Bl</i><sup>2</sup>ωsinθcosθsin ω<i>t</i>，故最大值为<span class="fr"><span>1</span><span>2</span></span><i>Bl</i><sup>2</sup>ωsinθcosθ，故D正确。</p><p class="aexp">故选D。</p></div></div>
     <div class="qhint">点一下看答案</div>
   </figure>
   <figure class="figure q r" data-q="08" tabindex="0" role="button">
-    <div class="qimg"><img data-src="quiz/q08.png" alt="第 8 题" width="1217" height="356" class="lazy-q"></div>
-    <div class="ans"><img data-src="quiz/a08.png" alt="第 8 题答案"></div>
+    <div class="qtext"><p class="qline"><b class="qno">8.</b> 如图所示，在匀强磁场中匀速转动的矩形线圈的周期为 <i>T</i>，转轴 <i>O</i><sub>1</sub><i>O</i><sub>2</sub> 垂直于磁场方向．从线圈平面与磁场方向平行时开始计时，线圈转过 60° 时的感应电流为 1 A．求闭合回路中电流的瞬时表达式．</p><div class="qfigs"><figure style="margin:0"><img src="ac-quiz/fig-q08-1.png" alt=""></figure></div></div>
+    <div class="ans"><div class="atext"><p class="alab">【答案】<b><i>i</i>=2cos<span class="fr"><span>2π</span><span><i>T</i></span></span><i>t</i></b></p><p class="aexp"><i>I</i><sub>m</sub>=<span class="fr"><span><i>I</i></span><span>cos 60°</span></span>=2A，由垂直中性面开始，所以电流的瞬时表达式为：</p><p class="aexp"><i>I</i>=<i>I</i><sub>m</sub>cos ω<i>t</i>=2cos<span class="fr"><span>2π</span><span><i>T</i></span></span><i>t</i>。</p><p class="aexp">故答案为：2cos<span class="fr"><span>2π</span><span><i>T</i></span></span><i>t</i>。</p></div></div>
     <div class="qhint">点一下看答案</div>
   </figure>
   <figure class="figure q r" data-q="09" tabindex="0" role="button">
-    <div class="qimg"><img data-src="quiz/q09.png" alt="第 9 题" width="1217" height="493" class="lazy-q"></div>
-    <div class="ans"><img data-src="quiz/a09.png" alt="第 9 题答案"></div>
+    <div class="qtext"><p class="qline"><b class="qno">9.</b> 边长为 <i>l</i> 的正方形线框 <i>abcd</i> 的匝数为 <i>n</i>，<i>bc</i> 的中点与 <i>ad</i> 的中点的连线 <i>OO</i>′ 恰好位于匀强磁场的边界上，如图所示．磁场磁感应强度为 <i>B</i>，线圈与外电阻 <i>R</i> 构成闭合回路，整个线圈的电阻为 <i>r</i>．现在让线圈以 <i>OO</i>′ 连线为轴、以角速度 <i>ω</i> 匀速转动，从图示位置开始计时，求闭合回路中电流的瞬时表达式．</p><div class="qfigs"><figure style="margin:0"><img src="ac-quiz/fig-q09-1.png" alt=""></figure></div></div>
+    <div class="ans"><div class="atext"><p class="alab">【答案】<b><i>I</i>=<span class="fr"><span><i>E</i></span><span><i>R</i>+<i>r</i></span></span>=<span class="fr"><span><i>nBl</i><sup>2</sup>ωsin ω<i>t</i></span><span>2(<i>R</i>+<i>r</i>)</span></span></b></p><p class="aexp">沿<i>OO′</i>看，如图所示：</p><p class="aexp"><i>E</i>=<i>nBlv</i><sub>1</sub>=<i>nBlv</i>sinθ=<i>nBlv</i>sin ω<i>t</i>，<i>v</i>=ω·<span class="fr"><span><i>l</i></span><span>2</span></span>，综合起来可得：<i>E</i>=<span class="fr"><span>1</span><span>2</span></span><i>nBl</i><sup>2</sup>ωsin ω<i>t</i></p><p class="aexp">由闭合电路欧姆定律可得：<i>I</i>=<span class="fr"><span><i>E</i></span><span><i>R</i>+<i>r</i></span></span>=<span class="fr"><span><i>nBl</i><sup>2</sup>ωsin ω<i>t</i></span><span>2(<i>R</i>+<i>r</i>)</span></span>。</p></div></div>
     <div class="qhint">点一下看答案</div>
   </figure>
   </div>
@@ -895,23 +895,23 @@ table{display:table;width:100%}
     <h2>四个“值”的用法（第 10–13 题）</h2>
   </div>
   <figure class="figure q r" data-q="10" tabindex="0" role="button">
-    <div class="qimg"><img data-src="quiz/q10.png" alt="第 10 题" width="1217" height="201" class="lazy-q"></div>
-    <div class="ans"><img data-src="quiz/a10.png" alt="第 10 题答案"></div>
+    <div class="qtext"><p class="qline"><b class="qno">10.</b> 交流发电机在工作时的电动势为 <i>e</i> = <i>E</i><sub>max</sub> sin <i>ωt</i>，若将其电枢的转速提高 1 倍，其他条件不变，则其电动势变为（　　）</p><p class="qopt"><b>A.</b> <i>E</i><sub>max</sub> sin 2<i>ωt</i></p><p class="qopt"><b>B.</b> 2<i>E</i><sub>max</sub> sin 2<i>ωt</i></p><p class="qopt"><b>C.</b> <i>E</i><sub>max</sub> sin <span class="fr"><span><i>ω</i></span><span>2</span></span></p><p class="qopt"><b>D.</b> 2<i>E</i><sub>max</sub> sin <span class="fr"><span><i>ωt</i></span><span>2</span></span></p><div style="clear:both"></div></div>
+    <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">感应电动势<i>e</i>=<i>E</i><sub>max</sub>sinω<i>t</i>，其中<i>E</i><sub>max</sub>表示线圈在转动过程中产生的感应电动势的最大值，当线圈平面和磁场方向平行时感应电动势最大。</p><p class="aexp"><i>E</i><sub>max</sub>=<i>NBS</i>ω，ω=2π<i>n</i>，<i>n</i>为转速，<i>N</i>为线圈匝数，<i>S</i>为线圈面积，当转速为2<i>n</i>时，角速度为2ω，感应电动势<i>e</i>=<i>NBS</i>·2ωsin2ω<i>t</i>=2<i>E</i><sub>max</sub>sin2ω<i>t</i>。</p></div></div>
     <div class="qhint">点一下看答案</div>
   </figure>
   <figure class="figure q r" data-q="11" tabindex="0" role="button">
-    <div class="qimg"><img data-src="quiz/q11.png" alt="第 11 题" width="1217" height="439" class="lazy-q"></div>
-    <div class="ans"><img data-src="quiz/a11.png" alt="第 11 题答案"></div>
+    <div class="qtext"><p class="qline"><b class="qno">11.</b> 某交变电压随时间的变化规律如图 3-1-12 所示，则此交变电流的频率为 ________ Hz，线圈转动的角速度是 ________ rad/s．若将此电压加在 10 μF 的电容器上，则电容器的耐压值不应小于 ________ V．</p><div class="qfigs"><figure style="margin:0"><img src="ac-quiz/fig-q11-1.png" alt=""></figure></div></div>
+    <div class="ans"><div class="atext"><p class="alab">【答案】<b>50；100π；200</b></p><p class="aexp">由图像可知此正弦交变电压的峰值<i>U</i><sub>m</sub>=200V，周期<i>T</i>=0.02s，频率<i>f</i>=<span class="fr"><span>1</span><span><i>T</i></span></span>=50Hz；</p><p class="aexp">ω=<span class="fr"><span>2π</span><span><i>T</i></span></span>=<span class="fr"><span>2π</span><span>0.02</span></span>rad/s=100πrad/s。将该电压加在电容器上，电容器的耐压值应不小于200V。</p></div></div>
     <div class="qhint">点一下看答案</div>
   </figure>
   <figure class="figure q r" data-q="12" tabindex="0" role="button">
-    <div class="qimg"><img data-src="quiz/q12.png" alt="第 12 题" width="1217" height="808" class="lazy-q"></div>
-    <div class="ans"><img data-src="quiz/a12.png" alt="第 12 题答案"></div>
+    <div class="qtext"><p class="qline"><b class="qno">12.</b> 如图所示，竖直面内有一个闭合导线框 <i>ACDE</i>（由细软导线制成）挂在两固定点 <i>A</i>、<i>D</i> 上，水平线段 <i>AD</i> 为半圆的直径，在导线框的 <i>E</i> 处有一个动滑轮，动滑轮下面挂一重物，使导线处于绷紧状态．在半圆形区域内，有磁感应强度大小为 <i>B</i>、方向垂直纸面向里的有界匀强磁场．设导线框的电阻为 <i>r</i>，圆的半径为 <i>R</i>，在将导线上的 <i>C</i> 点以恒定角速度 <i>ω</i>（相对圆心 <i>O</i>）从 <i>A</i> 点沿圆弧移动的过程中，若不考虑导线中电流间的相互作用，则下列说法正确的是（　　）</p><div class="qfigs"><figure style="margin:0"><img src="ac-quiz/fig-q12-1.png" alt=""></figure></div><p class="qopt"><b>A.</b> 在 <i>C</i> 从 <i>A</i> 点沿圆弧移动到 <i>D</i> 点的过程中，导线框中感应电流的方向先顺时针，后逆时针</p><p class="qopt"><b>B.</b> 任意时刻线框中的磁通量为 <i>Φ</i> = <i>BR</i><sup>2</sup> sin <i>ωt</i></p><p class="qopt"><b>C.</b> 当 <i>C</i> 沿圆弧移动到圆心 <i>O</i> 的正上方时，导线框中的感应电动势最大</p><p class="qopt"><b>D.</b> 线框电动势的瞬时表达式为 <i>e</i> = <i>ωBR</i><sup>2</sup> cos <i>ωt</i></p><div style="clear:both"></div></div>
+    <div class="ans"><div class="atext"><p class="alab">【答案】<b>BD</b></p></div></div>
     <div class="qhint">点一下看答案</div>
   </figure>
   <figure class="figure q r" data-q="13" tabindex="0" role="button">
-    <div class="qimg"><img data-src="quiz/q13.png" alt="第 13 题" width="1217" height="296" class="lazy-q"></div>
-    <div class="ans"><img data-src="quiz/a13.png" alt="第 13 题答案"></div>
+    <div class="qtext"><p class="qline"><b class="qno">13.</b> 如图所示，矩形线圈 <i>abcd</i> 的匝数为 <i>n</i> = 50 匝，线圈 <i>ab</i> 的边长为 <i>l</i><sub>1</sub> = 0.2 m，<i>bc</i> 的边长为 <i>l</i><sub>2</sub> = 0.25 m，在磁感应强度为 <i>B</i> = 0.4 T 的匀强磁场中，绕垂直于磁感线且通过线圈中线的 <i>OO</i>′ 轴匀速转动，转动的角速度 <i>ω</i> = 100<span class="rt">√</span>2 rad/s，若线圈自身电阻为 <i>r</i> = 1 Ω，负载电阻 <i>R</i> = 9 Ω．试求：<br>（1）穿过线圈平面的最大磁通量 <i>Φ</i><sub>m</sub>；<br>（2）线圈在题图所示位置（线圈平面与磁感线平行）时，感应电动势 <i>e</i> 的大小．</p><div class="qfigs"><figure style="margin:0"><img src="ac-quiz/fig-q13-1.png" alt=""></figure></div></div>
+    <div class="ans"><div class="atext"><p class="alab">【答案】<b>(1)0.02Wb；(2)100<span class="rt">√</span>2V</b></p><p class="aexp">（1）穿过线圈平面的最大磁通量Φ<sub>m</sub>=<i>BS</i>=<i>Bl</i><sub>1</sub><i>l</i><sub>2</sub>=0.4×0.2×0.25 Wb=0.02 Wb。</p><p class="aexp">（2）线圈在题图所示位置时电动势达到最大值，此时感应电动势的值为<i>e</i>=<i>E</i><sub>m</sub>=<i>nBS</i>ω=<i>nBl</i><sub>1</sub><i>l</i><sub>2</sub>ω=50×0.4×0.2×0.25×100<span class="rt">√</span>2V=100<span class="rt">√</span>2V。</p></div></div>
     <div class="qhint">点一下看答案</div>
   </figure>
   </div>
@@ -1003,28 +1003,28 @@ table{display:table;width:100%}
     <h2>中性面与有效值综合（第 14–18 题）</h2>
   </div>
   <figure class="figure q r" data-q="14" tabindex="0" role="button">
-    <div class="qimg"><img data-src="quiz/q14.png" alt="第 14 题" width="1217" height="538" class="lazy-q"></div>
-    <div class="ans"><img data-src="quiz/a14.png" alt="第 14 题答案"></div>
+    <div class="qtext"><p class="qline"><b class="qno">14.</b> 如图，甲是小型交流发电机的示意图，两磁极 N、S 间的磁场可视为水平方向的匀强磁场，A 为交流电流表．线圈绕垂直于磁场方向的水平轴 <i>OO</i>′ 沿逆时针方向匀速转动，从图示位置开始计时，产生的交变电流随时间变化的图像如图乙所示，以下判断正确的是（　　）</p><div class="qfigs"><figure style="margin:0"><img src="ac-quiz/fig-q14-1.png" alt=""></figure></div><p class="qopt"><b>A.</b> 电流表的示数为 10 A</p><p class="qopt"><b>B.</b> 线圈转动的角速度为 50π rad/s</p><p class="qopt"><b>C.</b> 0.01 s 时线圈平面与磁场方向平行</p><p class="qopt"><b>D.</b> 0.02 s 时电阻 <i>R</i> 中电流的方向自右向左</p><div style="clear:both"></div></div>
+    <div class="ans"><div class="atext"><p class="alab">【答案】<b>AC</b></p></div></div>
     <div class="qhint">点一下看答案</div>
   </figure>
   <figure class="figure q r" data-q="15" tabindex="0" role="button">
-    <div class="qimg"><img data-src="quiz/q15.png" alt="第 15 题" width="1217" height="510" class="lazy-q"></div>
-    <div class="ans"><img data-src="quiz/a15.png" alt="第 15 题答案"></div>
+    <div class="qtext"><p class="qline"><b class="qno">15.</b> 图甲是小型交流发电机的示意图，在匀强磁场中，一矩形金属线圈绕与磁场方向垂直的轴匀速转动，产生的电动势随时间变化的正弦规律图像如图乙所示．发电机线圈内阻为 10 Ω，外接一只电阻为 90 Ω 的灯泡，不计电路的其他电阻，则（　　）</p><div class="qfigs"><figure style="margin:0"><img src="ac-quiz/fig-q15-1.png" alt=""></figure><figure style="margin:0"><img src="ac-quiz/fig-q15-2.png" alt=""></figure></div><p class="qopt"><b>A.</b> <i>t</i> = 0 时刻线圈平面与中性面垂直</p><p class="qopt"><b>B.</b> 每秒钟内电流方向改变 100 次</p><p class="qopt"><b>C.</b> 灯泡两端的电压为 22 V</p><p class="qopt"><b>D.</b> 0～0.01 s 时间内通过灯泡的电荷量为 0</p><div style="clear:both"></div></div>
+    <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">A 选项：由图象乙可知 <i>t</i> = 0 时感应电动势为零，线圈平面处于中性面上，故 A 错误。</p><p class="aexp">B 选项：由题图乙可知周期 <i>T</i> = 0.02 s，线框每转一周，电流方向改变两次，每秒钟电流方向改变 100 次，故 B 正确。</p><p class="aexp">C 选项：交流电动势的最大值 <i>E</i><sub>m</sub> = 31.1 V，有效值 <i>E</i> = <span class="fr"><span><i>E</i><sub>m</sub></span><span><span class="rt">√</span>2</span></span> = 22 V；灯泡两端的电压 <i>U</i> = <span class="fr"><span>90</span><span>90 + 10</span></span> × 22 V = 19.8 V，故 C 错误。</p><p class="aexp">D 选项：0～0.01 s 时间内通过灯泡的电流均为正方向，所以电荷量不为 0，故 D 错误。</p><p class="aexp">故选 B。</p></div></div>
     <div class="qhint">点一下看答案</div>
   </figure>
   <figure class="figure q r" data-q="16" tabindex="0" role="button">
-    <div class="qimg"><img data-src="quiz/q16.png" alt="第 16 题" width="1217" height="246" class="lazy-q"></div>
-    <div class="ans"><img data-src="quiz/a16.png" alt="第 16 题答案"></div>
+    <div class="qtext"><p class="qline"><b class="qno">16.</b> 如图所示，图线 <i>a</i> 是线圈在匀强磁场中匀速转动时产生感应电动势的图像，当调整线圈转速后，所产生感应电动势的图像如图线 <i>b</i> 所示，以下关于这两个交变电流的说法中，正确的是（　　）</p><p class="qopt"><b>A.</b> 在图中 <i>t</i> = 0 时刻穿过线圈的磁通量均为零</p><p class="qopt"><b>B.</b> 感应电动势 <i>a</i> 的瞬时值为 <i>e</i> = 10 sin 5π<i>t</i> (V)</p><p class="qopt"><b>C.</b> 线圈先后两次的转速之比为 3∶2</p><p class="qopt"><b>D.</b> 感应电动势 <b>b</b> 的最大值为 5 V</p><div style="clear:both"></div></div>
+    <div class="ans"><div class="atext"><p class="alab">【答案】<b>BC</b></p><p class="aexp">A 选项：<i>t</i> = 0 时刻感应电动势最小，线圈恰好处于中性面位置，此时穿过线圈的磁通量最大，A 错。</p><p class="aexp">B 选项：由图线看出交流电 <i>a</i> 的最大值为 10 V，<i>ω</i><sub>a</sub> = <span class="fr"><span>2π</span><span><i>T</i></span></span> = 5π，故瞬时值表达式 <i>e</i><sub>a</sub> = 10 sin 5π<i>t</i>（V），B 正确。</p><p class="aexp">C 选项：由图线还看出周期之比 <i>T</i><sub>a</sub>∶<i>T</i><sub>b</sub> = 2∶3，故 <i>ω</i><sub>1</sub>∶<i>ω</i><sub>2</sub> = 3∶2，所以转速之比 <i>n</i><sub>a</sub>∶<i>n</i><sub>b</sub> = 3∶2，C 正确。</p><p class="aexp">D 选项：最大值 <i>E</i><sub>a</sub>∶<i>E</i><sub>b</sub> = <i>nBSω</i><sub>a</sub>∶<i>nBSω</i><sub>b</sub> = 3∶2，得 <i>E</i><sub>b</sub> = <span class="fr"><span>20</span><span>3</span></span> V，D 错。</p><p class="aexp">故选 B、C。</p></div></div>
     <div class="qhint">点一下看答案</div>
   </figure>
   <figure class="figure q r" data-q="17" tabindex="0" role="button">
-    <div class="qimg"><img data-src="quiz/q17.png" alt="第 17 题" width="1217" height="716" class="lazy-q"></div>
-    <div class="ans"><img data-src="quiz/a17.png" alt="第 17 题答案"></div>
+    <div class="qtext"><p class="qline"><b class="qno">17.</b> 如图所示，在匀强磁场中匀速转动的矩形线圈的周期为<i>T</i>，转轴<i>O</i><sub>1</sub><i>O</i><sub>2</sub>垂直于磁场方向，线圈电阻为2 Ω．从线圈平面与磁场方向平行时开始计时，线圈转过60°时的感应电流为1 A．那么（　　）</p><div class="qfigs"><figure style="margin:0"><img src="ac-quiz/fig-q17-1.png" alt=""></figure></div><p class="qopt"><b>A.</b> 线圈消耗的电功率为4 W</p><p class="qopt"><b>B.</b> 线圈中感应电流的有效值为2 A</p><p class="qopt"><b>C.</b> 任意时刻线圈中的感应电动势为<i>e</i>=4cos（<span class="fr"><span>2π</span><span><i>T</i></span></span><i>t</i>）</p><p class="qopt"><b>D.</b> 任意时刻穿过线圈的磁通量为<i>φ</i>=<span class="fr"><span><i>T</i></span><span>π</span></span>sin（<span class="fr"><span>2π</span><span><i>T</i></span></span><i>t</i>）</p><div style="clear:both"></div></div>
+    <div class="ans"><div class="atext"><p class="alab">【答案】<b>AC</b></p><p class="aexp">从线圈平面平行于磁感线开始计时，正弦交变电流的感应电动势的一般表达式为 <i>e</i> = <i>E</i><sub>m</sub>cos θ，且该式的成立与转轴的位置无关（转轴平行于磁感线的情况除外）。</p><p class="aexp">则感应电流 <i>i</i> = <span class="fr"><span><i>e</i></span><span><i>R</i></span></span> = <span class="fr"><span><i>E</i><sub>m</sub></span><span><i>R</i></span></span> cos θ，由题给条件有……</p><p class="aexp">故选 AC。</p></div></div>
     <div class="qhint">点一下看答案</div>
   </figure>
   <figure class="figure q r" data-q="18" tabindex="0" role="button">
-    <div class="qimg"><img data-src="quiz/q18.png" alt="第 18 题" width="1217" height="545" class="lazy-q"></div>
-    <div class="ans"><img data-src="quiz/a18.png" alt="第 18 题答案"></div>
+    <div class="qtext"><p class="qline"><b class="qno">18.</b> 图甲是小型交流发电机的示意图，两磁极N、S间的磁场可视为水平方向的匀强磁场，A为交流电流表．线圈绕垂直于磁场方向的水平轴OO′沿逆时针方向匀速转动，从图示位置开始计时，产生的交变电流随时间变化的图象如图乙所示，以下判断正确的是（　　）</p><div class="qfigs"><figure style="margin:0"><img src="ac-quiz/fig-q18-1.png" alt=""></figure></div><p class="qopt"><b>A.</b> 电流表的示数为10 A</p><p class="qopt"><b>B.</b> 线圈转动的角速度为50π rad/s</p><p class="qopt"><b>C.</b> 0.01 s时线圈平面与磁场方向平行</p><p class="qopt"><b>D.</b> 0.02 s时电阻<i>R</i>中电流的方向自右向左</p><div style="clear:both"></div></div>
+    <div class="ans"><div class="atext"><p class="alab">【答案】<b>AC</b></p><p class="aexp">由图乙可知，电流的有效值为 10 A，线圈转动的角速度 <i>ω</i> = <span class="fr"><span>2π</span><span><i>T</i></span></span> = 100π rad/s，选项 A 正确、B 错误。</p><p class="aexp"><i>t</i> = 0.01 s 时产生的感应电流最大，故线圈平面与磁场方向平行，选项 C 正确。</p><p class="aexp">由右手定则可知 0.02 s 时电阻 <i>R</i> 中电流的方向自左向右，选项 D 错误。</p><p class="aexp">故选 AC。</p></div></div>
     <div class="qhint">点一下看答案</div>
   </figure>
   </div>
@@ -1069,18 +1069,18 @@ table{display:table;width:100%}
     <h2>与交流电有关的电路（第 19–21 题）</h2>
   </div>
   <figure class="figure q r" data-q="19" tabindex="0" role="button">
-    <div class="qimg"><img data-src="quiz/q19.png" alt="第 19 题" width="1217" height="528" class="lazy-q"></div>
-    <div class="ans"><img data-src="quiz/a19.png" alt="第 19 题答案"></div>
+    <div class="qtext"><p class="qline"><b class="qno">19.</b> 一台小型发电机产生的电动势随时间变化的正弦规律图象如图甲所示．已知发电机线圈内阻为5.0 Ω，外接一只电阻为95.0 Ω的灯泡，如图乙所示，则（　　）</p><div class="qfigs"><figure style="margin:0"><img src="ac-quiz/fig-q19-1.png" alt=""></figure><figure style="margin:0"><img src="ac-quiz/fig-q19-2.png" alt=""></figure></div><p class="qopt"><b>A.</b> 电压表V的示数为220 V</p><p class="qopt"><b>B.</b> 电路中的电流方向每秒钟改变50次</p><p class="qopt"><b>C.</b> 灯泡实际消耗的功率为484 W</p><p class="qopt"><b>D.</b> 线圈内阻每秒钟产生的焦耳热为24.2 J</p><div style="clear:both"></div></div>
+    <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">由甲图知电压峰值为 220<span class="rt">√</span>2 V，周期 0.02 s，有效值为 220 V，角速度 <i>ω</i> = <span class="fr"><span>2π</span><span><i>T</i></span></span> = 100π rad/s。</p><p class="aexp">A 项：电压表测的是路端电压 <i>U</i> = <span class="fr"><span><i>E</i></span><span><i>R</i> + <i>r</i></span></span><i>R</i> = 209 V，故 A 错误。</p><p class="aexp">B 项：交流电频率为 50 Hz，每一周期电流改变两次，每秒改变 100 次，故 B 错误。</p><p class="aexp">C 项：灯泡实际消耗的功率 <i>P</i> = <span class="fr"><span><i>U</i><sup>2</sup></span><span><i>R</i></span></span> = <span class="fr"><span>(209)<sup>2</sup></span><span>95</span></span> W ≠ 484 W，故 C 错误。</p><p class="aexp">D 项：线圈内阻每秒产生的焦耳热 <i>Q</i> = <i>I</i><sup>2</sup><i>rt</i> = <span class="fr"><span>(220)<sup>2</sup></span><span>95 + 5</span></span> × 5 × 1 J = 24.2 J，故 D 正确。</p><p class="aexp">故选 D。</p></div></div>
     <div class="qhint">点一下看答案</div>
   </figure>
   <figure class="figure q r" data-q="20" tabindex="0" role="button">
-    <div class="qimg"><img data-src="quiz/q20.png" alt="第 20 题" width="1217" height="617" class="lazy-q"></div>
-    <div class="ans"><img data-src="quiz/a20.png" alt="第 20 题答案"></div>
+    <div class="qtext"><p class="qline"><b class="qno">20.</b> 电阻为1 Ω的矩形线圈，绕垂直于磁场方向的轴在匀强磁场中匀速转动，产生的电动势随时间变化的图象如图．现把此交流电加在电阻为9 Ω的电热丝上，下列说法正确的是（　　）</p><div class="qfigs"><figure style="margin:0"><img src="ac-quiz/fig-q20-1.png" alt=""></figure></div><p class="qopt"><b>A.</b> 线圈转动的角速度为31.4 rad/s</p><p class="qopt"><b>B.</b> 线圈的转速提高一倍，电流的最大值不会发生变化</p><p class="qopt"><b>C.</b> 电热丝两端电压的有效值为100<span class="rt">√</span>2 V</p><p class="qopt"><b>D.</b> 电热丝的发热功率为1800 W</p><div style="clear:both"></div></div>
+    <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">A 项：由图象可知周期 <i>T</i> = 0.02 s，所以 <i>ω</i> = <span class="fr"><span>2π</span><span><i>T</i></span></span> = 314 rad/s，故 A 错误。</p><p class="aexp">B 项：电动势最大值 <i>E</i> = <i>BSω</i> = 2π<i>BSn</i>（<i>n</i> 为转速），转速提高一倍，电动势和电流的最大值都会增加，故 B 错误。</p><p class="aexp">C 项：电热丝两端的电压 <i>U</i> = <span class="fr"><span>200</span><span><span class="rt">√</span>2</span></span> × <span class="fr"><span>9</span><span>1 + 9</span></span> = 90<span class="rt">√</span>2 V，故 C 错误。</p><p class="aexp">D 项：电热丝的发热功率 <i>P</i> = <span class="fr"><span>(90<span class="rt">√</span>2)<sup>2</sup></span><span>9</span></span> = 1800 W，故 D 正确。</p><p class="aexp">故选 D。</p></div></div>
     <div class="qhint">点一下看答案</div>
   </figure>
   <figure class="figure q r" data-q="21" tabindex="0" role="button">
-    <div class="qimg"><img data-src="quiz/q21.png" alt="第 21 题" width="1217" height="620" class="lazy-q"></div>
-    <div class="ans"><img data-src="quiz/a21.png" alt="第 21 题答案"></div>
+    <div class="qtext"><p class="qline"><b class="qno">21.</b> 如图所示，电阻为<i>r</i>的矩形线圈在匀强磁场中绕垂直于磁场的轴以角速度<i>ω</i> = 100π rad/s匀速转动．<i>t</i> = 0时刻线圈平面与磁场垂直，各电表均为理想交流电表，则（　　）</p><div class="qfigs"><figure style="margin:0"><img src="ac-quiz/fig-q21-1.png" alt=""></figure></div><p class="qopt"><b>A.</b> <i>t</i> = 0时刻线圈中的感应电动势最大</p><p class="qopt"><b>B.</b> 1 s内电路中的电流方向改变100次</p><p class="qopt"><b>C.</b> 滑片<i>P</i>下滑时，电压表的读数变大</p><p class="qopt"><b>D.</b> 开关K处于断开状态和闭合状态时，电流表的读数相同</p><div style="clear:both"></div></div>
+    <div class="ans"><div class="atext"><p class="alab">【答案】<b>BC</b></p></div></div>
     <div class="qhint">点一下看答案</div>
   </figure>
   </div>
@@ -1133,23 +1133,23 @@ table{display:table;width:100%}
     <h2>不同模型的有效值（第 22–25 题）</h2>
   </div>
   <figure class="figure q r" data-q="22" tabindex="0" role="button">
-    <div class="qimg"><img data-src="quiz/q22.png" alt="第 22 题" width="1217" height="395" class="lazy-q"></div>
-    <div class="ans"><img data-src="quiz/a22.png" alt="第 22 题答案"></div>
+    <div class="qtext"><p class="qline"><b class="qno">22.</b> 如图为一交流电的<i>i</i> − <i>t</i>图象，周期为0.02 s．0～0.01 s内图象是一正弦函数，0.01 s～0.02 s内是另外一个正弦函数，以后依次重复，求交变电流的有效值．</p><div class="qfigs"><figure style="margin:0"><img src="ac-quiz/fig-q22-1.png" alt=""></figure></div></div>
+    <div class="ans"><div class="atext"><p class="alab">【答案】<b>5<span class="rt">√</span>10/2 A</b></p><p class="aexp">在每半个周期内为正弦交流电，相应的有效值分别为 <i>I</i><sub>1</sub> = <span class="fr"><span><i>I</i><sub>1m</sub></span><span><span class="rt">√</span>2</span></span> = <span class="fr"><span>5</span><span><span class="rt">√</span>2</span></span> A，<i>I</i><sub>2</sub> = <span class="fr"><span><i>I</i><sub>2m</sub></span><span><span class="rt">√</span>2</span></span> = <span class="fr"><span>15</span><span><span class="rt">√</span>2</span></span> A。</p><p class="aexp">根据交流电有效值的定义有 <i>I</i><sup>2</sup><i>RT</i> = <i>I</i><sub>1</sub><sup>2</sup><i>R</i>·<span class="fr"><span><i>T</i></span><span>2</span></span> + <i>I</i><sub>2</sub><sup>2</sup><i>R</i>·<span class="fr"><span><i>T</i></span><span>2</span></span>，解得 <i>I</i> = <span class="rt">√</span><span class="fr"><span><i>I</i><sub>1</sub><sup>2</sup> + <i>I</i><sub>2</sub><sup>2</sup></span><span>2</span></span> = <span class="fr"><span>5</span><span>2</span></span><span class="rt">√</span>10 A。</p><p class="aexp">故答案为：<span class="fr"><span>5</span><span>2</span></span><span class="rt">√</span>10 A。</p></div></div>
     <div class="qhint">点一下看答案</div>
   </figure>
   <figure class="figure q r" data-q="23" tabindex="0" role="button">
-    <div class="qimg"><img data-src="quiz/q23.png" alt="第 23 题" width="1217" height="340" class="lazy-q"></div>
-    <div class="ans"><img data-src="quiz/a23.png" alt="第 23 题答案"></div>
+    <div class="qtext"><p class="qline"><b class="qno">23.</b> 一交变电流随时间变化的图象如下，电流的前半周期是一条正弦曲线，其最大值为<i>I</i><sub>m</sub>；电流的后半周期是一恒定电流，其值也是<i>I</i><sub>m</sub>，求此交变电流的有效值．</p><div class="qfigs"><figure style="margin:0"><img src="ac-quiz/fig-q23-1.png" alt=""></figure></div></div>
+    <div class="ans"><div class="atext"><p class="alab">【答案】<b><span class="rt">√</span>3/2 <i>I</i><sub>m</sub></b></p><p class="aexp">根据有效值的定义有：(<span class="fr"><span><i>I</i><sub>m</sub></span><span><span class="rt">√</span>2</span></span>)<sup>2</sup><i>R</i>(<span class="fr"><span><i>T</i></span><span>2</span></span>) + <i>I</i><sub>m</sub><sup>2</sup><i>R</i>(<span class="fr"><span><i>T</i></span><span>2</span></span>) = <i>I</i><sup>2</sup><i>RT</i>，解得 <i>I</i> = <span class="fr"><span><span class="rt">√</span>3</span><span>2</span></span><i>I</i><sub>m</sub>。</p></div></div>
     <div class="qhint">点一下看答案</div>
   </figure>
   <figure class="figure q r" data-q="24" tabindex="0" role="button">
-    <div class="qimg"><img data-src="quiz/q24.png" alt="第 24 题" width="1217" height="439" class="lazy-q"></div>
-    <div class="ans"><img data-src="quiz/a24.png" alt="第 24 题答案"></div>
+    <div class="qtext"><p class="qline"><b class="qno">24.</b> （2018-铁Y）如图所示的区域内有垂直于纸面的匀强磁场，磁感应强度为<i>B</i>，电阻为<i>R</i>．半径为<i>L</i>、圆心角为45°的扇形闭合导线框绕垂直于纸面的<i>O</i>轴以角速度<i>ω</i>匀速转动（<i>O</i>轴位于磁场边界），则线框内产生的感应电流的有效值为（　　）</p><div class="qfigs"><figure style="margin:0"><img src="ac-quiz/fig-q24-1.png" alt=""></figure></div><p class="qopt"><b>A.</b> <span class="fr"><span><i>BL</i><sup>2</sup>ω</span><span>4<i>R</i></span></span></p><p class="qopt"><b>B.</b> <span class="fr"><span><i>BL</i><sup>2</sup>ω</span><span>2<i>R</i></span></span></p><p class="qopt"><b>C.</b> <span class="fr"><span><span class="rt">√</span>2<i>BL</i><sup>2</sup>ω</span><span>2<i>R</i></span></span></p><p class="qopt"><b>D.</b> <span class="fr"><span><span class="rt">√</span>2<i>BL</i><sup>2</sup>ω</span><span>4<i>R</i></span></span></p><div style="clear:both"></div></div>
+    <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p><p class="aexp">半径切割磁感线产生的感应电动势：<i>E</i> = <i>BL</i><i>v̄</i> = <i>BL</i><span class="fr"><span>0 + <i>v</i></span><span>2</span></span> = <span class="fr"><span>1</span><span>2</span></span><i>BL</i>·<i>ωL</i> = <span class="fr"><span>1</span><span>2</span></span><i>BL</i><sup>2</sup><i>ω</i>。</p><p class="aexp">交流电流的有效值根据电流的热效应得出，线框转动周期为 <i>T</i>，而线框转动一周只有 <span class="fr"><span>1</span><span>4</span></span><i>T</i> 的时间内有感应电流。</p><p class="aexp">则有：(<span class="fr"><span>1</span><span>2</span></span><i>BL</i><sup>2</sup><i>ω</i> / <i>R</i>)<sup>2</sup>·<i>R</i>·<span class="fr"><span><i>T</i></span><span>4</span></span> = <i>I</i><sup>2</sup><i>RT</i>，计算得 <i>I</i> = <span class="fr"><span><i>BL</i><sup>2</sup><i>ω</i></span><span>4<i>R</i></span></span>。</p><p class="aexp">故选 A。</p></div></div>
     <div class="qhint">点一下看答案</div>
   </figure>
   <figure class="figure q r" data-q="25" tabindex="0" role="button">
-    <div class="qimg"><img data-src="quiz/q25.png" alt="第 25 题" width="1217" height="341" class="lazy-q"></div>
-    <div class="ans"><img data-src="quiz/a25.png" alt="第 25 题答案"></div>
+    <div class="qtext"><p class="qline"><b class="qno">25.</b> 如图所示，将一个均匀导线围成一个圆心角为90°的扇形导线框<i>OMN</i>，其中<i>OM</i> = <i>R</i>，线框总电阻为<i>r</i>，圆弧<i>MN</i>的圆心为<i>O</i>点，将导线框的<i>O</i>点置于直角坐标系的原点，其中第二和第四象限存在垂直纸面向里的匀强磁场，其磁感应强度大小为<i>B</i>，第三象限存在垂直纸面向外的匀强磁场，磁感应强度大小为2<i>B</i>．从<i>t</i> = 0时刻开始，让导线框以<i>O</i>点为圆心，以恒定的角速度<i>ω</i>沿逆时针方向做匀速圆周运动，则线框中的电流有效值为（　　）</p><div class="qfigs"><figure style="margin:0"><img src="ac-quiz/fig-q25-1.png" alt=""></figure></div><p class="qopt"><b>A.</b> <span class="fr"><span><i>B</i>ω<i>R</i><sup>2</sup></span><span>2<i>r</i></span></span></p><p class="qopt"><b>B.</b> <span class="fr"><span>3<i>B</i>ω<i>R</i><sup>2</sup></span><span>2<i>r</i></span></span></p><p class="qopt"><b>C.</b> <span class="fr"><span>2<i>B</i>ω<i>R</i><sup>2</sup></span><span><i>r</i></span></span></p><p class="qopt"><b>D.</b> <span class="fr"><span><span class="rt">√</span>5<i>B</i>ω<i>R</i><sup>2</sup></span><span>2<i>r</i></span></span></p><div style="clear:both"></div></div>
+    <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">设电流逆时针方向为正方向。在 0～<i>t</i> 时间内，线框从图示位置开始（<i>t</i> = 0）转过 90° 的过程中，产生的感应电动势 <i>E</i><sub>1</sub> = <span class="fr"><span>1</span><span>2</span></span><i>Bω</i>·<i>R</i><sup>2</sup>；由闭合电路欧姆定律得 <i>I</i><sub>1</sub> = <span class="fr"><span><i>E</i><sub>1</sub></span><span><i>r</i></span></span> = <span class="fr"><span><i>BωR</i><sup>2</sup></span><span>2<i>r</i></span></span>，由楞次定律可知感应电流沿逆时针方向。</p><p class="aexp">在 <i>t</i>～2<i>t</i> 时间内，线框进入第 3 象限，回路电流方向为顺时针，<i>E</i><sub>2</sub> = <span class="fr"><span>1</span><span>2</span></span><i>Bω</i>·<i>R</i><sup>2</sup> + <span class="fr"><span>1</span><span>2</span></span> × 2<i>Bω</i>·<i>R</i><sup>2</sup> = <span class="fr"><span>3</span><span>2</span></span><i>Bω</i>·<i>R</i><sup>2</sup> = 3<i>E</i><sub>1</sub>，故 <i>I</i><sub>2</sub> = 3<i>I</i><sub>1</sub> = <span class="fr"><span>3<i>BωR</i><sup>2</sup></span><span>2<i>r</i></span></span>。</p><p class="aexp">在 2<i>t</i>～3<i>t</i> 时间内同理有 <i>E</i><sub>3</sub> = <span class="fr"><span>3</span><span>2</span></span><i>Bω</i>·<i>R</i><sup>2</sup> = 3<i>E</i><sub>1</sub>，<i>I</i><sub>3</sub> = 3<i>I</i><sub>1</sub> = <span class="fr"><span>3<i>BωR</i><sup>2</sup></span><span>2<i>r</i></span></span>，方向顺时针。</p><p class="aexp">在 3<i>t</i>～4<i>t</i> 时间内，线框出第 4 象限，<i>E</i><sub>4</sub> = <span class="fr"><span>1</span><span>2</span></span><i>Bω</i>·<i>R</i><sup>2</sup>，<i>I</i><sub>4</sub> = <span class="fr"><span><i>E</i><sub>1</sub></span><span><i>r</i></span></span> = <span class="fr"><span><i>BωR</i><sup>2</sup></span><span>2<i>r</i></span></span>，方向顺时针；由此得电流强度随时间变化的图象。</p><p class="aexp">根据有效值的定义可得 <i>I</i><sup>2</sup><i>r</i>·4<i>t</i> = <i>I</i><sub>1</sub><sup>2</sup><i>rt</i> + <i>I</i><sub>2</sub><sup>2</sup><i>rt</i> + <i>I</i><sub>3</sub><sup>2</sup><i>rt</i> + <i>I</i><sub>4</sub><sup>2</sup><i>rt</i>，解得有效值 <i>I</i> = <span class="fr"><span><span class="rt">√</span>5<i>BωR</i><sup>2</sup></span><span>2<i>r</i></span></span>，所以 ABC 错误。</p><p class="aexp">故选 D。</p></div></div>
     <div class="qhint">点一下看答案</div>
   </figure>
   </div>
@@ -1204,18 +1204,18 @@ table{display:table;width:100%}
     <h2>成果检验（第 26–28 题）</h2>
   </div>
   <figure class="figure q r" data-q="26" tabindex="0" role="button">
-    <div class="qimg"><img data-src="quiz/q26.png" alt="第 26 题" width="1217" height="166" class="lazy-q"></div>
-    <div class="ans"><img data-src="quiz/a26.png" alt="第 26 题答案"></div>
+    <div class="qtext"><p class="qline"><b class="qno">26.</b> 交流发电机在工作时的电动势为<i>e</i> = <i>E</i><sub>m</sub>sin<i>ωt</i>，若将其线框的转速提高到原来的两倍，其他条件不变，则其电动势变为（　　）</p><p class="qopt"><b>A.</b> <i>E</i><sub>m</sub>sin<span class="fr"><span>ω<i>t</i></span><span>2</span></span></p><p class="qopt"><b>B.</b> 2<i>E</i><sub>m</sub>sin<span class="fr"><span>ω<i>t</i></span><span>2</span></span></p><p class="qopt"><b>C.</b> <i>E</i><sub>m</sub>sin2<i>ωt</i></p><p class="qopt"><b>D.</b> 2<i>E</i><sub>m</sub>sin2<i>ωt</i></p><div style="clear:both"></div></div>
+    <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p></div></div>
     <div class="qhint">点一下看答案</div>
   </figure>
   <figure class="figure q r" data-q="27" tabindex="0" role="button">
-    <div class="qimg"><img data-src="quiz/q27.png" alt="第 27 题" width="1217" height="500" class="lazy-q"></div>
-    <div class="ans"><img data-src="quiz/a27.png" alt="第 27 题答案"></div>
+    <div class="qtext"><p class="qline"><b class="qno">27.</b> 小型交流发电机中，矩形金属线圈在匀强磁场中匀速运动，产生的感应电动势与时间呈正弦函数关系，如图所示，此线圈与一个<i>R</i> = 10 Ω的电阻构成闭合电路．不计电路的其他电阻，下列说法正确的是（　　）</p><div class="qfigs"><figure style="margin:0"><img src="ac-quiz/fig-q27-1.png" alt=""></figure></div><p class="qopt"><b>A.</b> 交变电流的周期为0.125 s</p><p class="qopt"><b>B.</b> 交变电流的频率为8 Hz</p><p class="qopt"><b>C.</b> 交变电流的有效值为<span class="rt">√</span>2 A</p><p class="qopt"><b>D.</b> 交变电流的最大值为0.2 A</p><div style="clear:both"></div></div>
+    <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">由图可知 <i>T</i> = 0.250 s，<i>f</i> = <span class="fr"><span>1</span><span><i>T</i></span></span> = 4 Hz，故 A、B 错。</p><p class="aexp">电路中的有效电流 <i>I</i> = <span class="fr"><span><i>E</i><sub>max</sub></span><span><span class="rt">√</span>2<i>R</i></span></span> = <span class="fr"><span><span class="rt">√</span>2</span><span>10</span></span> A，C 错。</p><p class="aexp">交变电流的最大值 <i>I</i><sub>max</sub> = <span class="fr"><span>2</span><span>10</span></span> A = 0.2 A，D 正确。</p><p class="aexp">故选 D。</p></div></div>
     <div class="qhint">点一下看答案</div>
   </figure>
   <figure class="figure q r" data-q="28" tabindex="0" role="button">
-    <div class="qimg"><img data-src="quiz/q28.png" alt="第 28 题" width="1217" height="441" class="lazy-q"></div>
-    <div class="ans"><img data-src="quiz/a28.png" alt="第 28 题答案"></div>
+    <div class="qtext"><p class="qline"><b class="qno">28.</b> 一电阻接到方波交流电源上，在一个周期内产生的热量为<i>Q</i><sub>1</sub>；若该电阻接到正弦交流电源上，在一个周期内产生的热量为<i>Q</i><sub>2</sub>．该电阻上电压的峰值均为<i>u</i><sub>0</sub>，周期均为<i>T</i>，如图所示．则<i>Q</i><sub>1</sub>∶<i>Q</i><sub>2</sub>等于（　　）</p><div class="qfigs"><figure style="margin:0"><img src="ac-quiz/fig-q28-1.png" alt=""></figure><figure style="margin:0"><img src="ac-quiz/fig-q28-2.png" alt=""></figure></div><p class="qopt"><b>A.</b> 1∶<span class="rt">√</span>2</p><p class="qopt"><b>B.</b> <span class="rt">√</span>2∶1</p><p class="qopt"><b>C.</b> 1∶2</p><p class="qopt"><b>D.</b> 2∶1</p><div style="clear:both"></div></div>
+    <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">根据焦耳定律可知 <i>Q</i><sub>1</sub> = <span class="fr"><span><i>u</i><sub>0</sub><sup>2</sup></span><span><i>R</i></span></span><i>T</i>，而正弦交流电压的有效值等于峰值的 <span class="fr"><span>1</span><span><span class="rt">√</span>2</span></span>。</p><p class="aexp">所以 <i>Q</i> = <span class="fr"><span>(<span class="fr"><span><i>u</i><sub>0</sub></span><span><span class="rt">√</span>2</span></span>)<sup>2</sup></span><span><i>R</i></span></span><i>T</i> = <span class="fr"><span>1</span><span>2</span></span>·<span class="fr"><span><i>u</i><sub>0</sub><sup>2</sup></span><span><i>R</i></span></span><i>T</i>，可得 <i>Q</i><sub>1</sub>∶<i>Q</i><sub>2</sub> = 2∶1，故 D 正确。</p><p class="aexp">故选 D。</p></div></div>
     <div class="qhint">点一下看答案</div>
   </figure>
   </div>
