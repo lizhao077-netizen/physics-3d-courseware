@@ -1,0 +1,475 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>光的衍射 · 网页课件</title>
+<link rel="stylesheet" href="../lib/katex.min.css">
+<style>:root{
+  --bg:#f7f8fb; --panel:#ffffff; --ink:#16202f; --ink2:#33415a; --dim:#5f6f86;
+  --line:#e2e7f0; --line2:#cfd7e4;
+  --cyan:#0d9c84; --cyan-d:#0a7d6a; --soft-cyan:#e9f7f4;
+  --amber:#d07a1c; --amber-d:#a85f10; --soft-amber:#fdf3e6;
+  --blue:#2f6fd0; --soft-blue:#ecf2fc;
+  --red:#c9433c; --violet:#6b4ec9;
+  --shadow:0 10px 30px rgba(22,32,47,.07);
+  --shadow-lg:0 22px 60px rgba(22,32,47,.16);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);line-height:1.72;
+  font-family:"Microsoft YaHei","PingFang SC","Source Han Sans SC",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+img,svg,canvas{max-width:100%}
+
+/* ---------- 进度条 ---------- */
+#progress{position:fixed;left:0;top:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,var(--cyan),var(--blue));transition:width .12s linear}
+
+/* ---------- 页面 ---------- */
+.page{padding:72px 0 64px;position:relative}
+.page .wrap{max-width:1040px;margin:0 auto;padding:0 48px;position:relative}
+.page.fresh{border-top:1px solid var(--line)}
+
+.cover{padding:0;min-height:92vh;display:flex;align-items:center;
+  background:linear-gradient(160deg,#ffffff 0%,#f2f6fc 55%,#eaf3f8 100%)}
+.cover .wrap{padding-top:40px;padding-bottom:40px}
+.cover .eyebrow{font-size:15px;letter-spacing:4px;color:var(--cyan-d);font-weight:700}
+.cover h1{font-size:76px;line-height:1.12;margin:18px 0 18px;letter-spacing:2px;font-weight:800}
+.cover .lead{font-size:22px;color:var(--ink2);max-width:760px}
+.cover .rule{width:92px;height:5px;border-radius:3px;margin:26px 0 0;
+  background:linear-gradient(90deg,var(--cyan),var(--blue))}
+
+.divider .bignum{font-size:120px;font-weight:900;line-height:.92;color:#e9eef7;
+  letter-spacing:-2px;margin-bottom:-6px}
+.divider h2{font-size:46px;margin-bottom:12px}
+.divider .lead{font-size:20px;color:var(--dim);max-width:720px}
+
+/* ---------- 标题层级 ---------- */
+.tag{display:inline-block;font-size:13px;letter-spacing:3px;color:var(--cyan-d);
+  font-weight:700;margin-bottom:10px}
+h2{font-size:38px;line-height:1.28;font-weight:800;letter-spacing:.3px;margin-bottom:22px}
+h3{font-size:19px;font-weight:700;color:var(--ink);margin-bottom:8px}
+p{font-size:18px;color:var(--ink2);margin-bottom:14px}
+.lead{font-size:21px;color:var(--ink2)}
+.small{font-size:15.5px;color:var(--dim);line-height:1.85}
+.hl{color:var(--cyan-d);font-weight:700}
+.hl2{color:var(--amber-d);font-weight:700}
+.hl3{color:var(--blue);font-weight:700}
+.warn{color:var(--red);font-weight:700}
+b{font-weight:700;color:var(--ink)}
+
+/* ---------- 版式 ---------- */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.cols.w6{grid-template-columns:1.05fr .95fr}
+.cols.w3{grid-template-columns:repeat(3,1fr)}
+.cols>*{min-width:0}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.stack{display:flex;flex-direction:column;gap:14px}
+.mt{margin-top:20px}.mt2{margin-top:32px}
+.ctr{display:flex;align-items:center;justify-content:center}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;
+  padding:20px 22px;box-shadow:var(--shadow)}
+.card.cy{background:var(--soft-cyan);border-color:#c7e9e2}
+.card.am{background:var(--soft-amber);border-color:#f0dcc0}
+.card p,.card li{font-size:16px;line-height:1.72;color:var(--ink2);margin-bottom:0}
+.card p+p{margin-top:8px}
+
+.figure{background:var(--panel);border:1px solid var(--line);border-radius:18px;
+  padding:14px 16px 8px;box-shadow:var(--shadow)}
+.figure figcaption{font-size:14px;color:var(--dim);text-align:center;padding:8px 0 6px}
+
+/* ---------- 题目卡（点击出答案） ---------- */
+.figure.q{cursor:pointer;padding:0;overflow:hidden;transition:border-color .18s,box-shadow .18s}
+.figure.q:hover{border-color:var(--cyan);box-shadow:0 12px 30px rgba(13,156,132,.13)}
+.figure.q:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.figure.q .qimg{padding:14px 16px 4px}
+.figure.q .qimg img{width:100%;display:block}
+.figure.q .ans{display:none;border-top:1px dashed var(--line2);background:#fbfcfe;padding:12px 16px 14px}
+.figure.q .ans img{width:100%;display:block}
+
+/* 题目图：加载中占位（宽高已由属性占好，不会跳动） */
+.figure.q img.lazy-q{background:linear-gradient(100deg,#f1f4f9 25%,#e6edf6 45%,#f1f4f9 65%);
+  background-size:220% 100%;animation:qload 1.5s linear infinite;border-radius:6px}
+.figure.q img.lazy-q.ready{background:none;animation:none}
+@keyframes qload{0%{background-position:120% 0}100%{background-position:-40% 0}}
+
+.figure.q.open .ans{display:block}
+.figure.q .qhint{font-size:13.5px;font-weight:700;color:var(--cyan-d);text-align:right;
+  padding:4px 16px 12px}
+.figure.q .qhint::after{content:" ↓"}
+.figure.q.open .qhint::after{content:" ↑"}
+
+/* ---------- 列表 ---------- */
+ul.dot{list-style:none;display:flex;flex-direction:column;gap:11px}
+ul.dot>li{font-size:17.5px;line-height:1.7;color:var(--ink2);padding-left:24px;position:relative}
+ul.dot>li::before{content:"";position:absolute;left:2px;top:.66em;width:8px;height:8px;
+  border-radius:2px;background:var(--cyan);transform:rotate(45deg)}
+ul.num{list-style:none;counter-reset:n;display:flex;flex-direction:column;gap:13px}
+ul.num>li{counter-increment:n;position:relative;padding-left:50px;font-size:17.5px;
+  line-height:1.7;color:var(--ink2)}
+ul.num>li::before{content:counter(n);position:absolute;left:0;top:2px;width:30px;height:30px;
+  border-radius:9px;background:var(--soft-cyan);border:1px solid #bfe4dc;color:var(--cyan-d);
+  font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center}
+
+/* ---------- 公式 ---------- */
+.fml{font-family:"Cambria Math",Georgia,"Times New Roman",serif;font-size:30px;line-height:1.7;
+  text-align:center;color:var(--ink);background:var(--soft-cyan);border:1px solid #c7e9e2;
+  border-radius:14px;padding:14px 20px;margin:16px 0;overflow-x:auto}
+.fml i{font-style:italic;color:var(--cyan-d);padding:0 1px}
+.fml.big{font-size:38px;padding:18px 22px;background:var(--panel);border-color:#cfe9e4;
+  box-shadow:var(--shadow)}
+.fml.am{background:var(--soft-amber);border-color:#f0dcc0}
+.fml.am i{color:var(--amber-d)}
+.fml .op{color:var(--dim);padding:0 6px;font-style:normal}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.72em;line-height:1.18;margin:0 4px}
+.frac>span:first-child{border-bottom:1.5px solid rgba(22,32,47,.5);padding:0 6px 2px}
+
+/* ---------- 表格 ---------- */
+.tbl{width:100%;border-collapse:collapse;font-size:16.5px;background:var(--panel);
+  border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:10px}
+.tbl th{text-align:left;font-weight:700;color:var(--ink);padding:13px 14px;
+  background:#f1f4fa;border-bottom:1px solid var(--line);font-size:15.5px}
+.tbl td{padding:13px 14px;border-bottom:1px solid var(--line);color:var(--ink2);line-height:1.6}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .k{color:var(--amber-d);font-weight:700}
+.tbl.center td,.tbl.center th{text-align:center}
+
+/* ---------- 滚动出现 ---------- */
+.r{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.3,1)}
+.r.on{opacity:1;transform:none}
+
+/* ---------- 备注 ---------- */
+.note{display:none;margin-top:26px;padding:16px 18px;border-radius:12px;
+  background:#fffbe9;border:1px dashed #e8d9a8;font-size:15px;line-height:1.8;color:#6b5c2e}
+.note::before{content:"讲授要点";display:block;font-size:11.5px;letter-spacing:2px;
+  color:#a8873a;font-weight:700;margin-bottom:6px}
+body.show-notes .note{display:block}
+
+/* ---------- 浮动按钮 ---------- */
+#fabs{position:fixed;right:26px;bottom:26px;z-index:55;display:flex;flex-direction:column;
+  gap:10px;align-items:flex-end}
+a.fab{text-decoration:none}
+.fab{display:inline-flex;align-items:center;gap:9px;font-size:14.5px;font-weight:700;
+  color:#fff;background:linear-gradient(180deg,#12a88e,#0b8f79);border:none;border-radius:999px;
+  padding:12px 20px;cursor:pointer;box-shadow:0 10px 26px rgba(11,143,121,.32);
+  transition:transform .15s,box-shadow .15s;font-family:inherit}
+.fab:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(11,143,121,.4)}
+.fab.ghost{background:#fff;color:var(--ink2);border:1px solid var(--line2);
+  box-shadow:0 8px 22px rgba(22,32,47,.1);font-weight:600}
+.fab .dot{width:8px;height:8px;border-radius:50%;background:#fff;opacity:.9}
+.fab.ghost .dot{background:var(--line2)}
+
+/* ---------- 三维演示浮层 ---------- */
+
+/* ---------- 小按钮 ---------- */
+.ctl{display:inline-flex;align-items:center;gap:9px;font-family:inherit;font-size:15px;
+  color:var(--ink2);background:var(--panel);border:1px solid var(--line2);border-radius:10px;
+  padding:9px 16px;cursor:pointer;transition:.15s;margin-top:6px}
+.ctl:hover{border-color:var(--cyan);color:var(--cyan-d)}
+.ctl .dot{width:8px;height:8px;border-radius:50%;background:var(--cyan)}
+.ck{color:var(--cyan-d);font-weight:700}
+
+/* ---------- 打印 ---------- */
+@media print{
+  #fabs,#progress{display:none}
+  .page{page-break-after:always;padding:24px 0}
+  .r{opacity:1;transform:none}
+}
+
+@media (max-width:860px){
+  .page .wrap{padding:0 26px}
+  .cols,.cols.w6,.cols.w3{grid-template-columns:1fr}
+  .cover h1{font-size:48px}
+  h2{font-size:28px}
+  .fml{font-size:23px}
+  .fml.big{font-size:27px}
+  #fabs{right:14px;bottom:14px}
+}
+
+/* ---------- 表格（对比 / 步骤） ---------- */
+table{width:100%;border-collapse:separate;border-spacing:0 9px;margin:4px 0 2px}
+thead th{font-size:13.5px;color:var(--dim);font-weight:700;text-align:left;padding:2px 16px 0}
+tbody td{padding:14px 16px;background:var(--panel);font-size:19px;color:var(--ink2);
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);vertical-align:middle}
+tbody td:first-child{border-left:1px solid var(--line);border-radius:13px 0 0 13px;
+  font-weight:700;color:var(--cyan-d);white-space:nowrap}
+tbody td:last-child{border-right:1px solid var(--line);border-radius:0 13px 13px 0}
+tbody tr{box-shadow:var(--shadow)}
+
+/* ---------- 题目正文（文字 + 裁剪配图） ---------- */
+.figure.q .qtext{font-size:17.5px;line-height:1.85;color:var(--ink)}
+.figure.q .qline{margin:0 0 8px;text-align:justify}
+.figure.q .qline .qno{color:var(--cyan-d);margin-right:2px}
+.figure.q .qopt{display:inline-block;width:48%;vertical-align:top;margin:0 0 2px;font-size:17.5px}
+.figure.q .qfigs{margin:12px 0 10px;display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end}
+.figure.q .qfigs img{display:block;max-width:100%;height:auto}
+
+.figure.q .qfigs .cap{font-size:14px;color:var(--dim);text-align:center;margin-top:4px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.86em;line-height:1.15;margin:0 .18em}
+.fr>span:first-child{border-bottom:1px solid currentColor;padding:0 .18em}
+.fr>span:last-child{padding:0 .18em}
+.rt{border-top:1px solid currentColor;padding:0 1px;margin-right:-1px}
+
+/* ---------- 文字版答案 ---------- */
+.figure.q .atext{font-size:16.5px;line-height:1.9;color:var(--ink2)}
+.figure.q .atext .alab{color:var(--blue);font-weight:700;margin:0 0 8px}
+.figure.q .atext .alab b{color:var(--cyan-d)}
+.figure.q .atext .aexp{margin:0 0 6px;text-align:justify}
+.figure.q .atext .aexp:last-child{margin-bottom:0}
+
+/* ---------- 题目卡内边距（别贴着边框） ---------- */
+.figure.q .qtext{padding:22px clamp(18px,2.4vw,30px) 6px}
+.figure.q .qhint{padding-right:clamp(18px,2.4vw,30px)}
+.figure.q .atext{padding:4px 2px}
+
+/* ---------- 不同屏幕适配 ---------- */
+.page .wrap{padding:0 clamp(18px,4vw,52px)}
+h2{font-size:clamp(26px,3.1vw,38px)}
+.cover h1{font-size:clamp(36px,6.4vw,76px)}
+.cover .lead{font-size:clamp(17px,1.6vw,22px)}
+.figure.q .qtext{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .qopt{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .atext{font-size:clamp(15px,.4vw + 13px,17.5px)}
+
+.figure.q .qfigs{gap:clamp(10px,1.6vw,22px)}
+.fml{overflow-x:auto;overflow-y:hidden}
+table{display:table;width:100%}
+.tblwrap{overflow-x:auto}
+
+@media (max-width:760px){
+  .page{padding:48px 0 44px}
+  .figure.q .qopt{display:block;width:100%}
+  .figure.q .qfigs{justify-content:flex-start}
+  
+  tbody td{font-size:16px;padding:11px 12px}
+  thead th{padding:2px 12px 0}
+  .note{font-size:14px}
+}
+@media (max-width:480px){
+  .figure.q .qtext{padding:16px 14px 4px}
+  .figure.q .qhint{padding-right:14px}
+  
+}
+
+.m_img img{max-width:100%}
+.qtext img.qimg{max-width:100%;display:block;margin:10px 0}
+.tex-raw{font-family:ui-monospace,Consolas,monospace;font-size:.92em;color:#33415a;background:#f1f5fa;border-radius:4px;padding:0 3px}
+</style></head><body>
+<div id="progress"></div>
+<section class="page cover"><div class="wrap"><div class="tag">高中物理</div><h1>光的衍射</h1><div class="rule"></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>光的衍射</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>一、教学目标</h2></div><p>1、在理解光的衍射原理的基础上，进一步深化对光本质的认识。</p>
+<p><img class="qimg" src="img/L21/p-01.jpg"></p>
+<p>2、能够用光的衍射原理分析、解释生活中的有关现象。</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>二、知识讲解</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>1. 光的衍射</h2></div><p>1.衍射:光离开直线路径绕到障碍物阴影里的现象，如单缝衍射、圆孔衍射；</p>
+<p>单缝衍射条纹的特征:</p>
+<p>(1)中央亮纹宽而亮；</p>
+<p>(2)两侧条纹具有对称性，亮纹较窄、较暗</p>
+<p>单缝衍射规律:</p>
+<p>(1）波长一定时，单缝越窄,中央条纹越宽，各条纹间距越大；（衍射越明显)</p>
+<p>(2）单缝不变时，光波波长的（红光）中央亮纹越宽，条纹间隔越大；（衍射越明显）</p>
+<p>(3)白炽灯的单缝衍射条纹为中央亮,两侧为彩色条纹，且外侧呈红色，靠近光源的内侧为紫色</p>
+<p>2.发生明显衍射的条件:障碍物或孔的尺寸比光的波长小或者跟波长差不多</p>
+<p>例题1</p>
+<p>对衍射现象的定性分析，不正确的是() A. 光的衍射是光在传播过程中绕过障碍物传播的现象B. 衍射花纹图样是光波相互叠加的结果</p>
+<p>C. 光的衍射现象为光的波动说提供了有力的证据D. 光的衍射现象完全否定了光的直线传播</p>
+<p>【答案】D</p>
+<p>解析】光的衍射是光在传播过程中，能绕过障碍物继续向前传播的现象，从而为光的波动说提供了有力的证据，故AC正确；</p>
+<p>衍射花纹图样是光波相互叠加干涉的结果，故B正确；</p>
+<p>虽然光的衍射，能够绕过阻碍物继续传播，说明偏离了直线传播方向，但没有否定光的直线传播的结论，反而为光的波动说提供了有力证据.故D错误</p>
+<p>故选D.</p>
+<p>【标注】【知识点】光的衍射条件和衍射条纹的特征</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>练习1</h2></div><p>如图，当用激光照射直径小于激光束的不透明圆盘时，在圆盘后屏上的阴影中心出现了一个亮斑这是光的（填“干涉”、“衍射”或“直线传播”）现象，这一实验支持了光的（填“波动说"、“微粒说"或“光子说"）</p>
+<p><img class="qimg" src="img/L21/p-02.jpg"></p>
+<p>【答案】衍射；波动说</p>
+<p>【解析】光绕过障碍物偏离直线传播路径而进入阴影中的现象叫光的衍射.光的衍射和光的干涉一样证明了光具有波动性.</p>
+<p>当用激光照射直径小于激光束的不透明圆盘时，在圆盘后屏上的阴影中心出现了一个亮斑，亮斑的周围是明暗相间的环状衍射条纹，这就是泊松亮斑，是激光绕过不透光的圆盘发生衍射形成的.泊松最初做本实验的目的是推翻光的波动性，而实验结果却证明了光的波动性</p>
+<p>【标注】【知识点】泊松亮斑</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>例题2</h2></div><p>在用单色平行光照射单缝观察衍射现象的实验中，下列哪些说法是正确的()</p>
+<p>A. 缝越窄，衍射现象越显著 B. 缝越宽，衍射现象越显著C. 照射光的波长越长，衍射现象越显著 D. 照射光的频率越高，衍射现象越显著</p>
+<p>【答案】AC</p>
+<p>【解析】根据光发生明显衍射的条件可知，在入射光波长一定的情况下，缝越窄，衍射现象越明显，故A对，B错；在缝宽一定时，入射光的波长越长，衍射现象越明显，故C对，D错故选AC.</p>
+<p>【标注】【知识点】光的衍射条件和衍射条纹的特征</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>练习2</h2></div><p>在如图所示图中，（a）（b）两幅图是由单色光分别入射到圆孔而形成的图像，其中图（a）是光的\_\_(填“干涉”或“衍射”)图像.由此可以判断出图（a）所对应的圆孔的孔径\_\_(填“大于”或“小于”)图（b）所对应的圆孔的孔径.</p>
+<p><img class="qimg" src="img/L21/p-03.jpg"></p>
+<p><img class="qimg" src="img/L21/p-04.jpg"></p>
+<p>【答案】衍射；小于</p>
+<p>解析】只有障碍物或孔的尺寸比光波波长小或跟波长相差不多时，才能发生明显的衍射现象图（a）是光的衍射图样，由于光波波长很短，约在 <span class="tex" data-tex="1 0 ^ { - 7 } \mathrm { { \tt m } }"></span> 数量级上，所以图（a）对应的圆孔径比图（b）对应的圆孔径小，图（b）的形成可以用光的直线传播解释.【标注】【知识点】光的衍射条件和衍射条纹的特征</p>
+<p>例题3</p>
+<p>下面有关光的说法正确的是（) A. 阳光下肥皂膜呈现彩色是光的干涉现象B. 泊松亮斑是光的干涉现象C. 光照下大头针针尖的影子轮廓模糊不清是光的衍射现象D. 照相机镜头玻璃的颜色是由于光的衍射造成的</p>
+<p>【答案】AC</p>
+<p>【解析】泊松亮斑是光的衍射现象，照相机镜头玻璃的颜色是光的干涉现象故选AC.</p>
+<p>【标注】【素养】科学本质</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>练习3</h2></div><p>甲图是太阳光照射下，肥皂膜表面出现的彩色条纹；乙图是激光照射下，针尖的影子，它的轮廓模糊不清，出现明暗相间的条纹.下列说法正确的是（)</p>
+<p><img class="qimg" src="img/L21/p-05.jpg"></p>
+<p>甲</p>
+<p><img class="qimg" src="img/L21/p-06.jpg"></p>
+<p>乙</p>
+<p>A. 二者都是光的衍射现象 B. 二者都是光的干涉现象C. 甲是光的干涉现象，乙是光的衍射现象 D. 甲是光的衍射现象，乙是光的干涉现象</p>
+<p>【答案】C</p>
+<p>【解析】方法一:太阳光照射下肥皂膜呈现彩色，属于薄膜干涉现象，针尖障碍物的影的轮廓出现明暗相间的条纹是光波发生衍射引起的，故C正确.故选C.</p>
+<p>方法二:竖直平面内的肥皂膜表面可看到彩色条纹，是因为肥皂的前后两面反射回来的两列光发生干涉时形成的彩色条纹，激光通过针尖的轮廓出现明暗相同的条纹，是光波发生衍射引起的，故ABD错，C正确.故选C.</p>
+<p>【标注】【知识点】薄膜干涉（空气膜干涉）</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>单缝衍射与双缝干涉的比较</h2></div><p>1.不同点</p>
+<p>单缝衍射:只要狭缝足够小(1)产生条件双缝干涉:频率相同的两列光波相遇叠加</p>
+<p>单缝衍射的图样是中央为最宽最亮的亮条纹，(2)图样□两侧亮条纹变暗变窄双缝干涉的图样是亮度相同的等间距的条纹</p>
+<p>2.相同点</p>
+<p>(1)都有明暗相间的条纹，条纹都是光波叠加时加强或削弱的结果。</p>
+<p>②)都是波特有的现象，表明光是一种波。</p>
+<p>例题4</p>
+<p>如图所示，a、b、c、d四个图是不同的单色光形成的双缝干涉或单缝衍射图样.分析各图样的特点可以得出的正确结论是（)</p>
+<p><img class="qimg" src="img/L21/p-07.jpg"></p>
+<p>a</p>
+<p><img class="qimg" src="img/L21/p-08.jpg"></p>
+<p>b</p>
+<p><img class="qimg" src="img/L21/p-09.jpg"></p>
+<p><img class="qimg" src="img/L21/p-10.jpg"></p>
+<p>A. a、b是光的干涉图样B. c、d是光的干涉图样C. 形成a图样的光的波长比形成b图样光的波长短D. 形成c图样的光的波长比形成d图样光的波长短</p>
+<p>【答案】A【解析】干涉图样的条纹等间距，故A正确，B错误；无论是干涉还是衍射，形成的条纹间距大的波长长，故C、D错误.故选A.【标注】【素养】科学推理【知识点】光的衍射条件和衍射条纹的特征</p>
+<p>练习4</p>
+<p>如图所示，a、b、c、d四个图是单色光在不同条件下形成的干涉或衍射图样，分析各图样的特点可以得出的正确结论是()</p>
+<p><img class="qimg" src="img/L21/p-11.jpg"></p>
+<p>a</p>
+<p><img class="qimg" src="img/L21/p-12.jpg"></p>
+<p>b</p>
+<p><img class="qimg" src="img/L21/p-13.jpg"></p>
+<p>C</p>
+<p><img class="qimg" src="img/L21/p-14.jpg"></p>
+<p>d</p>
+<p>A. a是光的衍射图样</p>
+<p>B. b是光的干涉图样</p>
+<p>C. c是光的干涉图样</p>
+<p>D. d是光的衍射图样</p>
+<p>【答案】D</p>
+<p>【解析】干涉产生等间距的条纹，衍射形成不等间距条纹，泊松亮纹为衍射，故D正确，ABC错误.故选D.</p>
+<p>【标注】【知识点】光的衍射条件和衍射条纹的特征【素养】科学推理</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>2. 衍射光栅</h2></div><p>(1)构成:由许多等宽的狭缝等距离地排列起来形成的光学元件。</p>
+<p>(2)增加狭缝的个数，衍射条纹的宽度变窄，亮度增加。</p>
+<p>(3)种类:透射光栅和反射光栅。</p>
+<p>下列关于衍射光栅的说法正确的是（）A. 衍射光栅是一块刻有大量平行、等宽并等距的狭缝的平面玻璃或金属片B. 光线经过衍射光栅仅发生了光的衍射现象，没有发生光的干涉现象C. 当光通过光栅时，每个狭缝要起到单缝衍射的作用D. 如果增加狭缝的个数，衍射条纹的宽度将变宽，亮度将增加</p>
+<p>【答案】AC</p>
+<p>【解析】衍射光栅是在一块平面玻璃或金属片上刻上大量平行、等宽并等间距的狭缝而制成的，每个缝即是一个单缝，光线经过时发生衍射现象，经过多个缝的多列衍射波又在空间叠加，即发生多个干涉，所以既有衍射又有干涉，选项A、C正确，选项B不正确；狭缝的个数越多，衍射条纹的宽度越窄，亮度越高，故选项D不正确故选AC.</p>
+<p>【标注】【知识点】光的衍射</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>三、你讲我听</h2></div><p>能讲清楚一道题的解决过程和解题逻辑是衡量是否学懂的最重要的一个标准.请你认真讲解本节课的【例3】或【例4】，讲清楚题目的考点、方法、逻辑和步骤，培养有条理的分析能力和表达能力，形成对题目更深的理解。</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><h2>习题</h2></div></div></section>
+<div id="fabs"><button class="fab ghost" id="fab-note"><span class="dot"></span><span class="t">讲授要点</span></button></div>
+<script src="../lib/katex.min.js"></script>
+<script>/* 课件：滚动阅读 + 三维演示开关 + 备注 */
+(function () {
+  'use strict';
+
+  /* ---------- 滚动出现 ---------- */
+  const io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) {
+        e.target.classList.add('on');
+        io.unobserve(e.target);
+      }
+    });
+  }, { rootMargin: '0px 0px -10% 0px', threshold: 0.05 });
+  document.querySelectorAll('.r').forEach(function (el) { io.observe(el); });
+
+  /* ---------- 题目图：按顺序一张一张加载（前面的先来） ---------- */
+  const qimgs = Array.prototype.slice.call(document.querySelectorAll('img.lazy-q'));
+  let busy = false;
+
+  function pickNext() {
+    const vh = window.innerHeight || 800;
+    // 视口附近优先，其余按文档顺序（从头往后）
+    const near = qimgs.find(function (im) {
+      if (im.dataset.loaded) return false;
+      const r = im.getBoundingClientRect();
+      return r.top < vh + 700 && r.bottom > -400;
+    });
+    if (near) return near;
+    return qimgs.find(function (im) { return !im.dataset.loaded; });
+  }
+
+  function pump() {
+    if (busy) return;
+    const im = pickNext();
+    if (!im) return;
+    busy = true;
+    im.dataset.loaded = '1';
+    im.addEventListener('load', function () {
+      busy = false;
+      im.classList.add('ready');
+      setTimeout(pump, 35);
+    }, { once: true });
+    im.addEventListener('error', function () {
+      busy = false;
+      setTimeout(pump, 500);
+    }, { once: true });
+    im.src = im.dataset.src;
+  }
+
+  let tick = 0;
+  window.addEventListener('scroll', function () {
+    if (++tick % 5) return;
+    if (!busy) pump();
+  }, { passive: true });
+
+  if (qimgs.length) {
+    if (document.readyState === 'complete') setTimeout(pump, 120);
+    else window.addEventListener('load', function () { setTimeout(pump, 120); });
+  }
+
+
+  /* ---------- 顶部进度 ---------- */
+  const bar = document.getElementById('progress');
+  function onScroll() {
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0).toFixed(2) + '%';
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+
+  /* ---------- 备注 ---------- */
+  const noteBtn = document.getElementById('fab-note');
+  function toggleNotes() {
+    const on = document.body.classList.toggle('show-notes');
+    if (noteBtn) noteBtn.querySelector('.t').textContent = on ? '隐藏要点' : '讲授要点';
+  }
+
+  if (noteBtn) noteBtn.addEventListener('click', toggleNotes);
+
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'n' || e.key === 'N') toggleNotes();
+  });
+
+  /* ---------- 题目卡：点一下出答案 ---------- */
+  document.querySelectorAll('.figure.q').forEach(function (fig) {
+    function toggle() {
+      const open = fig.classList.toggle('open');
+      const img = fig.querySelector('.ans img');
+      if (open && img && !img.getAttribute('src')) img.setAttribute('src', img.getAttribute('data-src'));
+      const hint = fig.querySelector('.qhint');
+      if (hint) hint.textContent = open ? '收起答案' : '点一下看答案';
+    }
+    fig.addEventListener('click', toggle);
+    fig.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    });
+  });
+
+  /* ---------- 给验收脚本用 ---------- */
+  window.__deck = {
+    count: document.querySelectorAll('.page').length,
+    notes: toggleNotes,
+    labUrl: (document.getElementById('fab-lab') || {}).href || '',
+    state: function () {
+      return { notes: document.body.classList.contains('show-notes') };
+    }
+  };
+})();
+
+
+/* ---------- 公式渲染（KaTeX） ---------- */
+(function () {
+  if (typeof katex === 'undefined') return;
+  var list = document.querySelectorAll('.tex');
+  for (var i = 0; i < list.length; i++) {
+    var el = list[i];
+    var src = el.getAttribute('data-tex') || '';
+    if (!src) continue;
+    try {
+      katex.render(src, el, { throwOnError: true, displayMode: false, strict: false });
+    } catch (e) {
+      el.textContent = src;
+      el.classList.add('tex-raw');
+    }
+  }
+})();
+</script></body></html>

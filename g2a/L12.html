@@ -1,0 +1,586 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>实验：电动势内阻、万能表 · 网页课件</title>
+<link rel="stylesheet" href="../lib/katex.min.css">
+<style>:root{
+  --bg:#f7f8fb; --panel:#ffffff; --ink:#16202f; --ink2:#33415a; --dim:#5f6f86;
+  --line:#e2e7f0; --line2:#cfd7e4;
+  --cyan:#0d9c84; --cyan-d:#0a7d6a; --soft-cyan:#e9f7f4;
+  --amber:#d07a1c; --amber-d:#a85f10; --soft-amber:#fdf3e6;
+  --blue:#2f6fd0; --soft-blue:#ecf2fc;
+  --red:#c9433c; --violet:#6b4ec9;
+  --shadow:0 10px 30px rgba(22,32,47,.07);
+  --shadow-lg:0 22px 60px rgba(22,32,47,.16);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);line-height:1.72;
+  font-family:"Microsoft YaHei","PingFang SC","Source Han Sans SC",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+img,svg,canvas{max-width:100%}
+
+/* ---------- 进度条 ---------- */
+#progress{position:fixed;left:0;top:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,var(--cyan),var(--blue));transition:width .12s linear}
+
+/* ---------- 页面 ---------- */
+.page{padding:72px 0 64px;position:relative}
+.page .wrap{max-width:1040px;margin:0 auto;padding:0 48px;position:relative}
+.page.fresh{border-top:1px solid var(--line)}
+
+.cover{padding:0;min-height:92vh;display:flex;align-items:center;
+  background:linear-gradient(160deg,#ffffff 0%,#f2f6fc 55%,#eaf3f8 100%)}
+.cover .wrap{padding-top:40px;padding-bottom:40px}
+.cover .eyebrow{font-size:15px;letter-spacing:4px;color:var(--cyan-d);font-weight:700}
+.cover h1{font-size:76px;line-height:1.12;margin:18px 0 18px;letter-spacing:2px;font-weight:800}
+.cover .lead{font-size:22px;color:var(--ink2);max-width:760px}
+.cover .rule{width:92px;height:5px;border-radius:3px;margin:26px 0 0;
+  background:linear-gradient(90deg,var(--cyan),var(--blue))}
+
+.divider .bignum{font-size:120px;font-weight:900;line-height:.92;color:#e9eef7;
+  letter-spacing:-2px;margin-bottom:-6px}
+.divider h2{font-size:46px;margin-bottom:12px}
+.divider .lead{font-size:20px;color:var(--dim);max-width:720px}
+
+/* ---------- 标题层级 ---------- */
+.tag{display:inline-block;font-size:13px;letter-spacing:3px;color:var(--cyan-d);
+  font-weight:700;margin-bottom:10px}
+h2{font-size:38px;line-height:1.28;font-weight:800;letter-spacing:.3px;margin-bottom:22px}
+h3{font-size:19px;font-weight:700;color:var(--ink);margin-bottom:8px}
+p{font-size:18px;color:var(--ink2);margin-bottom:14px}
+.lead{font-size:21px;color:var(--ink2)}
+.small{font-size:15.5px;color:var(--dim);line-height:1.85}
+.hl{color:var(--cyan-d);font-weight:700}
+.hl2{color:var(--amber-d);font-weight:700}
+.hl3{color:var(--blue);font-weight:700}
+.warn{color:var(--red);font-weight:700}
+b{font-weight:700;color:var(--ink)}
+
+/* ---------- 版式 ---------- */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.cols.w6{grid-template-columns:1.05fr .95fr}
+.cols.w3{grid-template-columns:repeat(3,1fr)}
+.cols>*{min-width:0}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.stack{display:flex;flex-direction:column;gap:14px}
+.mt{margin-top:20px}.mt2{margin-top:32px}
+.ctr{display:flex;align-items:center;justify-content:center}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;
+  padding:20px 22px;box-shadow:var(--shadow)}
+.card.cy{background:var(--soft-cyan);border-color:#c7e9e2}
+.card.am{background:var(--soft-amber);border-color:#f0dcc0}
+.card p,.card li{font-size:16px;line-height:1.72;color:var(--ink2);margin-bottom:0}
+.card p+p{margin-top:8px}
+
+.figure{background:var(--panel);border:1px solid var(--line);border-radius:18px;
+  padding:14px 16px 8px;box-shadow:var(--shadow)}
+.figure figcaption{font-size:14px;color:var(--dim);text-align:center;padding:8px 0 6px}
+
+/* ---------- 题目卡（点击出答案） ---------- */
+.figure.q{cursor:pointer;padding:0;overflow:hidden;transition:border-color .18s,box-shadow .18s}
+.figure.q:hover{border-color:var(--cyan);box-shadow:0 12px 30px rgba(13,156,132,.13)}
+.figure.q:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.figure.q .qimg{padding:14px 16px 4px}
+.figure.q .qimg img{width:100%;display:block}
+.figure.q .ans{display:none;border-top:1px dashed var(--line2);background:#fbfcfe;padding:12px 16px 14px}
+.figure.q .ans img{width:100%;display:block}
+
+/* 题目图：加载中占位（宽高已由属性占好，不会跳动） */
+.figure.q img.lazy-q{background:linear-gradient(100deg,#f1f4f9 25%,#e6edf6 45%,#f1f4f9 65%);
+  background-size:220% 100%;animation:qload 1.5s linear infinite;border-radius:6px}
+.figure.q img.lazy-q.ready{background:none;animation:none}
+@keyframes qload{0%{background-position:120% 0}100%{background-position:-40% 0}}
+
+.figure.q.open .ans{display:block}
+.figure.q .qhint{font-size:13.5px;font-weight:700;color:var(--cyan-d);text-align:right;
+  padding:4px 16px 12px}
+.figure.q .qhint::after{content:" ↓"}
+.figure.q.open .qhint::after{content:" ↑"}
+
+/* ---------- 列表 ---------- */
+ul.dot{list-style:none;display:flex;flex-direction:column;gap:11px}
+ul.dot>li{font-size:17.5px;line-height:1.7;color:var(--ink2);padding-left:24px;position:relative}
+ul.dot>li::before{content:"";position:absolute;left:2px;top:.66em;width:8px;height:8px;
+  border-radius:2px;background:var(--cyan);transform:rotate(45deg)}
+ul.num{list-style:none;counter-reset:n;display:flex;flex-direction:column;gap:13px}
+ul.num>li{counter-increment:n;position:relative;padding-left:50px;font-size:17.5px;
+  line-height:1.7;color:var(--ink2)}
+ul.num>li::before{content:counter(n);position:absolute;left:0;top:2px;width:30px;height:30px;
+  border-radius:9px;background:var(--soft-cyan);border:1px solid #bfe4dc;color:var(--cyan-d);
+  font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center}
+
+/* ---------- 公式 ---------- */
+.fml{font-family:"Cambria Math",Georgia,"Times New Roman",serif;font-size:30px;line-height:1.7;
+  text-align:center;color:var(--ink);background:var(--soft-cyan);border:1px solid #c7e9e2;
+  border-radius:14px;padding:14px 20px;margin:16px 0;overflow-x:auto}
+.fml i{font-style:italic;color:var(--cyan-d);padding:0 1px}
+.fml.big{font-size:38px;padding:18px 22px;background:var(--panel);border-color:#cfe9e4;
+  box-shadow:var(--shadow)}
+.fml.am{background:var(--soft-amber);border-color:#f0dcc0}
+.fml.am i{color:var(--amber-d)}
+.fml .op{color:var(--dim);padding:0 6px;font-style:normal}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.72em;line-height:1.18;margin:0 4px}
+.frac>span:first-child{border-bottom:1.5px solid rgba(22,32,47,.5);padding:0 6px 2px}
+
+/* ---------- 表格 ---------- */
+.tbl{width:100%;border-collapse:collapse;font-size:16.5px;background:var(--panel);
+  border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:10px}
+.tbl th{text-align:left;font-weight:700;color:var(--ink);padding:13px 14px;
+  background:#f1f4fa;border-bottom:1px solid var(--line);font-size:15.5px}
+.tbl td{padding:13px 14px;border-bottom:1px solid var(--line);color:var(--ink2);line-height:1.6}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .k{color:var(--amber-d);font-weight:700}
+.tbl.center td,.tbl.center th{text-align:center}
+
+/* ---------- 滚动出现 ---------- */
+.r{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.3,1)}
+.r.on{opacity:1;transform:none}
+
+/* ---------- 备注 ---------- */
+.note{display:none;margin-top:26px;padding:16px 18px;border-radius:12px;
+  background:#fffbe9;border:1px dashed #e8d9a8;font-size:15px;line-height:1.8;color:#6b5c2e}
+.note::before{content:"讲授要点";display:block;font-size:11.5px;letter-spacing:2px;
+  color:#a8873a;font-weight:700;margin-bottom:6px}
+body.show-notes .note{display:block}
+
+/* ---------- 浮动按钮 ---------- */
+#fabs{position:fixed;right:26px;bottom:26px;z-index:55;display:flex;flex-direction:column;
+  gap:10px;align-items:flex-end}
+a.fab{text-decoration:none}
+.fab{display:inline-flex;align-items:center;gap:9px;font-size:14.5px;font-weight:700;
+  color:#fff;background:linear-gradient(180deg,#12a88e,#0b8f79);border:none;border-radius:999px;
+  padding:12px 20px;cursor:pointer;box-shadow:0 10px 26px rgba(11,143,121,.32);
+  transition:transform .15s,box-shadow .15s;font-family:inherit}
+.fab:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(11,143,121,.4)}
+.fab.ghost{background:#fff;color:var(--ink2);border:1px solid var(--line2);
+  box-shadow:0 8px 22px rgba(22,32,47,.1);font-weight:600}
+.fab .dot{width:8px;height:8px;border-radius:50%;background:#fff;opacity:.9}
+.fab.ghost .dot{background:var(--line2)}
+
+/* ---------- 三维演示浮层 ---------- */
+
+/* ---------- 小按钮 ---------- */
+.ctl{display:inline-flex;align-items:center;gap:9px;font-family:inherit;font-size:15px;
+  color:var(--ink2);background:var(--panel);border:1px solid var(--line2);border-radius:10px;
+  padding:9px 16px;cursor:pointer;transition:.15s;margin-top:6px}
+.ctl:hover{border-color:var(--cyan);color:var(--cyan-d)}
+.ctl .dot{width:8px;height:8px;border-radius:50%;background:var(--cyan)}
+.ck{color:var(--cyan-d);font-weight:700}
+
+/* ---------- 打印 ---------- */
+@media print{
+  #fabs,#progress{display:none}
+  .page{page-break-after:always;padding:24px 0}
+  .r{opacity:1;transform:none}
+}
+
+@media (max-width:860px){
+  .page .wrap{padding:0 26px}
+  .cols,.cols.w6,.cols.w3{grid-template-columns:1fr}
+  .cover h1{font-size:48px}
+  h2{font-size:28px}
+  .fml{font-size:23px}
+  .fml.big{font-size:27px}
+  #fabs{right:14px;bottom:14px}
+}
+
+/* ---------- 表格（对比 / 步骤） ---------- */
+table{width:100%;border-collapse:separate;border-spacing:0 9px;margin:4px 0 2px}
+thead th{font-size:13.5px;color:var(--dim);font-weight:700;text-align:left;padding:2px 16px 0}
+tbody td{padding:14px 16px;background:var(--panel);font-size:19px;color:var(--ink2);
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);vertical-align:middle}
+tbody td:first-child{border-left:1px solid var(--line);border-radius:13px 0 0 13px;
+  font-weight:700;color:var(--cyan-d);white-space:nowrap}
+tbody td:last-child{border-right:1px solid var(--line);border-radius:0 13px 13px 0}
+tbody tr{box-shadow:var(--shadow)}
+
+/* ---------- 题目正文（文字 + 裁剪配图） ---------- */
+.figure.q .qtext{font-size:17.5px;line-height:1.85;color:var(--ink)}
+.figure.q .qline{margin:0 0 8px;text-align:justify}
+.figure.q .qline .qno{color:var(--cyan-d);margin-right:2px}
+.figure.q .qopt{display:inline-block;width:48%;vertical-align:top;margin:0 0 2px;font-size:17.5px}
+.figure.q .qfigs{margin:12px 0 10px;display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end}
+.figure.q .qfigs img{display:block;max-width:100%;height:auto}
+
+.figure.q .qfigs .cap{font-size:14px;color:var(--dim);text-align:center;margin-top:4px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.86em;line-height:1.15;margin:0 .18em}
+.fr>span:first-child{border-bottom:1px solid currentColor;padding:0 .18em}
+.fr>span:last-child{padding:0 .18em}
+.rt{border-top:1px solid currentColor;padding:0 1px;margin-right:-1px}
+
+/* ---------- 文字版答案 ---------- */
+.figure.q .atext{font-size:16.5px;line-height:1.9;color:var(--ink2)}
+.figure.q .atext .alab{color:var(--blue);font-weight:700;margin:0 0 8px}
+.figure.q .atext .alab b{color:var(--cyan-d)}
+.figure.q .atext .aexp{margin:0 0 6px;text-align:justify}
+.figure.q .atext .aexp:last-child{margin-bottom:0}
+
+/* ---------- 题目卡内边距（别贴着边框） ---------- */
+.figure.q .qtext{padding:22px clamp(18px,2.4vw,30px) 6px}
+.figure.q .qhint{padding-right:clamp(18px,2.4vw,30px)}
+.figure.q .atext{padding:4px 2px}
+
+/* ---------- 不同屏幕适配 ---------- */
+.page .wrap{padding:0 clamp(18px,4vw,52px)}
+h2{font-size:clamp(26px,3.1vw,38px)}
+.cover h1{font-size:clamp(36px,6.4vw,76px)}
+.cover .lead{font-size:clamp(17px,1.6vw,22px)}
+.figure.q .qtext{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .qopt{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .atext{font-size:clamp(15px,.4vw + 13px,17.5px)}
+
+.figure.q .qfigs{gap:clamp(10px,1.6vw,22px)}
+.fml{overflow-x:auto;overflow-y:hidden}
+table{display:table;width:100%}
+.tblwrap{overflow-x:auto}
+
+@media (max-width:760px){
+  .page{padding:48px 0 44px}
+  .figure.q .qopt{display:block;width:100%}
+  .figure.q .qfigs{justify-content:flex-start}
+  
+  tbody td{font-size:16px;padding:11px 12px}
+  thead th{padding:2px 12px 0}
+  .note{font-size:14px}
+}
+@media (max-width:480px){
+  .figure.q .qtext{padding:16px 14px 4px}
+  .figure.q .qhint{padding-right:14px}
+  
+}
+
+.m_img img{max-width:100%}
+.qtext img.qimg{max-width:100%;display:block;margin:10px 0}
+.tex-raw{font-family:ui-monospace,Consolas,monospace;font-size:.92em;color:#33415a;background:#f1f5fa;border-radius:4px;padding:0 3px}
+</style></head><body>
+<div id="progress"></div>
+<section class="page cover"><div class="wrap"><div class="tag">高中物理</div><h1>实验：电动势内阻、万能表</h1><div class="rule"></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>实验:电动势内阻、万能表</h2></div><p><img class="qimg" src="img/L12/p-01.jpg"></p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>知识结构</h2></div><p>【情境问题】误差分析</p>
+<p>测量电源的电动势和内阻</p>
+<p>【情境问题】利用图像求解电源电动势和内阻</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>一、测量电源电动势与内阻</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>1. 知识讲解</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>1. 实验目的</h2></div><p>（1）进一步熟练电压表、电流表、滑动变阻器的使用；</p>
+<p>（2）学会用伏安法测电池的电动势和内阻；</p>
+<p>（3）学会利用图象处理实验数据。</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><h2>习题</h2></div><figure class="figure q r" data-q="02" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">2.</b> 实验原理:本实验的原理是闭合电路欧姆定律
+
+(1） 公式法
+
+利用实验图所示电路，改变滑动变阻器的阻值，从电流表、电压表中读出几组U、值，由 <span class="tex" data-tex="\pmb { U } = \pmb { E } - I r"></span>
+
+可得: <span class="tex" data-tex="U _ { 1 } = E - I _ { 1 } r , U _ { 2 } = E - I _ { 2 } r"></span> ，解之得: <span class="tex" data-tex="\left\{ \begin{aligned} E = &amp; \frac{I_{1}U_{2} - I_{2}U_{1}}{I_{1} - I_{2}} \\ r = &amp; \frac{U_{2} - U_{1}}{I_{1} - I_{2}} \end{aligned} \right."></span>
+
+<img class="qimg" src="img/L12/p-02.jpg">
+
+(2) 图象法
+
+利用如实验图所示的电路，通过改变r的阻值，多测几组U、【的值(至少测出6组)，并且变化范围尽量大些，然后用描点法在Usim图象中描点作图，由图象纵截距找出E，由图象斜率
+
+<span class="tex" data-tex="| \tan \theta | = | \frac { \Delta U } { \Delta I } | = \frac { E } { I _ { \mathrm { m } } } = t"></span> 找出内电阻，如图所示。
+
+<img class="qimg" src="img/L12/p-03.jpg">
+
+应注意当电池内阻较小时，U的变化较小，图象中描出的点呈现如图甲所示状态，下面大面积空间得不到利用，所描得的点及做出的图线误差较大。为此，可使纵轴不从零开始，如图乙所示，把纵坐标比例放大，可使结果误差小些。此时，图线与纵轴的交点仍代表电源的电动势，但图线与横轴的交点不再代表短路状态，计算内阻要在直线上选取两个相距较远的点，由它们的坐标值计算出斜率的绝对值即为内阻r。
+
+<img class="qimg" src="img/L12/p-04.jpg">
+
+甲
+
+<img class="qimg" src="img/L12/p-05.jpg">
+
+乙
+
+1由于电源内阻r很小，故电流表对电源而言要外接，不然的话， <span class="tex" data-tex="\boldsymbol{r}_{测} = \boldsymbol{r} + \boldsymbol{R}_{g}"></span> ，内阻测量的误差太大。②由于偶然误差的存在，公式法的结果可能存在较大误差，因此在实验中一般采取图象法处理数据。
+
+## 3. 误差分析
+
+（1）偶然误差:主要来源于电压表和电流表的读数以及作UsimI图象时描点不很准确；
+
+（2）系统误差:系统误差来源于电压表分流，近似地将电流表的示数看作干路电流。实际上电流表的示数比干路电流略小:
+
+## ①图象法分析误差
+
+如果由实验得到的数据作出实线（a）所示的图象，那么考虑到电压表的分流后，对应电压表的每一次读数，电流表的示数都略小于干路电流，但是短路电流是准确的，所以得到的Usim图象应是虚线（b），由此可见，按实验图所示的实验电路测出的电源电动势 <span class="tex" data-tex="E_{ 测 }  r ^ { \prime } ."></span>
+
+<img class="qimg" src="img/L12/p-07.jpg">
+
+等效电源的电动势为电压表和电源组成回路的路端电压，也就是测量值，即 <span class="tex" data-tex="E ^ { \prime } = { \frac { R _ { \mathrm { V } } } { r + R _ { \mathrm { V } } } } E"></span> <span class="tex" data-tex="E = { \frac { r + R _ { \mathrm { V } } } { R _ { \mathrm { V } } } } E ^ { \prime } &gt; E ^ { \prime }"></span>
+
+由以上分析还可以知道，要减小误差，所选择的电压表内阻应适当大些，使得 <span class="tex" data-tex="R _ { \mathrm { V } } &gt; &gt; r"></span> C
+
+## 4. 实验仪器的选择
+
+本实验的系统误差来源于电压表的分流。为减小该误差，需要减小电压表的分流。减小电压表分流的方法有两方面，一是选取阻值范围小的滑动变阻器，二是在满足量程要求的前提下选取内阻较大的电压表。由于选用了阻值范围小的滑动变阻器，所以电路中电流较大，因而，还需要滑动变阻器的额定电流较大。
+
+综上所述，本实验中滑动变阻器的选择原则是:阻值范围较小而额定电流较大；电压表的选择原则是:在满足量程要求的前提下选取内阻较大的；电流表的选择需根据电源电动势和选用的滑动变阻器来确定。
+
+## 2. 随堂巩固
+
+## 测电源电动势和内阻的误差分析</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="01" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">1.</b> 用如图所示的电路，测定一节干电池的电动势和内阻.电池的内阻较小，为了防止在调节滑动变阻器时造成短路，电路中用一个定值电阻 <span class="tex" data-tex="R _ { 0 }"></span> 起保护作用.除电池、开关和导线外，可供使用的实验器材还有:
+
+<img class="qimg" src="img/L12/p-08.jpg">
+
+(a)电流表（量程0.6A、3A)；
+
+(b)电压表（量程3V、15V）；
+
+(c）定值电阻（阻值1Ω、额定功率5W)；
+
+(d)定值电阻（阻值10Ω、额定功率10W）；
+
+(e）滑动变阻器（阻值范围0～10Ω、额定电流2A）；
+
+(f）滑动变阻器（阻值范围0～100Ω、额定电流1A)
+
+那么:
+
+要正确完成实验，电压表的量程应选择\_\_V，电流表的量程应选择\_\_A； <span class="tex" data-tex="R _ { 0 }"></span> 应选择\_\_Ω的定值电阻，R应选择阻值范围是\_\_Ω的滑动变阻器.</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>3;0.6;1;0-10</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="02" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">2.</b> 某同学要测量一节干电池的电动势和内电阻
+
+(1）实验室除提供开关S和导线外，有以下器材可供选择:
+
+电压表:V（量程3V，内阻 <span class="tex" data-tex="R _ { \mathrm { V } }"></span> 约为10kΩ)
+
+电流表:G（量程3mA，内阻及 <span class="tex" data-tex="R _ { \mathrm { g } } = 1 0 0 \Omega )"></span>
+
+电流表:A（量程3A，内阻约为0.5Ω）
+
+滑动变阻器:R（阻值范围0～10Ω，额定电流2A）
+
+定值电阻: <span class="tex" data-tex="R _ { 0 } = 0 . 5 \Omega"></span>
+
+该同学依据器材画出了如图甲所示的原理图，他没有选用电流表A的原因是
+
+<img class="qimg" src="img/L12/p-09.jpg">
+
+图甲
+
+(2）该同学将电流表G与定值电阻 <span class="tex" data-tex="R _ { 0 }"></span> 并联，实际上是进行了电表的改装，则他改装后的电流表对应的量程是 A.
+
+(3）该同学利用上述实验原理图测得数据，以电流表G读数为横坐标，以电压表V读数为纵坐标绘出了如图乙所示的图线，根据图线可求出电源的电动势E=\_V（结果保留三位有效数字)，电源的内阻r=\_\_Ω（结果保留小数点后两位).
+
+<img class="qimg" src="img/L12/p-10.jpg">
+
+图乙</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）电流表的量程过大(2)</b></p><p class="aexp">（1）一节干电池的电动势 <span class="tex" data-tex="E \approx 1 . 5 \mathrm { V }"></span> 滑动变阻器的阻值范围为0～10Ω，电路中的最小电流 <span class="tex" data-tex="\mathrm { i } I _ { \mathrm { m i n } } \approx { \frac { E } { R } } = { \frac { 1 . 5 } { 1 0 } } \mathrm { A } = 0 . 1 5 \mathrm { A }"></span> ，电流表A的量程为3A，被测电流值与电流表量程相比差距太大，电流表A不能选</p><p class="aexp">（2）改装后的电流表对应的量程 <span class="tex" data-tex="I = I_{\mathrm{g}} + \frac{I_{\mathrm{g}}R_{\mathrm{g}}}{R_{0}} = 0.003 + \frac{0.003 \times 100}{0.5}\mathrm{A} = 0.603\mathrm{A}"></span></p><p class="aexp">（3）据实验原理图和闭合电路欧姆定律可得 <span class="tex" data-tex="E = U + I _ { \mathrm { G } } + \frac { I _ { \mathrm { G } } R _ { \mathrm { g } } } { R _ { 0 } } r"></span> 整理得:</p><p class="aexp"><span class="tex" data-tex="U = E - (I_{\mathrm{G}} + \frac{I_{\mathrm{G}}R_{\mathrm{g}}}{R_{0}})r = E - (r + \frac{R_{\mathrm{g}}}{R_{0}}r)I_{\mathrm{G}}"></span> ，所以 <span class="tex" data-tex="U - I _ { \mathrm { G } }"></span> 图像的截距表电动势，即<span class="tex" data-tex="E = 1 . 4 8 \mathrm { V } \mathrm { ~ , ~ } U - I _ { \mathrm { G } }"></span> 图像的斜率</p><p class="aexp"><span class="tex" data-tex="k = r + \frac{R_{\mathrm{g}}}{R_{0}}r = \frac{\Delta U}{\Delta I_{\mathrm{G}}} = \frac{1.48 - 1.10}{(2.23 - 0) \times 10^{-3}}\Omega"></span> ，解得: <span class="tex" data-tex="r \approx 0 . 8 5 \Omega"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="03" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">3.</b> 某研究性学习小组利用伏安法测定某一电池组的电动势和内阻，实验原理如图所示，其中，虚线框内为用灵电流计G改装的电流表A，V为标准电压表，E为待测电池组，S为开关，R为滑动变阻器<span class="tex" data-tex="R _ { 0 }"></span> 是标称值为4.0Ω的定值电阻
+
+<img class="qimg" src="img/L12/p-11.jpg">
+
+(1)已知灵敏电流计G的满偏电流 <span class="tex" data-tex="I _ { g } = 1 0 0 \mu \mathrm { ~ A ~ }"></span> 、内阻 <span class="tex" data-tex="r _ { g } = 2 . 0 \mathrm { k }   \Omega"></span> ，若要改装后的电流表满偏电流为200mA，应并联一只 Ω(保留2位有效数字)的定值电阻 <span class="tex" data-tex="R _ { 1 }"></span>
+
+(2）某次实验的数据如表所示:该小组借鉴“研究匀变速直线运动”实验中计算加速度的方法(逐差法)计算出电池组的内阻r= Ω(保留3位有效数字).
+
+| 测量次数 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 电压表读数U/V | 5.26 | 5.16 | 5.04 | 4.94 | 4.83 | 4.71 | 4.59 | 4.46 |
+| 改装表读数1/mA | 20 | 40 | 60 | 80 | 100 | 120 | 140 | 160 |
+
+(3）该小组在前面实验的基础上，为探究电路中各元器件的实际阻值对测量结果的影响，用一已知电动势和内阻的标准电池组通过上述方法多次测量后发现:电动势的测量值与已知值几乎相同，但内阻的测量值总是偏大，若测量过程无误，则内阻测量值总是偏大的原因是（）(填选项前的字母)</p><p class="qopt">A. 电压表内阻的影响</p><p class="qopt">B. 滑动变阻器的最大阻值偏小</p><p class="qopt">C. R1的实际阻值比计算值偏小</p><p class="qopt">D. R0的实际阻值比标称值偏大</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）1.0（2)1.66（</b></p><p class="aexp">（1）把小量程电流表改装成大量程电流表需要并联分流电阻，并联电阻阻值:</p><p class="aexp">$<span class="tex" data-tex="
+R_{1}=\frac{I_{g}R_{g}}{I-I_{g}}=\frac{100\times10^{-6}\times2\times10^{3}}{200\times10^{-3}-100\times10^{-6}}\approx1.0\Omega
+"></span>$</p><p class="aexp">(2）借鉴“研究匀变速直线运行”实验中计算加速度的方法（逐差法），采用1与5；2与6；3与7；4与8；两两组合，由 <span class="tex" data-tex="E = U + I ( R _ { 0 } + r )"></span> 得， <span class="tex" data-tex="\Delta U = \Delta I ( R _ { 0 } + r )"></span> ，联立求出E，r，而后取其平均值可得.由 <span class="tex" data-tex="E = U + I ( R _ { 0 } + r )"></span> 得， <span class="tex" data-tex="\Delta U = \Delta I ( R _ { 0 } + r )"></span> ，故 <span class="tex" data-tex="i r = \frac { \Delta U } { \Delta I } - R _ { 0 }"></span>采用1与5时 <span class="tex" data-tex="r _ { 1 } = \frac { U _ { 1 } - U _ { 5 } } { 4 \Delta I } - R _ { 0 }"></span>采用2与6时 <span class="tex" data-tex="r _ { 1 } = \frac { U _ { 2 } ^ { 4 } - U _ { 6 } } { 4 \Delta I } - R _ { 0 }"></span>采用3与7时 <span class="tex" data-tex="r _ { 1 } = \frac { U _ { 3 } ^ { 4 } - U _ { 7 } } { 4 \Delta I } - R _ { 0 }"></span>采用4与8时 <span class="tex" data-tex="r _ { 1 } = \frac { U _ { 4 } ^ { 4 } - U _ { 8 } } { 4 \Delta I } - R _ { 0 }"></span> 1则 <span class="tex" data-tex="r = \frac{r_{1} + r_{2} + r_{3} + r_{4}}{4} = \frac{(U_{1} + U_{2} + U_{3} + U_{4}) - (U_{5} + U_{6} + U_{7} + U_{8})}{16\Delta I} - R_{0}"></span>代入数据解得 <span class="tex" data-tex="r = 1 . 6 6 \Omega"></span></p><p class="aexp">(3）A.如果考虑电压表的内阻，则虚线部分相当于电源， <span class="tex" data-tex="\frac { \Delta U } { \Delta I }"></span> 测得的电阻相当于电源E的内阻与 <span class="tex" data-tex="R _ { 0 }"></span> 串联后再与电压内阻并联的阻值，即测得的电阻值偏小，故A错误；B.滑动变阻器的阻值不会影响r的测量结果，故B错误；C.电表改装时， <span class="tex" data-tex="R _ { 1 }"></span> 的实际阻值比计算值偏小，可导致通过表头的电流偏小，电流表读数偏小，故内阻测量值总量偏大，故C正确；D.结合电路图，由闭合电路欧姆定律 <span class="tex" data-tex="E = U + I ( R _ { 0 } + r )"></span> 知， <span class="tex" data-tex="R _ { 0 }"></span> 的实际阻值比称标值偏大，可导致内阻测量值总量偏大，故D正确故选CD.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="04" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">4.</b> 某探究小组做“测定干电池的电动势和内电阻”的实验
+
+(1）他们设计了如图所示的甲、乙两个实验原理图，由于干电池的内电阻较小，为使测量结果比较准确，实验中应该选用图1中\_\_所示的原理图.
+
+<img class="qimg" src="img/L12/p-12.jpg">
+
+图1
+
+（2）为了便于测量.探究小组的付同学将一个 <span class="tex" data-tex="R _ { 0 } = 3 . 0 \Omega"></span> 的电阻与电池串联后再进行实验，图2为所需的实验器材，其中已连接一部分导线，请你按选中的实验原理图用笔画线代替导线把电路补画完整.
+
+<img class="qimg" src="img/L12/p-13.jpg">
+
+图2
+
+（3）根据付同学测得的数据，在U-I图中描出的点迹如图3所示，请在图中画出U-I图线，并利用图象得出干电池的电动势E=\_V，内阻r= \_Ω.
+
+<img class="qimg" src="img/L12/p-14.jpg">
+
+图3
+
+(4）考虑电表本身电阻对测量结果的影响，实验所得的干电池的电动势和内阻的测量值与真实值比较， <span class="tex" data-tex="E_{ 测 } \xlongequal{\quad\quad} E_{ 真 } , r_{ 测 } \xlongequal{\quad\quad} r_{ 真 } ( 填&quot;  &quot; )"></span></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）甲</b></p><p class="aexp">（1）由题知欧姆表的内阻为 <span class="tex" data-tex="r = 1 . 5 \times 1 0 ^ { 3 } \Omega"></span> 欧姆表内电池电动势为1.5V，根据闭合电路欧姆定律可知， <span class="tex" data-tex="E = U + { \frac { U } { R _ { \mathrm { V } } } } r"></span> ，解得 <span class="tex" data-tex="U = 1 . 0 \mathrm { V }"></span></p><p class="aexp">(2)① 由于滑动变阻器连接采用的是分压接法，为了使电路电压调节变化尽可能均匀，应选用最大阻值较小的滑动变阻器c，由于串联电阻箱的电阻约为3000Ω，因此电阻箱应选用最大阻值超过3000Ω的电阻箱d</p><p class="aexp">② 由于将电阻箱的阻值调大，因此滑动变阻器与电阻箱串联部分电路两端的电压会大于3V，即当电压表的示数为1.5V时，电阻箱两端的电压大于1.5V，即电阻箱接入电路的电阻值大于电压表的内阻，因此电压表内阻的测量值大于真实值，即 <span class="tex" data-tex="R_{ 测 } &gt; R_{ 真 }"></span> ;当<span class="tex" data-tex="R _ { \mathrm { V } }"></span> 趋于无穷大时， <span class="tex" data-tex="\frac{\left|R_{ 测 }-R_{ 真 }\right|}{R_{ 真 }}"></span> 趋于零，因此 <span class="tex" data-tex="_ { \mathrm { { } } } \mathrm { { } } _ { \mathrm { { } } } R _ { \mathrm { { V } } }"></span> 越大 <span class="tex" data-tex="\frac{\left|R_{ 测 }-R_{ 真 }\right|}{R_{ 真 }}"></span> 越小.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="29" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">29.</b> 某同学为了测量一个量程为3V的电压表的内阻，进行了如下实验
+
+(1）他先用多用表进行了正确的测量，测量时指针位置如图1所示，得到电压表的内阻为<span class="tex" data-tex="\mathbf { 3 . 0 0 \times 1 0 ^ { 3 } \Omega }"></span> ，此时电压表的指针也偏转了.已知多用表欧姆挡表盘中央刻度值为 <span class="tex" data-tex="&quot; 15 &quot;"></span> ，表内电池电动势为1.5V，则电压表的示数应为\_V（结果保留两位有效数字)
+
+<img class="qimg" src="img/L12/p-85.jpg">
+
+图1
+
+(2）为了更准确地测量该电压表的内阻 <span class="tex" data-tex="R _ { \mathrm { V } }"></span> ，该同学设计了图2所示的电路图，实验步骤如下:
+
+<img class="qimg" src="img/L12/p-86.jpg">
+
+图2</p><p class="qopt">A.断开开关S，按图2连接好电路；</p><p class="qopt">B.把滑动变阻器R的滑片P滑到6端；</p><p class="qopt">C.将电阻箱 <span class="tex" data-tex="R _ { 0 }"></span> 的阻值调到零；</p><p class="qopt">D.闭合开关S；E.移动滑动变阻器R的滑片P的位置，使电压表的指针指到3V的位置；
+
+F.保持滑动变阻器R的滑片P位置不变，调节电阻箱 <span class="tex" data-tex="R _ { 0 }"></span> 的阻值使电压表指针指到1.5V位置，读出此时电阻箱 <span class="tex" data-tex="R _ { 0 }"></span> 的阻值，此值即为电压表内阻 <span class="tex" data-tex="R _ { \mathrm { V } }"></span> 的测量值；G.断开开关S.实验中可供选择的实验器材有:a.待测电压表b.滑动变阻器:最大阻值2000Ω c.滑动变阻器:最大阻值10Ω d.电阻箱:最大阻值9999.9Ω，阻值最小改变量为0.1Ω e.电阻箱:最大阻值999.9Ω，阻值最小改变量为0.1Ω f.电池组:电动势约6V，内阻可忽略g.开关，导线若干
+
+按照这位同学设计的实验方法，回答下列问题:
+
+①要使测量更精确，除了选用电池组、导线、开关和待测电压表外，还应从提供的滑动变阻器中选用\_（填 <span class="tex" data-tex="{ { } ^ { \prime } b } ^ { \prime \prime }"></span> 或 <span class="tex" data-tex="{ } ^ { n } c ^ { \prime \prime }"></span> ），电阻选用（填 <span class="tex" data-tex="{ } ^ { \prime } d ^ { \prime \prime }"></span> 或“e"）.
+
+②电压表内阻 <span class="tex" data-tex="R _ { \mathrm { V } }"></span> 的测量值 <span class="tex" data-tex="R_{ 测 }"></span> 和真实值 <span class="tex" data-tex="R_{ 真 }"></span> 相比， <span class="tex" data-tex="R_{ 测 }"></span> <span class="tex" data-tex="R_{ 真 }"></span> (填 <span class="tex" data-tex="\text{&quot; }&gt;  \text{&quot; }"></span> 或 <span class="tex" data-tex="^ { n }  ; 小"></span>
+
+【解析】（1）由题知欧姆表的内阻为 <span class="tex" data-tex="\boldsymbol { r } = 1 . 5 \times 1 0 ^ { 3 } \Omega"></span> 欧姆表内电池电动势为1.5V，根据闭合电路欧姆定律可知， <span class="tex" data-tex="E = U + { \frac { U } { R _ { \mathrm { V } } } } r"></span> ，解得 <span class="tex" data-tex="U = 1 . 0 \mathrm { V }"></span>
+
+(2)①由于滑动变阻器连接采用的是分压接法，为了使电路电压调节变化尽可能均匀，应选用最大阻值较小的滑动变阻器c，由于串联电阻箱的电阻约为3000Ω，因此电阻箱应选用最大阻值超过3000Ω的电阻箱d
+
+②由于将电阻箱的阻值调大，因此滑动变阻器与电阻箱串联部分电路两端的电压会大于3V，即当电压表的示数为1.5V时，电阻箱两端的电压大于1.5V，即电阻箱接入电路的电阻值大于电压表的内阻，因此电压表内阻的测量值大于真实值，即 <span class="tex" data-tex="R_{ 测 } &gt; R_{ 真 }"></span> ;当<span class="tex" data-tex="R _ { \mathrm { V } }"></span> 趋于无穷大时， <span class="tex" data-tex="\frac{\left|R_{ 测 }-R_{ 真 }\right|}{R_{ 真 }}"></span> 趋于零，因此 <span class="tex" data-tex="_ { \mathrm { i } R _ { \mathrm { V } } }"></span> 越大 <span class="tex" data-tex="\frac{\left|R_{ 测 }-R_{ 真 }\right|}{R_{ 真 }}"></span> 越小.
+
+【标注】【知识点】伏安法测电阻；用多用电表测量电学中的物理量</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+</div></section>
+<div id="fabs"><button class="fab ghost" id="fab-note"><span class="dot"></span><span class="t">讲授要点</span></button></div>
+<script src="../lib/katex.min.js"></script>
+<script>/* 课件：滚动阅读 + 三维演示开关 + 备注 */
+(function () {
+  'use strict';
+
+  /* ---------- 滚动出现 ---------- */
+  const io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) {
+        e.target.classList.add('on');
+        io.unobserve(e.target);
+      }
+    });
+  }, { rootMargin: '0px 0px -10% 0px', threshold: 0.05 });
+  document.querySelectorAll('.r').forEach(function (el) { io.observe(el); });
+
+  /* ---------- 题目图：按顺序一张一张加载（前面的先来） ---------- */
+  const qimgs = Array.prototype.slice.call(document.querySelectorAll('img.lazy-q'));
+  let busy = false;
+
+  function pickNext() {
+    const vh = window.innerHeight || 800;
+    // 视口附近优先，其余按文档顺序（从头往后）
+    const near = qimgs.find(function (im) {
+      if (im.dataset.loaded) return false;
+      const r = im.getBoundingClientRect();
+      return r.top < vh + 700 && r.bottom > -400;
+    });
+    if (near) return near;
+    return qimgs.find(function (im) { return !im.dataset.loaded; });
+  }
+
+  function pump() {
+    if (busy) return;
+    const im = pickNext();
+    if (!im) return;
+    busy = true;
+    im.dataset.loaded = '1';
+    im.addEventListener('load', function () {
+      busy = false;
+      im.classList.add('ready');
+      setTimeout(pump, 35);
+    }, { once: true });
+    im.addEventListener('error', function () {
+      busy = false;
+      setTimeout(pump, 500);
+    }, { once: true });
+    im.src = im.dataset.src;
+  }
+
+  let tick = 0;
+  window.addEventListener('scroll', function () {
+    if (++tick % 5) return;
+    if (!busy) pump();
+  }, { passive: true });
+
+  if (qimgs.length) {
+    if (document.readyState === 'complete') setTimeout(pump, 120);
+    else window.addEventListener('load', function () { setTimeout(pump, 120); });
+  }
+
+
+  /* ---------- 顶部进度 ---------- */
+  const bar = document.getElementById('progress');
+  function onScroll() {
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0).toFixed(2) + '%';
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+
+  /* ---------- 备注 ---------- */
+  const noteBtn = document.getElementById('fab-note');
+  function toggleNotes() {
+    const on = document.body.classList.toggle('show-notes');
+    if (noteBtn) noteBtn.querySelector('.t').textContent = on ? '隐藏要点' : '讲授要点';
+  }
+
+  if (noteBtn) noteBtn.addEventListener('click', toggleNotes);
+
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'n' || e.key === 'N') toggleNotes();
+  });
+
+  /* ---------- 题目卡：点一下出答案 ---------- */
+  document.querySelectorAll('.figure.q').forEach(function (fig) {
+    function toggle() {
+      const open = fig.classList.toggle('open');
+      const img = fig.querySelector('.ans img');
+      if (open && img && !img.getAttribute('src')) img.setAttribute('src', img.getAttribute('data-src'));
+      const hint = fig.querySelector('.qhint');
+      if (hint) hint.textContent = open ? '收起答案' : '点一下看答案';
+    }
+    fig.addEventListener('click', toggle);
+    fig.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    });
+  });
+
+  /* ---------- 给验收脚本用 ---------- */
+  window.__deck = {
+    count: document.querySelectorAll('.page').length,
+    notes: toggleNotes,
+    labUrl: (document.getElementById('fab-lab') || {}).href || '',
+    state: function () {
+      return { notes: document.body.classList.contains('show-notes') };
+    }
+  };
+})();
+
+
+/* ---------- 公式渲染（KaTeX） ---------- */
+(function () {
+  if (typeof katex === 'undefined') return;
+  var list = document.querySelectorAll('.tex');
+  for (var i = 0; i < list.length; i++) {
+    var el = list[i];
+    var src = el.getAttribute('data-tex') || '';
+    if (!src) continue;
+    try {
+      katex.render(src, el, { throwOnError: true, displayMode: false, strict: false });
+    } catch (e) {
+      el.textContent = src;
+      el.classList.add('tex-raw');
+    }
+  }
+})();
+</script></body></html>

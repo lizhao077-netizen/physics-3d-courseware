@@ -1,0 +1,580 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>实验：练习使用多用电表 · 网页课件</title>
+<link rel="stylesheet" href="../lib/katex.min.css">
+<style>:root{
+  --bg:#f7f8fb; --panel:#ffffff; --ink:#16202f; --ink2:#33415a; --dim:#5f6f86;
+  --line:#e2e7f0; --line2:#cfd7e4;
+  --cyan:#0d9c84; --cyan-d:#0a7d6a; --soft-cyan:#e9f7f4;
+  --amber:#d07a1c; --amber-d:#a85f10; --soft-amber:#fdf3e6;
+  --blue:#2f6fd0; --soft-blue:#ecf2fc;
+  --red:#c9433c; --violet:#6b4ec9;
+  --shadow:0 10px 30px rgba(22,32,47,.07);
+  --shadow-lg:0 22px 60px rgba(22,32,47,.16);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);line-height:1.72;
+  font-family:"Microsoft YaHei","PingFang SC","Source Han Sans SC",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+img,svg,canvas{max-width:100%}
+
+/* ---------- 进度条 ---------- */
+#progress{position:fixed;left:0;top:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,var(--cyan),var(--blue));transition:width .12s linear}
+
+/* ---------- 页面 ---------- */
+.page{padding:72px 0 64px;position:relative}
+.page .wrap{max-width:1040px;margin:0 auto;padding:0 48px;position:relative}
+.page.fresh{border-top:1px solid var(--line)}
+
+.cover{padding:0;min-height:92vh;display:flex;align-items:center;
+  background:linear-gradient(160deg,#ffffff 0%,#f2f6fc 55%,#eaf3f8 100%)}
+.cover .wrap{padding-top:40px;padding-bottom:40px}
+.cover .eyebrow{font-size:15px;letter-spacing:4px;color:var(--cyan-d);font-weight:700}
+.cover h1{font-size:76px;line-height:1.12;margin:18px 0 18px;letter-spacing:2px;font-weight:800}
+.cover .lead{font-size:22px;color:var(--ink2);max-width:760px}
+.cover .rule{width:92px;height:5px;border-radius:3px;margin:26px 0 0;
+  background:linear-gradient(90deg,var(--cyan),var(--blue))}
+
+.divider .bignum{font-size:120px;font-weight:900;line-height:.92;color:#e9eef7;
+  letter-spacing:-2px;margin-bottom:-6px}
+.divider h2{font-size:46px;margin-bottom:12px}
+.divider .lead{font-size:20px;color:var(--dim);max-width:720px}
+
+/* ---------- 标题层级 ---------- */
+.tag{display:inline-block;font-size:13px;letter-spacing:3px;color:var(--cyan-d);
+  font-weight:700;margin-bottom:10px}
+h2{font-size:38px;line-height:1.28;font-weight:800;letter-spacing:.3px;margin-bottom:22px}
+h3{font-size:19px;font-weight:700;color:var(--ink);margin-bottom:8px}
+p{font-size:18px;color:var(--ink2);margin-bottom:14px}
+.lead{font-size:21px;color:var(--ink2)}
+.small{font-size:15.5px;color:var(--dim);line-height:1.85}
+.hl{color:var(--cyan-d);font-weight:700}
+.hl2{color:var(--amber-d);font-weight:700}
+.hl3{color:var(--blue);font-weight:700}
+.warn{color:var(--red);font-weight:700}
+b{font-weight:700;color:var(--ink)}
+
+/* ---------- 版式 ---------- */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.cols.w6{grid-template-columns:1.05fr .95fr}
+.cols.w3{grid-template-columns:repeat(3,1fr)}
+.cols>*{min-width:0}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.stack{display:flex;flex-direction:column;gap:14px}
+.mt{margin-top:20px}.mt2{margin-top:32px}
+.ctr{display:flex;align-items:center;justify-content:center}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;
+  padding:20px 22px;box-shadow:var(--shadow)}
+.card.cy{background:var(--soft-cyan);border-color:#c7e9e2}
+.card.am{background:var(--soft-amber);border-color:#f0dcc0}
+.card p,.card li{font-size:16px;line-height:1.72;color:var(--ink2);margin-bottom:0}
+.card p+p{margin-top:8px}
+
+.figure{background:var(--panel);border:1px solid var(--line);border-radius:18px;
+  padding:14px 16px 8px;box-shadow:var(--shadow)}
+.figure figcaption{font-size:14px;color:var(--dim);text-align:center;padding:8px 0 6px}
+
+/* ---------- 题目卡（点击出答案） ---------- */
+.figure.q{cursor:pointer;padding:0;overflow:hidden;transition:border-color .18s,box-shadow .18s}
+.figure.q:hover{border-color:var(--cyan);box-shadow:0 12px 30px rgba(13,156,132,.13)}
+.figure.q:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.figure.q .qimg{padding:14px 16px 4px}
+.figure.q .qimg img{width:100%;display:block}
+.figure.q .ans{display:none;border-top:1px dashed var(--line2);background:#fbfcfe;padding:12px 16px 14px}
+.figure.q .ans img{width:100%;display:block}
+
+/* 题目图：加载中占位（宽高已由属性占好，不会跳动） */
+.figure.q img.lazy-q{background:linear-gradient(100deg,#f1f4f9 25%,#e6edf6 45%,#f1f4f9 65%);
+  background-size:220% 100%;animation:qload 1.5s linear infinite;border-radius:6px}
+.figure.q img.lazy-q.ready{background:none;animation:none}
+@keyframes qload{0%{background-position:120% 0}100%{background-position:-40% 0}}
+
+.figure.q.open .ans{display:block}
+.figure.q .qhint{font-size:13.5px;font-weight:700;color:var(--cyan-d);text-align:right;
+  padding:4px 16px 12px}
+.figure.q .qhint::after{content:" ↓"}
+.figure.q.open .qhint::after{content:" ↑"}
+
+/* ---------- 列表 ---------- */
+ul.dot{list-style:none;display:flex;flex-direction:column;gap:11px}
+ul.dot>li{font-size:17.5px;line-height:1.7;color:var(--ink2);padding-left:24px;position:relative}
+ul.dot>li::before{content:"";position:absolute;left:2px;top:.66em;width:8px;height:8px;
+  border-radius:2px;background:var(--cyan);transform:rotate(45deg)}
+ul.num{list-style:none;counter-reset:n;display:flex;flex-direction:column;gap:13px}
+ul.num>li{counter-increment:n;position:relative;padding-left:50px;font-size:17.5px;
+  line-height:1.7;color:var(--ink2)}
+ul.num>li::before{content:counter(n);position:absolute;left:0;top:2px;width:30px;height:30px;
+  border-radius:9px;background:var(--soft-cyan);border:1px solid #bfe4dc;color:var(--cyan-d);
+  font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center}
+
+/* ---------- 公式 ---------- */
+.fml{font-family:"Cambria Math",Georgia,"Times New Roman",serif;font-size:30px;line-height:1.7;
+  text-align:center;color:var(--ink);background:var(--soft-cyan);border:1px solid #c7e9e2;
+  border-radius:14px;padding:14px 20px;margin:16px 0;overflow-x:auto}
+.fml i{font-style:italic;color:var(--cyan-d);padding:0 1px}
+.fml.big{font-size:38px;padding:18px 22px;background:var(--panel);border-color:#cfe9e4;
+  box-shadow:var(--shadow)}
+.fml.am{background:var(--soft-amber);border-color:#f0dcc0}
+.fml.am i{color:var(--amber-d)}
+.fml .op{color:var(--dim);padding:0 6px;font-style:normal}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.72em;line-height:1.18;margin:0 4px}
+.frac>span:first-child{border-bottom:1.5px solid rgba(22,32,47,.5);padding:0 6px 2px}
+
+/* ---------- 表格 ---------- */
+.tbl{width:100%;border-collapse:collapse;font-size:16.5px;background:var(--panel);
+  border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:10px}
+.tbl th{text-align:left;font-weight:700;color:var(--ink);padding:13px 14px;
+  background:#f1f4fa;border-bottom:1px solid var(--line);font-size:15.5px}
+.tbl td{padding:13px 14px;border-bottom:1px solid var(--line);color:var(--ink2);line-height:1.6}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .k{color:var(--amber-d);font-weight:700}
+.tbl.center td,.tbl.center th{text-align:center}
+
+/* ---------- 滚动出现 ---------- */
+.r{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.3,1)}
+.r.on{opacity:1;transform:none}
+
+/* ---------- 备注 ---------- */
+.note{display:none;margin-top:26px;padding:16px 18px;border-radius:12px;
+  background:#fffbe9;border:1px dashed #e8d9a8;font-size:15px;line-height:1.8;color:#6b5c2e}
+.note::before{content:"讲授要点";display:block;font-size:11.5px;letter-spacing:2px;
+  color:#a8873a;font-weight:700;margin-bottom:6px}
+body.show-notes .note{display:block}
+
+/* ---------- 浮动按钮 ---------- */
+#fabs{position:fixed;right:26px;bottom:26px;z-index:55;display:flex;flex-direction:column;
+  gap:10px;align-items:flex-end}
+a.fab{text-decoration:none}
+.fab{display:inline-flex;align-items:center;gap:9px;font-size:14.5px;font-weight:700;
+  color:#fff;background:linear-gradient(180deg,#12a88e,#0b8f79);border:none;border-radius:999px;
+  padding:12px 20px;cursor:pointer;box-shadow:0 10px 26px rgba(11,143,121,.32);
+  transition:transform .15s,box-shadow .15s;font-family:inherit}
+.fab:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(11,143,121,.4)}
+.fab.ghost{background:#fff;color:var(--ink2);border:1px solid var(--line2);
+  box-shadow:0 8px 22px rgba(22,32,47,.1);font-weight:600}
+.fab .dot{width:8px;height:8px;border-radius:50%;background:#fff;opacity:.9}
+.fab.ghost .dot{background:var(--line2)}
+
+/* ---------- 三维演示浮层 ---------- */
+
+/* ---------- 小按钮 ---------- */
+.ctl{display:inline-flex;align-items:center;gap:9px;font-family:inherit;font-size:15px;
+  color:var(--ink2);background:var(--panel);border:1px solid var(--line2);border-radius:10px;
+  padding:9px 16px;cursor:pointer;transition:.15s;margin-top:6px}
+.ctl:hover{border-color:var(--cyan);color:var(--cyan-d)}
+.ctl .dot{width:8px;height:8px;border-radius:50%;background:var(--cyan)}
+.ck{color:var(--cyan-d);font-weight:700}
+
+/* ---------- 打印 ---------- */
+@media print{
+  #fabs,#progress{display:none}
+  .page{page-break-after:always;padding:24px 0}
+  .r{opacity:1;transform:none}
+}
+
+@media (max-width:860px){
+  .page .wrap{padding:0 26px}
+  .cols,.cols.w6,.cols.w3{grid-template-columns:1fr}
+  .cover h1{font-size:48px}
+  h2{font-size:28px}
+  .fml{font-size:23px}
+  .fml.big{font-size:27px}
+  #fabs{right:14px;bottom:14px}
+}
+
+/* ---------- 表格（对比 / 步骤） ---------- */
+table{width:100%;border-collapse:separate;border-spacing:0 9px;margin:4px 0 2px}
+thead th{font-size:13.5px;color:var(--dim);font-weight:700;text-align:left;padding:2px 16px 0}
+tbody td{padding:14px 16px;background:var(--panel);font-size:19px;color:var(--ink2);
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);vertical-align:middle}
+tbody td:first-child{border-left:1px solid var(--line);border-radius:13px 0 0 13px;
+  font-weight:700;color:var(--cyan-d);white-space:nowrap}
+tbody td:last-child{border-right:1px solid var(--line);border-radius:0 13px 13px 0}
+tbody tr{box-shadow:var(--shadow)}
+
+/* ---------- 题目正文（文字 + 裁剪配图） ---------- */
+.figure.q .qtext{font-size:17.5px;line-height:1.85;color:var(--ink)}
+.figure.q .qline{margin:0 0 8px;text-align:justify}
+.figure.q .qline .qno{color:var(--cyan-d);margin-right:2px}
+.figure.q .qopt{display:inline-block;width:48%;vertical-align:top;margin:0 0 2px;font-size:17.5px}
+.figure.q .qfigs{margin:12px 0 10px;display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end}
+.figure.q .qfigs img{display:block;max-width:100%;height:auto}
+
+.figure.q .qfigs .cap{font-size:14px;color:var(--dim);text-align:center;margin-top:4px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.86em;line-height:1.15;margin:0 .18em}
+.fr>span:first-child{border-bottom:1px solid currentColor;padding:0 .18em}
+.fr>span:last-child{padding:0 .18em}
+.rt{border-top:1px solid currentColor;padding:0 1px;margin-right:-1px}
+
+/* ---------- 文字版答案 ---------- */
+.figure.q .atext{font-size:16.5px;line-height:1.9;color:var(--ink2)}
+.figure.q .atext .alab{color:var(--blue);font-weight:700;margin:0 0 8px}
+.figure.q .atext .alab b{color:var(--cyan-d)}
+.figure.q .atext .aexp{margin:0 0 6px;text-align:justify}
+.figure.q .atext .aexp:last-child{margin-bottom:0}
+
+/* ---------- 题目卡内边距（别贴着边框） ---------- */
+.figure.q .qtext{padding:22px clamp(18px,2.4vw,30px) 6px}
+.figure.q .qhint{padding-right:clamp(18px,2.4vw,30px)}
+.figure.q .atext{padding:4px 2px}
+
+/* ---------- 不同屏幕适配 ---------- */
+.page .wrap{padding:0 clamp(18px,4vw,52px)}
+h2{font-size:clamp(26px,3.1vw,38px)}
+.cover h1{font-size:clamp(36px,6.4vw,76px)}
+.cover .lead{font-size:clamp(17px,1.6vw,22px)}
+.figure.q .qtext{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .qopt{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .atext{font-size:clamp(15px,.4vw + 13px,17.5px)}
+
+.figure.q .qfigs{gap:clamp(10px,1.6vw,22px)}
+.fml{overflow-x:auto;overflow-y:hidden}
+table{display:table;width:100%}
+.tblwrap{overflow-x:auto}
+
+@media (max-width:760px){
+  .page{padding:48px 0 44px}
+  .figure.q .qopt{display:block;width:100%}
+  .figure.q .qfigs{justify-content:flex-start}
+  
+  tbody td{font-size:16px;padding:11px 12px}
+  thead th{padding:2px 12px 0}
+  .note{font-size:14px}
+}
+@media (max-width:480px){
+  .figure.q .qtext{padding:16px 14px 4px}
+  .figure.q .qhint{padding-right:14px}
+  
+}
+
+.m_img img{max-width:100%}
+.qtext img.qimg{max-width:100%;display:block;margin:10px 0}
+.tex-raw{font-family:ui-monospace,Consolas,monospace;font-size:.92em;color:#33415a;background:#f1f5fa;border-radius:4px;padding:0 3px}
+</style></head><body>
+<div id="progress"></div>
+<section class="page cover"><div class="wrap"><div class="tag">高中物理</div><h1>实验：练习使用多用电表</h1><div class="rule"></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>实验:练习使用多用电表</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>一、教学目标</h2></div><p>知道多用电表的工作原理和使用方法。</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>二、知识讲解</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>1. 多用电表的使用</h2></div><p>表的上半部分为表盘，下半部分是选择开关，周围标有测量功能的区域及量程，将多用电表的选择开关旋转到电流挡，多用表内的电流表电路接通，选择开关旋转到电压挡或电阻挡，表内的电压表电路或欧姆表电路被接通.在不使用的时候，应该将选择开关旋转到OFF挡.</p>
+<p><img class="qimg" src="img/L09/p-01.jpg"></p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>多用电表——欧姆档（欧姆表）</h2></div><p>(1)内部构造:如图所示，G是内阻为 <span class="tex" data-tex="R _ { g } ."></span> 、满偏电流为 <span class="tex" data-tex="| I _ { \mathtt { g } } |"></span> 的微安表或毫安表， <span class="tex" data-tex="R _ { 0 } )"></span> 是调零电阻，电池的电动势为E，内阻为r，外接黑表笔接电池正极，外接红表笔接电池负极；</p>
+<p><img class="qimg" src="img/L09/p-02.jpg"></p>
+<p>(2)欧姆表原理:欧姆表是根据闭合电路欧姆定律制成的.当红、黑表笔间接入待测电阻 <span class="tex" data-tex="R _ { x }"></span> 时，此时通过G表的电流为I，则: <span class="tex" data-tex="I = \frac { E } { R _ { \mathrm { g } } + r + R _ { 0 } + R _ { x } }"></span> ，故 <span class="tex" data-tex="R _ { x } = \frac { E } { I } - ( R _ { \mathrm { g } } + r + R _ { 0 } )"></span> ，在欧姆表刻度盘上直接标出与I相对应的电阻值，则 <span class="tex" data-tex="R _ { x }"></span> 的阻值就可以直接读出了.应当注意:欧姆表刻度是不均匀的；</p>
+<p>(3)欧姆表使用的注意事项:</p>
+<p>①使用前进行机械调零（用螺丝刀调节中间的指针定位螺丝），使指针指在表的零刻度（左边的零刻线或电流零刻线）；</p>
+<p>②要使被测电阻与其他元件和电源断开，不能用手接触表笔的金属杆；</p>
+<p>③合理选择量程，使指针尽量在中间位置附近 <span class="tex" data-tex="( \frac { 1 } { 3 } , \frac { 2 } { 3 } )"></span> 范围内），将表笔短接，调节欧姆调零旋钮，使指针指向右边的零刻线；</p>
+<p>④更换欧姆挡的量程时，一定要重新进行欧姆调零，然后再测量；</p>
+<p>⑤读数时，应将表针示数乘以选择开关所指的倍率；</p>
+<p>⑥测量完毕，拔出表笔，开关置于交流电压最高挡或OFF挡.若长期不用，取出电池</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>例题1</h2></div><p>如图甲所示为多用电表的原理示意图，已知表头G的满偏电流为2mA、内阻为150Ω，刻度盘上电阻刻度线正中央标有“30”.两个电流挡量程分别为10mA和50mA，选择开关旋到“3”、“4” “5”、“6”时的量程未知，但测得 <span class="tex" data-tex="R _ { 6 } = 4 7 0 \Omega"></span> <span class="tex" data-tex="R _ { 7 } = 7 0 0 \Omega"></span> ，电源E由两节电动势均有1.5V的干电池组成，内阻忽略.</p>
+<p><img class="qimg" src="img/L09/p-03.jpg"></p>
+<p>甲</p>
+<p>(1）当选择开关S旋到\_（选填“1”或“2”）位置时为50mA挡，定值电阻 <span class="tex" data-tex="R _ { 1 } = \underline { { \hphantom { R _ { 1 } } } } \Omega"></span> 1 <span class="tex" data-tex="R _ { 2 } = \underline { { \hphantom { R _ { 2 } } } } \Omega"></span></p>
+<p>（2）选择开关S旋到“6”位置时的量程为A. <span class="tex" data-tex="\mathbf { 0 } \sim \mathbf { 2 . 5 V }"></span> B. 0 \~ 3V C. 0 ～ 12V D. <span class="tex" data-tex="\mathbf { 0 } \sim \mathbf { 1 5 V }"></span></p>
+<p>(3）把选择开关S旋到“3”位置并进行欧姆凋零，此时滑动变阻器 <span class="tex" data-tex="R _ { 3 }"></span> 接入的阻值为Ω，此时欧姆表的倍率为\_（选填 <span class="tex" data-tex="\times 1 \times 10 \times 100"></span> 或 <span class="tex" data-tex="\text{&quot; } \times 1000 \text{&quot; }"></span> ）.</p>
+<p>(4）某同学利用该多用电表的50mA挡位测量电流时，指针偏转情况如图乙所示，则此时的电流值为\_mA.</p>
+<p><img class="qimg" src="img/L09/p-04.jpg"></p>
+<p>【答案】（1）1；7.5;30 (2 )C ( 3)270;×10 (4)33.0mA</p>
+<p>【解析】（1）由图示电路图可知，开关接1时分流电阻阻值小，电流表量程大，为50mA；由欧姆定律得: <span class="tex" data-tex="R_{1}=\frac{I_{\mathrm{g}}\left(R_{\mathrm{g}}+R_{2}\right)}{I_{1}-I_{\mathrm{g}}}=\frac{2 \times 10^{-3} \times(150+R_{2})}{(50-2) \times 10^{-3}}"></span> <span class="tex" data-tex="R_{1} + R_{2} = \frac{I_{\mathrm{g}}R_{\mathrm{g}}}{I_{2} - I_{\mathrm{g}}} = \frac{2 \times 10^{-3} \times 150}{(10 - 2) \times 10^{-3}}"></span>解得: <span class="tex" data-tex="R _ { 1 } = 7 . 5 \Omega ,   R _ { 2 } = 3 0 \Omega"></span>故答案为:1；7.5；30</p>
+<p>（2）选择开关S旋到“6”位置时的量程:<span class="tex" data-tex="U = I_{\mathrm{g}}R_{\mathrm{g}} + I_{2}(R_{\mathrm{6}} + R_{7}) = 2 \times 10^{-3} \times 150 + 10 \times 10^{-3} \times (470 + 700) = 12\mathrm{V}"></span>故选C.</p>
+<p>（3）滑动变阻器接入电路的阻值: <span class="tex" data-tex="R_{3}=\frac{E-U_{\mathrm{g}}}{I_{2}}=\frac{1.5\times2-2\times10^{-3}\times150}{10\times10^{-3}}=270\Omega"></span>把选择开关S旋到“3”位置并进行欧姆调零，欧姆表内阻:<span class="tex" data-tex="R_{ 内 } = \frac{E}{I_{2}} = \frac{1.5 \times 2}{10 \times 10^{-3}} = 300\Omega"></span>刻度盘中央刻度线为30，此时欧姆表对应挡位为×10.故答案为:270；×10</p>
+<p>(4）用该多用电表的50mA挡位测量电流时，由图乙所示可知，其分度值为1mA，此时的电流值为33.0mA.故答案为:33.0mA</p>
+<p>【标注】【知识点】用多用电表测量电学中的物理量</p>
+<p>练习1</p>
+<p>如图所示，是一个多量程多用电表的简化电路图.测电流和测电压时各有两个量程，还有两个挡位用来测电阻.下列说法正确的是()</p>
+<p><img class="qimg" src="img/L09/p-05.jpg"></p>
+<p>A. 当开关S调到位置1、2时，多用电表测量的是电流，且调到位置1时的量程比位置2的小B. 当开关S调到位置3、4时，多用电表测量的是电阻，且A为黑表笔C. 当开关S调到位置5、6时，多用电表测量的是电压，且调到位置6时的量程比位置5的大D. 多用电表各挡位所对应的表盘刻度都是均匀的</p>
+<p>【答案】C</p>
+<p>解析】A.电流表应与电阻并联，由图可知当转换开关S旋到位置1、2位置是电流表，并联电阻越小，量程越大，即调到位置1时的量程比位置2的大，故A错误；B.欧姆表要连接电源，则开关S调到3、4两个位置上时，多用电表测量的是电阻，但A为红表笔，故B错误；C.要测量电压，电流表应与电阻串联，由图可知当转换开关S旋到位置5、6时，测量电压，电流表所串联的电阻越大，所测量电压值越大，故当转换开关S旋到6的量程比旋到5的量程大，故C正确；D.电流、电压挡的刻度都是均匀的，电阻挡的刻度不均匀，左边密右边疏，故D错误故选C.</p>
+<p>【标注】【知识点】多用电表的原理</p>
+<p>例题2</p>
+<p>某同学用量程为1mA、内阻为120Ω的表头按图（a）所示电路改装成量程分别为1V和1A的多用电表.图中 <span class="tex" data-tex="R _ { 1 }"></span> 和 <span class="tex" data-tex="R _ { 2 }"></span> 为定值电阻，S为开关.回答下列问题:</p>
+<p><img class="qimg" src="img/L09/p-06.jpg"></p>
+<p>图(a)</p>
+<p><img class="qimg" src="img/L09/p-07.jpg"></p>
+<p>图(b)</p>
+<p><img class="qimg" src="img/L09/p-08.jpg"></p>
+<p>（1）根据图（a）所示的电路，在图（b）所示的实物图上连线.</p>
+<p>（2）开关S闭合时，多用电表用于测量（填“电流”、“电压”或“电阻”）；开关S断开时，多用电表用于测量（填“电流”、“电压”或“电阻”）.</p>
+<p>（3)表笔A应为 色(填“红”或“黑”）.</p>
+<p>(4）定值电阻的阻值 <span class="tex" data-tex="R_{1} = \underline{\hspace{1cm}} \Omega , R_{2} = \underline{\hspace{1cm}} \Omega"></span> .(结果取3位有效数字）</p>
+<p>【答案】（1）</p>
+<p><img class="qimg" src="img/L09/p-09.jpg"></p>
+<p>图(b)</p>
+<p>（2)电流；电压</p>
+<p>（3）黑</p>
+<p>(4)1.00 ;880</p>
+<p>【解析】（1）</p>
+<p><img class="qimg" src="img/L09/p-10.jpg"></p>
+<p>图(b)</p>
+<p>（2）开关S断开时，串联分压电阻，电压量程扩大，是电压表；开关S闭合时，并联分流电阻，电流量程扩大，是电流表.</p>
+<p>(3）红正黑负，故表笔A连接负接线柱，为黑表笔.</p>
+<p>（4）开关S断开时，电压量程为1V，故: <span class="tex" data-tex="R_{\mathrm{V}}=\frac{U_{\mathrm{V}}}{I_{\mathrm{g}}}=\frac{1\mathrm{V}}{1\mathrm{mA}}=1000\Omega"></span> J故 <span class="tex" data-tex="R_{2}=R_{\mathrm{V}}-R_{\mathrm{g}}=1000\Omega-120\Omega=880\Omega"></span> 1 <span class="tex" data-tex="R_{1} = \frac{U_{\mathrm{V}}}{I_{\mathrm{A}} - I_{\mathrm{G}}} = \frac{1\mathrm{V}}{1\mathrm{A} - 0.001\mathrm{A}} \approx 1.00\Omega ."></span></p>
+<p>【标注】【知识点】用多用电表测量电学中的物理量</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><h2>习题</h2></div><figure class="figure q r" data-q="01" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">1.</b> 如图，某同学用量程 <span class="tex" data-tex="I _ { g } = 1 0 0 \mathrm { m A }"></span> 、内阻 <span class="tex" data-tex="r _ { g } = 1 0 \Omega"></span> 的表头改装成量程分别为3V和0.6A的多用电表.其中 <span class="tex" data-tex="R _ { 1 }"></span> 和 <span class="tex" data-tex="R _ { 2 }"></span> 为定值电阻，S为开关.下列说法正确的是（）
+
+<img class="qimg" src="img/L09/p-11.jpg"></p><p class="qopt">A. 定值电阻的阻值 <span class="tex" data-tex="R_{1} = 20\Omega, \quad R_{2} = 30\Omega"></span></p><p class="qopt">B. 定值电阻的阻值 <span class="tex" data-tex="R _ { 1 } = 6 . 0 \Omega"></span> <span class="tex" data-tex="R _ { 2 } = 2 0 \Omega"></span></p><p class="qopt">C. 表笔A为红表笔，表笔B为黑表笔</p><p class="qopt">D. 开关S闭合时，多用电表用于测电流</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BD</b></p><p class="aexp">ABD.根据电路图可知，当开关S断开时，内部结构内表头与 <span class="tex" data-tex="R _ { 2 }"></span> 串联，可以用于测电压，故 <span class="tex" data-tex="R _ { 2 } = \frac { I } { I _ { g } } - r _ { g } = 2 0 \Omega ."></span> ；当开关S闭合时，内部结构内表头先与 <span class="tex" data-tex="R _ { 2 }"></span> 串联再跟 <span class="tex" data-tex="R _ { 1 }"></span> 并联，可以用于测电流，故 <span class="tex" data-tex="R_{1}=\frac{I_{g}(r_{g}+R_{2})}{I-I_{g}}=6\Omega"></span> ；故BD正确；C.根据表头的正负接线柱可得表笔B为红表笔，故C错误.故选BD.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="02" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">2.</b> 某学生实验小组利用图（a）所示电路，测量多用电表内电池的电动势和电阻 <span class="tex" data-tex="\mathbf { \nabla } \times \mathbf { l } \mathbf { k } ^ { \prime \prime }"></span> 挡内部电路的总电阻.使用的器材有:多用电表；电压表:量程5V，内阻十几千欧；
+
+滑动变阻器:最大阻值5kΩ；
+
+导线若干.
+
+<img class="qimg" src="img/L09/p-12.jpg">
+
+图(a)
+
+回答下列问题:
+
+（1）将多用电表挡位调到电阻“×1k”挡.再将红表笔和黑表笔\_，调零点.
+
+（2）将图（a）中多用电表的红表笔和\_（填“1”或“2”）端相连，黑表笔连接另一端.
+
+(3）将滑动变阻器的滑片调到适当位置，使多用电表的示数如图（b）所示，这时电压表的示数如图（c）所示.多用电表和电压表的读数分别为\_ kΩ和 V .
+
+<img class="qimg" src="img/L09/p-13.jpg">
+
+图(b)
+
+<img class="qimg" src="img/L09/p-14.jpg">
+
+图(c)
+
+(4）调节滑动变阻器的滑片.使其接入电路的阻值为零，此时多用电表和电压表的读数分别为12.0kΩ和4.00V.从测量数据可知，电压表的内阻为 \_kΩ.
+
+(5）多用电表电阻挡内部电路可等效为由一个无内阻的电池、一个理想电流表和一个电阻串联而成的电路，如图（d）所示.根据前面的实验数据计算可得，此多用电表内电池的电动势为V，电阻“×1k”挡内部电路的总电阻为\_kΩ.
+
+<img class="qimg" src="img/L09/p-15.jpg">
+
+图(d)</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）短接</b></p><p class="aexp">（1）欧姆表测电阻时，先选档；然后进行欧姆调零，将红、黑表笔短接，调整欧姆调零旋钮，使指针指到欧姆表刻度的零位置；再测量、读数</p><p class="aexp">(2）对于多用电表欧姆档，其电流从黑表笔流出，从红表笔流入，而电压表则要求电流从<span class="tex" data-tex="\text{&quot; }+ \text{&quot; }"></span> 接线柱流入，因此红表笔应和“1”端相连</p><p class="aexp">(3）多用电表欧姆档的测量值等于表盘上读数乘以倍率，电阻 <span class="tex" data-tex="\mathbf { \nabla } ^ { \prime } \times \mathbf { 1 } \mathbf { k } ^ { \prime \prime }"></span> 读第一排，读数为<span class="tex" data-tex="1 5 . 0 \times 1 \mathrm { k } \Omega = 1 5 . 0 \mathrm { k } \Omega"></span> ；直流电压5V，最小分度为0.1V，估读到分度值下一位，读数为3.60V.</p><p class="aexp">(4）调节滑动变阻器的滑片，使其接入电路的阻值为零，多用电表的读数即为电压表的内阻由于滑动变阻器被短路，故欧姆表读数即为电压表阻值，为12.0kΩ.</p><p class="aexp">（5）设多用电表内电池的电动势为E，电阻 <span class="tex" data-tex="\mathbf { \nabla } ^ { n } \times \mathbf { 1 } \mathbf { k } ^ { n }"></span> 挡内部电路的总电阻为r，根据闭合电路欧姆定律有 <span class="tex" data-tex="E = \frac{3.60}{3.0} \times 15.0 + \frac{3.60}{3.0 \times 10^{-3}} \cdot r"></span> <span class="tex" data-tex="E = 4 . 0 0 + \frac { 4 . 0 0 } { 1 2 . 0 \times 1 0 ^ { - 3 } } \cdot r \textcircled { 2 }"></span>联立解得 <span class="tex" data-tex="E = 9.00 V , r = 15.0 k \Omega"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="01" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">1.</b> 欧姆表电路及刻度盘如图所示，现因表头损坏，换用一个新表头.甲表头满偏电流为原来表头的2倍，内阻与原表头相同；乙表头满偏电流与原表头相同，内阻为原表头的2倍，则换用甲表头和换用乙表头后刻度盘的中值电阻分别为（）
+
+<img class="qimg" src="img/L09/p-17.jpg"></p><p class="qopt">A. 100Ω, 100Ω</p><p class="qopt">B. 200Ω, 100Ω</p><p class="qopt">C. 50Ω， 100Ω</p><p class="qopt">D. 100Ω,200Ω</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">设原来满偏电流为 <span class="tex" data-tex="I _ { \mathtt { g } }"></span> ，中值电阻为 <span class="tex" data-tex="R _ { x 0 }"></span> 换用甲乙两表头后的中值电阻分别为 <span class="tex" data-tex="R _ { x 1 }"></span> <span class="tex" data-tex="R _ { x 2 }"></span> .对于原来表头，根据闭合电路欧姆定律得:<span class="tex" data-tex="I_{\mathrm{g}}=\frac{E}{R_{\mathrm{g}}+R_{0}+r} , \frac{1}{2} I_{\mathrm{g}}=\frac{E}{R_{\mathrm{g}}+R_{0}+r+R_{\mathrm{z} 0}}"></span> ，联立可得 <span class="tex" data-tex="R _ { x 0 } = \frac { E } { I _ { \mathrm { g } } }"></span>换用甲表头后，由闭合电路欧姆定律得:<span class="tex" data-tex="2I_{\mathrm{g}}=\frac{E}{R_{\mathrm{g}}+R_{01}+r} \quad, \quad I_{\mathrm{g}}=\frac{E}{R_{\mathrm{g}}+R_{01}+r+R_{x1}}"></span> 联立可得 <span class="tex" data-tex="R _ { x 1 } = \frac { E } { 2 I _ { \mathrm { g } } }"></span> ，则得<span class="tex" data-tex="R _ { x 1 } = \frac { 1 } { 2 } R _ { x 0 } = 5 0 \Omega ."></span>换用乙表头，由闭合电路欧姆定律得<span class="tex" data-tex="I_{\mathrm{g}}=\frac{E}{2R_{\mathrm{g}}+R_{02}+r} , \frac{1}{2}I_{\mathrm{g}}=\frac{E}{2R_{\mathrm{g}}+R_{02}+r+R_{x2}}"></span> ，联立可得 <span class="tex" data-tex="\cdot R _ { x 2 } = \frac { E } { I _ { \mathrm { g } } } = 1 0 0 \Omega"></span>故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="02" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">2.</b> 图示为简单欧姆表原理示意图，其中电流表的满偏电流 <span class="tex" data-tex="I _ { \mathrm { g } } = 3 0 0 \mu \mathrm { ~ A ~ }"></span> ，内阻 <span class="tex" data-tex="R _ { \mathrm { g } } = 1 0 0 \Omega"></span> ，可变电阻R的最大阻值为10kΩ，电池的电动势 <span class="tex" data-tex="E = 1 . 5 \mathrm { V }"></span> ，内阻 <span class="tex" data-tex="\boldsymbol { r } = 0 . 5 \boldsymbol { \Omega }"></span> ，图中与接线柱A相连的表笔颜色应是\_\_\_色.按正确使用方法测量电阻 <span class="tex" data-tex="R _ { x }"></span> 的阻值时，指针指在刻度盘的正中央，则 <span class="tex" data-tex="R _ { x }   ="></span> kΩ.若该欧姆表使用一段时间后，电池电动势变小、内阻变大，但此表仍能调零，按正确使用方法再测上述 <span class="tex" data-tex="R _ { x }"></span> ，其测量结果与原结果相比将\_（填“变大”、“变小”或“不变”）
+
+<img class="qimg" src="img/L09/p-18.jpg"></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>红；5；变大</b></p><p class="aexp">欧姆表是电流表改装的，必须满足电流的方向“+”进“一”出，即回路中电流从标有+”标志的红表笔进去，所以与A相连的表笔颜色是红色；当两表笔短接（即 <span class="tex" data-tex="R _ { x } = 0 \; )"></span> 时，电流表应调至满偏电流 <span class="tex" data-tex="I _ { \mathtt { g } }"></span> ，设此时欧姆表的内阻为R此时有关系 <span class="tex" data-tex="I _ { \mathrm { g } } = { \frac { E } { R } }"></span> 得 <span class="tex" data-tex="R = \frac { E } { I _ { \mathrm { g } } } = 5 \mathrm { k } \Omega"></span> ；当指针指在刻度盘的正中央时 <span class="tex" data-tex="I I = \frac { I _ { \mathbf { g } } } { 2 }"></span> ，有 <span class="tex" data-tex="\frac { I _ { \mathrm { g } } } { 2 } = \frac { E } { R + R _ { x } }"></span> ，代入数据可得 <span class="tex" data-tex="R _ { x } = R = 5 \mathrm { k } \Omega"></span> ；当电池电动势变小、内阻变大时，欧姆得重新调零，由于满偏电流 <span class="tex" data-tex="I _ { \mathtt { g } } ;"></span> 不变，由公式 <span class="tex" data-tex="I _ { \mathrm { g } } = { \frac { E } { R } }"></span> ，欧姆表内阻R得调小，待测电阻的测量值是通过电流表的示数体现出来的，由<span class="tex" data-tex="I = { \frac { E } { R + R _ { x } } } = { \frac { I _ { \mathrm { g } } R } { R + R _ { x } } } = { \frac { I _ { \mathrm { g } } } { 1 + { \frac { R _ { x } } { R } } } } ."></span> ，可知当R变小时，I变小，指针跟原来的位置相比偏左了，欧姆表的示数变大了</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="04" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">4.</b> 用多用表测量某元件的电阻，下列说法正确的是（）
+
+<img class="qimg" src="img/L09/p-34.jpg"></p><p class="qopt">A. 在使用多用表前，发现指针不在左边 <span class="tex" data-tex="\text{&quot; }0 &quot;"></span> 刻度线处，应先调整图中多用表的部件B</p><p class="qopt">B. 选用 <span class="tex" data-tex="\text{&quot; } \times 100 \text{&quot; }"></span> 倍率的电阻挡测量，发现多用表指针偏转过大，因此需选择 <span class="tex" data-tex="\times 1 0 ^ { \prime \prime }"></span> 倍率的电阻挡</p><p class="qopt">C. 欧姆表内的电池使用时间太长，虽然完成调零，但测量值将略偏大</p><p class="qopt">D. 双手捏住两表笔金属杆，测量值将偏小</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BCD</b></p><p class="aexp">A选项:在使用多用表前，发现指针不在左边 <span class="tex" data-tex="\text{&quot; }0 \text{&quot; }"></span> 刻度线处，应先调整图中多用表的机械调零旋钮A，故A错误；</p><p class="aexp">B 选项:选用 <span class="tex" data-tex="\text{&quot; } \times 100 \text{&quot; }"></span> 倍率的电阻挡测量，发现多用表指针偏转过大，因此需选择小倍率；故选<span class="tex" data-tex="`` \times 1 0 &#x27;&#x27;"></span> 倍率的电阻挡，故B正确；</p><p class="aexp">C选项:欧姆表电池使用时间太长时，由于电动势偏小，导致测量值略偏大，故C正确；</p><p class="aexp">D选项:双手捏住两表笔金属杆时，由于将人体并联到电路中，故测量值偏小，故D正确故选BCD.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="05" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">5.</b> 图示为多用表的不完整的示意图，图中还显示出了表内的电源 <span class="tex" data-tex="E _ { 1 }"></span> 和表内的调零电阻 <span class="tex" data-tex="R _ { 0 }"></span> .被测电路由未知电阻 <span class="tex" data-tex="R _ { x }"></span> 和电池 <span class="tex" data-tex="E _ { 2 }"></span> 串联构成.
+
+<img class="qimg" src="img/L09/p-35.jpg">
+
+(1）现欲测阻值大约为一千多欧姆的未知电阻 <span class="tex" data-tex="R _ { x }"></span> 的阻值，请完善以下测量步骤:甲、乙两测试表笔中，甲表笔应是\_（填“红”或“黑”）表笔.
+
+（2）测电阻的倍率选择 <span class="tex" data-tex="\times 100\Omega"></span> ，将甲、乙两表笔短接，调节调零电阻 <span class="tex" data-tex="R _ { 0 }"></span> ，使表针指到表盘刻度的最（填“左”或“右”）端.
+
+(3）在测试表笔乙已接触被测电路右端的前提下（见图），测试表笔甲应接触被测电路中的（填 <span class="tex" data-tex="\text{&quot; } a \text{&quot; }"></span> 或“b”）点.
+
+(4）若测试表笔甲接触的位置正确，此时表针恰好指在图示的虚线位置，则被测电阻 <span class="tex" data-tex="R _ { x }"></span> 的阻值为\_Ω.
+
+（5）已知图中电源 <span class="tex" data-tex="[ E _ { 1 }"></span> 的电动势为4.5V，电源 <span class="tex" data-tex="E _ { 2 }"></span> 的电动势为1.5V(不计其内阻).若测电阻 <span class="tex" data-tex="R _ { x }"></span>时，测试表笔甲在a、6两个触点中连接了错误的触点，那么，表针的电阻示数将比真实值（填“偏大”或“偏小”），其示数应为Ω.</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）红</b></p><p class="aexp">（1）为了保证电流由正接线柱流入表头，红表笔应接内部电源的负极；入甲应为红表笔</p><p class="aexp">（2）姆调零时，表针应指到表盘的右端</p><p class="aexp">(3）为了防止外部电流对测量结果产生影响，测试笔甲应接在b点.</p><p class="aexp">（4）指针指在15处，则读数为: <span class="tex" data-tex="1 5 \times 1 0 0 = 1 5 0 0 \Omega"></span></p><p class="aexp">（5）由图及以上分析可知，中性电阻R=1500Ω.</p><p class="aexp">甲表笔接在a点，由于 <span class="tex" data-tex="E _ { 2 }"></span> 与电源 <span class="tex" data-tex="E _ { 1 }"></span> 串联，故电动势增大，电流增大，故电阻的测量量偏小.</p><p class="aexp">由欧姆定律可知，读数正确时，电流 <span class="tex" data-tex="\mathrm{i}I_{1}=\frac{4.5}{1500+1500}=1.5 \times 10^{-3} \mathrm{A}"></span>当接入电源 <span class="tex" data-tex="E _ { 2 }"></span> 时， <span class="tex" data-tex="I_{2}=\frac{4.5+1.5}{1500+1500}=\overset{2000+10}{\underset{}{2}}=\overset{2000+10}{\underset{}{2}}\overset{}{\underset{}{A}}"></span> 则根据表盘可知，此时指针示数应为:700Ω.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="06" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">6.</b> 指针式多用电表是实验室中常用的测量仪器.
+
+(1）如图所示为某同学设计的多量程多用电表的原理示意图，虚线框中S为一个单刀多掷开关，通过操作开关，接线柱B可以分别与触点1、2、3接通，从而实现使用多用电表测量不同物理量的不同功能.在这个电路中，测电流和测电压时各有两个量程，测电阻时有“×10”和<span class="tex" data-tex="\times 1 \mathbf { k } ^ { \prime \prime }"></span> 两个挡位.其中 <span class="tex" data-tex="E _ { 1 } &lt; E _ { 2 } , R _ { 1 }"></span> 的最大阻值小于 <span class="tex" data-tex="R _ { 2 }"></span> 的最大阻值.关于这个多用电表，下列说法中正确的是(）
+
+<img class="qimg" src="img/L09/p-36.jpg"></p><p class="qopt">A. 当开关S分别接触点1或2时，多用电表处于测电流的挡位，且接触点1时的量程比较大</p><p class="qopt">B. 当开关S分别接触点3或4时，多用电表处于测量电阻的挡位，且接触点3时为“×1k挡位</p><p class="qopt">C. 当开关S分别接触点5或6时，多用电表处于测电流的挡位，且接触点5时的量程比较小</p><p class="qopt">D. 使用多用电表各挡位时，电流均由A表笔一侧流入表头，且A表笔应为红色表笔
+
+(2）用多用电表进行某次测量时，指针在表盘的位置如图所示.
+
+<img class="qimg" src="img/L09/p-37.jpg">
+
+若所选挡位为直流100mA挡，则读数为 mA. ②若所选挡位为电阻×100Ω挡，则读数为 Ω.
+
+(3）用表盘为上图所示的多用电表正确测量了一个约2kΩ的电阻后，需要继续测量一个阻值约20Ω的电阻.在用红、黑表笔接触这个电阻两端进行测量之前，请选择以下必须的步骤，并按操作顺序逐一写出步骤的序号:A.将红表笔和黑表笔接触B.把选择开关旋转到 <span class="tex" data-tex="\mathbf { \nabla } \times \mathbf { 1 } ^ { \prime \prime }"></span> 位置C.把选择开关旋转到 <span class="tex" data-tex="\times 1 0 ^ { \prime \prime }"></span> 位置D.调节欧姆调零旋钮使表针指向欧姆零点
+
+(4）某小组的同学们发现欧姆表表盘刻度线不均匀，分析在同一个挡位下待测电阻两端的电压U与其阻值 <span class="tex" data-tex="R _ { x }"></span> 关系，他们分别画出了如图所示的几种图像，其中可能正确的是（）
+
+A.
+
+<img class="qimg" src="img/L09/p-38.jpg">
+
+B.
+
+<img class="qimg" src="img/L09/p-39.jpg">
+
+C.
+
+<img class="qimg" src="img/L09/p-40.jpg">
+
+D.
+
+<img class="qimg" src="img/L09/p-41.jpg">
+
+(5）某小组的同学们发现欧姆表表盘刻度线不均匀，分析在同一个挡位下待测电阻的功率P与其阻值 <span class="tex" data-tex="R _ { x }"></span> 关系，他们分别画出了如图所示的几种图像，其中可能正确的是（）
+
+A.
+
+<img class="qimg" src="img/L09/p-42.jpg">
+
+B.
+
+<img class="qimg" src="img/L09/p-43.jpg">
+
+C.
+
+<img class="qimg" src="img/L09/p-44.jpg">
+
+D.
+
+<img class="qimg" src="img/L09/p-45.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）AD</b></p><p class="aexp">（1）A选项:由图可知，开关分别接1、2时表头与电阻并联，此时电表为电流表可以用来测电流，接1时分流电阻相对更小，故接1时电表的量程更大，第一档为大量程，那么S接2时量程较小，故A正确；B选项:由图可知，开关分别接3、4时电源接入电路，此时多用电表为欧姆表，可以用来测电阻， <span class="tex" data-tex="E _ { 1 } &lt; E _ { 2 } , R _ { 1 }"></span> 的最大阻值小于 <span class="tex" data-tex="R _ { 2 }"></span> 的最大阻值，则接触点4时为 <span class="tex" data-tex="\mathbf { \nabla } ^ { \prime } \times \mathbf { 1 } \mathbf { k } ^ { \prime \prime }"></span> 挡位，故B错误；C选项:由图可知当转换开关S旋到位置5、6时表头与电阻串联，比时电表为电压表，可以用来测电压，电流表所串联的电阻越大，所测量电压值越大，故当转换开关S旋到6的量程比旋到5的量程大，故C错误；D选项:因为6档共用一个表头，所以测电压时外部电源正极应接在A表笔上，故A为红表笔，根据红进黑出的原则可知，使用多用电表各挡位时，电流均由A表笔一侧流入表头，故D正确；故选AD.</p><p class="aexp">(2)① 若所选挡位为直流100mA时，由图所示可知，其分度值为2mA，则示数为58mA ②若所选挡位为电阻×100Ω挡，由图所示可知示数为 <span class="tex" data-tex="1 1 1 \times 1 0 0 = 1 1 0 0 \Omega"></span></p><p class="aexp">(3）甲多用电表电表正确测量了一个约15Ω的电阻后，要继续测量一个阻值约为2kΩ的电阻，首先要把选择开关置于 <span class="tex" data-tex="\times 1 0 0 _ { 1 } ^ { 2 }"></span> 挡位置，然后进行欧姆调零，把红黑表笔短接，调节欧姆调零旋钮使指针指向欧姆零刻度线位置，最后再测电阻</p><p class="aexp">(4）C选项，D选项:设欧姆表内电池电动势为E，内阻为r，则有:<span class="tex" data-tex="U = { \frac { E } { R _ { x } + r } } R _ { x } = { \frac { E } { 1 + { \frac { r } { R _ { x } } } } }"></span> ，则 <span class="tex" data-tex="U - R _ { x }"></span> 图像是一条曲线，随着 <span class="tex" data-tex="R _ { x }"></span> 的增大，U增大，且趋向于E，故C正确，故D错误；A选项，B选项: <span class="tex" data-tex="\frac { 1 } { U } = \frac { 1 } { E } + \frac { r } { E } \cdot \frac { 1 } { R _ { x } }"></span> 则随着 <span class="tex" data-tex="R _ { x }"></span> 的增大， <span class="tex" data-tex="\frac { 1 } { U }"></span> 减小，且趋向于 <span class="tex" data-tex="\frac { 1 } { E }"></span> ，故A错误，故B正确；故选BC.</p><p class="aexp">（5）根据闭合电路欧姆定律可知，当 <span class="tex" data-tex="R _ { x } = r"></span> 时， <span class="tex" data-tex="R _ { x }"></span> 的功率最大，则随着 <span class="tex" data-tex="R _ { x }"></span> 的增大，P先增大后减小，但不会减小为零，故C正确，ABD错误；故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+</div></section>
+<div id="fabs"><button class="fab ghost" id="fab-note"><span class="dot"></span><span class="t">讲授要点</span></button></div>
+<script src="../lib/katex.min.js"></script>
+<script>/* 课件：滚动阅读 + 三维演示开关 + 备注 */
+(function () {
+  'use strict';
+
+  /* ---------- 滚动出现 ---------- */
+  const io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) {
+        e.target.classList.add('on');
+        io.unobserve(e.target);
+      }
+    });
+  }, { rootMargin: '0px 0px -10% 0px', threshold: 0.05 });
+  document.querySelectorAll('.r').forEach(function (el) { io.observe(el); });
+
+  /* ---------- 题目图：按顺序一张一张加载（前面的先来） ---------- */
+  const qimgs = Array.prototype.slice.call(document.querySelectorAll('img.lazy-q'));
+  let busy = false;
+
+  function pickNext() {
+    const vh = window.innerHeight || 800;
+    // 视口附近优先，其余按文档顺序（从头往后）
+    const near = qimgs.find(function (im) {
+      if (im.dataset.loaded) return false;
+      const r = im.getBoundingClientRect();
+      return r.top < vh + 700 && r.bottom > -400;
+    });
+    if (near) return near;
+    return qimgs.find(function (im) { return !im.dataset.loaded; });
+  }
+
+  function pump() {
+    if (busy) return;
+    const im = pickNext();
+    if (!im) return;
+    busy = true;
+    im.dataset.loaded = '1';
+    im.addEventListener('load', function () {
+      busy = false;
+      im.classList.add('ready');
+      setTimeout(pump, 35);
+    }, { once: true });
+    im.addEventListener('error', function () {
+      busy = false;
+      setTimeout(pump, 500);
+    }, { once: true });
+    im.src = im.dataset.src;
+  }
+
+  let tick = 0;
+  window.addEventListener('scroll', function () {
+    if (++tick % 5) return;
+    if (!busy) pump();
+  }, { passive: true });
+
+  if (qimgs.length) {
+    if (document.readyState === 'complete') setTimeout(pump, 120);
+    else window.addEventListener('load', function () { setTimeout(pump, 120); });
+  }
+
+
+  /* ---------- 顶部进度 ---------- */
+  const bar = document.getElementById('progress');
+  function onScroll() {
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0).toFixed(2) + '%';
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+
+  /* ---------- 备注 ---------- */
+  const noteBtn = document.getElementById('fab-note');
+  function toggleNotes() {
+    const on = document.body.classList.toggle('show-notes');
+    if (noteBtn) noteBtn.querySelector('.t').textContent = on ? '隐藏要点' : '讲授要点';
+  }
+
+  if (noteBtn) noteBtn.addEventListener('click', toggleNotes);
+
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'n' || e.key === 'N') toggleNotes();
+  });
+
+  /* ---------- 题目卡：点一下出答案 ---------- */
+  document.querySelectorAll('.figure.q').forEach(function (fig) {
+    function toggle() {
+      const open = fig.classList.toggle('open');
+      const img = fig.querySelector('.ans img');
+      if (open && img && !img.getAttribute('src')) img.setAttribute('src', img.getAttribute('data-src'));
+      const hint = fig.querySelector('.qhint');
+      if (hint) hint.textContent = open ? '收起答案' : '点一下看答案';
+    }
+    fig.addEventListener('click', toggle);
+    fig.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    });
+  });
+
+  /* ---------- 给验收脚本用 ---------- */
+  window.__deck = {
+    count: document.querySelectorAll('.page').length,
+    notes: toggleNotes,
+    labUrl: (document.getElementById('fab-lab') || {}).href || '',
+    state: function () {
+      return { notes: document.body.classList.contains('show-notes') };
+    }
+  };
+})();
+
+
+/* ---------- 公式渲染（KaTeX） ---------- */
+(function () {
+  if (typeof katex === 'undefined') return;
+  var list = document.querySelectorAll('.tex');
+  for (var i = 0; i < list.length; i++) {
+    var el = list[i];
+    var src = el.getAttribute('data-tex') || '';
+    if (!src) continue;
+    try {
+      katex.render(src, el, { throwOnError: true, displayMode: false, strict: false });
+    } catch (e) {
+      el.textContent = src;
+      el.classList.add('tex-raw');
+    }
+  }
+})();
+</script></body></html>

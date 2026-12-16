@@ -1,0 +1,441 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>专题：波传播的多解性 · 网页课件</title>
+<link rel="stylesheet" href="../lib/katex.min.css">
+<style>:root{
+  --bg:#f7f8fb; --panel:#ffffff; --ink:#16202f; --ink2:#33415a; --dim:#5f6f86;
+  --line:#e2e7f0; --line2:#cfd7e4;
+  --cyan:#0d9c84; --cyan-d:#0a7d6a; --soft-cyan:#e9f7f4;
+  --amber:#d07a1c; --amber-d:#a85f10; --soft-amber:#fdf3e6;
+  --blue:#2f6fd0; --soft-blue:#ecf2fc;
+  --red:#c9433c; --violet:#6b4ec9;
+  --shadow:0 10px 30px rgba(22,32,47,.07);
+  --shadow-lg:0 22px 60px rgba(22,32,47,.16);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);line-height:1.72;
+  font-family:"Microsoft YaHei","PingFang SC","Source Han Sans SC",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+img,svg,canvas{max-width:100%}
+
+/* ---------- 进度条 ---------- */
+#progress{position:fixed;left:0;top:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,var(--cyan),var(--blue));transition:width .12s linear}
+
+/* ---------- 页面 ---------- */
+.page{padding:72px 0 64px;position:relative}
+.page .wrap{max-width:1040px;margin:0 auto;padding:0 48px;position:relative}
+.page.fresh{border-top:1px solid var(--line)}
+
+.cover{padding:0;min-height:92vh;display:flex;align-items:center;
+  background:linear-gradient(160deg,#ffffff 0%,#f2f6fc 55%,#eaf3f8 100%)}
+.cover .wrap{padding-top:40px;padding-bottom:40px}
+.cover .eyebrow{font-size:15px;letter-spacing:4px;color:var(--cyan-d);font-weight:700}
+.cover h1{font-size:76px;line-height:1.12;margin:18px 0 18px;letter-spacing:2px;font-weight:800}
+.cover .lead{font-size:22px;color:var(--ink2);max-width:760px}
+.cover .rule{width:92px;height:5px;border-radius:3px;margin:26px 0 0;
+  background:linear-gradient(90deg,var(--cyan),var(--blue))}
+
+.divider .bignum{font-size:120px;font-weight:900;line-height:.92;color:#e9eef7;
+  letter-spacing:-2px;margin-bottom:-6px}
+.divider h2{font-size:46px;margin-bottom:12px}
+.divider .lead{font-size:20px;color:var(--dim);max-width:720px}
+
+/* ---------- 标题层级 ---------- */
+.tag{display:inline-block;font-size:13px;letter-spacing:3px;color:var(--cyan-d);
+  font-weight:700;margin-bottom:10px}
+h2{font-size:38px;line-height:1.28;font-weight:800;letter-spacing:.3px;margin-bottom:22px}
+h3{font-size:19px;font-weight:700;color:var(--ink);margin-bottom:8px}
+p{font-size:18px;color:var(--ink2);margin-bottom:14px}
+.lead{font-size:21px;color:var(--ink2)}
+.small{font-size:15.5px;color:var(--dim);line-height:1.85}
+.hl{color:var(--cyan-d);font-weight:700}
+.hl2{color:var(--amber-d);font-weight:700}
+.hl3{color:var(--blue);font-weight:700}
+.warn{color:var(--red);font-weight:700}
+b{font-weight:700;color:var(--ink)}
+
+/* ---------- 版式 ---------- */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.cols.w6{grid-template-columns:1.05fr .95fr}
+.cols.w3{grid-template-columns:repeat(3,1fr)}
+.cols>*{min-width:0}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.stack{display:flex;flex-direction:column;gap:14px}
+.mt{margin-top:20px}.mt2{margin-top:32px}
+.ctr{display:flex;align-items:center;justify-content:center}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;
+  padding:20px 22px;box-shadow:var(--shadow)}
+.card.cy{background:var(--soft-cyan);border-color:#c7e9e2}
+.card.am{background:var(--soft-amber);border-color:#f0dcc0}
+.card p,.card li{font-size:16px;line-height:1.72;color:var(--ink2);margin-bottom:0}
+.card p+p{margin-top:8px}
+
+.figure{background:var(--panel);border:1px solid var(--line);border-radius:18px;
+  padding:14px 16px 8px;box-shadow:var(--shadow)}
+.figure figcaption{font-size:14px;color:var(--dim);text-align:center;padding:8px 0 6px}
+
+/* ---------- 题目卡（点击出答案） ---------- */
+.figure.q{cursor:pointer;padding:0;overflow:hidden;transition:border-color .18s,box-shadow .18s}
+.figure.q:hover{border-color:var(--cyan);box-shadow:0 12px 30px rgba(13,156,132,.13)}
+.figure.q:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.figure.q .qimg{padding:14px 16px 4px}
+.figure.q .qimg img{width:100%;display:block}
+.figure.q .ans{display:none;border-top:1px dashed var(--line2);background:#fbfcfe;padding:12px 16px 14px}
+.figure.q .ans img{width:100%;display:block}
+
+/* 题目图：加载中占位（宽高已由属性占好，不会跳动） */
+.figure.q img.lazy-q{background:linear-gradient(100deg,#f1f4f9 25%,#e6edf6 45%,#f1f4f9 65%);
+  background-size:220% 100%;animation:qload 1.5s linear infinite;border-radius:6px}
+.figure.q img.lazy-q.ready{background:none;animation:none}
+@keyframes qload{0%{background-position:120% 0}100%{background-position:-40% 0}}
+
+.figure.q.open .ans{display:block}
+.figure.q .qhint{font-size:13.5px;font-weight:700;color:var(--cyan-d);text-align:right;
+  padding:4px 16px 12px}
+.figure.q .qhint::after{content:" ↓"}
+.figure.q.open .qhint::after{content:" ↑"}
+
+/* ---------- 列表 ---------- */
+ul.dot{list-style:none;display:flex;flex-direction:column;gap:11px}
+ul.dot>li{font-size:17.5px;line-height:1.7;color:var(--ink2);padding-left:24px;position:relative}
+ul.dot>li::before{content:"";position:absolute;left:2px;top:.66em;width:8px;height:8px;
+  border-radius:2px;background:var(--cyan);transform:rotate(45deg)}
+ul.num{list-style:none;counter-reset:n;display:flex;flex-direction:column;gap:13px}
+ul.num>li{counter-increment:n;position:relative;padding-left:50px;font-size:17.5px;
+  line-height:1.7;color:var(--ink2)}
+ul.num>li::before{content:counter(n);position:absolute;left:0;top:2px;width:30px;height:30px;
+  border-radius:9px;background:var(--soft-cyan);border:1px solid #bfe4dc;color:var(--cyan-d);
+  font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center}
+
+/* ---------- 公式 ---------- */
+.fml{font-family:"Cambria Math",Georgia,"Times New Roman",serif;font-size:30px;line-height:1.7;
+  text-align:center;color:var(--ink);background:var(--soft-cyan);border:1px solid #c7e9e2;
+  border-radius:14px;padding:14px 20px;margin:16px 0;overflow-x:auto}
+.fml i{font-style:italic;color:var(--cyan-d);padding:0 1px}
+.fml.big{font-size:38px;padding:18px 22px;background:var(--panel);border-color:#cfe9e4;
+  box-shadow:var(--shadow)}
+.fml.am{background:var(--soft-amber);border-color:#f0dcc0}
+.fml.am i{color:var(--amber-d)}
+.fml .op{color:var(--dim);padding:0 6px;font-style:normal}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.72em;line-height:1.18;margin:0 4px}
+.frac>span:first-child{border-bottom:1.5px solid rgba(22,32,47,.5);padding:0 6px 2px}
+
+/* ---------- 表格 ---------- */
+.tbl{width:100%;border-collapse:collapse;font-size:16.5px;background:var(--panel);
+  border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:10px}
+.tbl th{text-align:left;font-weight:700;color:var(--ink);padding:13px 14px;
+  background:#f1f4fa;border-bottom:1px solid var(--line);font-size:15.5px}
+.tbl td{padding:13px 14px;border-bottom:1px solid var(--line);color:var(--ink2);line-height:1.6}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .k{color:var(--amber-d);font-weight:700}
+.tbl.center td,.tbl.center th{text-align:center}
+
+/* ---------- 滚动出现 ---------- */
+.r{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.3,1)}
+.r.on{opacity:1;transform:none}
+
+/* ---------- 备注 ---------- */
+.note{display:none;margin-top:26px;padding:16px 18px;border-radius:12px;
+  background:#fffbe9;border:1px dashed #e8d9a8;font-size:15px;line-height:1.8;color:#6b5c2e}
+.note::before{content:"讲授要点";display:block;font-size:11.5px;letter-spacing:2px;
+  color:#a8873a;font-weight:700;margin-bottom:6px}
+body.show-notes .note{display:block}
+
+/* ---------- 浮动按钮 ---------- */
+#fabs{position:fixed;right:26px;bottom:26px;z-index:55;display:flex;flex-direction:column;
+  gap:10px;align-items:flex-end}
+a.fab{text-decoration:none}
+.fab{display:inline-flex;align-items:center;gap:9px;font-size:14.5px;font-weight:700;
+  color:#fff;background:linear-gradient(180deg,#12a88e,#0b8f79);border:none;border-radius:999px;
+  padding:12px 20px;cursor:pointer;box-shadow:0 10px 26px rgba(11,143,121,.32);
+  transition:transform .15s,box-shadow .15s;font-family:inherit}
+.fab:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(11,143,121,.4)}
+.fab.ghost{background:#fff;color:var(--ink2);border:1px solid var(--line2);
+  box-shadow:0 8px 22px rgba(22,32,47,.1);font-weight:600}
+.fab .dot{width:8px;height:8px;border-radius:50%;background:#fff;opacity:.9}
+.fab.ghost .dot{background:var(--line2)}
+
+/* ---------- 三维演示浮层 ---------- */
+
+/* ---------- 小按钮 ---------- */
+.ctl{display:inline-flex;align-items:center;gap:9px;font-family:inherit;font-size:15px;
+  color:var(--ink2);background:var(--panel);border:1px solid var(--line2);border-radius:10px;
+  padding:9px 16px;cursor:pointer;transition:.15s;margin-top:6px}
+.ctl:hover{border-color:var(--cyan);color:var(--cyan-d)}
+.ctl .dot{width:8px;height:8px;border-radius:50%;background:var(--cyan)}
+.ck{color:var(--cyan-d);font-weight:700}
+
+/* ---------- 打印 ---------- */
+@media print{
+  #fabs,#progress{display:none}
+  .page{page-break-after:always;padding:24px 0}
+  .r{opacity:1;transform:none}
+}
+
+@media (max-width:860px){
+  .page .wrap{padding:0 26px}
+  .cols,.cols.w6,.cols.w3{grid-template-columns:1fr}
+  .cover h1{font-size:48px}
+  h2{font-size:28px}
+  .fml{font-size:23px}
+  .fml.big{font-size:27px}
+  #fabs{right:14px;bottom:14px}
+}
+
+/* ---------- 表格（对比 / 步骤） ---------- */
+table{width:100%;border-collapse:separate;border-spacing:0 9px;margin:4px 0 2px}
+thead th{font-size:13.5px;color:var(--dim);font-weight:700;text-align:left;padding:2px 16px 0}
+tbody td{padding:14px 16px;background:var(--panel);font-size:19px;color:var(--ink2);
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);vertical-align:middle}
+tbody td:first-child{border-left:1px solid var(--line);border-radius:13px 0 0 13px;
+  font-weight:700;color:var(--cyan-d);white-space:nowrap}
+tbody td:last-child{border-right:1px solid var(--line);border-radius:0 13px 13px 0}
+tbody tr{box-shadow:var(--shadow)}
+
+/* ---------- 题目正文（文字 + 裁剪配图） ---------- */
+.figure.q .qtext{font-size:17.5px;line-height:1.85;color:var(--ink)}
+.figure.q .qline{margin:0 0 8px;text-align:justify}
+.figure.q .qline .qno{color:var(--cyan-d);margin-right:2px}
+.figure.q .qopt{display:inline-block;width:48%;vertical-align:top;margin:0 0 2px;font-size:17.5px}
+.figure.q .qfigs{margin:12px 0 10px;display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end}
+.figure.q .qfigs img{display:block;max-width:100%;height:auto}
+
+.figure.q .qfigs .cap{font-size:14px;color:var(--dim);text-align:center;margin-top:4px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.86em;line-height:1.15;margin:0 .18em}
+.fr>span:first-child{border-bottom:1px solid currentColor;padding:0 .18em}
+.fr>span:last-child{padding:0 .18em}
+.rt{border-top:1px solid currentColor;padding:0 1px;margin-right:-1px}
+
+/* ---------- 文字版答案 ---------- */
+.figure.q .atext{font-size:16.5px;line-height:1.9;color:var(--ink2)}
+.figure.q .atext .alab{color:var(--blue);font-weight:700;margin:0 0 8px}
+.figure.q .atext .alab b{color:var(--cyan-d)}
+.figure.q .atext .aexp{margin:0 0 6px;text-align:justify}
+.figure.q .atext .aexp:last-child{margin-bottom:0}
+
+/* ---------- 题目卡内边距（别贴着边框） ---------- */
+.figure.q .qtext{padding:22px clamp(18px,2.4vw,30px) 6px}
+.figure.q .qhint{padding-right:clamp(18px,2.4vw,30px)}
+.figure.q .atext{padding:4px 2px}
+
+/* ---------- 不同屏幕适配 ---------- */
+.page .wrap{padding:0 clamp(18px,4vw,52px)}
+h2{font-size:clamp(26px,3.1vw,38px)}
+.cover h1{font-size:clamp(36px,6.4vw,76px)}
+.cover .lead{font-size:clamp(17px,1.6vw,22px)}
+.figure.q .qtext{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .qopt{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .atext{font-size:clamp(15px,.4vw + 13px,17.5px)}
+
+.figure.q .qfigs{gap:clamp(10px,1.6vw,22px)}
+.fml{overflow-x:auto;overflow-y:hidden}
+table{display:table;width:100%}
+.tblwrap{overflow-x:auto}
+
+@media (max-width:760px){
+  .page{padding:48px 0 44px}
+  .figure.q .qopt{display:block;width:100%}
+  .figure.q .qfigs{justify-content:flex-start}
+  
+  tbody td{font-size:16px;padding:11px 12px}
+  thead th{padding:2px 12px 0}
+  .note{font-size:14px}
+}
+@media (max-width:480px){
+  .figure.q .qtext{padding:16px 14px 4px}
+  .figure.q .qhint{padding-right:14px}
+  
+}
+
+.m_img img{max-width:100%}
+.qtext img.qimg{max-width:100%;display:block;margin:10px 0}
+.tex-raw{font-family:ui-monospace,Consolas,monospace;font-size:.92em;color:#33415a;background:#f1f5fa;border-radius:4px;padding:0 3px}
+</style></head><body>
+<div id="progress"></div>
+<section class="page cover"><div class="wrap"><div class="tag">高中物理</div><h1>专题：波传播的多解性</h1><div class="rule"></div></section><section class="page fresh"><div class="wrap"><p># 专题:波传播的多解性</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>一、周期性</h2></div><p>(1)时间周期性:相隔周期整数倍时间的两个时刻的波形图完全相同，时间间隔Δt与周期T的关系不明确造成多解。</p>
+<p>(2)空间周期性:沿传播方向上，相隔波长整数倍距离的两质点的振动情况完全相同，质点间距离 <span class="tex" data-tex="\Delta x"></span> 与波长λ的关系不明确造成多解。</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>二、双向性</h2></div><p>对给定的波形图，波的传播方向不同，质点的振动方向也不同，反之亦然。</p>
+<p>(1)传播方向双向性:波的传播方向不确定。</p>
+<p>(2)振动方向双向性:质点振动方向不确定。</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>例题1</h2></div><p>一列沿x轴传播的横波，在 <span class="tex" data-tex="t _ { 1 }"></span> 和 <span class="tex" data-tex="t _ { 2 }"></span> 时刻的波形分别为图中的实线和虚线所示，设波的传播速度为 <span class="tex" data-tex="\mathrm { { 1 2 m / s } }"></span>，则图中质点P在 <span class="tex" data-tex="\Delta t = t _ { 2 } - t _ { 1 }"></span> 这段时间内通过的路程可能为(）</p>
+<p><img class="qimg" src="img/L33/p-01.jpg"></p>
+<p>A. 10cm B. 20cm C. 30cm D. 40cm</p>
+<p>【答案】AC</p>
+<p>【解析】当波沿x轴正方向传播时 <span class="tex" data-tex="x_{ 右 } = n\lambda + \frac{3}{4}\lambda"></span> ，对应 <span class="tex" data-tex="t_{ 右 } = nT + \frac{3}{4}T"></span> 其中n取0，1，2，...P点的路程应为: <span class="tex" data-tex="s = (4nA + 3A) \mathrm{cm} (n = 0, 1, 2, \cdots)"></span>当波沿x轴负方向传播时 <span class="tex" data-tex="x_{ 左 } = n\lambda + \frac{1}{4}\lambda"></span> ，对应 <span class="tex" data-tex="it_{ 左 } = nT + \frac{1}{4}T"></span> 其中n取0，1，2，.…P点的路程应为: <span class="tex" data-tex="s = (4nA + A) \mathrm{cm} (n = 0,1,2,\cdots)"></span> 即可知A、C正确故选AC.</p>
+<p>【标注】【知识点】机械波图像综合问题</p>
+<p>练习1</p>
+<p>如图所示，一列简谐横波沿x轴正方向传播，实线表示t = 0时刻的波形，虚线表示t = 0.7s时刻的波形.则这列波的() y/cm 10 0 2 3 4 5 6 7 x/m -10 A. 波长为4m B. 周期可能为0.4s C. 频率可能为0.25Hz D. 传播速度可能约为5.7m/s</p>
+<p><img class="qimg" src="img/L33/p-02.jpg"></p>
+<p>【答案】AB</p>
+<p>【解析】该题考查的是横波的图象；波长、频率和波速的关系.波沿x轴正方向传播，传播的最短距离为3m，根据波的周期性，相隔整数倍周期的时间，波形相同，得出时间与周期关系的通项，求出周期，得到频率和波速的通项. A.由图知，波长为λ= 4m，故A正确；BCD.波沿x轴正方向传播，根据波形的平移法可知 <span class="tex" data-tex="t = n + \frac { 3 } { 4 } T \quad ( \quad n = 0 , 1 , 2 , \ldots \quad )"></span> ，则周期 <span class="tex" data-tex="\vert T = { \frac { 4 t } { 4 n + 3 } } = { \frac { 2 . 8 } { 4 n + 3 } } \mathbf { s }"></span> ，频率 <span class="tex" data-tex="\mathrm { i } f = { \frac { 1 } { T } } = { \frac { 4 n + 3 } { 2 . 8 } } \mathrm { H z }"></span> ，波速 <span class="tex" data-tex="\stackrel { \mathrm { ~ \scriptsize ~ 1 ~ } } { \mathrm { ~ \scriptsize ~ } v } = \frac { \lambda } { T } = \frac { 1 0 } { 7 } 4 n + 3 \mathrm { m / s }"></span> .则当<span class="tex" data-tex="n = 1"></span> 时， <span class="tex" data-tex="T = 0 . 4 s"></span> .由于 <span class="tex" data-tex="n"></span> 是整数，f不可能等于0.25Hz，v不可能等于 <span class="tex" data-tex="5 . 7 \mathrm { m / s }"></span> ，故B正确，CD错误.故选AB.【标注】【知识点】波长、周期、波速的基本计算</p>
+<p>例题2</p>
+<p>如图所示，实线是某时刻的波形图线，虚线是0.2s后的波形图线</p>
+<p>(1）若波向左传播，求它传播的最小距离</p>
+<p><img class="qimg" src="img/L33/p-03.jpg"></p>
+<p>(2）若波向右传播，求它的最大周期.</p>
+<p>(3)若波速为 <span class="tex" data-tex="1 3 5 \mathrm { { \tt m } / \tt s }"></span> ，求波的传播方向.</p>
+<p>【答案】（1）3m</p>
+<p>（2） <span class="tex" data-tex="T _ { \mathrm { m } } = 0 . 8 \mathrm { s }"></span></p>
+<p>(3)向左传播</p>
+<p>【解析】（1）向左传播时传播的距离为</p>
+<p>$<span class="tex" data-tex=" s = (n + \frac{3}{4})\lambda = (n + \frac{3}{4}) \times 4m (n = 0,1,2,\cdots) "></span>$</p>
+<p>可能值有 <span class="tex" data-tex="\mathrm { ~ \scriptsize ~ \left[ 3 m ~ , ~ 7 m ~ , ~ 1 1 m ~ , ~ \cdots ~ \right] ~ }"></span> ，最小距离为3m.</p>
+<p>（2）根据 <span class="tex" data-tex="t t = ( k + { \frac { 1 } { 4 } } )"></span> T得: <span class="tex" data-tex="T = { \frac { 4 t } { 4 k + 1 } }"></span> ，在所有可能的周期中，当k= 0时最大，故<span class="tex" data-tex="T _ { \mathrm { m } } = 0 . 8 \mathrm { s }"></span> #</p>
+<p>（3）波在0.2s内传播的距离 <span class="tex" data-tex="\mathrm { i } s = v t = 7 \mathrm { m } , \frac { s } { \lambda } = \frac { 7 } { 4 } = 1 \frac { 3 } { 4 } \cdot"></span> 个波长，故可判得波向左传播【标注】【知识点】机械波图像的基本问题；机械波图像综合问题；波长、周期、波速的基本计算</p>
+<p>练习2</p>
+<p>一列简谐横波图像如图所示， <span class="tex" data-tex="t _ { 1 }"></span> 时刻的波形如图中实线所示， <span class="tex" data-tex="t _ { 2 } |"></span> 时刻的波形如图中虚线所示，已知<span class="tex" data-tex="\Delta t = t _ { 2 } - t _ { 1 } = 0 . 5 \mathrm { s }"></span> ，求:</p>
+<p><img class="qimg" src="img/L33/p-04.jpg"></p>
+<p>(1）这列波的可能波速的表达式</p>
+<p>(2）若波向左传播，且 <span class="tex" data-tex="3 T  0.15 m"></span> ，所以A、B间只可能有两种情况，即半个波长或一个半波长，如果为半个波长，则 <span class="tex" data-tex="\frac{\lambda}{2} = 0.3  m  , \lambda = 0.6  m"></span>如果为1.5个波长，则 <span class="tex" data-tex="3\lambda/2 = 0.3\mathrm{m} , \lambda = 0.2\mathrm{m}"></span></p>
+<p>故选AC.</p>
+<p><img class="qimg" src="img/L33/p-09.jpg"></p>
+<p>【标注】【素养】科学推理</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><h2>习题</h2></div><figure class="figure q r" data-q="01" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">1.</b> 一列横波沿一直线在空间传播，在某一时刻直线上相距s的AB两点均处于平衡位置，且运动方向相反，在AB间仅有一个波峰，若经过时间t，B质点恰好达到波峰位置，则该波可能的速度大小是(）</p><p class="qopt">A. <span class="tex" data-tex="\frac { 3 s } { 2 t }"></span></p><p class="qopt">B. <span class="tex" data-tex="\frac { 3 s } { 4 t }"></span></p><p class="qopt">C. <span class="tex" data-tex="\frac { s } { 2 t }"></span></p><p class="qopt">D. <span class="tex" data-tex="\frac { s } { 6 t }"></span></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>ACD</b></p><p class="aexp">由于这列波的传播方向及波长大小存在着几种可能，因而波速具有不同值.根据题意可作出如图所示的四种波形图，再根据波速公式，可得四种波速:<span class="tex" data-tex="v_{1} = \frac{\lambda}{T_{1}} = \frac{2s}{\quad 4t \quad} = \frac{(4n + 1)s}{2t} \quad (n = 0, 1, 2, \cdots)"></span> ，当n = 0时， <span class="tex" data-tex="n = { \frac { s } { 2 t } }"></span> <span class="tex" data-tex="v_{2}=\frac{\lambda}{T_{2}}=\frac{\frac{4n+1}{2s}}{\frac{4t}{4n+3}}=\frac{(4n+3)s}{2t}(n=0,\ 1,\ 2,\ \cdots)"></span> ，当n = 0时， <span class="tex" data-tex="v _ { 2 } = { \frac { 3 s } { 2 t } }"></span> <span class="tex" data-tex="v _ { 3 } = \frac { \lambda } { T _ { 3 } } = \frac { \displaystyle \frac { 2 } { 3 } s } { \displaystyle \frac { 4 t } { 4 n + 3 } } = \frac { ( 4 n + 1 ) s } { 6 t } ( n = 0 )"></span> ，1，2，…)，当n = 0时 <span class="tex" data-tex="v _ { 3 } = { \frac { s } { 6 t } }"></span> <span class="tex" data-tex="v _ { 4 } = { \frac { \lambda } { T _ { 4 } } } = { \frac { \displaystyle { \frac { 2 } { 3 } } s } { \displaystyle { \frac { 4 t } { 4 n + 3 } } } } = { \frac { ( 4 n + 3 ) s } { 6 t } } ( n = 0 )"></span> ，1，2，…)，当n = 0时 <span class="tex" data-tex="v _ { 4 } = { \frac { s } { 2 t } }"></span>故选ACD.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="02" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">2.</b> 在波的传播方向上，两质点a，b相距1.05m，已知当a达到最大位移时，b恰好在平衡位置，若波的频率是200Hz，则波的传播速度可能是()</p><p class="qopt">A. <span class="tex" data-tex="1 2 0 \mathrm { m / s }"></span></p><p class="qopt">B. <span class="tex" data-tex="1 4 0 \mathrm { m / s }"></span></p><p class="qopt">C. <span class="tex" data-tex="2 8 0 \mathrm { m } / \mathrm { s }"></span></p><p class="qopt">D. <span class="tex" data-tex="4 2 0 \mathrm { m / s }"></span></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>AC</b></p><p class="aexp">由题意，当a达到最大位移时，b恰好在平衡位置，则 <span class="tex" data-tex="x_{ab} = (2n + 1)\frac{1}{4} \lambda (n = 0)"></span> , 1, 2 <span class="tex" data-tex=", 3 \dots )"></span> 得 <span class="tex" data-tex="\lambda = { \frac { 4 x _ { a b } } { 2 n + 1 } }"></span> ，波速 <span class="tex" data-tex="v = \lambda f = \frac{4x_{ab}f}{2n + 1} = \frac{4 \times 1.05 \times 200}{2n + 1}  m/s  = \frac{4840}{2n + 1}  m/s"></span>当n = 3时， <span class="tex" data-tex="v = 1 2 0 \mathrm { m / s }"></span> ; 当n = 1时, <span class="tex" data-tex="v = 2 8 0 \mathrm { m / s }"></span> ，由于n整数，v不可能等于 <span class="tex" data-tex="140 m/s"></span> <span class="tex" data-tex="4 2 0 \mathrm { m / s }"></span>故选AC.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="03" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">3.</b> 水平绳上有相距L的两个质点a、b，在某时刻a、b均处于平衡位置，且a、b之间只有一个波谷，从此时刻开始计时，经过间，a处第一次出现波峰，处第一次出现波谷，则这列波的传播速度可能是（)</p><p class="qopt">A. <span class="tex" data-tex="\frac { L } { 2 t }"></span></p><p class="qopt">B. <span class="tex" data-tex="\frac { L } { 4 t }"></span></p><p class="qopt">C. <span class="tex" data-tex="\frac { L } { 6 t }"></span></p><p class="qopt">D. <span class="tex" data-tex="\frac { L } { 8 t }"></span></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>ABC</b></p><p class="aexp">若a、6间没有波峰，此刻a点向上振动，则波长为 <span class="tex" data-tex="\lambda = 2 L \; , \; \frac { 1 } { 4 } T = t"></span> ，则周期为 <span class="tex" data-tex="\varGamma = 4 t"></span>，波速为 <span class="tex" data-tex="v = { \frac { \lambda } { T } } = { \frac { 2 L } { 4 t } } = { \frac { L } { 2 t } } ,"></span> ；若此刻a点向下振动，则波长为 <span class="tex" data-tex="\lambda = \stackrel { 1 } { 2 }   L , \frac { 3 } { 4 } T = t ."></span> ，则周期为<span class="tex" data-tex="T = { \frac { 4 } { 3 } } t"></span> ，波速为 <span class="tex" data-tex="v = \frac { \overset { \rightharpoonup } { \lambda } } { T } = \frac { \overset { \rightharpoonup } { 2 } \overset { \rightharpoonup } { L } } { \displaystyle \frac { 4 } { 3 } t } = \frac { 3 L } { 2 t } ."></span>若a、6间只有一个波峰，此刻a点向上振动，则波长为 <span class="tex" data-tex="\lambda = L \; , \; \frac { 1 } { 4 } T = t"></span> 则周期为T = 4t波速为<span class="tex" data-tex="v = { \frac { \lambda } { T } } = { \frac { L } { 4 t } }"></span> ；若此刻a点向下振动，则波长为 <span class="tex" data-tex="\lambda = L , \frac { 3 } { 4 } T = \stackrel { \rightharpoonup } { t }"></span> ，则周期为 <span class="tex" data-tex="T = { \frac { 4 } { 3 } } t"></span> ，波速为<span class="tex" data-tex="v = { \frac { \dot { \lambda } } { T } } = { \frac { \stackrel { \leftrightarrow } { L } } { \frac { 4 } { 3 } t } } = { \frac { 3 L } { 4 t } }"></span>若a、b间有两个波峰，此刻a点向上振动，则波长为 <span class="tex" data-tex="\lambda = \frac { 2 } { 3 } L , \frac { 1 } { 4 } T = t"></span> ，则周期为 <span class="tex" data-tex="\mathcal { T } = 4 t"></span> ，波速为 <span class="tex" data-tex="v = { \frac { \lambda } { T } } = { \frac { \displaystyle { \frac { 2 } { 3 } } L } { 4 t } } = { \frac { L } { 6 t } }"></span> ；若此刻a点向下振动，则波长为 <span class="tex" data-tex="\lambda = \frac { 2 } { 3 } L , \frac { 3 } { 4 } T = t"></span> ，则周期为<span class="tex" data-tex="T = { \frac { 4 } { 3 } } t"></span> ，波速为 <span class="tex" data-tex="v = { \cfrac { \lambda } { T } } = { \cfrac { \cfrac { 2 } { 3 } L } { \cfrac { 4 } { 3 } t } } = { \cfrac { L } { 2 t } } ."></span>由上可知ABC正确，D错误.故选ABC.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+</div></section>
+<div id="fabs"><button class="fab ghost" id="fab-note"><span class="dot"></span><span class="t">讲授要点</span></button></div>
+<script src="../lib/katex.min.js"></script>
+<script>/* 课件：滚动阅读 + 三维演示开关 + 备注 */
+(function () {
+  'use strict';
+
+  /* ---------- 滚动出现 ---------- */
+  const io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) {
+        e.target.classList.add('on');
+        io.unobserve(e.target);
+      }
+    });
+  }, { rootMargin: '0px 0px -10% 0px', threshold: 0.05 });
+  document.querySelectorAll('.r').forEach(function (el) { io.observe(el); });
+
+  /* ---------- 题目图：按顺序一张一张加载（前面的先来） ---------- */
+  const qimgs = Array.prototype.slice.call(document.querySelectorAll('img.lazy-q'));
+  let busy = false;
+
+  function pickNext() {
+    const vh = window.innerHeight || 800;
+    // 视口附近优先，其余按文档顺序（从头往后）
+    const near = qimgs.find(function (im) {
+      if (im.dataset.loaded) return false;
+      const r = im.getBoundingClientRect();
+      return r.top < vh + 700 && r.bottom > -400;
+    });
+    if (near) return near;
+    return qimgs.find(function (im) { return !im.dataset.loaded; });
+  }
+
+  function pump() {
+    if (busy) return;
+    const im = pickNext();
+    if (!im) return;
+    busy = true;
+    im.dataset.loaded = '1';
+    im.addEventListener('load', function () {
+      busy = false;
+      im.classList.add('ready');
+      setTimeout(pump, 35);
+    }, { once: true });
+    im.addEventListener('error', function () {
+      busy = false;
+      setTimeout(pump, 500);
+    }, { once: true });
+    im.src = im.dataset.src;
+  }
+
+  let tick = 0;
+  window.addEventListener('scroll', function () {
+    if (++tick % 5) return;
+    if (!busy) pump();
+  }, { passive: true });
+
+  if (qimgs.length) {
+    if (document.readyState === 'complete') setTimeout(pump, 120);
+    else window.addEventListener('load', function () { setTimeout(pump, 120); });
+  }
+
+
+  /* ---------- 顶部进度 ---------- */
+  const bar = document.getElementById('progress');
+  function onScroll() {
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0).toFixed(2) + '%';
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+
+  /* ---------- 备注 ---------- */
+  const noteBtn = document.getElementById('fab-note');
+  function toggleNotes() {
+    const on = document.body.classList.toggle('show-notes');
+    if (noteBtn) noteBtn.querySelector('.t').textContent = on ? '隐藏要点' : '讲授要点';
+  }
+
+  if (noteBtn) noteBtn.addEventListener('click', toggleNotes);
+
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'n' || e.key === 'N') toggleNotes();
+  });
+
+  /* ---------- 题目卡：点一下出答案 ---------- */
+  document.querySelectorAll('.figure.q').forEach(function (fig) {
+    function toggle() {
+      const open = fig.classList.toggle('open');
+      const img = fig.querySelector('.ans img');
+      if (open && img && !img.getAttribute('src')) img.setAttribute('src', img.getAttribute('data-src'));
+      const hint = fig.querySelector('.qhint');
+      if (hint) hint.textContent = open ? '收起答案' : '点一下看答案';
+    }
+    fig.addEventListener('click', toggle);
+    fig.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    });
+  });
+
+  /* ---------- 给验收脚本用 ---------- */
+  window.__deck = {
+    count: document.querySelectorAll('.page').length,
+    notes: toggleNotes,
+    labUrl: (document.getElementById('fab-lab') || {}).href || '',
+    state: function () {
+      return { notes: document.body.classList.contains('show-notes') };
+    }
+  };
+})();
+
+
+/* ---------- 公式渲染（KaTeX） ---------- */
+(function () {
+  if (typeof katex === 'undefined') return;
+  var list = document.querySelectorAll('.tex');
+  for (var i = 0; i < list.length; i++) {
+    var el = list[i];
+    var src = el.getAttribute('data-tex') || '';
+    if (!src) continue;
+    try {
+      katex.render(src, el, { throwOnError: true, displayMode: false, strict: false });
+    } catch (e) {
+      el.textContent = src;
+      el.classList.add('tex-raw');
+    }
+  }
+})();
+</script></body></html>

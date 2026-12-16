@@ -1,0 +1,733 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>实验：伏安曲线、电阻率 · 网页课件</title>
+<link rel="stylesheet" href="../lib/katex.min.css">
+<style>:root{
+  --bg:#f7f8fb; --panel:#ffffff; --ink:#16202f; --ink2:#33415a; --dim:#5f6f86;
+  --line:#e2e7f0; --line2:#cfd7e4;
+  --cyan:#0d9c84; --cyan-d:#0a7d6a; --soft-cyan:#e9f7f4;
+  --amber:#d07a1c; --amber-d:#a85f10; --soft-amber:#fdf3e6;
+  --blue:#2f6fd0; --soft-blue:#ecf2fc;
+  --red:#c9433c; --violet:#6b4ec9;
+  --shadow:0 10px 30px rgba(22,32,47,.07);
+  --shadow-lg:0 22px 60px rgba(22,32,47,.16);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);line-height:1.72;
+  font-family:"Microsoft YaHei","PingFang SC","Source Han Sans SC",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+img,svg,canvas{max-width:100%}
+
+/* ---------- 进度条 ---------- */
+#progress{position:fixed;left:0;top:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,var(--cyan),var(--blue));transition:width .12s linear}
+
+/* ---------- 页面 ---------- */
+.page{padding:72px 0 64px;position:relative}
+.page .wrap{max-width:1040px;margin:0 auto;padding:0 48px;position:relative}
+.page.fresh{border-top:1px solid var(--line)}
+
+.cover{padding:0;min-height:92vh;display:flex;align-items:center;
+  background:linear-gradient(160deg,#ffffff 0%,#f2f6fc 55%,#eaf3f8 100%)}
+.cover .wrap{padding-top:40px;padding-bottom:40px}
+.cover .eyebrow{font-size:15px;letter-spacing:4px;color:var(--cyan-d);font-weight:700}
+.cover h1{font-size:76px;line-height:1.12;margin:18px 0 18px;letter-spacing:2px;font-weight:800}
+.cover .lead{font-size:22px;color:var(--ink2);max-width:760px}
+.cover .rule{width:92px;height:5px;border-radius:3px;margin:26px 0 0;
+  background:linear-gradient(90deg,var(--cyan),var(--blue))}
+
+.divider .bignum{font-size:120px;font-weight:900;line-height:.92;color:#e9eef7;
+  letter-spacing:-2px;margin-bottom:-6px}
+.divider h2{font-size:46px;margin-bottom:12px}
+.divider .lead{font-size:20px;color:var(--dim);max-width:720px}
+
+/* ---------- 标题层级 ---------- */
+.tag{display:inline-block;font-size:13px;letter-spacing:3px;color:var(--cyan-d);
+  font-weight:700;margin-bottom:10px}
+h2{font-size:38px;line-height:1.28;font-weight:800;letter-spacing:.3px;margin-bottom:22px}
+h3{font-size:19px;font-weight:700;color:var(--ink);margin-bottom:8px}
+p{font-size:18px;color:var(--ink2);margin-bottom:14px}
+.lead{font-size:21px;color:var(--ink2)}
+.small{font-size:15.5px;color:var(--dim);line-height:1.85}
+.hl{color:var(--cyan-d);font-weight:700}
+.hl2{color:var(--amber-d);font-weight:700}
+.hl3{color:var(--blue);font-weight:700}
+.warn{color:var(--red);font-weight:700}
+b{font-weight:700;color:var(--ink)}
+
+/* ---------- 版式 ---------- */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.cols.w6{grid-template-columns:1.05fr .95fr}
+.cols.w3{grid-template-columns:repeat(3,1fr)}
+.cols>*{min-width:0}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.stack{display:flex;flex-direction:column;gap:14px}
+.mt{margin-top:20px}.mt2{margin-top:32px}
+.ctr{display:flex;align-items:center;justify-content:center}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;
+  padding:20px 22px;box-shadow:var(--shadow)}
+.card.cy{background:var(--soft-cyan);border-color:#c7e9e2}
+.card.am{background:var(--soft-amber);border-color:#f0dcc0}
+.card p,.card li{font-size:16px;line-height:1.72;color:var(--ink2);margin-bottom:0}
+.card p+p{margin-top:8px}
+
+.figure{background:var(--panel);border:1px solid var(--line);border-radius:18px;
+  padding:14px 16px 8px;box-shadow:var(--shadow)}
+.figure figcaption{font-size:14px;color:var(--dim);text-align:center;padding:8px 0 6px}
+
+/* ---------- 题目卡（点击出答案） ---------- */
+.figure.q{cursor:pointer;padding:0;overflow:hidden;transition:border-color .18s,box-shadow .18s}
+.figure.q:hover{border-color:var(--cyan);box-shadow:0 12px 30px rgba(13,156,132,.13)}
+.figure.q:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.figure.q .qimg{padding:14px 16px 4px}
+.figure.q .qimg img{width:100%;display:block}
+.figure.q .ans{display:none;border-top:1px dashed var(--line2);background:#fbfcfe;padding:12px 16px 14px}
+.figure.q .ans img{width:100%;display:block}
+
+/* 题目图：加载中占位（宽高已由属性占好，不会跳动） */
+.figure.q img.lazy-q{background:linear-gradient(100deg,#f1f4f9 25%,#e6edf6 45%,#f1f4f9 65%);
+  background-size:220% 100%;animation:qload 1.5s linear infinite;border-radius:6px}
+.figure.q img.lazy-q.ready{background:none;animation:none}
+@keyframes qload{0%{background-position:120% 0}100%{background-position:-40% 0}}
+
+.figure.q.open .ans{display:block}
+.figure.q .qhint{font-size:13.5px;font-weight:700;color:var(--cyan-d);text-align:right;
+  padding:4px 16px 12px}
+.figure.q .qhint::after{content:" ↓"}
+.figure.q.open .qhint::after{content:" ↑"}
+
+/* ---------- 列表 ---------- */
+ul.dot{list-style:none;display:flex;flex-direction:column;gap:11px}
+ul.dot>li{font-size:17.5px;line-height:1.7;color:var(--ink2);padding-left:24px;position:relative}
+ul.dot>li::before{content:"";position:absolute;left:2px;top:.66em;width:8px;height:8px;
+  border-radius:2px;background:var(--cyan);transform:rotate(45deg)}
+ul.num{list-style:none;counter-reset:n;display:flex;flex-direction:column;gap:13px}
+ul.num>li{counter-increment:n;position:relative;padding-left:50px;font-size:17.5px;
+  line-height:1.7;color:var(--ink2)}
+ul.num>li::before{content:counter(n);position:absolute;left:0;top:2px;width:30px;height:30px;
+  border-radius:9px;background:var(--soft-cyan);border:1px solid #bfe4dc;color:var(--cyan-d);
+  font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center}
+
+/* ---------- 公式 ---------- */
+.fml{font-family:"Cambria Math",Georgia,"Times New Roman",serif;font-size:30px;line-height:1.7;
+  text-align:center;color:var(--ink);background:var(--soft-cyan);border:1px solid #c7e9e2;
+  border-radius:14px;padding:14px 20px;margin:16px 0;overflow-x:auto}
+.fml i{font-style:italic;color:var(--cyan-d);padding:0 1px}
+.fml.big{font-size:38px;padding:18px 22px;background:var(--panel);border-color:#cfe9e4;
+  box-shadow:var(--shadow)}
+.fml.am{background:var(--soft-amber);border-color:#f0dcc0}
+.fml.am i{color:var(--amber-d)}
+.fml .op{color:var(--dim);padding:0 6px;font-style:normal}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.72em;line-height:1.18;margin:0 4px}
+.frac>span:first-child{border-bottom:1.5px solid rgba(22,32,47,.5);padding:0 6px 2px}
+
+/* ---------- 表格 ---------- */
+.tbl{width:100%;border-collapse:collapse;font-size:16.5px;background:var(--panel);
+  border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:10px}
+.tbl th{text-align:left;font-weight:700;color:var(--ink);padding:13px 14px;
+  background:#f1f4fa;border-bottom:1px solid var(--line);font-size:15.5px}
+.tbl td{padding:13px 14px;border-bottom:1px solid var(--line);color:var(--ink2);line-height:1.6}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .k{color:var(--amber-d);font-weight:700}
+.tbl.center td,.tbl.center th{text-align:center}
+
+/* ---------- 滚动出现 ---------- */
+.r{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.3,1)}
+.r.on{opacity:1;transform:none}
+
+/* ---------- 备注 ---------- */
+.note{display:none;margin-top:26px;padding:16px 18px;border-radius:12px;
+  background:#fffbe9;border:1px dashed #e8d9a8;font-size:15px;line-height:1.8;color:#6b5c2e}
+.note::before{content:"讲授要点";display:block;font-size:11.5px;letter-spacing:2px;
+  color:#a8873a;font-weight:700;margin-bottom:6px}
+body.show-notes .note{display:block}
+
+/* ---------- 浮动按钮 ---------- */
+#fabs{position:fixed;right:26px;bottom:26px;z-index:55;display:flex;flex-direction:column;
+  gap:10px;align-items:flex-end}
+a.fab{text-decoration:none}
+.fab{display:inline-flex;align-items:center;gap:9px;font-size:14.5px;font-weight:700;
+  color:#fff;background:linear-gradient(180deg,#12a88e,#0b8f79);border:none;border-radius:999px;
+  padding:12px 20px;cursor:pointer;box-shadow:0 10px 26px rgba(11,143,121,.32);
+  transition:transform .15s,box-shadow .15s;font-family:inherit}
+.fab:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(11,143,121,.4)}
+.fab.ghost{background:#fff;color:var(--ink2);border:1px solid var(--line2);
+  box-shadow:0 8px 22px rgba(22,32,47,.1);font-weight:600}
+.fab .dot{width:8px;height:8px;border-radius:50%;background:#fff;opacity:.9}
+.fab.ghost .dot{background:var(--line2)}
+
+/* ---------- 三维演示浮层 ---------- */
+
+/* ---------- 小按钮 ---------- */
+.ctl{display:inline-flex;align-items:center;gap:9px;font-family:inherit;font-size:15px;
+  color:var(--ink2);background:var(--panel);border:1px solid var(--line2);border-radius:10px;
+  padding:9px 16px;cursor:pointer;transition:.15s;margin-top:6px}
+.ctl:hover{border-color:var(--cyan);color:var(--cyan-d)}
+.ctl .dot{width:8px;height:8px;border-radius:50%;background:var(--cyan)}
+.ck{color:var(--cyan-d);font-weight:700}
+
+/* ---------- 打印 ---------- */
+@media print{
+  #fabs,#progress{display:none}
+  .page{page-break-after:always;padding:24px 0}
+  .r{opacity:1;transform:none}
+}
+
+@media (max-width:860px){
+  .page .wrap{padding:0 26px}
+  .cols,.cols.w6,.cols.w3{grid-template-columns:1fr}
+  .cover h1{font-size:48px}
+  h2{font-size:28px}
+  .fml{font-size:23px}
+  .fml.big{font-size:27px}
+  #fabs{right:14px;bottom:14px}
+}
+
+/* ---------- 表格（对比 / 步骤） ---------- */
+table{width:100%;border-collapse:separate;border-spacing:0 9px;margin:4px 0 2px}
+thead th{font-size:13.5px;color:var(--dim);font-weight:700;text-align:left;padding:2px 16px 0}
+tbody td{padding:14px 16px;background:var(--panel);font-size:19px;color:var(--ink2);
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);vertical-align:middle}
+tbody td:first-child{border-left:1px solid var(--line);border-radius:13px 0 0 13px;
+  font-weight:700;color:var(--cyan-d);white-space:nowrap}
+tbody td:last-child{border-right:1px solid var(--line);border-radius:0 13px 13px 0}
+tbody tr{box-shadow:var(--shadow)}
+
+/* ---------- 题目正文（文字 + 裁剪配图） ---------- */
+.figure.q .qtext{font-size:17.5px;line-height:1.85;color:var(--ink)}
+.figure.q .qline{margin:0 0 8px;text-align:justify}
+.figure.q .qline .qno{color:var(--cyan-d);margin-right:2px}
+.figure.q .qopt{display:inline-block;width:48%;vertical-align:top;margin:0 0 2px;font-size:17.5px}
+.figure.q .qfigs{margin:12px 0 10px;display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end}
+.figure.q .qfigs img{display:block;max-width:100%;height:auto}
+
+.figure.q .qfigs .cap{font-size:14px;color:var(--dim);text-align:center;margin-top:4px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.86em;line-height:1.15;margin:0 .18em}
+.fr>span:first-child{border-bottom:1px solid currentColor;padding:0 .18em}
+.fr>span:last-child{padding:0 .18em}
+.rt{border-top:1px solid currentColor;padding:0 1px;margin-right:-1px}
+
+/* ---------- 文字版答案 ---------- */
+.figure.q .atext{font-size:16.5px;line-height:1.9;color:var(--ink2)}
+.figure.q .atext .alab{color:var(--blue);font-weight:700;margin:0 0 8px}
+.figure.q .atext .alab b{color:var(--cyan-d)}
+.figure.q .atext .aexp{margin:0 0 6px;text-align:justify}
+.figure.q .atext .aexp:last-child{margin-bottom:0}
+
+/* ---------- 题目卡内边距（别贴着边框） ---------- */
+.figure.q .qtext{padding:22px clamp(18px,2.4vw,30px) 6px}
+.figure.q .qhint{padding-right:clamp(18px,2.4vw,30px)}
+.figure.q .atext{padding:4px 2px}
+
+/* ---------- 不同屏幕适配 ---------- */
+.page .wrap{padding:0 clamp(18px,4vw,52px)}
+h2{font-size:clamp(26px,3.1vw,38px)}
+.cover h1{font-size:clamp(36px,6.4vw,76px)}
+.cover .lead{font-size:clamp(17px,1.6vw,22px)}
+.figure.q .qtext{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .qopt{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .atext{font-size:clamp(15px,.4vw + 13px,17.5px)}
+
+.figure.q .qfigs{gap:clamp(10px,1.6vw,22px)}
+.fml{overflow-x:auto;overflow-y:hidden}
+table{display:table;width:100%}
+.tblwrap{overflow-x:auto}
+
+@media (max-width:760px){
+  .page{padding:48px 0 44px}
+  .figure.q .qopt{display:block;width:100%}
+  .figure.q .qfigs{justify-content:flex-start}
+  
+  tbody td{font-size:16px;padding:11px 12px}
+  thead th{padding:2px 12px 0}
+  .note{font-size:14px}
+}
+@media (max-width:480px){
+  .figure.q .qtext{padding:16px 14px 4px}
+  .figure.q .qhint{padding-right:14px}
+  
+}
+
+.m_img img{max-width:100%}
+.qtext img.qimg{max-width:100%;display:block;margin:10px 0}
+.tex-raw{font-family:ui-monospace,Consolas,monospace;font-size:.92em;color:#33415a;background:#f1f5fa;border-radius:4px;padding:0 3px}
+</style></head><body>
+<div id="progress"></div>
+<section class="page cover"><div class="wrap"><div class="tag">高中物理</div><h1>实验：伏安曲线、电阻率</h1><div class="rule"></div></section><section class="page fresh"><div class="wrap"><p># 实验:伏安曲线、电阻率</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>一、测量小灯泡的伏安曲线</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><h2>习题</h2></div><figure class="figure q r" data-q="01" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">1.</b> 实验目的:
+
+通过实验来描绘小灯泡的伏安特性曲线，并分析曲线的变化规律</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="02" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">2.</b> 实验原理:
+
+金属物质的电阻率随温度升高而增大，从而使得一段金属导体的电阻随温度变化发生相应的变化。对一只灯泡来说，不正常发光和正常发光时灯丝的电阻值可以相差几倍到几十倍。它的伏安特性曲线并不是一条直线，即灯丝的电阻是非线性的。本实验通过描绘伏安特性曲线的方法来研究钨丝灯泡在某一电压变化范围内，其阻值的变化，从而了解它的导电特性。</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="03" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">3.</b> 实验电路图:
+
+<img class="qimg" src="img/L08/p-01.jpg"></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="04" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">4.</b> 注意事项:
+
+(1)由欧姆定律可知，对一纯定值电阻用电器，有 <span class="tex" data-tex="\dot { I }   =   U / R _ { \circ }"></span> 因此，当R为定值时，I-U图线应为一过原点的直线。但由于小灯泡的灯丝在其两端电压由0增至额定电压过程中，灯丝温度升高，因此灯丝电阻率有明显增大，故小灯泡的伏安特性曲线应为曲线；
+
+(2）调节滑动变阻器滑片时应注意不要使电压表的示数超过小灯泡的额定电压；
+
+(3)电键闭合前滑动变阻器的滑片应放在最左端（对照上图），使小灯泡两端电压从零开始调节；
+
+(4)实验用的小灯泡通常为“3.8V， <span class="tex" data-tex="\mathbf { 0 . 3 A } ^ { \mathrm { { s } } }"></span> 一类小电珠,其在白炽状态下电阻很小，在室温下电阻更小，因此为减小实验误差,测量电路应采用电流表外接法；
+
+(5）为使小灯泡上的电压能从0开始连续变化，滑动变阻器应采用分压式连接；
+
+(6）画图时，坐标轴上所取的分度比例要适当，连线用平滑的曲线，不能画成折线。</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="05" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">5.</b> 误差分析:
+
+(1）测量电路存在系统误差，未考虑电压表的分流，造成测得的电流值比真实值偏大；
+
+(2)描绘图线时作图不准确造成的偶然误差。
+
+## 2. 随堂巩固</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="01" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">1.</b> 在“描绘小灯泡的伏安特性曲线”的实验中，有以下器材:</p><p class="qopt">A. 小灯泡L(3V，0.6A)</p><p class="qopt">B.滑动变阻器R(0～10Ω)</p><p class="qopt">C. 电压表 <span class="tex" data-tex="\mathrm { V _ { 1 } } \; ( \; 0 \sim 3 \mathrm { V } \; )"></span></p><p class="qopt">D.电压表 <span class="tex" data-tex="\mathrm { V _ { 2 } } \mathrm { ~ ( ~ } 0 \sim 1 5 \mathrm { V ~ ) ~ }"></span> E. 电流表 <span class="tex" data-tex="\mathrm{A_{1} (0 \sim 0.6A)}"></span> F. 电流表 <span class="tex" data-tex="\mathrm{A_{2}(0 \sim 3A)}"></span>
+
+G.铅蓄电池、开关各一个，导线若干
+
+（1）为了减小误差，实验中应选电流表 ，电压表
+
+（2）在虚线框内按要求设计实验电路图
+
+(3）如图甲所示，在实验中，同组同学已经完成部分导线的连接，请你在实物接线图中完成余下导线的连接.
+
+<img class="qimg" src="img/L08/p-02.jpg">
+
+图甲
+
+(4）连好图示的电路后闭合开关，通过移动变阻器的滑片，使小灯泡中的电流由零开始逐渐增大，直到小灯泡正常发光，由电流表和电压表得到的多组读数描绘出的U-I图像应是（) A. B.
+
+C.
+
+<img class="qimg" src="img/L08/p-03.jpg">
+
+<img class="qimg" src="img/L08/p-04.jpg">
+
+<img class="qimg" src="img/L08/p-05.jpg">
+
+D.
+
+<img class="qimg" src="img/L08/p-06.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）</b></p><p class="aexp">（1）因小灯泡（3V，0.6A），故选电流表 <span class="tex" data-tex="\mathrm{A_1}   (   0 \sim 0.6\mathrm{A_1}   )"></span> ，电压表 <span class="tex" data-tex="\mathrm { { \bf \nabla } _ { 1 } \left( { \bf \nabla } 0 \sim 3 V \right) }"></span>故答案为: <span class="tex" data-tex="\mathrm{A}_{1} \left( 0 \sim 0.6\mathrm{A} \right) ; \mathrm{V}_{1} \left( 0 \sim 3\mathrm{V} \right)"></span></p><p class="aexp">（2）</p><p class="aexp">(3）因为小灯泡的电阻远小于电压表内阻，所以采用电流表外接法，需要测量多组数据和描绘图像，需要电压从0开始调节，所以采用分压接法</p><p class="aexp">(4）小灯泡的电阻随温度的升高逐渐增大，所以U-I图像中的斜率也要逐渐增大故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="02" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">2.</b> 要测绘一个标有“3V 0.6W”小灯泡的伏安特性曲线，小灯泡两端的电压需要由零逐渐增加到3V，便于操作.已选用的器材有:电池组（电动势为4.5V，内阻约1Ω)；电流表（量程为0～250mA，内阻约5Ω）；电压表（量程为0～3V，内阻约3kΩ）；电键一个、导线若干.
+
+(1）实验中所用的滑动变阻器应选下列中的（填字母代号) A.滑动变阻器（最大阻值20Ω，额定电流1A) B.滑动变阻器（最大阻值1750Ω，额定电流0.3A）
+
+(2)实验电路图应选用图 (填字母代号).
+
+<img class="qimg" src="img/L08/p-09.jpg">
+
+A
+
+<img class="qimg" src="img/L08/p-10.jpg">
+
+B
+
+<img class="qimg" src="img/L08/p-11.jpg">
+
+C
+
+<img class="qimg" src="img/L08/p-12.jpg">
+
+D
+
+(3）实验得到小灯泡的伏安特性曲线如图所示.如果将这个小灯泡接到电动势为1.5V，内阻为5Ω的电源两端，小灯泡消耗的功率是 W.（结果保留一位小数）
+
+<img class="qimg" src="img/L08/p-13.jpg"></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）A（2）B</b></p><p class="aexp">（1）滑动变阻器选阻值小的，易操作，可分压接法，使小灯泡两端电压从0开始，选A.</p><p class="aexp">(2）测小灯泡伏安特性曲线，因为小灯泡阻值较小与电流表相似.</p><p class="aexp">选择电流表外接法，滑动变阻器分压接法故选B.</p><p class="aexp">（3）在小灯泡伏安特性曲线中画出“1.5V， <span class="tex" data-tex="5 \Omega ^ { \prime \prime }"></span> 电源的伏安特性曲线，与小灯泡伏安特性曲线交于一点，读出该点的U、I值，相乘得出 <span class="tex" data-tex="P = 0 . 1 \mathrm { W }"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="03" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">3.</b> 某同学研究小灯泡的伏安特性，所使用的器材有:小灯泡L（额定电压3.8V，额定电流0.32A）；电压表（量程3V，内阻3kΩ）；电流表（量程0.5A，内阻0.5Ω）；固定电阻 <span class="tex" data-tex="R _ { 0 }"></span> (阻值1000Ω)；滑动变阻器R（阻值0～9.0Ω）；电源E（电动势5V，内阻不计）；开关S；导线若干.
+
+<img class="qimg" src="img/L08/p-14.jpg">
+
+图(a)
+
+<img class="qimg" src="img/L08/p-15.jpg">
+
+图(b)
+
+(1）实验要求能够实现在0～3.8V的范围内对小灯泡的电压进行测量，画出实验电路原理图
+
+(2）实验测得该小灯泡伏安特性曲线如图(a)所示.由实验曲线可知，随着电流的增加小灯泡的电阻\_（填“增大”“不变”或“减小”），灯丝的电阻率\_（填“增大”“不变”或“减小”）.
+
+(3）用另一电源 <span class="tex" data-tex="[ E _ { 0 }"></span> (电动势4V，内阻1.00Ω)和题给器材连接成图(b)所示的电路，调节滑动变阻器R的阻值，可以改变小灯泡的实际功率.闭合开关S，在R的变化范围内，小灯泡的最小功率为\_W，最大功率为\_W.（结果均保留2位小数）</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）</b></p><p class="aexp">（1）实验要求能够实现在0～3.8V的范围内对小灯泡的电压进行测量，故滑动变阻器用分压式接法，小灯泡为小电阻，电流表用外接法.又电压表量程为3V，故需要串联一个电阻，将其改装成量程为3.8V的电压表.电路图如图所示:</p><p class="aexp"><img class="qimg" src="img/L08/p-17.jpg"></p><p class="aexp">(2）由I-U图象知，切线的斜率在减小，故灯泡的电阻随电流的增大而增大，再由电阻定律<span class="tex" data-tex="R = \rho { \frac { L } { S } }"></span> 知，灯丝的电阻率增大</p><p class="aexp">(3）当滑动变阻器的电阻值为R=9Ω时，电路电流最小，灯泡实际功率最小，此时<span class="tex" data-tex="E = U + I(r + R)  得  U = -10\Omega \times I + 4 V"></span> ，在图中作出该直线如图所示</p><p class="aexp"><img class="qimg" src="img/L08/p-18.jpg"></p><p class="aexp">图(a)</p><p class="aexp">交点坐标约为 <span class="tex" data-tex="U = 1 . 7 5 \mathrm { V } , \; I = 2 2 5 \mathrm { m A } , \; P _ { 1 } = U I = 0 . 3 9 \mathrm { W }"></span>由 <span class="tex" data-tex="E = U + I ( r + R )"></span> 可得， <span class="tex" data-tex="I = - \frac { 1 } { R + r } U + \frac { E } { R + r }"></span> 当直线的斜率最大时，与灯泡的I- U曲线的交点坐标最大，即灯泡消耗的功率最大.当滑动变阻器电阻值R = 0时，灯泡消耗的功率最大，此时交点坐标为 <span class="tex" data-tex="U = 3 . 6 7 \mathrm { V }"></span> <span class="tex" data-tex="I = 0 . 3 2 \mathrm { A }"></span> ，如图所示，最大的功率为<span class="tex" data-tex="P _ { 2 } = U I = 1 . 1 7 \mathrm { W }"></span></p><p class="aexp"><img class="qimg" src="img/L08/p-19.jpg"></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="04" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">4.</b> 在“描绘小灯泡的伏安特性曲线”的实验中，需测量一个标有 <span class="tex" data-tex="\mathbf { ^ { \prime } 3 V }"></span> <span class="tex" data-tex="1 . 5 \mathrm { W } ^ { \prime \prime }"></span> 灯泡两端的电压和通过灯泡的电流.现有如下器材:直流电源(电动势3.0V，内阻不计)电流表 <span class="tex" data-tex="\mathbf { A _ { 1 } }"></span> (量程3A，内阻约0.1Ω)电流表 <span class="tex" data-tex="\mathbf { A _ { 2 } }"></span> (量程600mA，内阻约5Ω)电压表 <span class="tex" data-tex="\mathbf { V _ { 1 } }"></span> (量程3V，内阻约3kΩ)电压表V(量程15V，内阻约200kΩ)滑动变阻器 <span class="tex" data-tex="R _ { 1 }"></span> (阻值0～10Ω，额定电流1A)滑动变阻器 <span class="tex" data-tex="R _ { 2 }"></span> (阻值0～1kΩ，额定电流300mA)
+
+<img class="qimg" src="img/L08/p-20.jpg">
+
+甲
+
+<img class="qimg" src="img/L08/p-21.jpg">
+
+乙
+
+<img class="qimg" src="img/L08/p-22.jpg">
+
+丙
+
+（1）在该实验中，电流表应选择(填 <span class="tex" data-tex="\text{&quot; } \mathbf{A}_{1} \text{&quot; }"></span> 或 <span class="tex" data-tex="\text{&quot; } \mathbf{A}_{2} \text{&quot; } \text{)}"></span> ，电压表应选择\_(填 <span class="tex" data-tex="\text{&quot; } \mathbf{V}_{1} \text{&quot; }"></span> 或“<span class="tex" data-tex="\mathrm { V _ { 2 } } ^ { \prime \prime } )"></span> ，滑动变阻器应选择\_\_(填 <span class="tex" data-tex="{ &#x27;&#x27; } R _ { 1 } { &#x27;&#x27; }"></span> 或 <span class="tex" data-tex="{ { } ^ { \prime } R _ { 2 } } ^ { \prime \prime }"></span> )。
+
+(2）某同学用导线a、b、c、d、e、f、g和h连接成如图甲所示的电路，请在方框中完成实验的电路图。
+
+(3）该同学连接电路后检查所有元器件都完好，电流表和电压表已调零，经检查各部分接触良好。但闭合开关后，反复调节滑动变阻器，小灯泡的亮度发生变化，但电压表和电流表示数不能调为零，则断路的导线为
+
+(4）下表是学习小组在实验中测出的6组数据，某同学根据表格中的数据在方格纸上已画出了5个数据的对应点，请你画出第4组数据的对应点，并作出该小灯泡的伏安特性曲线
+
+|  | U(V) | I(A) |
+| --- | --- | --- |
+| 1 | 0 | 0 |
+| 2 | 0.5 | 0.17 |
+| 3 | 1.0 | 0.30 |
+| 4 | 1.5 | 0.39 |
+| 5 | 2.0 | 0.45 |
+| 6 | 2.5 | 0.49 |
+
+(5）若将该灯泡与一个6.0Ω的定值电阻串联，直接接在题中提供的电源两端，请估算该小灯泡的实际功率P=W(保留两位有效数字)。(若需作图，可直接画在第④小题图中)</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）</b></p><p class="aexp">（1）由 <span class="tex" data-tex="P = U I \overline { { \vartriangle } }"></span> 可知， <span class="tex" data-tex="I = \frac{P}{U} = \frac{1.5}{3} = 0.5 A  = 500 mA"></span> 为了安全和准确，电流表应选择 <span class="tex" data-tex="\mathbf { A _ { 2 } }"></span> ；灯泡额定电压为3V，电压表应选 <span class="tex" data-tex="\mathbf { V _ { 1 } }"></span> ；为方便实验操作，故滑动变阻器应选 <span class="tex" data-tex="R _ { 1 }"></span> o</p><p class="aexp">(2）因测量小灯泡的伏安特性曲实验中要求电压从零开始调节，故滑动变阻器应采用分压接法；同时因灯泡内阻较小，故电流表采用外接法；原理图如下。</p><p class="aexp"><img class="qimg" src="img/L08/p-26.jpg"></p><p class="aexp">(3）由题意可知，电路中有电流但不能调零，且灯泡亮度发生变化，说明滑动变阻器接成了限流接法，故说明h导线发生了断路。</p><p class="aexp">(4）在坐标系中描出对应点，然后根据坐标系内描出的点作出图象如右图所示(5）定值电阻与电源组成等效电源，在灯泡I-U图象坐标系内作出等效电源的I-U图象如图所示:</p><p class="aexp"><img class="qimg" src="img/L08/p-27.jpg"></p><p class="aexp"><img class="qimg" src="img/L08/p-28.jpg"></p><p class="aexp">由图示图像可知，灯泡两端电压为1.1V，通过灯泡的电流为0.31A，灯泡实际功率<span class="tex" data-tex="P = UI = 1.1 \times 0.31 = 0.34  W"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="05" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">5.</b> 在测量电珠伏安特性实验中，同学们连接的电路中有四个错误电路，如图所示.电源内阻不计，导线连接良好.若将滑动变阻器的触头置于左端，闭合S，在向右端滑动触头过程中，会分别出现如下四种现象:a.电珠L不亮；电流表示数几乎为零；b.电珠L亮度增加；电流表示数增大；c.电珠L开始不亮；后来忽然发光；电流表从示数不为零到线圈烧断；d.电珠L不亮；电流表从示数增大到线圈烧断与上述abcd四种现象对应的电路序号为（)
+
+<img class="qimg" src="img/L08/p-29.jpg">
+
+<img class="qimg" src="img/L08/p-30.jpg"></p><p class="qopt">A. ③①②④</p><p class="qopt">B. ③④②①</p><p class="qopt">C. ③①④②</p><p class="qopt">D. ②①④③</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p><p class="aexp">在①中伏特表和安培表的连接是错误的，将滑动变阻器的触头置于左端，闭合S后电珠L不亮，在向右端滑动触头过程中，电珠L逐渐变亮，由于总电阻减小，干路电流增大，电流表示数增大，是b；</p><p class="aexp">在②中安培表连接错误，应该连接在干路上，开始时滑动变阻器的电阻最大，通过电珠的电流太小，电珠L不亮，在向右端滑动触头过程中，电珠后来忽然发光，由于大部分电流流过电流表造成电流表从示数不为零到线圈烧断，是c；</p><p class="aexp">在③中伏特表和安培表应该互换位置，由于伏特表串联造成电珠L不亮，电流表示数几乎为零是a；</p><p class="aexp">在④中安培表使电珠短路，电珠L始终不亮，电流表从示数增大到线圈烧断，是d</p><p class="aexp">即①②③④分别对应bcad</p><p class="aexp">故选A.</p><p class="aexp">##</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="06" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">6.</b> 在“描绘小灯泡的伏安特性曲线”的实验中，现除了有一个标有“5V，2.5W”的小灯泡、导线和开关外，还有:</p><p class="qopt">A.直流电源(电动势约为5V，内阻可不计）</p><p class="qopt">B.直流电流表（量程0\~3A，内阻约为0.1Ω）</p><p class="qopt">C.直流电流表（量程0\~600mA，内阻约为5Ω）</p><p class="qopt">D.直流电压表（量程0\~15V，内阻约为15kΩ) E.直流电压表(量程0\~5V，内阻约为10kΩ）F.滑动变阻器（最大阻值10Ω，允许通过的最大电流为2A）G.滑动变阻器（最大阻值1kΩ，允许通过的最大电流为0.5A）实验要求小灯泡两端的电压从零开始变化并能测多组数据
+
+（1）实验中电流表应选用 ，电压表应选用 ，滑动变阻器应选用\_（均用序号字母表示）.
+
+（2）某同学按要求连接实物图如下，图中缺少两条连接线，其中电压表a端应连在端，滑动变阻器固定端e应连在\_端.（请填写接线柱字母）
+
+<img class="qimg" src="img/L08/p-31.jpg">
+
+(3）某同学通过实验正确作出的小灯泡的伏安特性曲线如图2所示.现把实验中使用的小灯泡接到如图3所示的电路中，其中电源电动势E= 5V，内阻r=10Ω，此时灯泡的实际功率为\_W.（结果保留两位有效数字）
+
+<img class="qimg" src="img/L08/p-32.jpg">
+
+图2
+
+<img class="qimg" src="img/L08/p-33.jpg">
+
+图3</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）E；C；F（2）</b></p><p class="aexp">（1）灯泡的额定电压为5V，因此电压表选择大于等于5V的即可，故选E；而灯泡的额定电流 <span class="tex" data-tex="I = { \frac { P } { U } } = { \frac { 2 . 5 } { 5 } } = 0 . 5 \mathrm { A }"></span> ；故电流表应选择C；因本实验采用分压接法，滑动变阻器应选小电阻；故滑动变阻器选择F</p><p class="aexp">(2）本实验要求多测几组数据，故采用分压接法；同时因电流表内阻与灯泡内阻接近，故电流表选用外接法；故a接b端，e接d端</p><p class="aexp">(3）将定值电阻等效电源内阻，作出等效电源的伏安特性曲线如图所示；与灯泡的伏安特性曲线的交点为灯泡的工作点，由图可知，此时灯泡的电压为1.6V；电流为0.33A；</p><p class="aexp"><img class="qimg" src="img/L08/p-34.jpg"></p><p class="aexp">则灯泡的功率 <span class="tex" data-tex="P = UI = 1.6 \times 0.33  W  \approx 5.3  W"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="07" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">7.</b> 某同学利用游标卡尺和螺旋测微器分别测量一圆柱体工件的直径和高度，测量结果如图甲和乙所示.该工件的直径为\_\_\_cm，高度为 mm.
+
+<img class="qimg" src="img/L08/p-41.jpg">
+
+甲
+
+<img class="qimg" src="img/L08/p-42.jpg">
+
+乙</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>1.220；6.860</b></p><p class="aexp">20分度的游标卡尺，精确度是0.05mm，游标卡尺的主尺读数为12mm，游标尺上第4个刻度和主尺上某一刻度对齐，所以游标读数为 <span class="tex" data-tex="4 \times 0.05  mm  = 0.02  mm"></span> ，所以最终读数为:<span class="tex" data-tex="12 mm +0.20 mm =12.20 mm =1220 cm"></span> 螺旋测微器的固定刻度为6.5mm，可动刻度为<span class="tex" data-tex="36.0 \times 0.01  mm  = 0.360  mm"></span> ，所以最终读数为 <span class="tex" data-tex="6.5 mm  + 0.360 mm  = 6.860 mm"></span>故答案为:1.220；6.860</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="08" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">8.</b> 某同学用一把游标卡尺上有50个小等分刻度的游标卡尺测量摆球的直径，由于遮挡，只能看见游标的后半部分.如图所示，该摆球的直径为 mm.
+
+<img class="qimg" src="img/L08/p-43.jpg"></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>17</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="09" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">9.</b> 某同学用游标卡尺测量圆形管内径时的测量结果如图甲所示，则该圆形钢管的内径是 \_\_cm.如图乙所示是某次用千分尺测量时的情况，读数为 \_ mm .
+
+<img class="qimg" src="img/L08/p-44.jpg"></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>4.045；0.700</b></p><p class="aexp">游标卡尺的主尺读数为40mm，游标尺上第9个刻度和主尺上某一刻度对齐，所以游标读数为 <span class="tex" data-tex="19 \times 0.05  mm  = 0.45  mm"></span> ，所以最终读数为: <span class="tex" data-tex="40mm+0.45mm=40.45mm=4.045cm"></span>螺旋测微器的固定刻度为0.5mm，可动刻度为 <span class="tex" data-tex="20.0 \times 0.01  mm  = 0.200  mm"></span> 所以最终读数为<span class="tex" data-tex="0.5 mm  + 0.200 mm  = 0.700 mm"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="10" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">10.</b> 写出如图所示的游标卡尺和螺旋测微器的读数:
+
+<img class="qimg" src="img/L08/p-45.jpg">
+
+<img class="qimg" src="img/L08/p-46.jpg">
+
+（1）游标卡尺的读数 mm.
+
+(2)螺旋测微器的读数 mm.</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）10.55</b></p><p class="aexp">（1）游标卡尺为20分度，副尺上第11个格子与主尺对齐，读数为</p><p class="aexp">$<span class="tex" data-tex="
+1 \mathrm { c m } + 1 1 \times 0 . 0 5 \mathrm { m m } = 1 0 . 5 5 \mathrm { m m } .
+"></span>$</p><p class="aexp">（2)螺旋测微器读数3 <span class="tex" data-tex=".5  mm  + 11.7 \times 0.01  mm  = 3.617  mm"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="11" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">11.</b> 同学们先用多用表粗略测量了该电阻的阻值，得到阻值大约为几个欧姆，然后用图（a）所示的电路较为精确地测量了 <span class="tex" data-tex="R _ { x }"></span> 的阻值.已知电路中学生电源的输出电压可调，电流表量程均选择0.6A（内阻不计），标有长度刻度的均匀电阻丝a的总长度为30.00cm.利用如图（a）所示设计的电路测量电阻时:
+
+<img class="qimg" src="img/L08/p-47.jpg">
+
+图(a)
+
+(1）先断开开关 <span class="tex" data-tex="\mathbf { S _ { 2 } }"></span> ，闭合开关 <span class="tex" data-tex="\mathbf { S _ { 1 } }"></span> ，当调节电源输出电压为3.00V时，记录下此时电流表 <span class="tex" data-tex="{ \bf A _ { 1 } }"></span> 的示数；由此可知，单位长度电阻丝两端的电压为U= <span class="tex" data-tex="\mathrm { V / c m }"></span>
+
+（2）保持开关 <span class="tex" data-tex="\mathbf { S _ { 1 } }"></span> 闭合，设定好ac的长度L，再闭合开关 <span class="tex" data-tex="\mathbf { \Sigma } \mathbf { S _ { 2 } }"></span> ，然后调节电源输出电压，使电流表 <span class="tex" data-tex="\mathbf { A _ { 1 } }"></span>的示数与步骤（1）记录的值相同，最后记录长度L和电流表 <span class="tex" data-tex="\mathbf { A _ { 2 } }"></span> 的示数I；则可以写出 <span class="tex" data-tex="R _ { x }"></span> 与 <span class="tex" data-tex="^ \circ L"></span>、I、U的关系式为 <span class="tex" data-tex="R _ { x } ="></span>
+
+(3）改变ac间的长度，重复上述步骤，共测量6组L和I的数值，测量数据已在图（b）中标出，请在图（b）的坐标系中做出L-I图象；根据图象可以得到 <span class="tex" data-tex="R _ { x } = \underline { { \hphantom { R _ { x } } } } \Omega"></span> (保留两位有效数字）.
+
+<img class="qimg" src="img/L08/p-48.jpg">
+
+图(b)</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）0.1（2）</b></p><p class="aexp">（1）电源输出电压为3.00V时，均匀电阻丝acb的总长度为 <span class="tex" data-tex="130.00  cm  = 0.3  m"></span>则单位长度电阻丝分得的电压 <span class="tex" data-tex="U=\frac{3.00 V }{30.0 cm }=0.1 V/cm"></span></p><p class="aexp">（2）由于 <span class="tex" data-tex="R _ { x }"></span> 与电阻丝ac，并联，则其两端电压与ac的电压相等为，故电压为LU；由欧姆定律可得 <span class="tex" data-tex="R _ { x } = { \frac { U _ { a c } } { I } } = { \frac { L U } { I } }"></span></p><p class="aexp">（3）在图（b）的坐标系中做出L-I图象如右图所示:</p><p class="aexp"><img class="qimg" src="img/L08/p-49.jpg"></p><p class="aexp">图(b)</p><p class="aexp">从作出的L-I图象可得 <span class="tex" data-tex="\frac{L}{I}=\frac{(30.00-0)\times10^{-2}}{0.50-0}=0.6 m/A"></span>则 <span class="tex" data-tex="R _ { x } = \frac { L u } { I } = 0 . 6 \times 1 0 = 6 . 0 \Omega"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="12" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">12.</b> 在“测定金属的电阻率”的实验中，某同学进行了如下操作:
+
+(1）用毫米刻度尺测量接入电路中的金属丝的有效长度l.再用螺旋测微器测量金属丝的直径D，某次测量结果如图所示，则这次测量的读数 <span class="tex" data-tex="D = \underline{\hspace{1cm}}  mm"></span>
+
+<img class="qimg" src="img/L08/p-50.jpg">
+
+(2）已知金属丝的阻值R大约为3Ω，现使用电流表和电压表准确测量金属丝的阻值.为了安全准确、方便地完成实验，除电源(电动势为4V，内阻很小)、待测电阻丝、导线、开关外，电压表应选用 ，电流表应选用 \_，滑动变阻器应选用\_\_（选填器材前的字母）.</p><p class="qopt">A.电压表 <span class="tex" data-tex="\mathrm { V } _ { 2 }"></span> （量程3V，内阻约3kΩ）</p><p class="qopt">B.电压表 <span class="tex" data-tex="\mathrm { V } _ { 1 }"></span> （量程15V，内阻约15kΩ）</p><p class="qopt">C.电流表 <span class="tex" data-tex="\mathrm { A _ { 1 } }"></span> （量程600mA，内阻约1Ω）C.电流表 <span class="tex" data-tex="\mathrm { A } _ { 2 }"></span> （量程3A，内阻约0.02Ω）E.滑动变阻器 <span class="tex" data-tex="R _ { 1 }"></span> （总阻值10Ω，额定电流2A）F.滑动变阻器 <span class="tex" data-tex="R _ { 2 }"></span> （总阻值100Ω，额定电流2A)
+
+(3）若采用如图所示的电路测量金属丝的电阻，电压表的左端应与电路中的 点相连(选填<span class="tex" data-tex="a ^ { \prime \prime }"></span> 或 <span class="tex" data-tex="\text{&quot; }b \text{&quot; } )"></span> .若某次测量中，电压表和电流表读数分别为U和I，请用上述直接测量的物理量(D、l、U、I)写出电阻率ρ的计算式: <span class="tex" data-tex="\rho ="></span>
+
+<img class="qimg" src="img/L08/p-51.jpg">
+
+(4）下方框中所列的是一些材料在 <span class="tex" data-tex="\mathbf { ( 2 0 ^ { \circ } C }"></span> 时的电阻率.实验中使用的金属丝是方框中列出的某一种材料.某次实验中，测得金属丝的长度为52.80cm，直径为0.495mm，阻值为2.9Ω.则金属丝的材料为\_（选填金属名称）
+
+铜钨 <span class="tex" data-tex="1 7 \times 1 0 ^ { - 8 } \Omega   \mathrm { ~ \cdot ~ m ~ }"></span> <span class="tex" data-tex="5 . 3 \times 1 0 ^ { - 8 } \Omega   \mathrm { ~ \cdot ~ m ~ }"></span>康铜 <span class="tex" data-tex="5 . 0 \times 1 0 ^ { - 7 } \Omega   \mathrm { ~ \cdot ~ m ~ }"></span>锰铜 <span class="tex" data-tex="4 . 4 \times 1 0 ^ { - 7 } \Omega   \mathrm { ~ \cdot ~ m ~ }"></span>镍铬合金 <span class="tex" data-tex="1 1 \times 1 0 ^ { ^ { - 6 } } \Omega   \mathrm { ~ \cdot ~ m ~ }"></span>
+
+(5）任何实验测量都存在误差.本实验所用测量仪器均已校准，下列关于误差的说法中正确的选项是()(有多个正确选项) A. 用螺旋测微器测量金属丝直径时，由于读数引起的误差属于系统误差B. 由于电流表和电压表内阻引起的误差属于偶然误差C. 若将电流表和电压表的内阻计算在内，可以消除由测量仪表引起的系统误差</p><p class="qopt">D. 用U-I图像处理数据求金属丝电阻可以减小偶然误差</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）0.516(0.515～0.519)</b></p><p class="aexp">（1）螺旋测微器在读数时，要先读主尺刻度，再读可动刻度，即:<span class="tex" data-tex="0.5mm+1.6\times0.01=0.516mm"></span></p><p class="aexp">(2)电流表和电压表在使用的过程中，要使指针尽量偏转到 <span class="tex" data-tex="\frac { 1 } { 3 } \sim \frac { 2 } { 3 }"></span> 之间；电源的电动势4V所以电压表选择量程为3V的电压表A；待测电阻的数值约3Ω，所以流过电流表的最大电流: <span class="tex" data-tex="I = { \frac { U } { R } } = 1 \mathrm { A }"></span> ，所以要选择0.6A的电流表C；分压式接法中，滑动变阻器要选择小电阻，所以滑动变阻器选择较小的E</p><p class="aexp">（3）由于待测电阻的电阻值比较小，所以要使用电流表外接法，即要连在b端根据欧姆定律: <span class="tex" data-tex="R = { \frac { U } { I } }"></span> 和电阻定律: <span class="tex" data-tex="R = \rho { \frac { L } { S } }"></span> ，所以: <span class="tex" data-tex="\rho = \frac { \pi U D ^ { 2 } } { 4 I l }"></span>（4）代人数据计算得 <span class="tex" data-tex="\rho = \frac { \pi U D ^ { 2 } } { 4 I l } = 1 . 0 5 6 \times 1 0 ^ { - 5 } \Omega \cdot \mathrm { m }"></span> 所以金属丝的材料为镍铬合金</p><p class="aexp">(5）A、用螺旋测微器测量金属丝直径时，由于读数引起的误差属于偶然误差，故A错误；B、由于电流表和电压表内阻引起的误差不可避免，属于系统误差，不属于偶然误差，故B错误；C、若将电流表和电压表的内阻计算在内，可以消除由测量仪表引起的系统误差，故C正确；D、用U-I图像处理数据能起到“平均”的作用，可以减小偶然误差但不能消除偶然误差，故D正确.故选:CD.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="13" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">13.</b> 某同学做“测量金属丝电阻率”的实验:
+
+(（1）首先，他用螺旋测微器在被测金属丝上的三个不同位置各测一次直径，并求出其平均值作为金属丝的直径d.其中某次测量如图所示，这次测量对应位置金属导线的直径为 mm.
+
+<img class="qimg" src="img/L08/p-52.jpg">
+
+（2）然后他测量了金属丝的电阻.实验中使用的器材有:
+
+a.金属丝（长度 <span class="tex" data-tex="{ \mathfrak { i } } x _ { 0 }"></span> 为1.0m，电阻约 <span class="tex" data-tex="1 5 \Omega \sim 6 \Omega   )"></span> ；b.直流电源（4.5V，内阻不计) c.电流表（200mA，内阻约1.0Ω)；d.电压表(3V，内阻约3kΩ) e.滑动变阻器（50Ω，1.5A)；f.定值电阻 <span class="tex" data-tex="R _ { 1 } ( 5 . 0 \Omega \mathrm { ~ , ~ } 1 . 5 \mathrm { A } )"></span> 9. 定值电阻 <span class="tex" data-tex="R _ { 2 } ( 1 0 . 0 \Omega \mathrm { ~ , ~ } 1 . 0 \mathrm { A } )"></span> ;h.定值电阻 <span class="tex" data-tex="R_{3}(100.0\Omega\ , 1.0\mathrm{A})\ ;"></span> .开关，导线若干；该同学实验时的电路图如图所示，且在实验中两块电表的读数都能接近满偏值，定值电阻应该选（选填 <span class="tex" data-tex="&quot; R_{1} &quot;"></span> <span class="tex" data-tex="{ { } ^ { \prime } R _ { 2 } } ^ { \prime \prime }"></span> 或 <span class="tex" data-tex="{ \bf { \pi } } R _ { 3 } { \bf { \pi } } \quad )"></span>
+
+<img class="qimg" src="img/L08/p-53.jpg">
+
+(3）该同学根据测量时电流表的读数I、电压表的读数U描绘的U-I图象如图所示，根据图象可以求得金属丝的电阻为 <span class="tex" data-tex="R _ { x } ="></span> Ω.
+
+<img class="qimg" src="img/L08/p-54.jpg">
+
+(4）设法保持金属丝的温度不变，而逐渐减小上述金属丝（长度为x0）接入电路的长度x，当电压表的示数保持不变时，下列图象中正确反映了金属丝电阻消耗的功率P随x变化规律的是
+
+A.
+
+<img class="qimg" src="img/L08/p-55.jpg">
+
+C.
+
+B.
+
+D.
+
+<img class="qimg" src="img/L08/p-56.jpg">
+
+<img class="qimg" src="img/L08/p-57.jpg">
+
+<img class="qimg" src="img/L08/p-58.jpg"></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）0.526（2）</b></p><p class="aexp">（1）略（2）略（3）略（4）略</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="14" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">14.</b> 测量电阻丝的电阻率ρ，电阻丝的电阻约为20Ω.先把电阻丝拉直后将其两端固定在刻度尺两端的接线柱a和b上，在电阻丝上夹上一个与接线柱c相连的小金属夹，沿电阻丝移动金属夹，可改变其与电阻丝接触点P的位置，从而改变接入电路中电阻丝的长度.除电池组E（电动势为3.0V，内阻约1Ω）、电阻箱R(0～999.9Ω)、开关、导线若于，可供选择的器材还有:电流表 <span class="tex" data-tex="\mathbf { \dot { A } _ { 1 } }"></span> （量程0～100mA，内阻约5Ω）；电流表 <span class="tex" data-tex="\mathbf { \dot { A } _ { 2 } }"></span> (量程0～0.6A，内阻约0.2Ω). (1）①实验操作步骤如下:</p><p class="qopt">A.用螺旋测微器在电阻丝上三个不同的位置分别测量电阻丝的直径；</p><p class="qopt">B.根据所提供的实验器材，设计并连接好如图甲所示的实验电路；
+
+<img class="qimg" src="img/L08/p-59.jpg">
+
+甲</p><p class="qopt">C.调节电阻箱使其接入电路中的电阻值较大，闭合开关；</p><p class="qopt">D.将金属夹夹在电阻丝上某位置，调整电阻箱接入电路中的电阻值，使电流表满偏，记录电阻箱的电阻值R和接入电路的电阻丝长度L；
+
+E.断开开关，改变 的位置，调整电阻箱接入电路中的阻值，使电流表再次满偏.重复多次，记录每一次的R和L数据；
+
+F. 断开开关.
+
+(2)如图乙，用螺旋测微器测量电阻丝直径为d= mm.
+
+<img class="qimg" src="img/L08/p-60.jpg">
+
+乙
+
+(3)电流表应选择 （选填 <span class="tex" data-tex="\text{&quot; } \mathbf{A}_{1} \text{&quot; }"></span> 或 <span class="tex" data-tex="&quot; \mathbf{A}_{2} \text{&quot; }"></span> ）.
+
+(4）用记录的多组R和L的数据，绘出了如图丙所示图线，截距分别为 <span class="tex" data-tex="R _ { 0 } !"></span> 和 <span class="tex" data-tex="L _ { 0 }"></span> ，再结合测出的电阻丝直径d，写出电阻丝的电阻率表达式ρ=\_\_（用给定的字母表示)
+
+<img class="qimg" src="img/L08/p-61.jpg">
+
+丙
+
+(5)电流表存在一定内阻，这对该实验的测量结果 影响（选填“有”、“无”）.</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）金属夹与电阻丝接触点</b></p><p class="aexp">（1）E.断开开关，改变金属夹与电阻丝接触点的位置，调整电阻箱接入电路中的阻值，使电流表再次满偏.重复多次，记录每一次的R和L数据</p><p class="aexp">（2）由图示螺旋测微器可知，固定刻度是0.5mm，可动刻度是 <span class="tex" data-tex="23.0 \times 0.01 \mathrm{mm} = 0.230 \mathrm{mm}"></span>金属丝直径 <span class="tex" data-tex="d = 0 . 5 \mathrm { m m } + 0 . 2 3 0 \mathrm { m m } = 0 . 7 3 0 \mathrm { m m } \; ( \; 0 . 7 2 8 - 0 . 7 3 2 \mathrm { m m }"></span> 均正确）.</p><p class="aexp">(3)电路最大电流约为 <span class="tex" data-tex="I = { \frac { E } { R + r } } = { \frac { 3 } { 2 0 + 1 } } \approx 0 . 1 4 \mathrm { A }"></span> 不到0.6A的四分之一，如果使用电流表 <span class="tex" data-tex="\mathbf { \cdot A _ { 2 1 } }"></span> 实验误差较大，因此电流表应选 <span class="tex" data-tex="\mathbf { A _ { 1 } }"></span></p><p class="aexp">（4）由实验步骤可知，外电路电阻不变，由串联电路特点可知，外电路总电阻</p><p class="aexp"><span class="tex" data-tex="R_{ 总 } = R + R_{ 电阻丝 } = R + \rho \frac{L}{S} = R + \rho \frac{L}{\pi \left( \frac{d}{2} \right)^2} = R = \rho \frac{4L}{\pi d^2}"></span> 由图象可知，当电阻丝接入电路的长度为零时，电路总电阻 <span class="tex" data-tex="R_{ 总 } = R_{0}"></span> ，则 <span class="tex" data-tex="R + \rho \frac { 4 L } { { \it p d } ^ { 2 } } = R _ { 0 } ,"></span> <span class="tex" data-tex="R = R _ { 0 } - \rho \frac { 4 L } { \pi d ^ { 2 } }"></span>图象斜率 <span class="tex" data-tex="k = \frac { R _ { 0 } } { L _ { 0 } } = \frac { 4 \rho } { \pi d ^ { 2 } }"></span> 则电阻率 <span class="tex" data-tex="i \rho = \frac { \pi d ^ { 2 } R _ { 0 } } { 4 L _ { 0 } }"></span></p><p class="aexp">（5）应用图象法处理实验数据，电流表内阻对实验结果无影响.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+</div></section>
+<div id="fabs"><button class="fab ghost" id="fab-note"><span class="dot"></span><span class="t">讲授要点</span></button></div>
+<script src="../lib/katex.min.js"></script>
+<script>/* 课件：滚动阅读 + 三维演示开关 + 备注 */
+(function () {
+  'use strict';
+
+  /* ---------- 滚动出现 ---------- */
+  const io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) {
+        e.target.classList.add('on');
+        io.unobserve(e.target);
+      }
+    });
+  }, { rootMargin: '0px 0px -10% 0px', threshold: 0.05 });
+  document.querySelectorAll('.r').forEach(function (el) { io.observe(el); });
+
+  /* ---------- 题目图：按顺序一张一张加载（前面的先来） ---------- */
+  const qimgs = Array.prototype.slice.call(document.querySelectorAll('img.lazy-q'));
+  let busy = false;
+
+  function pickNext() {
+    const vh = window.innerHeight || 800;
+    // 视口附近优先，其余按文档顺序（从头往后）
+    const near = qimgs.find(function (im) {
+      if (im.dataset.loaded) return false;
+      const r = im.getBoundingClientRect();
+      return r.top < vh + 700 && r.bottom > -400;
+    });
+    if (near) return near;
+    return qimgs.find(function (im) { return !im.dataset.loaded; });
+  }
+
+  function pump() {
+    if (busy) return;
+    const im = pickNext();
+    if (!im) return;
+    busy = true;
+    im.dataset.loaded = '1';
+    im.addEventListener('load', function () {
+      busy = false;
+      im.classList.add('ready');
+      setTimeout(pump, 35);
+    }, { once: true });
+    im.addEventListener('error', function () {
+      busy = false;
+      setTimeout(pump, 500);
+    }, { once: true });
+    im.src = im.dataset.src;
+  }
+
+  let tick = 0;
+  window.addEventListener('scroll', function () {
+    if (++tick % 5) return;
+    if (!busy) pump();
+  }, { passive: true });
+
+  if (qimgs.length) {
+    if (document.readyState === 'complete') setTimeout(pump, 120);
+    else window.addEventListener('load', function () { setTimeout(pump, 120); });
+  }
+
+
+  /* ---------- 顶部进度 ---------- */
+  const bar = document.getElementById('progress');
+  function onScroll() {
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0).toFixed(2) + '%';
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+
+  /* ---------- 备注 ---------- */
+  const noteBtn = document.getElementById('fab-note');
+  function toggleNotes() {
+    const on = document.body.classList.toggle('show-notes');
+    if (noteBtn) noteBtn.querySelector('.t').textContent = on ? '隐藏要点' : '讲授要点';
+  }
+
+  if (noteBtn) noteBtn.addEventListener('click', toggleNotes);
+
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'n' || e.key === 'N') toggleNotes();
+  });
+
+  /* ---------- 题目卡：点一下出答案 ---------- */
+  document.querySelectorAll('.figure.q').forEach(function (fig) {
+    function toggle() {
+      const open = fig.classList.toggle('open');
+      const img = fig.querySelector('.ans img');
+      if (open && img && !img.getAttribute('src')) img.setAttribute('src', img.getAttribute('data-src'));
+      const hint = fig.querySelector('.qhint');
+      if (hint) hint.textContent = open ? '收起答案' : '点一下看答案';
+    }
+    fig.addEventListener('click', toggle);
+    fig.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    });
+  });
+
+  /* ---------- 给验收脚本用 ---------- */
+  window.__deck = {
+    count: document.querySelectorAll('.page').length,
+    notes: toggleNotes,
+    labUrl: (document.getElementById('fab-lab') || {}).href || '',
+    state: function () {
+      return { notes: document.body.classList.contains('show-notes') };
+    }
+  };
+})();
+
+
+/* ---------- 公式渲染（KaTeX） ---------- */
+(function () {
+  if (typeof katex === 'undefined') return;
+  var list = document.querySelectorAll('.tex');
+  for (var i = 0; i < list.length; i++) {
+    var el = list[i];
+    var src = el.getAttribute('data-tex') || '';
+    if (!src) continue;
+    try {
+      katex.render(src, el, { throwOnError: true, displayMode: false, strict: false });
+    } catch (e) {
+      el.textContent = src;
+      el.classList.add('tex-raw');
+    }
+  }
+})();
+</script></body></html>

@@ -1,0 +1,575 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>带电粒子在电场中的运动 · 网页课件</title>
+<link rel="stylesheet" href="../lib/katex.min.css">
+<style>:root{
+  --bg:#f7f8fb; --panel:#ffffff; --ink:#16202f; --ink2:#33415a; --dim:#5f6f86;
+  --line:#e2e7f0; --line2:#cfd7e4;
+  --cyan:#0d9c84; --cyan-d:#0a7d6a; --soft-cyan:#e9f7f4;
+  --amber:#d07a1c; --amber-d:#a85f10; --soft-amber:#fdf3e6;
+  --blue:#2f6fd0; --soft-blue:#ecf2fc;
+  --red:#c9433c; --violet:#6b4ec9;
+  --shadow:0 10px 30px rgba(22,32,47,.07);
+  --shadow-lg:0 22px 60px rgba(22,32,47,.16);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);line-height:1.72;
+  font-family:"Microsoft YaHei","PingFang SC","Source Han Sans SC",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+img,svg,canvas{max-width:100%}
+
+/* ---------- 进度条 ---------- */
+#progress{position:fixed;left:0;top:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,var(--cyan),var(--blue));transition:width .12s linear}
+
+/* ---------- 页面 ---------- */
+.page{padding:72px 0 64px;position:relative}
+.page .wrap{max-width:1040px;margin:0 auto;padding:0 48px;position:relative}
+.page.fresh{border-top:1px solid var(--line)}
+
+.cover{padding:0;min-height:92vh;display:flex;align-items:center;
+  background:linear-gradient(160deg,#ffffff 0%,#f2f6fc 55%,#eaf3f8 100%)}
+.cover .wrap{padding-top:40px;padding-bottom:40px}
+.cover .eyebrow{font-size:15px;letter-spacing:4px;color:var(--cyan-d);font-weight:700}
+.cover h1{font-size:76px;line-height:1.12;margin:18px 0 18px;letter-spacing:2px;font-weight:800}
+.cover .lead{font-size:22px;color:var(--ink2);max-width:760px}
+.cover .rule{width:92px;height:5px;border-radius:3px;margin:26px 0 0;
+  background:linear-gradient(90deg,var(--cyan),var(--blue))}
+
+.divider .bignum{font-size:120px;font-weight:900;line-height:.92;color:#e9eef7;
+  letter-spacing:-2px;margin-bottom:-6px}
+.divider h2{font-size:46px;margin-bottom:12px}
+.divider .lead{font-size:20px;color:var(--dim);max-width:720px}
+
+/* ---------- 标题层级 ---------- */
+.tag{display:inline-block;font-size:13px;letter-spacing:3px;color:var(--cyan-d);
+  font-weight:700;margin-bottom:10px}
+h2{font-size:38px;line-height:1.28;font-weight:800;letter-spacing:.3px;margin-bottom:22px}
+h3{font-size:19px;font-weight:700;color:var(--ink);margin-bottom:8px}
+p{font-size:18px;color:var(--ink2);margin-bottom:14px}
+.lead{font-size:21px;color:var(--ink2)}
+.small{font-size:15.5px;color:var(--dim);line-height:1.85}
+.hl{color:var(--cyan-d);font-weight:700}
+.hl2{color:var(--amber-d);font-weight:700}
+.hl3{color:var(--blue);font-weight:700}
+.warn{color:var(--red);font-weight:700}
+b{font-weight:700;color:var(--ink)}
+
+/* ---------- 版式 ---------- */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.cols.w6{grid-template-columns:1.05fr .95fr}
+.cols.w3{grid-template-columns:repeat(3,1fr)}
+.cols>*{min-width:0}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.stack{display:flex;flex-direction:column;gap:14px}
+.mt{margin-top:20px}.mt2{margin-top:32px}
+.ctr{display:flex;align-items:center;justify-content:center}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;
+  padding:20px 22px;box-shadow:var(--shadow)}
+.card.cy{background:var(--soft-cyan);border-color:#c7e9e2}
+.card.am{background:var(--soft-amber);border-color:#f0dcc0}
+.card p,.card li{font-size:16px;line-height:1.72;color:var(--ink2);margin-bottom:0}
+.card p+p{margin-top:8px}
+
+.figure{background:var(--panel);border:1px solid var(--line);border-radius:18px;
+  padding:14px 16px 8px;box-shadow:var(--shadow)}
+.figure figcaption{font-size:14px;color:var(--dim);text-align:center;padding:8px 0 6px}
+
+/* ---------- 题目卡（点击出答案） ---------- */
+.figure.q{cursor:pointer;padding:0;overflow:hidden;transition:border-color .18s,box-shadow .18s}
+.figure.q:hover{border-color:var(--cyan);box-shadow:0 12px 30px rgba(13,156,132,.13)}
+.figure.q:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.figure.q .qimg{padding:14px 16px 4px}
+.figure.q .qimg img{width:100%;display:block}
+.figure.q .ans{display:none;border-top:1px dashed var(--line2);background:#fbfcfe;padding:12px 16px 14px}
+.figure.q .ans img{width:100%;display:block}
+
+/* 题目图：加载中占位（宽高已由属性占好，不会跳动） */
+.figure.q img.lazy-q{background:linear-gradient(100deg,#f1f4f9 25%,#e6edf6 45%,#f1f4f9 65%);
+  background-size:220% 100%;animation:qload 1.5s linear infinite;border-radius:6px}
+.figure.q img.lazy-q.ready{background:none;animation:none}
+@keyframes qload{0%{background-position:120% 0}100%{background-position:-40% 0}}
+
+.figure.q.open .ans{display:block}
+.figure.q .qhint{font-size:13.5px;font-weight:700;color:var(--cyan-d);text-align:right;
+  padding:4px 16px 12px}
+.figure.q .qhint::after{content:" ↓"}
+.figure.q.open .qhint::after{content:" ↑"}
+
+/* ---------- 列表 ---------- */
+ul.dot{list-style:none;display:flex;flex-direction:column;gap:11px}
+ul.dot>li{font-size:17.5px;line-height:1.7;color:var(--ink2);padding-left:24px;position:relative}
+ul.dot>li::before{content:"";position:absolute;left:2px;top:.66em;width:8px;height:8px;
+  border-radius:2px;background:var(--cyan);transform:rotate(45deg)}
+ul.num{list-style:none;counter-reset:n;display:flex;flex-direction:column;gap:13px}
+ul.num>li{counter-increment:n;position:relative;padding-left:50px;font-size:17.5px;
+  line-height:1.7;color:var(--ink2)}
+ul.num>li::before{content:counter(n);position:absolute;left:0;top:2px;width:30px;height:30px;
+  border-radius:9px;background:var(--soft-cyan);border:1px solid #bfe4dc;color:var(--cyan-d);
+  font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center}
+
+/* ---------- 公式 ---------- */
+.fml{font-family:"Cambria Math",Georgia,"Times New Roman",serif;font-size:30px;line-height:1.7;
+  text-align:center;color:var(--ink);background:var(--soft-cyan);border:1px solid #c7e9e2;
+  border-radius:14px;padding:14px 20px;margin:16px 0;overflow-x:auto}
+.fml i{font-style:italic;color:var(--cyan-d);padding:0 1px}
+.fml.big{font-size:38px;padding:18px 22px;background:var(--panel);border-color:#cfe9e4;
+  box-shadow:var(--shadow)}
+.fml.am{background:var(--soft-amber);border-color:#f0dcc0}
+.fml.am i{color:var(--amber-d)}
+.fml .op{color:var(--dim);padding:0 6px;font-style:normal}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.72em;line-height:1.18;margin:0 4px}
+.frac>span:first-child{border-bottom:1.5px solid rgba(22,32,47,.5);padding:0 6px 2px}
+
+/* ---------- 表格 ---------- */
+.tbl{width:100%;border-collapse:collapse;font-size:16.5px;background:var(--panel);
+  border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:10px}
+.tbl th{text-align:left;font-weight:700;color:var(--ink);padding:13px 14px;
+  background:#f1f4fa;border-bottom:1px solid var(--line);font-size:15.5px}
+.tbl td{padding:13px 14px;border-bottom:1px solid var(--line);color:var(--ink2);line-height:1.6}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .k{color:var(--amber-d);font-weight:700}
+.tbl.center td,.tbl.center th{text-align:center}
+
+/* ---------- 滚动出现 ---------- */
+.r{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.3,1)}
+.r.on{opacity:1;transform:none}
+
+/* ---------- 备注 ---------- */
+.note{display:none;margin-top:26px;padding:16px 18px;border-radius:12px;
+  background:#fffbe9;border:1px dashed #e8d9a8;font-size:15px;line-height:1.8;color:#6b5c2e}
+.note::before{content:"讲授要点";display:block;font-size:11.5px;letter-spacing:2px;
+  color:#a8873a;font-weight:700;margin-bottom:6px}
+body.show-notes .note{display:block}
+
+/* ---------- 浮动按钮 ---------- */
+#fabs{position:fixed;right:26px;bottom:26px;z-index:55;display:flex;flex-direction:column;
+  gap:10px;align-items:flex-end}
+a.fab{text-decoration:none}
+.fab{display:inline-flex;align-items:center;gap:9px;font-size:14.5px;font-weight:700;
+  color:#fff;background:linear-gradient(180deg,#12a88e,#0b8f79);border:none;border-radius:999px;
+  padding:12px 20px;cursor:pointer;box-shadow:0 10px 26px rgba(11,143,121,.32);
+  transition:transform .15s,box-shadow .15s;font-family:inherit}
+.fab:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(11,143,121,.4)}
+.fab.ghost{background:#fff;color:var(--ink2);border:1px solid var(--line2);
+  box-shadow:0 8px 22px rgba(22,32,47,.1);font-weight:600}
+.fab .dot{width:8px;height:8px;border-radius:50%;background:#fff;opacity:.9}
+.fab.ghost .dot{background:var(--line2)}
+
+/* ---------- 三维演示浮层 ---------- */
+
+/* ---------- 小按钮 ---------- */
+.ctl{display:inline-flex;align-items:center;gap:9px;font-family:inherit;font-size:15px;
+  color:var(--ink2);background:var(--panel);border:1px solid var(--line2);border-radius:10px;
+  padding:9px 16px;cursor:pointer;transition:.15s;margin-top:6px}
+.ctl:hover{border-color:var(--cyan);color:var(--cyan-d)}
+.ctl .dot{width:8px;height:8px;border-radius:50%;background:var(--cyan)}
+.ck{color:var(--cyan-d);font-weight:700}
+
+/* ---------- 打印 ---------- */
+@media print{
+  #fabs,#progress{display:none}
+  .page{page-break-after:always;padding:24px 0}
+  .r{opacity:1;transform:none}
+}
+
+@media (max-width:860px){
+  .page .wrap{padding:0 26px}
+  .cols,.cols.w6,.cols.w3{grid-template-columns:1fr}
+  .cover h1{font-size:48px}
+  h2{font-size:28px}
+  .fml{font-size:23px}
+  .fml.big{font-size:27px}
+  #fabs{right:14px;bottom:14px}
+}
+
+/* ---------- 表格（对比 / 步骤） ---------- */
+table{width:100%;border-collapse:separate;border-spacing:0 9px;margin:4px 0 2px}
+thead th{font-size:13.5px;color:var(--dim);font-weight:700;text-align:left;padding:2px 16px 0}
+tbody td{padding:14px 16px;background:var(--panel);font-size:19px;color:var(--ink2);
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);vertical-align:middle}
+tbody td:first-child{border-left:1px solid var(--line);border-radius:13px 0 0 13px;
+  font-weight:700;color:var(--cyan-d);white-space:nowrap}
+tbody td:last-child{border-right:1px solid var(--line);border-radius:0 13px 13px 0}
+tbody tr{box-shadow:var(--shadow)}
+
+/* ---------- 题目正文（文字 + 裁剪配图） ---------- */
+.figure.q .qtext{font-size:17.5px;line-height:1.85;color:var(--ink)}
+.figure.q .qline{margin:0 0 8px;text-align:justify}
+.figure.q .qline .qno{color:var(--cyan-d);margin-right:2px}
+.figure.q .qopt{display:inline-block;width:48%;vertical-align:top;margin:0 0 2px;font-size:17.5px}
+.figure.q .qfigs{margin:12px 0 10px;display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end}
+.figure.q .qfigs img{display:block;max-width:100%;height:auto}
+
+.figure.q .qfigs .cap{font-size:14px;color:var(--dim);text-align:center;margin-top:4px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.86em;line-height:1.15;margin:0 .18em}
+.fr>span:first-child{border-bottom:1px solid currentColor;padding:0 .18em}
+.fr>span:last-child{padding:0 .18em}
+.rt{border-top:1px solid currentColor;padding:0 1px;margin-right:-1px}
+
+/* ---------- 文字版答案 ---------- */
+.figure.q .atext{font-size:16.5px;line-height:1.9;color:var(--ink2)}
+.figure.q .atext .alab{color:var(--blue);font-weight:700;margin:0 0 8px}
+.figure.q .atext .alab b{color:var(--cyan-d)}
+.figure.q .atext .aexp{margin:0 0 6px;text-align:justify}
+.figure.q .atext .aexp:last-child{margin-bottom:0}
+
+/* ---------- 题目卡内边距（别贴着边框） ---------- */
+.figure.q .qtext{padding:22px clamp(18px,2.4vw,30px) 6px}
+.figure.q .qhint{padding-right:clamp(18px,2.4vw,30px)}
+.figure.q .atext{padding:4px 2px}
+
+/* ---------- 不同屏幕适配 ---------- */
+.page .wrap{padding:0 clamp(18px,4vw,52px)}
+h2{font-size:clamp(26px,3.1vw,38px)}
+.cover h1{font-size:clamp(36px,6.4vw,76px)}
+.cover .lead{font-size:clamp(17px,1.6vw,22px)}
+.figure.q .qtext{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .qopt{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .atext{font-size:clamp(15px,.4vw + 13px,17.5px)}
+
+.figure.q .qfigs{gap:clamp(10px,1.6vw,22px)}
+.fml{overflow-x:auto;overflow-y:hidden}
+table{display:table;width:100%}
+.tblwrap{overflow-x:auto}
+
+@media (max-width:760px){
+  .page{padding:48px 0 44px}
+  .figure.q .qopt{display:block;width:100%}
+  .figure.q .qfigs{justify-content:flex-start}
+  
+  tbody td{font-size:16px;padding:11px 12px}
+  thead th{padding:2px 12px 0}
+  .note{font-size:14px}
+}
+@media (max-width:480px){
+  .figure.q .qtext{padding:16px 14px 4px}
+  .figure.q .qhint{padding-right:14px}
+  
+}
+
+.m_img img{max-width:100%}
+.qtext img.qimg{max-width:100%;display:block;margin:10px 0}
+.tex-raw{font-family:ui-monospace,Consolas,monospace;font-size:.92em;color:#33415a;background:#f1f5fa;border-radius:4px;padding:0 3px}
+</style></head><body>
+<div id="progress"></div>
+<section class="page cover"><div class="wrap"><div class="tag">高中物理</div><h1>带电粒子在电场中的运动</h1><div class="rule"></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>4带电粒子在电场中的运动</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>学习目标</h2></div><p>1.带电粒子在加速电场中的运动</p>
+<p>2.带电粒子在偏转电场中的运动</p>
+<p>3.组合场与周期性问题</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>一、带电粒子在电场中的直线运动</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>1. 研究对象</h2></div><p>(1）基本粒子:如电子、质子、粒子、离子等，除有说明或明确的暗示以外，一般都不考虑重力（但并不忽略质量）；</p>
+<p>(2）带电颗粒:如液滴、油滴、尘埃、小球等，除有说明或明确的暗示外，一般都不忽略重力.但如果重力远小于它在电场中受到的电场力，则其重力可忽略不计.但两力相差不多甚至重力更大时，就不能忽略重力了.</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>2. 带电粒子在匀强电场中的运动</h2></div><p><img class="qimg" src="img/L04/p-01.jpg"></p>
+<p>如图所示:粒子所受合力与运动方向在同一条直线上，粒子做匀变速直线运动；</p>
+<p>处理方法:</p>
+<p>(1)牛顿运动定律:根据 <span class="tex" data-tex="F = m a ^ { 2 }"></span> 和运动学公式求解粒子运动状态，如时间等；</p>
+<p>(2)动能定理:除了用牛顿第二运动定律，如果只涉及到加速电压，速度，可以用动能定理</p>
+<p><span class="tex" data-tex="W = q U = \Delta E _ { \mathrm { k } } = { \frac { m { v _ { t } } ^ { 2 } } { 2 } } - { \frac { m { v _ { 0 } } ^ { 2 } } { 2 } }"></span> ，若带电粒子初速度为0，有 <span class="tex" data-tex="i q U = { \frac { 1 } { 2 } } m v ^ { 2 }"></span> ，则 <span class="tex" data-tex="v = { \sqrt { \frac { 2 q U } { m } } }"></span> ，若涉及到时间，就只能用牛顿运动定律和运动学公式（动量定理也可解但还没学习到）。</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><h2>习题</h2></div><figure class="figure q r" data-q="01" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">1.</b> 质子和α粒子的质量比为 <span class="tex" data-tex="m _ { 1 } : m _ { 2 } = 1"></span> :4带电量之比为 <span class="tex" data-tex="| q _ { 1 } : q _ { 2 } = 1 : 2"></span> ，当它们从静止开始由同一匀强电场加速，通过相同的位移，则它们的速度之比v1:v2= ，动能比 <span class="tex" data-tex="E _ { k _ { 1 } } : E _ { k _ { 2 } } ="></span></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>${</b></p><p class="aexp">质子和α粒子在电场中加速度 <span class="tex" data-tex="i a = { \frac { E q } { m } }"></span> 根据运动学公式 <span class="tex" data-tex="2 a x = v ^ { 2 }"></span> 经过相同位移速度之比 <span class="tex" data-tex="v_{1}:v_{2}=\sqrt{a_{1}}:\sqrt{a_{2}}=\sqrt{\frac{q_{1}}{m_{1}}}:\sqrt{\frac{q_{2}}{m_{2}}}=\sqrt{2}:1"></span> 动能之比 <span class="tex" data-tex="E _ { k _ { 1 } } : E _ { k _ { 2 } } = q _ { 1 } : q _ { 2 } = 1 : 2"></span>故答案为: <span class="tex" data-tex="{ \sqrt { 2 } } : 1 : 1 : 2"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="02" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">2.</b> 质量为 <span class="tex" data-tex="1 2 . 0 \times 1 0 ^ { - 2 6 } \mathrm { k g }"></span> ，电荷 <span class="tex" data-tex="\mathbf { : } 8 \times 1 0 ^ { - 1 9 }"></span> C的带正电的粒子，从静止开始进入如图所示的匀强电场中电场强度为 <span class="tex" data-tex="4 \times 1 0 ^ { 4 } \mathrm { V / C }"></span> ，两板间的间距 <span class="tex" data-tex="\bar{d} = 5  cm"></span> .求此粒子从右板上的小孔射出时的速度.(不计重力）
+
+<img class="qimg" src="img/L04/p-02.jpg"></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>$4</b></p><p class="aexp"><span class="tex" data-tex="W = q U \; , \; U = E \cdot d \; , \; W = q E \cdot d"></span></p><p class="aexp">由动能定理得:</p><p class="aexp">$<span class="tex" data-tex="
+q E \cdot d = { \frac { 1 } { 2 } } m v ^ { 2 } \; ,
+"></span>$</p><p class="aexp">$<span class="tex" data-tex="
+v = 4 \times 1 0 ^ { 5 } \mathrm { m / s }
+"></span>$</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="03" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">3.</b> A、B是一条电场线上的两个点，一带负电的微粒仅在静电力作用下以一定的初速度从A点沿电场线运动到B点，其v-t图象如图所示.则此电场的电场线分布可能是（)
+
+<img class="qimg" src="img/L04/p-03.jpg">
+
+A.
+
+C.
+
+<img class="qimg" src="img/L04/p-04.jpg">
+
+B.
+
+<img class="qimg" src="img/L04/p-05.jpg">
+
+D.
+
+<img class="qimg" src="img/L04/p-06.jpg"></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">从v一t图像可以看出，粒子的速度越来越大，因此电场力对粒子做正功，同时因为粒子带负电，因此粒子运动方向与电场线方向相反；此外，v一t图像中图线的斜率的绝对值表示加速度的大小，从图中可以看出，斜率绝对值逐渐减小，因此粒子在B处所受的合力小于A处，故B处的电场强度小于A处，所以在电场中B处的电场线密度小于A处，故B正确故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="04" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">4.</b> 在如图甲所示的电场中，一负电荷从电场中A点由静止释放，只受电场力作用，沿电场线运动到B点，则它运动的v-t图象可能是图乙中的()
+
+<img class="qimg" src="img/L04/p-07.jpg">
+
+甲
+
+<img class="qimg" src="img/L04/p-08.jpg">
+
+A
+
+<img class="qimg" src="img/L04/p-09.jpg">
+
+B
+
+<img class="qimg" src="img/L04/p-10.jpg">
+
+乙
+
+C
+
+<img class="qimg" src="img/L04/p-11.jpg">
+
+D</p><p class="qopt">A. A</p><p class="qopt">B. B</p><p class="qopt">C. C</p><p class="qopt">D. D</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">根据电场线与电场强度的关系，电场强度越来越大，因此该电荷所受电场力越来越大电荷的加速度越来越大，v一t图像中的斜率表示物体的加速度，B正确故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="05" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">5.</b> 如图，在O点放置正点电荷Q，a、6两点连线过O点.将质子从a点由静止释放，仅在电场力作用下运动到b点时，质子的速度大小为v；若将α粒子从a点由静止释放，仅在电场力作用下运动到b点时α粒子的速度大小为() a b 0</p><p class="qopt">A. <span class="tex" data-tex="\frac { 1 } { 2 } v"></span></p><p class="qopt">B. v</p><p class="qopt">C. <span class="tex" data-tex="{ \frac { \sqrt { 2 } } { 2 } } v"></span></p><p class="qopt">D. <span class="tex" data-tex="\sqrt { 2 } v"></span>
+
+<img class="qimg" src="img/L04/p-12.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">令ab两点的电势差为U，质子的质量为m，α粒子的质量为 <span class="tex" data-tex="M = 4 m"></span> ，质子的电荷量为q，则α粒子的电荷量为Q = 2q根据题意有:对于质子有: <span class="tex" data-tex="q U = { \frac { 1 } { 2 } } m v ^ { 2 } \textcircled { 1 }"></span>对于粒子有: <span class="tex" data-tex="Q U = \frac { 1 } { 2 } { M v _ { x } } ^ { 2 } \textcircled { 2 }"></span>由 <span class="tex" data-tex="\frac { \textcircled { 1 } } { \textcircled { 2 } }"></span> 得: <span class="tex" data-tex="\frac { q } { Q } = \frac { m } { M } \cdot \frac { v ^ { 2 } } { { v _ { x } } ^ { 2 } } ,"></span>解得 <span class="tex" data-tex="v _ { x } = { \sqrt { \frac { m Q } { q M } } } v = { \sqrt { \frac { 1 } { 4 } \times { \frac { 2 } { 1 } } } } v = { \frac { \sqrt { 2 } } { 2 } } v _ { r }"></span>故ABD错误，C正确.故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="06" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">6.</b> 如图甲所示，两平行金属板竖直放置，左极板接地，中间有小孔，右极板电势随时间变化的规律如图乙所示，一个电子原来静止在左极板小孔处，不计电子的重力，下列说法正确的是（）
+
+<img class="qimg" src="img/L04/p-13.jpg">
+
+<img class="qimg" src="img/L04/p-14.jpg"></p><p class="qopt">A. 从t = 0时刻释放电子，电子始终向右运动，直到打到右极板上</p><p class="qopt">B. 从t = 0时刻释放电子，电子可能在两板间振动</p><p class="qopt">C. 从 <span class="tex" data-tex="t = { \frac { 1 } { 4 } } _ { - } ^ { \prime }"></span> T时刻释放电子，电子可能在两板间振动，也可能打到右极板上</p><p class="qopt">D. 从 <span class="tex" data-tex="t = { \frac { 3 T } { 8 } }"></span> 时刻释放电子，电子必然打到左极板上</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>AC</b></p><p class="aexp">方法一:AB.若t = 0时刻释放电子，在前 <span class="tex" data-tex="\frac { T } { 2 }"></span> 内，电子受到的电场力向右，向右做匀加速直线运动；后 <span class="tex" data-tex="\frac { T } { 2 }"></span> 内，电子受到向左的电场力作用，电子继续向右做匀减速直线运动；接着周而复始，所以电子一直向右做单向的直线运动，直到打在右板上.即电子将重复先加速后减速，直到打到右极板，不会在两板间振动，故A正确，B错误；C. 从 <span class="tex" data-tex="t = { \frac { 1 } { 4 } }"></span> T时刻释放电子，在 <span class="tex" data-tex="\frac { 1 } { 4 } T \sim \frac { 1 } { 2 }"></span> T内，电子向右做匀加速直线运动；在 <span class="tex" data-tex="\frac { 1 } { 2 } T \sim \frac { 3 } { 4 } T"></span>内，电子受到的电场力向左，电子继续向右做匀减速直线运动， <span class="tex" data-tex="\frac { 3 } { 4 }"></span> T时刻速度为零；在 <span class="tex" data-tex="\frac { 3 } { 4 } T \sim T"></span>内电子受到向左的电场力，向左做初速度为零的匀加速直线运动，在 <span class="tex" data-tex="T \sim { \frac { 5 } { 4 } } l"></span> T内电子受到向右的电场力，向左做匀减速运动，在 <span class="tex" data-tex="\frac { 5 } { 4 }"></span> T时刻速度减为零；接着重复.若两板距离足够大时，电子在两板间振动，故C正确；D.同理，若从 <span class="tex" data-tex="t = { \frac { 3 } { 8 } }"></span> T时刻释放电子，电子有可能到达右极板，也有可能从左极板射出，这取决于两板间的距离，故D错误故选AC.</p><p class="aexp">方法二:分析电子在一个周期内的运动情况 万云・刀价电」问期运动</p><p class="aexp">AB.从t = 0时刻释放电子，前 <span class="tex" data-tex="\frac { T } { 2 }"></span> 内，电子受到的电场力向右，电子向右做匀加速直线运动；后<span class="tex" data-tex="\frac { T } { 2 }"></span> 内，电子受到向左的电场力作用，电子向右做匀减速直线运动；接着周而复始，所以电子一直向右做单向的直线运动，直到打在右板上，故A正确，B错误；C. 从 <span class="tex" data-tex="t = { \frac { T } { 4 } }"></span> 时刻释放电子，在 <span class="tex" data-tex="\frac { T } { 4 } \sim \frac { T } { 2 }"></span> 内，电子向右做匀加速直线运动；在 <span class="tex" data-tex="\frac { T } { 2 } \sim \frac { 5 T } { 8 }"></span> 内，电子受到的电场力向左，电子继续向右做匀减速直线运动， <span class="tex" data-tex="\frac { 5 T } { 8 }"></span> 时刻速度为零；在 <span class="tex" data-tex="\frac { 6 T } { 8 } \sim"></span> T内电子受到向左的电场力，向左做初速度为零的匀加速直线运动，在 <span class="tex" data-tex="T \sim \frac { 5 T } { 4 }"></span> 内电子受到向右的电场力，向左做匀减速运动，在 <span class="tex" data-tex="\frac { 5 T } { 4 }"></span> 时刻速度减为零；接着重复.若两板距离足够大时，电子在两板间振动，故C正确；D、用同样的方法分析从 <span class="tex" data-tex="t = { \frac { 3 T } { 8 } }"></span> T时刻释放电子的运动情况，电子先向右运动，后向左运动，由于一个周期内向左运动的位移大于向右运动的位移，电子最终从左极板的小孔离开电场.也可能电子在向右过程中就碰到右极板，故D错误故选AC.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="07" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">7.</b> 如图1所示，两平行正对的金属板A、B间加有如图2所示的交变电压，一重力可忽略不计的带正电粒子被固定在两板的正中间P处.若在 <span class="tex" data-tex="t _ { 0 }"></span> 时刻释放该粒子，粒子会时而向A板运动，时而向B板运动，并最终打在A板上，则 <span class="tex" data-tex="t _ { 0 }"></span> 可能属于的时间段是()
+
+<img class="qimg" src="img/L04/p-15.jpg">
+
+<img class="qimg" src="img/L04/p-16.jpg">
+
+图1 图2 A. <span class="tex" data-tex="0  \frac { d } { 2 }"></span> ，则粒子打在板上，不能飞出电场。
+
+由此可见，这类问题的分析方法及求解的关键是抓住“刚好”射出（或不射出）这一临界状态（即<span class="tex" data-tex="y = { \frac { d } { 2 } }   )"></span> 1
+
+## 典题精练</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="22" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">22.</b> 如图所示，一个带电粒子从粒子源飘入（初速度很小，可忽略不计）电压为 <span class="tex" data-tex="U _ { 1 }"></span> 的加速电场，经加速后从小孔S沿平行金属板A、B的中心线射入，A、B板长为L，相距为d，电压为 <span class="tex" data-tex="U _ { 2 }"></span> .则带电粒子能从A、B板间飞出，不计带电粒子的重力，应该满足的条件是（）
+
+<img class="qimg" src="img/L04/p-47.jpg">
+
+1\~111 1</p><p class="qopt">A. <span class="tex" data-tex="\frac { U _ { 2 } } { U _ { 1 } } &lt; \frac { 2 d } { L }"></span></p><p class="qopt">B. <span class="tex" data-tex="\frac { U _ { 2 } } { U _ { 1 } } &lt; \frac { d } { L }"></span></p><p class="qopt">C. <span class="tex" data-tex="\frac { U _ { 2 } } { U _ { 1 } } &lt; \frac { 2 d ^ { 2 } } { L ^ { 2 } }"></span></p><p class="qopt">D. <span class="tex" data-tex="\frac { U _ { 2 } } { U _ { 1 } } &lt; \frac { d ^ { 2 } } { L ^ { 2 } }"></span></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">根据 <span class="tex" data-tex="qU_{1} = \frac{1}{2}mv^{2}, t = \frac{L}{v}  和  x = \frac{1}{2}at^{2} = \frac{1}{2}\frac{qU_{2}}{md} \cdot \left(\frac{L}{v}\right)^{2}"></span> 由题意知， <span class="tex" data-tex="x &lt; \frac { 1 } { 2 } d"></span> ，解得<span class="tex" data-tex="\frac { U _ { 2 } } { U _ { 1 } } &lt; \frac { 2 d ^ { 2 } } { L ^ { 2 } }"></span>故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="02" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">2.</b> 仅在 <span class="tex" data-tex="X X ^ { \prime }"></span> 或 <span class="tex" data-tex="( Y Y ^ { \prime } )"></span> 加电压:若所加电压稳定，则电子流被加速、偏转后射到 <span class="tex" data-tex="X X ^ { \prime }"></span> (或 <span class="tex" data-tex="Y Y ^ { \prime } )"></span> 所在直线上某一点，形成一个亮斑（不在中心），如图所示
+
+<img class="qimg" src="img/L04/p-49.jpg">
+
+在上图中，设加速电压为 <span class="tex" data-tex="U _ { 1 }"></span> ，偏转电压为 <span class="tex" data-tex="U _ { 2 }"></span> ，电子电荷量为e，质量为 <span class="tex" data-tex="m"></span> 1由 <span class="tex" data-tex="W = \Delta E _ { \mathrm { k } }"></span> 得 <span class="tex" data-tex="e U _ { 1 } = \frac { 1 } { 2 } m v _ { 0 } ^ { 2 }"></span>
+
+在电场中侧移 <span class="tex" data-tex="y = { \frac { 1 } { 2 } } a t ^ { 2 } = { \frac { 1 } { 2 } } \cdot { \frac { e U _ { 2 } } { d m } } t ^ { 2 }"></span> ，其中d为两板的间距，水平方向t <span class="tex" data-tex="= { \frac { L } { v _ { 0 } } }"></span>又 <span class="tex" data-tex="\tan \theta = \frac{v_{y}}{v_{x}} = \frac{\bar{at}}{v_{0}} = \frac{\bar{eU_{2}L}}{\bar{dmv_{0}^{2}}}"></span>
+
+由以上各式得荧光屏上的侧移 <span class="tex" data-tex="y&#x27; = y + L&#x27; \tan \theta = \frac{eLU_2}{mv_0^2d} \left( L&#x27; + \frac{L}{2} \right) = \tan \theta \left( L&#x27; + \frac{L}{2} \right)"></span>
+
+3.若所加电压按正弦规律变化:如 <span class="tex" data-tex="U = U _ { \mathrm { m } } \sin \omega t"></span> ，偏移也将按正弦规律变化，如 <span class="tex" data-tex="| \pmb { x } = \pmb { x } _ { \mathfrak { m } }"></span> sin ωt或<span class="tex" data-tex="y = y _ { \mathrm { m } } \sin \omega t"></span> ，即亮斑在水平方向或竖直方向做简谐运动.提示:当电压变化很快时，亮斑移动很快由于视觉暂留和荧光物质的残光特性，亮斑的移动看起来就成为一条水平或竖直的亮线.
+
+## 典题精练</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="23" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">23.</b> 如图所示为一真空示波管，电子从灯丝K发出（初速度不计），经灯丝与A板间的加速电压 <span class="tex" data-tex="U _ { 1 }"></span> 加速，从A板中心孔沿中心线KO射出，然后进入两块平行金属板M、N形成的偏转电场中（偏转电场可视为匀强电场），电子进入M、N间电场时的速度与电场方向垂直，电子经过电场后打在荧光屏上的P点.已知加速电压为 <span class="tex" data-tex="| U _ { 1 }"></span> ，M、N两板间的电压为 <span class="tex" data-tex="| U _ { 2 }"></span> ，两板间的距离为d，板长为 <span class="tex" data-tex="L _ { 1 }"></span> ，板右端到荧光屏的距离为 <span class="tex" data-tex="L _ { 2 }"></span> ，电子的质量为m，电荷量为e.求:
+
+<img class="qimg" src="img/L04/p-50.jpg">
+
+(1）电子穿过A板时的速度大小.
+
+(2）电子从偏转电场射出时的侧移量.
+
+(3)P点到O点的距离.</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）</b></p><p class="aexp">（1）设粒子穿过A板时的速度为v，根据动能定理:</p><p class="aexp">$<span class="tex" data-tex="
+e U _ { 1 } = \frac { 1 } { 2 } m v _ { 0 } ^ { 2 }   .
+"></span>$</p><p class="aexp">解得 <span class="tex" data-tex="^ { 1 } v _ { 0 } = \sqrt { \frac { 2 e U _ { 1 } } { m } }"></span></p><p class="aexp">（2）粒子在水平方向上做匀速直线运动，则有:</p><p class="aexp">$<span class="tex" data-tex="
+t = \frac { L _ { 1 } } { v _ { 0 } }
+"></span>$</p><p class="aexp">粒子在竖直方向上做初速度为零的匀加速直线运动，设加速度为a，侧移量为y，则有:<span class="tex" data-tex="\begin{aligned} &amp;a = \frac{F}{m} = \frac{qE}{m} = \frac{eU_{2}}{md} \\&amp;y = \frac{1}{2}at^{2} \\&amp; 解得  y = \frac{U_{2}L_{1}^{2}}{4U_{1}d} .\\ \end{aligned}"></span></p><p class="aexp">（3）设粒子离开电场时竖直方向的速度为，则有: <span class="tex" data-tex="v _ { y }"></span> <span class="tex" data-tex="v _ { y } = a t"></span>设粒子从离开电场到荧光屏上的时间为 <span class="tex" data-tex="] t ^ { \prime }"></span>离开电场后粒子做匀速直线运动，则有:<span class="tex" data-tex="t ^ { \prime } = \frac { L _ { 2 } } { v _ { 0 } }"></span>侧移量 <span class="tex" data-tex="y ^ { \prime } = v _ { y } t ^ { \prime }"></span> <span class="tex" data-tex="O P = y + y ^ { \prime }"></span>解得 <span class="tex" data-tex="\mathrm{COP} = \frac{\left( 2L_{2} + L_{1} \right)U_{2}L_{1}}{4U_{1}d}"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="25" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">25.</b> 如图，场强大小为E、方向竖直向下的匀强电场中有一矩形区域abcd，水平边ab长为s，竖直边ad长为h.质量均为m、带电荷量分别为+q和一q的两粒子，由a、c两点先后沿ab和cd方向以速率v0进入矩形区域（两粒子不同时出现在电场中）.不计重力.若两粒子轨迹恰好相切，则v等于（）
+
+$<span class="tex" data-tex="
+\frac { s } { 2 } \sqrt { \frac { 2 q E } { m h } }
+"></span><span class="tex" data-tex="
+
+"></span><span class="tex" data-tex="
+\frac { s } { 2 } \sqrt { \frac { q E } { m h } }
+"></span><span class="tex" data-tex="
+
+"></span><span class="tex" data-tex="
+\frac { s } { 4 } \sqrt { \frac { 2 q E } { m h } }
+"></span><span class="tex" data-tex="
+
+&lt;img class=&quot;qimg&quot; src=&quot;img/p-60.jpg&quot;&gt;
+
+D. "></span>\frac { s } { 4 } \sqrt { \frac { q E } { m h } }$</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">粒子轨迹恰好相切，由对称性可知，切点为矩形的几何中心，由 <span class="tex" data-tex="{ \frac { h } { 2 } } = { \frac { 1 } { 2 } } { \frac { q E } { m } } t ^ { 2 }"></span> <span class="tex" data-tex="\frac { s } { 2 } = v _ { 0 } t"></span> ，可得， <span class="tex" data-tex="v _ { 0 } = { \frac { s } { 2 } } { \sqrt { \frac { q E } { m h } } }"></span>故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="26" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">26.</b> 如图所示，在沿水平方向的匀强电场中有一固定点O，用一根长度为l=0.20m的绝缘轻线把质量<span class="tex" data-tex="m = 0 . 1 0 \mathrm { k g }"></span> 、带有正电荷的金属小球悬挂在O点，小球静止在B点时轻线与竖直方向的夹角 <span class="tex" data-tex="\theta = 3 7 ^ { \circ }"></span>.现将小球拉至位置A，使轻线水平张紧后由静止释放.取 <span class="tex" data-tex="\sin 37^{\circ} = 0.6 , \cos 37^{\circ} = 0.8"></span>
+
+$<span class="tex" data-tex="
+g = 1 0 \mathrm { m / s ^ { 2 } }
+"></span>$
+
+<img class="qimg" src="img/L04/p-61.jpg">
+
+(1)小球所受电场力的大小.
+
+(2）小球通过最低点C时的速度大小.
+
+(3)小球通过最低点C时轻线对小球的拉力大小</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）</b></p><p class="aexp">（1）小球受重力mg、电场力F和拉力T，其静止时受力如图所示</p><p class="aexp">根据共点力平衡条件有: <span class="tex" data-tex="F = mg \tan 37^{\circ} = 0.75  N"></span></p><p class="aexp"><img class="qimg" src="img/L04/p-62.jpg"></p><p class="aexp">(2）设小球到达最低点时的速度为v，小球从水平位置运动到最低点的过程中，</p><p class="aexp">根据动能定理有 <span class="tex" data-tex="m g l - F l = { \frac { 1 } { 2 } } m v ^ { 2 }"></span> 解得: <span class="tex" data-tex="v = \sqrt{2gl(1 - \tan 37^{\circ})} = 1.0  m/s"></span></p><p class="aexp">(3）设小球通过最低点C时细线对小球的拉力大小为 <span class="tex" data-tex="1 T ^ { \prime }"></span></p><p class="aexp">根据牛顿第二定律有 <span class="tex" data-tex="T ^ { \prime } - m g = m { \frac { v ^ { 2 } } { l } }"></span></p><p class="aexp">解得: <span class="tex" data-tex="T ^ { \prime } = 1 . 5 \mathrm { N }"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+</div></section>
+<div id="fabs"><button class="fab ghost" id="fab-note"><span class="dot"></span><span class="t">讲授要点</span></button></div>
+<script src="../lib/katex.min.js"></script>
+<script>/* 课件：滚动阅读 + 三维演示开关 + 备注 */
+(function () {
+  'use strict';
+
+  /* ---------- 滚动出现 ---------- */
+  const io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) {
+        e.target.classList.add('on');
+        io.unobserve(e.target);
+      }
+    });
+  }, { rootMargin: '0px 0px -10% 0px', threshold: 0.05 });
+  document.querySelectorAll('.r').forEach(function (el) { io.observe(el); });
+
+  /* ---------- 题目图：按顺序一张一张加载（前面的先来） ---------- */
+  const qimgs = Array.prototype.slice.call(document.querySelectorAll('img.lazy-q'));
+  let busy = false;
+
+  function pickNext() {
+    const vh = window.innerHeight || 800;
+    // 视口附近优先，其余按文档顺序（从头往后）
+    const near = qimgs.find(function (im) {
+      if (im.dataset.loaded) return false;
+      const r = im.getBoundingClientRect();
+      return r.top < vh + 700 && r.bottom > -400;
+    });
+    if (near) return near;
+    return qimgs.find(function (im) { return !im.dataset.loaded; });
+  }
+
+  function pump() {
+    if (busy) return;
+    const im = pickNext();
+    if (!im) return;
+    busy = true;
+    im.dataset.loaded = '1';
+    im.addEventListener('load', function () {
+      busy = false;
+      im.classList.add('ready');
+      setTimeout(pump, 35);
+    }, { once: true });
+    im.addEventListener('error', function () {
+      busy = false;
+      setTimeout(pump, 500);
+    }, { once: true });
+    im.src = im.dataset.src;
+  }
+
+  let tick = 0;
+  window.addEventListener('scroll', function () {
+    if (++tick % 5) return;
+    if (!busy) pump();
+  }, { passive: true });
+
+  if (qimgs.length) {
+    if (document.readyState === 'complete') setTimeout(pump, 120);
+    else window.addEventListener('load', function () { setTimeout(pump, 120); });
+  }
+
+
+  /* ---------- 顶部进度 ---------- */
+  const bar = document.getElementById('progress');
+  function onScroll() {
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0).toFixed(2) + '%';
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+
+  /* ---------- 备注 ---------- */
+  const noteBtn = document.getElementById('fab-note');
+  function toggleNotes() {
+    const on = document.body.classList.toggle('show-notes');
+    if (noteBtn) noteBtn.querySelector('.t').textContent = on ? '隐藏要点' : '讲授要点';
+  }
+
+  if (noteBtn) noteBtn.addEventListener('click', toggleNotes);
+
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'n' || e.key === 'N') toggleNotes();
+  });
+
+  /* ---------- 题目卡：点一下出答案 ---------- */
+  document.querySelectorAll('.figure.q').forEach(function (fig) {
+    function toggle() {
+      const open = fig.classList.toggle('open');
+      const img = fig.querySelector('.ans img');
+      if (open && img && !img.getAttribute('src')) img.setAttribute('src', img.getAttribute('data-src'));
+      const hint = fig.querySelector('.qhint');
+      if (hint) hint.textContent = open ? '收起答案' : '点一下看答案';
+    }
+    fig.addEventListener('click', toggle);
+    fig.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    });
+  });
+
+  /* ---------- 给验收脚本用 ---------- */
+  window.__deck = {
+    count: document.querySelectorAll('.page').length,
+    notes: toggleNotes,
+    labUrl: (document.getElementById('fab-lab') || {}).href || '',
+    state: function () {
+      return { notes: document.body.classList.contains('show-notes') };
+    }
+  };
+})();
+
+
+/* ---------- 公式渲染（KaTeX） ---------- */
+(function () {
+  if (typeof katex === 'undefined') return;
+  var list = document.querySelectorAll('.tex');
+  for (var i = 0; i < list.length; i++) {
+    var el = list[i];
+    var src = el.getAttribute('data-tex') || '';
+    if (!src) continue;
+    try {
+      katex.render(src, el, { throwOnError: true, displayMode: false, strict: false });
+    } catch (e) {
+      el.textContent = src;
+      el.classList.add('tex-raw');
+    }
+  }
+})();
+</script></body></html>

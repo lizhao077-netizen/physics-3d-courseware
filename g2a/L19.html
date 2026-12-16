@@ -1,0 +1,579 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>光的反射和折射 · 网页课件</title>
+<link rel="stylesheet" href="../lib/katex.min.css">
+<style>:root{
+  --bg:#f7f8fb; --panel:#ffffff; --ink:#16202f; --ink2:#33415a; --dim:#5f6f86;
+  --line:#e2e7f0; --line2:#cfd7e4;
+  --cyan:#0d9c84; --cyan-d:#0a7d6a; --soft-cyan:#e9f7f4;
+  --amber:#d07a1c; --amber-d:#a85f10; --soft-amber:#fdf3e6;
+  --blue:#2f6fd0; --soft-blue:#ecf2fc;
+  --red:#c9433c; --violet:#6b4ec9;
+  --shadow:0 10px 30px rgba(22,32,47,.07);
+  --shadow-lg:0 22px 60px rgba(22,32,47,.16);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);line-height:1.72;
+  font-family:"Microsoft YaHei","PingFang SC","Source Han Sans SC",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+img,svg,canvas{max-width:100%}
+
+/* ---------- 进度条 ---------- */
+#progress{position:fixed;left:0;top:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,var(--cyan),var(--blue));transition:width .12s linear}
+
+/* ---------- 页面 ---------- */
+.page{padding:72px 0 64px;position:relative}
+.page .wrap{max-width:1040px;margin:0 auto;padding:0 48px;position:relative}
+.page.fresh{border-top:1px solid var(--line)}
+
+.cover{padding:0;min-height:92vh;display:flex;align-items:center;
+  background:linear-gradient(160deg,#ffffff 0%,#f2f6fc 55%,#eaf3f8 100%)}
+.cover .wrap{padding-top:40px;padding-bottom:40px}
+.cover .eyebrow{font-size:15px;letter-spacing:4px;color:var(--cyan-d);font-weight:700}
+.cover h1{font-size:76px;line-height:1.12;margin:18px 0 18px;letter-spacing:2px;font-weight:800}
+.cover .lead{font-size:22px;color:var(--ink2);max-width:760px}
+.cover .rule{width:92px;height:5px;border-radius:3px;margin:26px 0 0;
+  background:linear-gradient(90deg,var(--cyan),var(--blue))}
+
+.divider .bignum{font-size:120px;font-weight:900;line-height:.92;color:#e9eef7;
+  letter-spacing:-2px;margin-bottom:-6px}
+.divider h2{font-size:46px;margin-bottom:12px}
+.divider .lead{font-size:20px;color:var(--dim);max-width:720px}
+
+/* ---------- 标题层级 ---------- */
+.tag{display:inline-block;font-size:13px;letter-spacing:3px;color:var(--cyan-d);
+  font-weight:700;margin-bottom:10px}
+h2{font-size:38px;line-height:1.28;font-weight:800;letter-spacing:.3px;margin-bottom:22px}
+h3{font-size:19px;font-weight:700;color:var(--ink);margin-bottom:8px}
+p{font-size:18px;color:var(--ink2);margin-bottom:14px}
+.lead{font-size:21px;color:var(--ink2)}
+.small{font-size:15.5px;color:var(--dim);line-height:1.85}
+.hl{color:var(--cyan-d);font-weight:700}
+.hl2{color:var(--amber-d);font-weight:700}
+.hl3{color:var(--blue);font-weight:700}
+.warn{color:var(--red);font-weight:700}
+b{font-weight:700;color:var(--ink)}
+
+/* ---------- 版式 ---------- */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.cols.w6{grid-template-columns:1.05fr .95fr}
+.cols.w3{grid-template-columns:repeat(3,1fr)}
+.cols>*{min-width:0}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.stack{display:flex;flex-direction:column;gap:14px}
+.mt{margin-top:20px}.mt2{margin-top:32px}
+.ctr{display:flex;align-items:center;justify-content:center}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;
+  padding:20px 22px;box-shadow:var(--shadow)}
+.card.cy{background:var(--soft-cyan);border-color:#c7e9e2}
+.card.am{background:var(--soft-amber);border-color:#f0dcc0}
+.card p,.card li{font-size:16px;line-height:1.72;color:var(--ink2);margin-bottom:0}
+.card p+p{margin-top:8px}
+
+.figure{background:var(--panel);border:1px solid var(--line);border-radius:18px;
+  padding:14px 16px 8px;box-shadow:var(--shadow)}
+.figure figcaption{font-size:14px;color:var(--dim);text-align:center;padding:8px 0 6px}
+
+/* ---------- 题目卡（点击出答案） ---------- */
+.figure.q{cursor:pointer;padding:0;overflow:hidden;transition:border-color .18s,box-shadow .18s}
+.figure.q:hover{border-color:var(--cyan);box-shadow:0 12px 30px rgba(13,156,132,.13)}
+.figure.q:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.figure.q .qimg{padding:14px 16px 4px}
+.figure.q .qimg img{width:100%;display:block}
+.figure.q .ans{display:none;border-top:1px dashed var(--line2);background:#fbfcfe;padding:12px 16px 14px}
+.figure.q .ans img{width:100%;display:block}
+
+/* 题目图：加载中占位（宽高已由属性占好，不会跳动） */
+.figure.q img.lazy-q{background:linear-gradient(100deg,#f1f4f9 25%,#e6edf6 45%,#f1f4f9 65%);
+  background-size:220% 100%;animation:qload 1.5s linear infinite;border-radius:6px}
+.figure.q img.lazy-q.ready{background:none;animation:none}
+@keyframes qload{0%{background-position:120% 0}100%{background-position:-40% 0}}
+
+.figure.q.open .ans{display:block}
+.figure.q .qhint{font-size:13.5px;font-weight:700;color:var(--cyan-d);text-align:right;
+  padding:4px 16px 12px}
+.figure.q .qhint::after{content:" ↓"}
+.figure.q.open .qhint::after{content:" ↑"}
+
+/* ---------- 列表 ---------- */
+ul.dot{list-style:none;display:flex;flex-direction:column;gap:11px}
+ul.dot>li{font-size:17.5px;line-height:1.7;color:var(--ink2);padding-left:24px;position:relative}
+ul.dot>li::before{content:"";position:absolute;left:2px;top:.66em;width:8px;height:8px;
+  border-radius:2px;background:var(--cyan);transform:rotate(45deg)}
+ul.num{list-style:none;counter-reset:n;display:flex;flex-direction:column;gap:13px}
+ul.num>li{counter-increment:n;position:relative;padding-left:50px;font-size:17.5px;
+  line-height:1.7;color:var(--ink2)}
+ul.num>li::before{content:counter(n);position:absolute;left:0;top:2px;width:30px;height:30px;
+  border-radius:9px;background:var(--soft-cyan);border:1px solid #bfe4dc;color:var(--cyan-d);
+  font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center}
+
+/* ---------- 公式 ---------- */
+.fml{font-family:"Cambria Math",Georgia,"Times New Roman",serif;font-size:30px;line-height:1.7;
+  text-align:center;color:var(--ink);background:var(--soft-cyan);border:1px solid #c7e9e2;
+  border-radius:14px;padding:14px 20px;margin:16px 0;overflow-x:auto}
+.fml i{font-style:italic;color:var(--cyan-d);padding:0 1px}
+.fml.big{font-size:38px;padding:18px 22px;background:var(--panel);border-color:#cfe9e4;
+  box-shadow:var(--shadow)}
+.fml.am{background:var(--soft-amber);border-color:#f0dcc0}
+.fml.am i{color:var(--amber-d)}
+.fml .op{color:var(--dim);padding:0 6px;font-style:normal}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.72em;line-height:1.18;margin:0 4px}
+.frac>span:first-child{border-bottom:1.5px solid rgba(22,32,47,.5);padding:0 6px 2px}
+
+/* ---------- 表格 ---------- */
+.tbl{width:100%;border-collapse:collapse;font-size:16.5px;background:var(--panel);
+  border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:10px}
+.tbl th{text-align:left;font-weight:700;color:var(--ink);padding:13px 14px;
+  background:#f1f4fa;border-bottom:1px solid var(--line);font-size:15.5px}
+.tbl td{padding:13px 14px;border-bottom:1px solid var(--line);color:var(--ink2);line-height:1.6}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .k{color:var(--amber-d);font-weight:700}
+.tbl.center td,.tbl.center th{text-align:center}
+
+/* ---------- 滚动出现 ---------- */
+.r{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.3,1)}
+.r.on{opacity:1;transform:none}
+
+/* ---------- 备注 ---------- */
+.note{display:none;margin-top:26px;padding:16px 18px;border-radius:12px;
+  background:#fffbe9;border:1px dashed #e8d9a8;font-size:15px;line-height:1.8;color:#6b5c2e}
+.note::before{content:"讲授要点";display:block;font-size:11.5px;letter-spacing:2px;
+  color:#a8873a;font-weight:700;margin-bottom:6px}
+body.show-notes .note{display:block}
+
+/* ---------- 浮动按钮 ---------- */
+#fabs{position:fixed;right:26px;bottom:26px;z-index:55;display:flex;flex-direction:column;
+  gap:10px;align-items:flex-end}
+a.fab{text-decoration:none}
+.fab{display:inline-flex;align-items:center;gap:9px;font-size:14.5px;font-weight:700;
+  color:#fff;background:linear-gradient(180deg,#12a88e,#0b8f79);border:none;border-radius:999px;
+  padding:12px 20px;cursor:pointer;box-shadow:0 10px 26px rgba(11,143,121,.32);
+  transition:transform .15s,box-shadow .15s;font-family:inherit}
+.fab:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(11,143,121,.4)}
+.fab.ghost{background:#fff;color:var(--ink2);border:1px solid var(--line2);
+  box-shadow:0 8px 22px rgba(22,32,47,.1);font-weight:600}
+.fab .dot{width:8px;height:8px;border-radius:50%;background:#fff;opacity:.9}
+.fab.ghost .dot{background:var(--line2)}
+
+/* ---------- 三维演示浮层 ---------- */
+
+/* ---------- 小按钮 ---------- */
+.ctl{display:inline-flex;align-items:center;gap:9px;font-family:inherit;font-size:15px;
+  color:var(--ink2);background:var(--panel);border:1px solid var(--line2);border-radius:10px;
+  padding:9px 16px;cursor:pointer;transition:.15s;margin-top:6px}
+.ctl:hover{border-color:var(--cyan);color:var(--cyan-d)}
+.ctl .dot{width:8px;height:8px;border-radius:50%;background:var(--cyan)}
+.ck{color:var(--cyan-d);font-weight:700}
+
+/* ---------- 打印 ---------- */
+@media print{
+  #fabs,#progress{display:none}
+  .page{page-break-after:always;padding:24px 0}
+  .r{opacity:1;transform:none}
+}
+
+@media (max-width:860px){
+  .page .wrap{padding:0 26px}
+  .cols,.cols.w6,.cols.w3{grid-template-columns:1fr}
+  .cover h1{font-size:48px}
+  h2{font-size:28px}
+  .fml{font-size:23px}
+  .fml.big{font-size:27px}
+  #fabs{right:14px;bottom:14px}
+}
+
+/* ---------- 表格（对比 / 步骤） ---------- */
+table{width:100%;border-collapse:separate;border-spacing:0 9px;margin:4px 0 2px}
+thead th{font-size:13.5px;color:var(--dim);font-weight:700;text-align:left;padding:2px 16px 0}
+tbody td{padding:14px 16px;background:var(--panel);font-size:19px;color:var(--ink2);
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);vertical-align:middle}
+tbody td:first-child{border-left:1px solid var(--line);border-radius:13px 0 0 13px;
+  font-weight:700;color:var(--cyan-d);white-space:nowrap}
+tbody td:last-child{border-right:1px solid var(--line);border-radius:0 13px 13px 0}
+tbody tr{box-shadow:var(--shadow)}
+
+/* ---------- 题目正文（文字 + 裁剪配图） ---------- */
+.figure.q .qtext{font-size:17.5px;line-height:1.85;color:var(--ink)}
+.figure.q .qline{margin:0 0 8px;text-align:justify}
+.figure.q .qline .qno{color:var(--cyan-d);margin-right:2px}
+.figure.q .qopt{display:inline-block;width:48%;vertical-align:top;margin:0 0 2px;font-size:17.5px}
+.figure.q .qfigs{margin:12px 0 10px;display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end}
+.figure.q .qfigs img{display:block;max-width:100%;height:auto}
+
+.figure.q .qfigs .cap{font-size:14px;color:var(--dim);text-align:center;margin-top:4px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.86em;line-height:1.15;margin:0 .18em}
+.fr>span:first-child{border-bottom:1px solid currentColor;padding:0 .18em}
+.fr>span:last-child{padding:0 .18em}
+.rt{border-top:1px solid currentColor;padding:0 1px;margin-right:-1px}
+
+/* ---------- 文字版答案 ---------- */
+.figure.q .atext{font-size:16.5px;line-height:1.9;color:var(--ink2)}
+.figure.q .atext .alab{color:var(--blue);font-weight:700;margin:0 0 8px}
+.figure.q .atext .alab b{color:var(--cyan-d)}
+.figure.q .atext .aexp{margin:0 0 6px;text-align:justify}
+.figure.q .atext .aexp:last-child{margin-bottom:0}
+
+/* ---------- 题目卡内边距（别贴着边框） ---------- */
+.figure.q .qtext{padding:22px clamp(18px,2.4vw,30px) 6px}
+.figure.q .qhint{padding-right:clamp(18px,2.4vw,30px)}
+.figure.q .atext{padding:4px 2px}
+
+/* ---------- 不同屏幕适配 ---------- */
+.page .wrap{padding:0 clamp(18px,4vw,52px)}
+h2{font-size:clamp(26px,3.1vw,38px)}
+.cover h1{font-size:clamp(36px,6.4vw,76px)}
+.cover .lead{font-size:clamp(17px,1.6vw,22px)}
+.figure.q .qtext{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .qopt{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .atext{font-size:clamp(15px,.4vw + 13px,17.5px)}
+
+.figure.q .qfigs{gap:clamp(10px,1.6vw,22px)}
+.fml{overflow-x:auto;overflow-y:hidden}
+table{display:table;width:100%}
+.tblwrap{overflow-x:auto}
+
+@media (max-width:760px){
+  .page{padding:48px 0 44px}
+  .figure.q .qopt{display:block;width:100%}
+  .figure.q .qfigs{justify-content:flex-start}
+  
+  tbody td{font-size:16px;padding:11px 12px}
+  thead th{padding:2px 12px 0}
+  .note{font-size:14px}
+}
+@media (max-width:480px){
+  .figure.q .qtext{padding:16px 14px 4px}
+  .figure.q .qhint{padding-right:14px}
+  
+}
+
+.m_img img{max-width:100%}
+.qtext img.qimg{max-width:100%;display:block;margin:10px 0}
+.tex-raw{font-family:ui-monospace,Consolas,monospace;font-size:.92em;color:#33415a;background:#f1f5fa;border-radius:4px;padding:0 3px}
+</style></head><body>
+<div id="progress"></div>
+<section class="page cover"><div class="wrap"><div class="tag">高中物理</div><h1>光的反射和折射</h1><div class="rule"></div></section><section class="page fresh"><div class="wrap"><p># 光的反射和折射</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>一、教学目标</h2></div><p>1、在理解光的折射定律和全反射规律的基础上，进一步深化对光本质的认识</p>
+<p>2、能够运用光的折射定律进行有关的计算。</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>二、知识讲解</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>1. 反射定律和折射定律</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>1. 光的反射</h2></div><p>光从第1种介质射到它与第2种介质的分界面时，一部分光会返回到第1种介质的现象。</p>
+<p>2、生活中的折射现象:</p>
+<p><img class="qimg" src="img/L19/p-01.jpg"></p>
+<p>(1)光的折射定律:折射光线与入射光线、法线处在同一平面内，折射光线与入射光线分别位于法线两侧；入射角的正弦与折射角的正弦成正比: <span class="tex" data-tex="{ \frac { \sin \theta _ { 1 } } { \sin \theta _ { 2 } } } = n _ { 1 2 }"></span></p>
+<p><img class="qimg" src="img/L19/p-02.jpg"></p>
+<p>(2)折射率(n):</p>
+<p>①某种介质的折射率，等于光在真空中的传播速度c与光在该介质中的传播速度v之比，即 <span class="tex" data-tex="n = { \frac { c } { v } }"></span></p>
+<p>②光在不同介质中速度不同，但光在真空中的传播速度c总是大于光在其他介质中的传播速度v，故任何介质的折射率n都大于1；</p>
+<p>③两种介质相比较，折射率较大的介质叫做光密介质，折射率较小的介质叫做光疏介质</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>例题1</h2></div><p>光线从射入某介质，入射光线和界面的夹角为 <span class="tex" data-tex="1 4 5 ^ { \circ }"></span> ，折射光线和法线之间的夹角为 <span class="tex" data-tex="\mathbf { 3 0 ^ { \circ } }"></span> ，如图所示.光在空气中的传播速度取 <span class="tex" data-tex="3 \times 1 0 ^ { 8 } \mathrm { m / s }"></span> ，求:</p>
+<p><img class="qimg" src="img/L19/p-03.jpg"></p>
+<p>(1)入射角 <span class="tex" data-tex="| \theta _ { 1 }"></span> 和折射角 <span class="tex" data-tex="| \theta _ { 2 } |"></span> 各为多大.</p>
+<p>（2）这种介质的折射率为多大</p>
+<p>(3）光在这种介质中的传播速度.（保留三位有效数字）</p>
+<p>【答案】（1） <span class="tex" data-tex="\theta _ { 1 } = 4 5 ^ { \circ } , \theta _ { 2 } = 3 0 ^ { \circ }"></span></p>
+<p>（2） <span class="tex" data-tex="n = 1 . 4 1"></span></p>
+<p><span class="tex" data-tex="( \mathrm { ~  ~ 3 ~ } ) ~ v = 2 . 1 3 \times 1 0 ^ { 8 } \mathrm { m / s }"></span></p>
+<p>【解析】（1） <span class="tex" data-tex="\theta _ { 1 } = 4 5 ^ { \circ } , \theta _ { 2 } = 3 0 ^ { \circ }"></span></p>
+<p>（2) <span class="tex" data-tex="n = \frac { \sin \theta _ { 1 } } { \sin \theta _ { 2 } } = 1 . 4 1"></span></p>
+<p>（3） <span class="tex" data-tex="v = \frac{c}{n} = \frac{3 \times 10^{8}}{1.41}  m/s  = 2.13 \times 10^{8}  m/s"></span></p>
+<p>【标注】【知识点】光的折射定律和应用</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>练习1</h2></div><p>某同学利用“插针法”测定玻璃的折射率，所用的玻璃砖两面平行.正确操作后，作出的光路图及测出的相关角度如图所示. <span class="tex" data-tex="i = 60^{\circ} , r = 30^{\circ}"></span> .求:</p>
+<p><img class="qimg" src="img/L19/p-04.jpg"></p>
+<p>(1)此玻璃的折射率n.</p>
+<p>(2）光在玻璃中的传播速度v.</p>
+<p>【答案】（1）1.7（2） <span class="tex" data-tex="1 . 7 \times 1 0 ^ { 8 } \mathrm { m / s }"></span></p>
+<p>【解析】（1）玻璃的折射率 <span class="tex" data-tex="\mathrm { i } n = { \frac { \sin i } { \sin r } } = { \sqrt { 3 } } \approx 1 . 7"></span>（2）光在玻璃中的传播速度 <span class="tex" data-tex="i v = { \frac { c } { n } } = { \sqrt { 3 } } \times 1 0 ^ { 8 } { \mathrm { m / s } } \approx 1 . 7 \times 1 0 ^ { 8 } { \mathrm { m / s } }"></span>【标注】【素养】科学推理【知识点】光的折射定律和应用</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>例题2</h2></div><p>如图所示，一束白光通过玻璃棱镜发生色散现象，下列说法正确的是（）</p>
+<p><img class="qimg" src="img/L19/p-05.jpg"></p>
+<p>A. 红光的偏折最大，紫光的偏折最小 B. 红光的频率小于紫光的频率C. 玻璃对红光的折射率比紫光大 D. 玻璃中紫光的传播速度比红光大</p>
+<p>【答案】B【解析】A.红光的偏折最小、紫光的偏折最大，故A错B.红光频率小于紫光频率，故B对；</p>
+<p>C.玻璃对红光的折射率比对紫光的折射率小，故C错；D.玻璃中紫光的传播速度比红光的传播速度小，故D错故选B.</p>
+<p>【标注】【素养】科学推理</p>
+<p>练习2</p>
+<p>如图，一束光经玻璃三棱镜折射后分为两束单色光a、b，波长分别为 <span class="tex" data-tex="\lambda _ { a } , \lambda _ { b }"></span> ，该玻璃对单色光a、b的折射率分别为 <span class="tex" data-tex="| n _ { a } , ~ n _ { b }"></span> ，则（）</p>
+<p><img class="qimg" src="img/L19/p-06.jpg"></p>
+<p>$<span class="tex" data-tex=" \lambda_{a}  n_{b} \quad \text { B. } \lambda_{a} &gt; \lambda_{b} , n_{a}  \lambda_{b} , n_{a} &gt; n_{b} "></span>$</p>
+<p>【答案】B</p>
+<p>【解析】由图可知，当入射角相同时，a光折射角大，根据 <span class="tex" data-tex="n = \frac { \sin i } { \sin r }"></span> ，所以 <span class="tex" data-tex="n _ { a }  \theta _ { B }"></span> ，则(）A. 在空气中A的传播速度大于B的传播速度 B. 在水中A的传播速度大于B的传播速度C. A的频率大于B的频率 D. 水对A的折射率大于对B的折射率</p>
+<p>【答案】B【解析】 <span class="tex" data-tex="\theta _ { A } &gt; \theta _ { B } \; , \; n _ { A }  v _ { B }"></span>【标注】【知识点】光的折射定律和应用</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>练习3</h2></div><p>红光和蓝光在水中的传播速度是:红光的速度 蓝光的速度（填大于、小于、等于）；红光和蓝光在水中的折射率是:红光的折射率 蓝光的折射率（填大于、小于、等于）</p>
+<p>【答案】大于；小于</p>
+<p>【解析】红光的折射率比蓝光的折射率小，红光在水中的传播速度大于蓝光在水中的传播速度</p>
+<p>【标注】【知识点】光的折射定律和应用</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>例题4</h2></div><p>如图，一个储油桶的底面直径与高均为d，当桶内没有油时，从某点A恰能看到桶底边缘的某点B当桶内油的深度等于桶高的一半时，仍沿AB方向看去，恰好看到桶底上的点C，C、B两点距离为<span class="tex" data-tex="\frac { d } { 4 }"></span> ，求油的折射率和光在油中传播的速度</p>
+<p><img class="qimg" src="img/L19/p-07.jpg"></p>
+<p>【答案】 <span class="tex" data-tex="\frac{\sqrt{10}}{2} , \frac{\sqrt{10}}{5}c"></span></p>
+<p>【解析】根据光路可逆原理可以确定从C点传播到空气的路径，由此确定入射角和折射角，设底部中心为O点，光线与液面交于点 <span class="tex" data-tex="| O ^ { \prime } |"></span> ，设空气中的折射角为i，液体中的入射角为r，根据题意有:<span class="tex" data-tex="\sin i = \frac{d}{2\sqrt{\frac{d^{2}}{4} \times 2}} = \frac{\sqrt{2}}{2}."></span> 11 <span class="tex" data-tex="\sin r = { \frac { d } { 4 { \sqrt { { \frac { d ^ { 2 } } { 1 6 } } + { \frac { d ^ { 2 } } { 4 } } } } } } = { \frac { \sqrt { 5 } } { 5 } } ."></span> ，所以 <span class="tex" data-tex="n = \frac{\sin i}{\sin r} = \frac{\sqrt{10}}{2} = \frac{c}{v}"></span> <span class="tex" data-tex="v = { \frac { c } { n } } = { \frac { \sqrt { 1 0 } } { 5 } } c"></span></p>
+<p>【标注】【知识点】光的折射定律和应用</p>
+<p>练习4</p>
+<p>如图所示，有一个长方形容器，高为12.0cm、宽为16.0cm，在容器的底部平放着一把刻度尺.当容器中没有液体时，眼睛在OA延长线上的E点观察，视线沿着EA斜向下看，恰能看到尺的左端零刻度.现保持眼睛的位置不变，向容器内倒某种液体至液面与容器口相平，这时眼睛仍沿EA方向观察，恰能看到尺上7cm的刻度.则这种液体的折射率为 ，光在这种液体中传播的速度与在真空中传播的速度之比为</p>
+<p><img class="qimg" src="img/L19/p-08.jpg"></p>
+<p>【答案】1.33；3:4</p>
+<p>【标注】【知识点】光的折射定律和应用</p>
+<p>【素养】科学推理</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>例题5</h2></div><p>如图所示，一束红光和一束紫光以相同的入射角i从空气射入长方形玻璃砖的同一点，由于入射点太靠近玻璃砖的右侧导致两种光线进入玻璃砖后均从右侧面射出.对于这一过程，下列说法正确的是（）</p>
+<p><img class="qimg" src="img/L19/p-09.jpg"></p>
+<p>A. 红光从右侧面的出射点比紫光的要高B. 红光从右侧面的出射光线与紫光的出射光线平行C. 从右侧面射出时，紫光的出射角（即出射光线与右侧面法线的夹角）比红光的出射角大D. 因角i值未知，从右侧面射出时，两种光的出射角无法比较</p>
+<p>【答案】AC</p>
+<p>【解析】</p>
+<p>根据几何关系可知，折射率越大，在相同入射角的情况下，折射率大的，折射角越小，则光线越往下端偏折，所以折射率小的红光比紫光的位置要高.故选AC.【标注】【素养】科学推理【知识点】光的折射定律和应用</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>练习5</h2></div><p>如图所示，截面为ABC的玻璃直角三棱镜放置在空气中，宽度均为d的紫、红两束光垂直照射三梭镜的一个直角边AB，在三棱镜的另一侧放置一平行于AB边的光屏，屏的距离远近可调，在屏上出现紫、红两条光带，可能是（）</p>
+<p><img class="qimg" src="img/L19/p-10.jpg"></p>
+<p>A. 紫色光带在上，红色光带在下，紫色光带较宽B. 紫色光带在下，红色光带在上，紫色光带较宽C. 红色光带在上，紫色光带在下，红色光带较宽D. 红色光带在下，紫色光带在上，红色光带较宽</p>
+<p>【答案】CD</p>
+<p>【标注】【知识点】光的色散</p>
+<p>例题6</p>
+<p>半径为R的玻璃半圆柱体，截面如图所示，圆心为O，两束平行单色光沿截面射向圆柱面，方向与底面垂直， <span class="tex" data-tex="\angle AOB = 60^{\circ}"></span> ，若玻璃对此单色光的折射率 <span class="tex" data-tex="\mathbf { \dot { \mathit { n } } } = \sqrt { \mathbf { 3 } }"></span> ，则两条光线经柱面和底面折射后的交点与O点的距离为（)</p>
+<p><img class="qimg" src="img/L19/p-11.jpg"></p>
+<p>A. <span class="tex" data-tex="\frac { R } { 4 }"></span> B. <span class="tex" data-tex="\frac { R } { 3 }"></span> C. <span class="tex" data-tex="\frac { R } { 2 }"></span> D. R</p>
+<p>【答案】B</p>
+<p>【解析】根据几何关系得 <span class="tex" data-tex="n = \frac{\sin \theta_{1}}{\sin \theta_{2}} , \sin \theta_{2} = \frac{1}{2}"></span> ，所以 <span class="tex" data-tex="\theta_{1}&#x27; = 60^{\circ} - \theta_{2} = 30^{\circ}"></span>由折射定律得 <span class="tex" data-tex="n = \frac { \sin { \theta _ { 2 } } ^ { \prime } } { \sin { \theta _ { 1 } } ^ { \prime } }"></span> 得到: <span class="tex" data-tex="{ \theta _ { 2 } } ^ { \prime } = 6 0 ^ { \circ }"></span> ，由于 <span class="tex" data-tex="\triangle B O C _ { \mathrm { i } }"></span> 是等腰三角形，则<span class="tex" data-tex="\overline{OC}=\frac{R}{2\cos30^{\circ}}=\frac{\sqrt{3}}{3}R"></span> ，所以: <span class="tex" data-tex="d = \overline{OC} \cot \theta_2&#x27; = \frac{1}{3} R"></span></p>
+<p><img class="qimg" src="img/L19/p-12.jpg"></p>
+<p>故选B.</p>
+<p>【标注】【知识点】光的折射定律和应用</p>
+<p>【素养】科学推理</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>练习6</h2></div><p>一半径为R的球体放置在水平面上，球体由折射率为 <span class="tex" data-tex="\sqrt { 3 } \beta"></span> 的透明材料制成.现有一束位于过球心O的竖直平面内的光线，平行于桌面射到球体表面上，折射入球体后再从竖直表面射出，如图所示.光在介质中传播的速度为 <span class="tex" data-tex="\mathbf { m } / \mathbf { s }"></span> ，已知入射光与桌面距离为 <span class="tex" data-tex="\frac { \sqrt { 3 } R } { 2 }"></span> ，则出射角为</p>
+<p><img class="qimg" src="img/L19/p-13.jpg"></p>
+<p>【答案】 <span class="tex" data-tex="\sqrt { 3 } \times 1 0 ^ { 8 } ; 6 0 ^ { \circ }"></span></p>
+<p>【解析】光在介质中的速度 <span class="tex" data-tex="i v = { \frac { c } { n } } = { \sqrt { 3 } } \times 1 0 ^ { 8 } \mathrm { m / s }"></span> ；由几何分析可知从空气入射到玻璃时，入射角为 <span class="tex" data-tex="1 6 0 ^ { \circ }"></span> ，根据折射定律可得，折射角为 <span class="tex" data-tex="\mathbf { 3 0 ^ { \circ } }"></span> ；进而由几何分析可知，从玻璃射向空气时，入射角为 <span class="tex" data-tex="1 3 0 ^ { \circ }"></span> ，所以出射角为 <span class="tex" data-tex="6 0 ^ { \circ }"></span></p>
+<p>【标注】【知识点】光的折射定律和应用</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>2. 测定玻璃砖的折射率</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>实验目的</h2></div><p>测定玻璃砖的折射率.</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>实验原理</h2></div><p>用“插针法”来确定两个界面的入射光线和出射光线，如图中 <span class="tex" data-tex="\bar{P}_{1}\bar{P}_{2}  和  \bar{P}_{3}\bar{P}_{4}"></span> ，由入射光线与界面 <span class="tex" data-tex="a a ^ { \prime }"></span> 交于图中 <span class="tex" data-tex="| O \rangle"></span> 点即入射点，出射光线与界面 <span class="tex" data-tex="b b ^ { \prime }"></span> 交于图中 <span class="tex" data-tex="| O ^ { \prime } |"></span> 点即为出射点，连接 <span class="tex" data-tex="{ { \mathfrak { i } } } O O ^ { \prime }"></span> 即是光在玻璃砖内的折射线，过O点作出法线，用量角器量出入射角折射角r，根据折射定律 <span class="tex" data-tex="i n = \frac { \sin i } { \sin r }"></span> ，求出 <span class="tex" data-tex="n"></span></p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>实验器材</h2></div><p>玻璃砖，白纸，木板，大头针，图钉，量角器，三角板，铅笔.</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>实验步骤</h2></div><p>(1)将白纸用图钉按在绘图板上；</p>
+<p>(2)在白纸上画出一条直线 <span class="tex" data-tex="\mathrm { i } a a ^ { \prime }"></span> 作为界面，过 <span class="tex" data-tex="[ a a ^ { \prime } ]"></span> 上的一点O画出界面的法线 <span class="tex" data-tex="N N ^ { \prime }"></span> ，并画一条线段AO作为入射光线；</p>
+<p>(3)把长方形玻璃砖放在白纸上，使它的长边跟 <span class="tex" data-tex="\cdot a a ^ { l }"></span> 对齐，画出玻璃砖的另一边 <span class="tex" data-tex="N N ^ { \prime }"></span> 1</p>
+<p>(4)在直线AO上竖直插上两枚大头针 <span class="tex" data-tex="P_{1} 、 P_{2}"></span> ，透过玻璃砖观察大头针 <span class="tex" data-tex="P _ { 1 }"></span> 、 <span class="tex" data-tex="P _ { 2 }"></span> 的像，调整视线方向，直到 <span class="tex" data-tex="P _ { 2 } ^ { \prime }"></span> 档住 <span class="tex" data-tex="P _ { 1 }"></span> 的像，再在观察的这一侧插两枚大头针 <span class="tex" data-tex="P _ { 3 }  、  P _ { 4 }"></span> ，使 <span class="tex" data-tex="P _ { 3 }"></span> 档住 <span class="tex" data-tex="P _ { 1 }"></span> 、 <span class="tex" data-tex="P _ { 2 }"></span> 的像， <span class="tex" data-tex="P _ { 4 }"></span> 档住 <span class="tex" data-tex="P _ { 3 }"></span> 及 <span class="tex" data-tex="P _ { 1 }"></span> <span class="tex" data-tex="P _ { 2 }"></span> 的像，记下 <span class="tex" data-tex="P _ { 3 } P _ { 4 }"></span> 的位置；</p>
+<p>(5)移去大头针和玻璃砖，过 <span class="tex" data-tex="P _ { 3 }"></span> 、 <span class="tex" data-tex="P _ { 4 }"></span> 所在处作直线 <span class="tex" data-tex="O ^ { \prime } B"></span> ，与 <span class="tex" data-tex="1 6 b ^ { \prime }"></span> 交于 <span class="tex" data-tex="i O ^ { \prime }"></span> ，直线 <span class="tex" data-tex="O ^ { \prime } B ,"></span> 就代表了沿AO方向入射的光线通过玻璃砖后的传播方向；</p>
+<p>(6)连接 <span class="tex" data-tex="{ { { { \bf { } } } } } { { { { \bf { } } } } } { { { { \bf { } } } } } O O ^ { \prime }"></span> ，入射角 <span class="tex" data-tex="\alpha = \angle AON"></span> ，折射角 <span class="tex" data-tex="\beta = \angle O ^ { \prime } O N ^ { \prime }"></span> .用量角器量出入射角和折射角，从三角函数表中查出它们的正弦值，把这些数据记录在自己设计的表格中；</p>
+<p>(7)算出不同入射角时的比值 <span class="tex" data-tex="\frac { \sin \alpha } { \sin \beta }"></span> ，最后求出在几次实验中所测 <span class="tex" data-tex="\frac { \sin \alpha } { \sin \beta }"></span> 的平均值，即为玻璃砖折射率的测量值.</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>注意事项</h2></div><p>(1)实验时，尽可能将大头针竖直插在纸上，且 <span class="tex" data-tex="P _ { 1 }"></span> 和 <span class="tex" data-tex="P _ { 2 } ."></span> 之间、 <span class="tex" data-tex="P _ { 2 }"></span> 与0点之间、 <span class="tex" data-tex="P _ { 3 }"></span> 与 <span class="tex" data-tex="P _ { 4 } ."></span> 之间、 <span class="tex" data-tex="P_{3}  与  O&#x27;"></span>之间距离要稍大一些；</p>
+<p>(2)入射角α应适当大一些，以减小测量角度的误差.但入射角不宜太大，也不宜太小；</p>
+<p>(3)在操作时，手不能触摸玻璃砖的光洁光学面.更不能用玻璃砖界面代替直尺画界线；</p>
+<p>(4)在实验过程中，玻璃砖与白纸的相对位置不能改变；</p>
+<p>(5）玻璃砖应选用宽度较大的，宜在5cm以上.若宽度太小，则测量误差较大</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>例题7</h2></div><p>某同学在做完插针法测玻璃砖折射率的实验后有几点体会，其中不正确的是（) A. 当入射角相同时，玻璃砖越厚，入射光线侧移量越大B. 入射角的值应取稍大些，这样可减少实验误差C. 玻璃砖的两个面 <span class="tex" data-tex="[ a a ^ { \prime }"></span> 和 <span class="tex" data-tex="| b b ^ { \prime } |"></span> 不平行时，无法测出玻璃的折射率D. 若玻璃砖的两个面平行，但入射角为零，无法测出玻璃的折射率</p>
+<p>【答案】C</p>
+<p>【解析】玻璃砖的两个面 <span class="tex" data-tex="[ a a ^ { \prime }"></span> 和66′不平行时，可以测出玻璃的折射率故选C.</p>
+<p>【标注】【知识点】测量玻璃的折射率</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>练习7</h2></div><p>测定玻璃折射率时，为了减小实验误差，应该注意的是（) A. 玻璃砖的宽度宜大些B. 入射角适当小些C. 大头针应垂直的插在纸面上D. 大头针 <span class="tex" data-tex="P _ { 1 }"></span> 、 <span class="tex" data-tex="P _ { 2 }"></span> 及 <span class="tex" data-tex="P _ { 3 }"></span> 、 <span class="tex" data-tex="P _ { 4 }"></span> 之间的距离应适当大些</p>
+<p>【答案】ACD【解析】</p>
+<p>玻璃砖太宽，找折射角时不方便，大头针距离大些可以很准确的确定入射光线和出射光线的方向，可以减小实验误差</p>
+<p>故选ACD.</p>
+<p>【标注】【知识点】测量玻璃的折射率</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>例题8</h2></div><p>“测定玻璃的折射率”实验中，在玻璃砖的一侧竖直插两个大头针A、B，在另一侧再竖直插两个大头针C、D，在插入第四个大头针D时，要使它.如图是在白纸上留下的实验痕迹，其中直线a、 <span class="tex" data-tex="a ^ { \prime } ;"></span> 是描在纸上的玻璃砖的两个边.根据该图可算得玻璃的折射率n= .（计算结果保留两位有效数字）</p>
+<p>A.</p>
+<p><img class="qimg" src="img/L19/p-14.jpg"></p>
+<p>D</p>
+<p>【答案】挡住C及A、B的像；答案不唯</p>
+<p>【解析】测定玻璃折射率的实验是利用大头针得到进入玻璃的入射光线，在另一侧插入大头针挡住前面的A、B的像来确定C，同样插入大头针D挡住C及A、B的像，C和D确定了出射光线，利用入射点和出射点的连线来确定折射光线，作出法线，用量角器量出入射角 <span class="tex" data-tex="| \theta _ { 1 }"></span> 和折射角 <span class="tex" data-tex="1 \theta _ { 2 }"></span> ，从而利用折射定律 <span class="tex" data-tex="\mathrm { i } n = { \frac { \sin \theta _ { 1 } } { \sin \theta _ { 2 } } }"></span> 确定玻璃的折射率</p>
+<p>【标注】【素养】科学推理</p>
+<p>【知识点】测量玻璃的折射率；光的折射定律和应用</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>练习8</h2></div><p>在“测定玻璃的折射率”实验中，某同学经正确的操作，插好了4枚大头针 <span class="tex" data-tex="P _ { 1 }"></span> 、 <span class="tex" data-tex="P _ { 2 }"></span> 和 <span class="tex" data-tex="P _ { 3 }"></span> 、 <span class="tex" data-tex="P _ { 4 }"></span> ，如图所示.</p>
+<p><img class="qimg" src="img/L19/p-15.jpg"></p>
+<p>玻璃砖</p>
+<p>（1）在坐标纸上画出完整的光路图，并标出入射角 <span class="tex" data-tex="\vert \theta _ { 1 } \vert"></span> 和折射角 <span class="tex" data-tex="\mathbf { j } \theta _ { \mathbf { 2 } }"></span></p>
+<p>(2）对画出的光路图进行测量，求出该玻璃的折射率n=（结果保留2位有效数字）</p>
+<p>【答案】（1）</p>
+<p><img class="qimg" src="img/L19/p-16.jpg"></p>
+<p>(  2 )1.4</p>
+<p>【标注】【知识点】测量玻璃的折射率；光的折射定律和应用</p>
+<p>例题9</p>
+<p>如图所示，某同学在“测定玻璃的折射率”的实验中，先将白纸平铺在木板上并用图钉固定，玻璃砖平放在白纸上，然后在白纸上确定玻璃砖的界面 <span class="tex" data-tex="aa&#x27;  和  bb&#x27;"></span></p>
+<p><img class="qimg" src="img/L19/p-17.jpg"></p>
+<p>(1）请描述如何将 <span class="tex" data-tex="P_{1} 、 P_{2} 、 P_{3} 、 P_{4}"></span> 正确的依次插在纸面上.</p>
+<p>（2）请完成光路图，需要测量的角度是:\_和\_，并用符号在图中标出这些角度.</p>
+<p>(3）请利用上述测量的角度计算玻璃的折射率，n=【答案】（1）先在一端插上针 <span class="tex" data-tex="P _ { 1 }"></span> ，再在玻璃砖的另一端观察，并插上 <span class="tex" data-tex="P _ { 2 }"></span> ，使得 <span class="tex" data-tex="P _ { 2 }"></span> 和 <span class="tex" data-tex="P _ { 1 }"></span> 在同一条直线上，并能挡住 <span class="tex" data-tex="P _ { 1 }"></span> 的像，接着插入 <span class="tex" data-tex="P _ { 3 }"></span> ，使 <span class="tex" data-tex="P _ { 3 }"></span> 挡住 <span class="tex" data-tex="p _ { 1 }"></span> 和 <span class="tex" data-tex="P _ { 2 }"></span> 的像，再插 <span class="tex" data-tex="P _ { 4 }"></span> ，使 <span class="tex" data-tex="P _ { 4 }"></span>挡住 <span class="tex" data-tex="P_{1} 、 P_{2} 、 P_{3}"></span>（2） <span class="tex" data-tex="\alpha   ;   \beta"></span>（3） <span class="tex" data-tex="\frac { \operatorname { s i n } \beta } { \operatorname { s i n } \alpha }"></span></p>
+<p>【解析】（1）先在一端插上针 <span class="tex" data-tex="P _ { 1 }"></span> ，再在玻璃砖的另一端观察，并插上 <span class="tex" data-tex="P _ { 2 }"></span> ，使得 <span class="tex" data-tex="P _ { 2 }"></span> 和 <span class="tex" data-tex="P _ { 1 }"></span> 在同一条直线上，并能挡住 <span class="tex" data-tex="P _ { 1 }"></span> 的像，接着插入 <span class="tex" data-tex="P _ { 3 }"></span> ，使 <span class="tex" data-tex="P _ { 3 }"></span> 挡住 <span class="tex" data-tex="p _ { 1 }"></span> 和 <span class="tex" data-tex="P _ { 2 }"></span> 的像，再插 <span class="tex" data-tex="P _ { 4 }"></span> ，使 <span class="tex" data-tex="P _ { 4 }"></span> 挡住 <span class="tex" data-tex="P _ { 1 }"></span> 4 <span class="tex" data-tex="P _ { 2 } , P _ { 3 }"></span> (2)α、 <span class="tex" data-tex="\beta"></span>（3） <span class="tex" data-tex="n = \frac { \sin \beta } { \sin \alpha }"></span>【标注】【素养】问题【知识点】光的折射定律和应用；测量玻璃的折射率</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>练习9</h2></div><p>如图甲所示，某同学在“测定玻璃的折射率”的试验中，先将白纸平铺在木板上并用图钉固定，平行玻璃砖平放在白纸上，然后在白纸上确定玻璃砖的界面 <span class="tex" data-tex="aa^{\prime}  和  bb^{\prime}"></span> .O为直线AO与 <span class="tex" data-tex="i a a ^ { \prime }"></span> 的交点.在直线 <span class="tex" data-tex="A O _ { , }"></span> 上竖直地插上 <span class="tex" data-tex="P _ { 1 }"></span> 、 <span class="tex" data-tex="P _ { 2 }"></span> 两枚大头针.</p>
+<p><img class="qimg" src="img/L19/p-18.jpg"></p>
+<p>甲</p>
+<p><img class="qimg" src="img/L19/p-19.jpg"></p>
+<p>乙</p>
+<p>(1）该同学接下来要完成的操作步骤有（) A. 插上大头针 <span class="tex" data-tex="P _ { 3 }"></span> ，使 <span class="tex" data-tex="P _ { 3 }"></span> 挡住 <span class="tex" data-tex="P _ { 1 }"></span> 1 <span class="tex" data-tex="P _ { 2 }"></span> B. 插上大头针 <span class="tex" data-tex="P _ { 3 }"></span> ，使 <span class="tex" data-tex="P _ { 3 }"></span> 挡住 <span class="tex" data-tex="P _ { 1 }"></span> 、 <span class="tex" data-tex="P _ { 2 }"></span> 的像C. 插上大头针 <span class="tex" data-tex="P _ { 4 }"></span> ，使 <span class="tex" data-tex="P _ { 4 }"></span> 挡住 <span class="tex" data-tex="P _ { 3 }"></span> <span class="tex" data-tex="P _ { 2 }"></span> 和 <span class="tex" data-tex="| P _ { 1 }"></span> D. 插上大头针 <span class="tex" data-tex="P _ { 4 }"></span> ，使 <span class="tex" data-tex="P _ { 4 }"></span> 挡住 <span class="tex" data-tex="P _ { 3 }"></span> 、 <span class="tex" data-tex="P _ { 2 }"></span> 和 <span class="tex" data-tex="P _ { 1 }"></span> 的像</p>
+<p>（2）过 <span class="tex" data-tex="P _ { 3 }"></span> 、 <span class="tex" data-tex="P _ { 4 }"></span> 作直线交b6′于 <span class="tex" data-tex="\cdot O ^ { \prime }"></span> ，过 <span class="tex" data-tex="O ^ { \prime }"></span> 作垂直于 <span class="tex" data-tex="b b ^ { \prime }"></span> 的直线 <span class="tex" data-tex="N N ^ { \prime }"></span> ，连接 <span class="tex" data-tex="O O ^ { \prime }"></span> .测出图甲中α、β的角度大小，则玻璃砖折射率n =</p>
+<p>（3）</p>
+<p>如图乙所示，若实验中将玻璃砖界面aa和bb的间距画得过宽但仍平行，而其他操作正确，则折射率测量值真实值.（选填“大于”、“小于”或“等于”）</p>
+<p>(4）在用两面平行的玻璃砖测定玻璃折射率的实验中，玻璃折射率为 <span class="tex" data-tex="\sqrt { 2 }"></span> ，对实验中的一些具体问题，下列说法中正确的是() A. 为了减小作图误差， <span class="tex" data-tex="P _ { 3 }"></span> 和 <span class="tex" data-tex="P _ { 4 }"></span> 的距离应当适当取大些B. 如果在界面 <span class="tex" data-tex="[ a a ^ { \prime }"></span> 光的入射角大于临界角，光将不会进入玻璃砖C. 不论光以什么角度从 <span class="tex" data-tex=". a a ^ { \prime }"></span> 射入，经一次折射后达到界面 <span class="tex" data-tex="b b ^ { \prime }"></span> 都能射出D. 当光在界面aa的入射角为i且 <span class="tex" data-tex="\tan i = \sqrt{2}"></span> ，反射光线跟折射光线恰好垂直</p>
+<p>【答案】（1）BD（2） <span class="tex" data-tex="\frac { \operatorname { s i n } \beta } { \operatorname { s i n } \alpha }"></span>（3）小于（4)ACD</p>
+<p>【解析】（1）略</p>
+<p>(2 )13.870mm ; 2.310mm</p>
+<p>(3)若实验中将玻璃砖界面 <span class="tex" data-tex="| a a ^ { \prime } |"></span> 和6b的间距画得过宽但仍平行，则测得的折射角大于真实值所以折射率小于真实值</p>
+<p>（4）略</p>
+<p>【标注】【知识点】测量玻璃的折射率</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>例题10</h2></div><p>某同学利用“插针法”测定玻璃的折射率，所使用的玻璃砖两面平行.正确操作后，作出的光路图及测出的相关角度如图所示</p>
+<p><img class="qimg" src="img/L19/p-20.jpg"></p>
+<p>(1）此玻璃的折射率计算式为 （用图中的 <span class="tex" data-tex="| \theta _ { 1 }"></span> 、 <span class="tex" data-tex="\theta _ { 2 } ]"></span> 表示）.</p>
+<p>（2）如果有几块宽度大小不同的平行玻璃砖可供选择，为了减小误差，应选用宽度（填“大”或“小”）的玻璃砖来测量</p>
+<p>(3）利用插针法可以测量半圆柱形玻璃砖的折射率.实验方法如下:在白纸上做一直线MN，半做出它的一条垂线AB，将半圆形玻璃砖（底面的圆心为0）放在白纸上，它的直边与直线</p>
+<p>MN对齐，在垂线AB上插两个大头针 <span class="tex" data-tex="P _ { 1 }"></span> 和 <span class="tex" data-tex="P _ { 2 }"></span> ，然后在半圆柱形玻璃砖的右侧插上适量的大头针，可以确定光线 <span class="tex" data-tex="P _ { 1 } P _ { 2 } ]"></span> 通过半圆柱形玻璃砖后的光路，从而求出玻璃的折射率.实验室中提供的器材除了半圆柱形玻璃砖、木板和大头针外，还有量角器等；某学生用上述方法测量玻璃的折射率，在他画出的垂线AB上竖直插上了 <span class="tex" data-tex="P _ { 1 }"></span> 、 <span class="tex" data-tex="P _ { 2 } ^ { \prime }"></span> 两枚大头针，但在半圆柱形玻璃砖右侧的区域内，不管眼睛放在何处，都无法透过半圆柱玻璃砖同时看到 <span class="tex" data-tex="P _ { 1 }"></span> 、 <span class="tex" data-tex="P _ { 2 }"></span> 的像，原因是\_，他应该采取的措施是</p>
+<p><img class="qimg" src="img/L19/p-21.jpg"></p>
+<p>(4)为了确定光线 <span class="tex" data-tex="P _ { 1 } P _ { 2 }"></span> 通过半圆柱形玻璃砖后的光路，在玻璃砖的右侧，最少应插枚大头针.</p>
+<p>【答案】（1） <span class="tex" data-tex="\frac { \cos \theta _ { 1 } } { \cos \theta _ { 2 } }"></span></p>
+<p>（2）大</p>
+<p>（3）光线 <span class="tex" data-tex="P _ { 1 } P _ { 2 }"></span> 垂直于界面进入半圆柱形玻璃砖后，到达圆弧面上的入射角大于临界角，发生全反射现象，光不能从圆弧面折射出来；向上移动半圆柱形玻璃砖，使到达圆弧面上光线的入射角小于临界角</p>
+<p>（4)1</p>
+<p>【解析】（1）根据折射定律得 <span class="tex" data-tex="n = \frac{\sin(90^{\circ} - \theta_{1})}{\sin(90^{\circ} - \theta_{2})}"></span> 则得 <span class="tex" data-tex="n = \frac { \cos \theta _ { 1 } } { \cos \theta _ { 2 } }"></span></p>
+<p>(2）在宽度大小不同的平行玻璃砖可供选择时，玻璃砖宽度较大时，引起的角度误差较小，测量的折射率误差也就较小</p>
+<p>(3）光线 <span class="tex" data-tex="P _ { 1 } P _ { 2 }"></span> 垂直于界面进入半圆柱形玻璃砖后，到达圆弧面上的入射角大于临界角，发生全反射现象，光不能从圆弧面折射出来，向上移动半圆柱形玻璃砖，使到达圆弧面上光线的入射角小于临界角</p>
+<p>（4）根据几何知识，可以知道:为了确定光线 <span class="tex" data-tex="P _ { 1 } P _ { 2 }"></span> 通过半圆柱形玻璃砖后的光路，在玻璃砖的右侧，最少应插1枚大头针</p>
+<p>【标注】【知识点】光的折射定律和应用</p>
+<p>练习10</p>
+<p>某同学在测定一厚度均匀的圆柱形玻璃的折射率时，先在白纸上作一与圆柱横截面相同的圆，圆心为 <span class="tex" data-tex="o"></span> .将圆柱形玻璃的底面与圆重合放在白纸上.在圆柱形玻璃一侧适当位置竖直插两枚大头针 <span class="tex" data-tex="P _ { 1 }"></span>和 <span class="tex" data-tex="P _ { 2 }"></span> ，在另一侧适当位置先后插两枚大头针 <span class="tex" data-tex="P _ { 3 }"></span> 和 <span class="tex" data-tex="P _ { 4 }"></span> ，先使 <span class="tex" data-tex="P _ { 3 }"></span> 能够挡住 <span class="tex" data-tex="P _ { 2 }"></span> 、 <span class="tex" data-tex="P _ { 1 }"></span> 的像，再插大头针 <span class="tex" data-tex="P _ { 4 }"></span>时，使 <span class="tex" data-tex="P _ { 4 }"></span> 能够档住 <span class="tex" data-tex="P _ { 3 }"></span> 和 <span class="tex" data-tex="P _ { 2 }"></span> 1 <span class="tex" data-tex="P _ { 1 }"></span> 的像.移去圆柱形玻璃和大头针后，得图所示的痕迹</p>
+<p><img class="qimg" src="img/L19/p-22.jpg"></p>
+<p>(1)图中已画出 <span class="tex" data-tex="P _ { 1 } P _ { 2 }"></span> 的入射光线，请在图中补画出完整的光路图，并标出光从玻璃射入空气的入射角 <span class="tex" data-tex="\theta _ { 1 }"></span> 和折射角 <span class="tex" data-tex="\theta _ { 2 }"></span></p>
+<p>（2)用入射角 <span class="tex" data-tex="| \theta _ { 1 }"></span> 和折射角 <span class="tex" data-tex="\theta _ { 2 }"></span> 表示玻璃折射率的表达式为 <span class="tex" data-tex="| n { \mathrm { = } }"></span></p>
+<p>【答案】（1）</p>
+<p><img class="qimg" src="img/L19/p-23.jpg"></p>
+<p>（2） <span class="tex" data-tex="\frac { \sin \theta _ { 2 } } { \sin \theta _ { 1 } }"></span></p>
+<p>【解析】（1）连接 <span class="tex" data-tex="P _ { 1 }"></span> 、 <span class="tex" data-tex="P _ { 2 } ^ { \prime }"></span> 表示入射光线，连接 <span class="tex" data-tex="P _ { 3 }"></span> 、 <span class="tex" data-tex="P _ { 4 }"></span> 表示出射光线，连接两光线与玻璃砖的交点，即为折射光线，作出光路图如图.</p>
+<p>(2)根据折射定律 <span class="tex" data-tex="n = \frac { \sin \theta _ { 2 } } { \sin \theta _ { 1 } }"></span></p>
+<p>【标注】【知识点】测量玻璃的折射率</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>例题11</h2></div><p>在用插针法测定玻璃砖折射率的实验中，甲、 <span class="tex" data-tex="乙 ,"></span> 、丙三位同学在纸上画出的界面 <span class="tex" data-tex="[ a a ^ { \prime }"></span> 、 <span class="tex" data-tex="b b ^ { \prime } ."></span> 与玻璃砖位置的关系分别如图①、②和③所示，其中甲、丙两同学用的是矩形玻璃砖，乙同学用的是梯形玻璃砖.他们的其它操作均正确，且均以 <span class="tex" data-tex="| a a ^ { \prime } |"></span> 、 <span class="tex" data-tex="b b ^ { \prime }"></span> 为界面画光路图，则</p>
+<p><img class="qimg" src="img/L19/p-24.jpg"></p>
+<p>①</p>
+<p><img class="qimg" src="img/L19/p-25.jpg"></p>
+<p>②</p>
+<p><img class="qimg" src="img/L19/p-26.jpg"></p>
+<p>③</p>
+<p>甲同学测得的折射率与真实值相比\_（填“偏大”“偏小”或“不变”）.乙同学测得的折射率与真实值相比\_（填“偏大”“偏小”或“不变”）.</p>
+<p>丙同学测得的折射率与真实值相比</p>
+<p>【答案】偏小；不变；都有可能</p>
+<p>【解析】如图1.甲同学测定折射率时，作出的折射光线如图中虚线所示，实线表示实际光线，可见折射角增大，则由折射定律 <span class="tex" data-tex="m = { \frac { \sin i } { \sin r } }"></span> 可知，折射率n将偏小；</p>
+<p>用图②测折射率时，只要操作正确，测量的结果与玻璃砖的形状无关，故乙同学测得的折射率与真实值相比不变；</p>
+<p>用图③测折射率时，折射角可能偏小，可能偏大，也可能不变，所以测得的折射率可能偏大、可能偏小，也可能不变</p>
+<p><img class="qimg" src="img/L19/p-27.jpg"></p>
+<p><img class="qimg" src="img/L19/p-28.jpg"></p>
+<p><img class="qimg" src="img/L19/p-29.jpg"></p>
+<p>故答案为:偏小；不变；可能偏大、可能偏小、可能不变.</p>
+<p>【标注】【知识点】测量玻璃的折射率</p>
+<p>练习11</p>
+<p>在做“用插针法测玻璃折射率”实验中，如图所示直线 <span class="tex" data-tex="i a a ^ { \prime }"></span> 、 <span class="tex" data-tex="b b ^ { \prime }"></span> 表示在白纸上画出的两个界面.几位同学选择的器材和操作如下:</p>
+<p><img class="qimg" src="img/L19/p-30.jpg"></p>
+<p>A.甲同学在白纸上正确画出平行玻璃砖的两个界面 <span class="tex" data-tex="[ a a ^ { \prime } ."></span> 与 <span class="tex" data-tex="b b ^ { \prime }"></span> 后，将玻璃砖垂直于 <span class="tex" data-tex="\cdot a a ^ { \prime }"></span> 方向沿纸向上平移了少许，其他操作正确.</p>
+<p>B.乙同学在白纸上画 <span class="tex" data-tex="| a a ^ { \prime } |"></span> 、 <span class="tex" data-tex="b b ^ { \prime }"></span> 两界面时，其间距比平行玻璃砖两光学面的间距稍微小些，其他操作正确.</p>
+<p>C. 丙同学在白纸上正确画出了平行玻璃砖的两个光学界面 <span class="tex" data-tex="aa&#x27;  和  bb&#x27;"></span> ，但操作时将玻璃砖以O点为轴沿纸面逆时针旋转了一个很小的角度，其他操作正确. D.丁同学选用的玻璃砖两个光学平面aa与6b'不平行，其他操作正确.上述四位同学中，测出的玻璃砖的折射率与真实值相比，偏大的是 ，偏小的是 .（填“甲”“乙”“丙”或“丁”)</p>
+<p>【答案】乙；丙</p>
+<p>解析】A.如图所示，红线表示将玻璃砖向上平移后实际的光路图，而黑线是作图时所采用的光路圈，通过比较发现，入射角和折射角没有变化，则曲折射率 <span class="tex" data-tex="i n = \frac { \sin i } { \sin r }"></span> 得知，测得的折射率将不变，对玻璃折射率的测定结果没有影响；</p>
+<p><img class="qimg" src="img/L19/p-31.jpg"></p>
+<p>B.乙同学在白纸上画aa'、66'两界面时，其间距比平行玻璃砖两光学面的间距稍微小些，如图所示，可见入射角没有变化，折射角的测量值偏小，则由 <span class="tex" data-tex="n = { \frac { \sin i } { \sin r } }"></span> 得知，折射率测量值将偏大；</p>
+<p><img class="qimg" src="img/L19/p-32.jpg"></p>
+<p>C.丙同学在折纸上正确画出了平行玻璃砖的两个光学界面aa和66，但操作时将玻璃砖以O点为轴沿纸面逆时针旋转一个很小的角度，可见入射角没有变化，折射角的测量值偏大，则由<span class="tex" data-tex="n = \frac { \sin i } { \sin r }"></span> 得知，折射率测量值将偏小；</p>
+<p><img class="qimg" src="img/L19/p-33.jpg"></p>
+<p>D.测折射率时，只要操作正确，与玻璃砖形状无关，故玻璃的两个光学面aa'、66'不平行，对玻璃折射率的测定结果没有影响.</p>
+<p>上述四位同学中测出的玻璃砖的折射率与真实值相比，偏大的是乙，偏小的是丙.</p>
+<p>故答案为:乙、丙.</p>
+<p>【标注】【知识点】光的折射定律和应用；测量玻璃的折射率</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><h2>习题</h2></div></div></section>
+<div id="fabs"><button class="fab ghost" id="fab-note"><span class="dot"></span><span class="t">讲授要点</span></button></div>
+<script src="../lib/katex.min.js"></script>
+<script>/* 课件：滚动阅读 + 三维演示开关 + 备注 */
+(function () {
+  'use strict';
+
+  /* ---------- 滚动出现 ---------- */
+  const io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) {
+        e.target.classList.add('on');
+        io.unobserve(e.target);
+      }
+    });
+  }, { rootMargin: '0px 0px -10% 0px', threshold: 0.05 });
+  document.querySelectorAll('.r').forEach(function (el) { io.observe(el); });
+
+  /* ---------- 题目图：按顺序一张一张加载（前面的先来） ---------- */
+  const qimgs = Array.prototype.slice.call(document.querySelectorAll('img.lazy-q'));
+  let busy = false;
+
+  function pickNext() {
+    const vh = window.innerHeight || 800;
+    // 视口附近优先，其余按文档顺序（从头往后）
+    const near = qimgs.find(function (im) {
+      if (im.dataset.loaded) return false;
+      const r = im.getBoundingClientRect();
+      return r.top < vh + 700 && r.bottom > -400;
+    });
+    if (near) return near;
+    return qimgs.find(function (im) { return !im.dataset.loaded; });
+  }
+
+  function pump() {
+    if (busy) return;
+    const im = pickNext();
+    if (!im) return;
+    busy = true;
+    im.dataset.loaded = '1';
+    im.addEventListener('load', function () {
+      busy = false;
+      im.classList.add('ready');
+      setTimeout(pump, 35);
+    }, { once: true });
+    im.addEventListener('error', function () {
+      busy = false;
+      setTimeout(pump, 500);
+    }, { once: true });
+    im.src = im.dataset.src;
+  }
+
+  let tick = 0;
+  window.addEventListener('scroll', function () {
+    if (++tick % 5) return;
+    if (!busy) pump();
+  }, { passive: true });
+
+  if (qimgs.length) {
+    if (document.readyState === 'complete') setTimeout(pump, 120);
+    else window.addEventListener('load', function () { setTimeout(pump, 120); });
+  }
+
+
+  /* ---------- 顶部进度 ---------- */
+  const bar = document.getElementById('progress');
+  function onScroll() {
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0).toFixed(2) + '%';
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+
+  /* ---------- 备注 ---------- */
+  const noteBtn = document.getElementById('fab-note');
+  function toggleNotes() {
+    const on = document.body.classList.toggle('show-notes');
+    if (noteBtn) noteBtn.querySelector('.t').textContent = on ? '隐藏要点' : '讲授要点';
+  }
+
+  if (noteBtn) noteBtn.addEventListener('click', toggleNotes);
+
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'n' || e.key === 'N') toggleNotes();
+  });
+
+  /* ---------- 题目卡：点一下出答案 ---------- */
+  document.querySelectorAll('.figure.q').forEach(function (fig) {
+    function toggle() {
+      const open = fig.classList.toggle('open');
+      const img = fig.querySelector('.ans img');
+      if (open && img && !img.getAttribute('src')) img.setAttribute('src', img.getAttribute('data-src'));
+      const hint = fig.querySelector('.qhint');
+      if (hint) hint.textContent = open ? '收起答案' : '点一下看答案';
+    }
+    fig.addEventListener('click', toggle);
+    fig.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    });
+  });
+
+  /* ---------- 给验收脚本用 ---------- */
+  window.__deck = {
+    count: document.querySelectorAll('.page').length,
+    notes: toggleNotes,
+    labUrl: (document.getElementById('fab-lab') || {}).href || '',
+    state: function () {
+      return { notes: document.body.classList.contains('show-notes') };
+    }
+  };
+})();
+
+
+/* ---------- 公式渲染（KaTeX） ---------- */
+(function () {
+  if (typeof katex === 'undefined') return;
+  var list = document.querySelectorAll('.tex');
+  for (var i = 0; i < list.length; i++) {
+    var el = list[i];
+    var src = el.getAttribute('data-tex') || '';
+    if (!src) continue;
+    try {
+      katex.render(src, el, { throwOnError: true, displayMode: false, strict: false });
+    } catch (e) {
+      el.textContent = src;
+      el.classList.add('tex-raw');
+    }
+  }
+})();
+</script></body></html>

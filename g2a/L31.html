@@ -1,0 +1,531 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>简谐运动的回复力和能量 · 网页课件</title>
+<link rel="stylesheet" href="../lib/katex.min.css">
+<style>:root{
+  --bg:#f7f8fb; --panel:#ffffff; --ink:#16202f; --ink2:#33415a; --dim:#5f6f86;
+  --line:#e2e7f0; --line2:#cfd7e4;
+  --cyan:#0d9c84; --cyan-d:#0a7d6a; --soft-cyan:#e9f7f4;
+  --amber:#d07a1c; --amber-d:#a85f10; --soft-amber:#fdf3e6;
+  --blue:#2f6fd0; --soft-blue:#ecf2fc;
+  --red:#c9433c; --violet:#6b4ec9;
+  --shadow:0 10px 30px rgba(22,32,47,.07);
+  --shadow-lg:0 22px 60px rgba(22,32,47,.16);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);line-height:1.72;
+  font-family:"Microsoft YaHei","PingFang SC","Source Han Sans SC",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+img,svg,canvas{max-width:100%}
+
+/* ---------- 进度条 ---------- */
+#progress{position:fixed;left:0;top:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,var(--cyan),var(--blue));transition:width .12s linear}
+
+/* ---------- 页面 ---------- */
+.page{padding:72px 0 64px;position:relative}
+.page .wrap{max-width:1040px;margin:0 auto;padding:0 48px;position:relative}
+.page.fresh{border-top:1px solid var(--line)}
+
+.cover{padding:0;min-height:92vh;display:flex;align-items:center;
+  background:linear-gradient(160deg,#ffffff 0%,#f2f6fc 55%,#eaf3f8 100%)}
+.cover .wrap{padding-top:40px;padding-bottom:40px}
+.cover .eyebrow{font-size:15px;letter-spacing:4px;color:var(--cyan-d);font-weight:700}
+.cover h1{font-size:76px;line-height:1.12;margin:18px 0 18px;letter-spacing:2px;font-weight:800}
+.cover .lead{font-size:22px;color:var(--ink2);max-width:760px}
+.cover .rule{width:92px;height:5px;border-radius:3px;margin:26px 0 0;
+  background:linear-gradient(90deg,var(--cyan),var(--blue))}
+
+.divider .bignum{font-size:120px;font-weight:900;line-height:.92;color:#e9eef7;
+  letter-spacing:-2px;margin-bottom:-6px}
+.divider h2{font-size:46px;margin-bottom:12px}
+.divider .lead{font-size:20px;color:var(--dim);max-width:720px}
+
+/* ---------- 标题层级 ---------- */
+.tag{display:inline-block;font-size:13px;letter-spacing:3px;color:var(--cyan-d);
+  font-weight:700;margin-bottom:10px}
+h2{font-size:38px;line-height:1.28;font-weight:800;letter-spacing:.3px;margin-bottom:22px}
+h3{font-size:19px;font-weight:700;color:var(--ink);margin-bottom:8px}
+p{font-size:18px;color:var(--ink2);margin-bottom:14px}
+.lead{font-size:21px;color:var(--ink2)}
+.small{font-size:15.5px;color:var(--dim);line-height:1.85}
+.hl{color:var(--cyan-d);font-weight:700}
+.hl2{color:var(--amber-d);font-weight:700}
+.hl3{color:var(--blue);font-weight:700}
+.warn{color:var(--red);font-weight:700}
+b{font-weight:700;color:var(--ink)}
+
+/* ---------- 版式 ---------- */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.cols.w6{grid-template-columns:1.05fr .95fr}
+.cols.w3{grid-template-columns:repeat(3,1fr)}
+.cols>*{min-width:0}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.stack{display:flex;flex-direction:column;gap:14px}
+.mt{margin-top:20px}.mt2{margin-top:32px}
+.ctr{display:flex;align-items:center;justify-content:center}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;
+  padding:20px 22px;box-shadow:var(--shadow)}
+.card.cy{background:var(--soft-cyan);border-color:#c7e9e2}
+.card.am{background:var(--soft-amber);border-color:#f0dcc0}
+.card p,.card li{font-size:16px;line-height:1.72;color:var(--ink2);margin-bottom:0}
+.card p+p{margin-top:8px}
+
+.figure{background:var(--panel);border:1px solid var(--line);border-radius:18px;
+  padding:14px 16px 8px;box-shadow:var(--shadow)}
+.figure figcaption{font-size:14px;color:var(--dim);text-align:center;padding:8px 0 6px}
+
+/* ---------- 题目卡（点击出答案） ---------- */
+.figure.q{cursor:pointer;padding:0;overflow:hidden;transition:border-color .18s,box-shadow .18s}
+.figure.q:hover{border-color:var(--cyan);box-shadow:0 12px 30px rgba(13,156,132,.13)}
+.figure.q:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.figure.q .qimg{padding:14px 16px 4px}
+.figure.q .qimg img{width:100%;display:block}
+.figure.q .ans{display:none;border-top:1px dashed var(--line2);background:#fbfcfe;padding:12px 16px 14px}
+.figure.q .ans img{width:100%;display:block}
+
+/* 题目图：加载中占位（宽高已由属性占好，不会跳动） */
+.figure.q img.lazy-q{background:linear-gradient(100deg,#f1f4f9 25%,#e6edf6 45%,#f1f4f9 65%);
+  background-size:220% 100%;animation:qload 1.5s linear infinite;border-radius:6px}
+.figure.q img.lazy-q.ready{background:none;animation:none}
+@keyframes qload{0%{background-position:120% 0}100%{background-position:-40% 0}}
+
+.figure.q.open .ans{display:block}
+.figure.q .qhint{font-size:13.5px;font-weight:700;color:var(--cyan-d);text-align:right;
+  padding:4px 16px 12px}
+.figure.q .qhint::after{content:" ↓"}
+.figure.q.open .qhint::after{content:" ↑"}
+
+/* ---------- 列表 ---------- */
+ul.dot{list-style:none;display:flex;flex-direction:column;gap:11px}
+ul.dot>li{font-size:17.5px;line-height:1.7;color:var(--ink2);padding-left:24px;position:relative}
+ul.dot>li::before{content:"";position:absolute;left:2px;top:.66em;width:8px;height:8px;
+  border-radius:2px;background:var(--cyan);transform:rotate(45deg)}
+ul.num{list-style:none;counter-reset:n;display:flex;flex-direction:column;gap:13px}
+ul.num>li{counter-increment:n;position:relative;padding-left:50px;font-size:17.5px;
+  line-height:1.7;color:var(--ink2)}
+ul.num>li::before{content:counter(n);position:absolute;left:0;top:2px;width:30px;height:30px;
+  border-radius:9px;background:var(--soft-cyan);border:1px solid #bfe4dc;color:var(--cyan-d);
+  font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center}
+
+/* ---------- 公式 ---------- */
+.fml{font-family:"Cambria Math",Georgia,"Times New Roman",serif;font-size:30px;line-height:1.7;
+  text-align:center;color:var(--ink);background:var(--soft-cyan);border:1px solid #c7e9e2;
+  border-radius:14px;padding:14px 20px;margin:16px 0;overflow-x:auto}
+.fml i{font-style:italic;color:var(--cyan-d);padding:0 1px}
+.fml.big{font-size:38px;padding:18px 22px;background:var(--panel);border-color:#cfe9e4;
+  box-shadow:var(--shadow)}
+.fml.am{background:var(--soft-amber);border-color:#f0dcc0}
+.fml.am i{color:var(--amber-d)}
+.fml .op{color:var(--dim);padding:0 6px;font-style:normal}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.72em;line-height:1.18;margin:0 4px}
+.frac>span:first-child{border-bottom:1.5px solid rgba(22,32,47,.5);padding:0 6px 2px}
+
+/* ---------- 表格 ---------- */
+.tbl{width:100%;border-collapse:collapse;font-size:16.5px;background:var(--panel);
+  border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:10px}
+.tbl th{text-align:left;font-weight:700;color:var(--ink);padding:13px 14px;
+  background:#f1f4fa;border-bottom:1px solid var(--line);font-size:15.5px}
+.tbl td{padding:13px 14px;border-bottom:1px solid var(--line);color:var(--ink2);line-height:1.6}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .k{color:var(--amber-d);font-weight:700}
+.tbl.center td,.tbl.center th{text-align:center}
+
+/* ---------- 滚动出现 ---------- */
+.r{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.3,1)}
+.r.on{opacity:1;transform:none}
+
+/* ---------- 备注 ---------- */
+.note{display:none;margin-top:26px;padding:16px 18px;border-radius:12px;
+  background:#fffbe9;border:1px dashed #e8d9a8;font-size:15px;line-height:1.8;color:#6b5c2e}
+.note::before{content:"讲授要点";display:block;font-size:11.5px;letter-spacing:2px;
+  color:#a8873a;font-weight:700;margin-bottom:6px}
+body.show-notes .note{display:block}
+
+/* ---------- 浮动按钮 ---------- */
+#fabs{position:fixed;right:26px;bottom:26px;z-index:55;display:flex;flex-direction:column;
+  gap:10px;align-items:flex-end}
+a.fab{text-decoration:none}
+.fab{display:inline-flex;align-items:center;gap:9px;font-size:14.5px;font-weight:700;
+  color:#fff;background:linear-gradient(180deg,#12a88e,#0b8f79);border:none;border-radius:999px;
+  padding:12px 20px;cursor:pointer;box-shadow:0 10px 26px rgba(11,143,121,.32);
+  transition:transform .15s,box-shadow .15s;font-family:inherit}
+.fab:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(11,143,121,.4)}
+.fab.ghost{background:#fff;color:var(--ink2);border:1px solid var(--line2);
+  box-shadow:0 8px 22px rgba(22,32,47,.1);font-weight:600}
+.fab .dot{width:8px;height:8px;border-radius:50%;background:#fff;opacity:.9}
+.fab.ghost .dot{background:var(--line2)}
+
+/* ---------- 三维演示浮层 ---------- */
+
+/* ---------- 小按钮 ---------- */
+.ctl{display:inline-flex;align-items:center;gap:9px;font-family:inherit;font-size:15px;
+  color:var(--ink2);background:var(--panel);border:1px solid var(--line2);border-radius:10px;
+  padding:9px 16px;cursor:pointer;transition:.15s;margin-top:6px}
+.ctl:hover{border-color:var(--cyan);color:var(--cyan-d)}
+.ctl .dot{width:8px;height:8px;border-radius:50%;background:var(--cyan)}
+.ck{color:var(--cyan-d);font-weight:700}
+
+/* ---------- 打印 ---------- */
+@media print{
+  #fabs,#progress{display:none}
+  .page{page-break-after:always;padding:24px 0}
+  .r{opacity:1;transform:none}
+}
+
+@media (max-width:860px){
+  .page .wrap{padding:0 26px}
+  .cols,.cols.w6,.cols.w3{grid-template-columns:1fr}
+  .cover h1{font-size:48px}
+  h2{font-size:28px}
+  .fml{font-size:23px}
+  .fml.big{font-size:27px}
+  #fabs{right:14px;bottom:14px}
+}
+
+/* ---------- 表格（对比 / 步骤） ---------- */
+table{width:100%;border-collapse:separate;border-spacing:0 9px;margin:4px 0 2px}
+thead th{font-size:13.5px;color:var(--dim);font-weight:700;text-align:left;padding:2px 16px 0}
+tbody td{padding:14px 16px;background:var(--panel);font-size:19px;color:var(--ink2);
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);vertical-align:middle}
+tbody td:first-child{border-left:1px solid var(--line);border-radius:13px 0 0 13px;
+  font-weight:700;color:var(--cyan-d);white-space:nowrap}
+tbody td:last-child{border-right:1px solid var(--line);border-radius:0 13px 13px 0}
+tbody tr{box-shadow:var(--shadow)}
+
+/* ---------- 题目正文（文字 + 裁剪配图） ---------- */
+.figure.q .qtext{font-size:17.5px;line-height:1.85;color:var(--ink)}
+.figure.q .qline{margin:0 0 8px;text-align:justify}
+.figure.q .qline .qno{color:var(--cyan-d);margin-right:2px}
+.figure.q .qopt{display:inline-block;width:48%;vertical-align:top;margin:0 0 2px;font-size:17.5px}
+.figure.q .qfigs{margin:12px 0 10px;display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end}
+.figure.q .qfigs img{display:block;max-width:100%;height:auto}
+
+.figure.q .qfigs .cap{font-size:14px;color:var(--dim);text-align:center;margin-top:4px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.86em;line-height:1.15;margin:0 .18em}
+.fr>span:first-child{border-bottom:1px solid currentColor;padding:0 .18em}
+.fr>span:last-child{padding:0 .18em}
+.rt{border-top:1px solid currentColor;padding:0 1px;margin-right:-1px}
+
+/* ---------- 文字版答案 ---------- */
+.figure.q .atext{font-size:16.5px;line-height:1.9;color:var(--ink2)}
+.figure.q .atext .alab{color:var(--blue);font-weight:700;margin:0 0 8px}
+.figure.q .atext .alab b{color:var(--cyan-d)}
+.figure.q .atext .aexp{margin:0 0 6px;text-align:justify}
+.figure.q .atext .aexp:last-child{margin-bottom:0}
+
+/* ---------- 题目卡内边距（别贴着边框） ---------- */
+.figure.q .qtext{padding:22px clamp(18px,2.4vw,30px) 6px}
+.figure.q .qhint{padding-right:clamp(18px,2.4vw,30px)}
+.figure.q .atext{padding:4px 2px}
+
+/* ---------- 不同屏幕适配 ---------- */
+.page .wrap{padding:0 clamp(18px,4vw,52px)}
+h2{font-size:clamp(26px,3.1vw,38px)}
+.cover h1{font-size:clamp(36px,6.4vw,76px)}
+.cover .lead{font-size:clamp(17px,1.6vw,22px)}
+.figure.q .qtext{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .qopt{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .atext{font-size:clamp(15px,.4vw + 13px,17.5px)}
+
+.figure.q .qfigs{gap:clamp(10px,1.6vw,22px)}
+.fml{overflow-x:auto;overflow-y:hidden}
+table{display:table;width:100%}
+.tblwrap{overflow-x:auto}
+
+@media (max-width:760px){
+  .page{padding:48px 0 44px}
+  .figure.q .qopt{display:block;width:100%}
+  .figure.q .qfigs{justify-content:flex-start}
+  
+  tbody td{font-size:16px;padding:11px 12px}
+  thead th{padding:2px 12px 0}
+  .note{font-size:14px}
+}
+@media (max-width:480px){
+  .figure.q .qtext{padding:16px 14px 4px}
+  .figure.q .qhint{padding-right:14px}
+  
+}
+
+.m_img img{max-width:100%}
+.qtext img.qimg{max-width:100%;display:block;margin:10px 0}
+.tex-raw{font-family:ui-monospace,Consolas,monospace;font-size:.92em;color:#33415a;background:#f1f5fa;border-radius:4px;padding:0 3px}
+</style></head><body>
+<div id="progress"></div>
+<section class="page cover"><div class="wrap"><div class="tag">高中物理</div><h1>简谐运动的回复力和能量</h1><div class="rule"></div></section><section class="page fresh"><div class="wrap"><p># 简谐运动的回复力和能量</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>一、教学目标</h2></div><p>1.理解回复力的概念。</p>
+<p>2.会用动力学的知识，分析简谐运动中位移、速度、回复力和加速度的变化规律。</p>
+<p>3.会用能量守恒的观点，分析水平弹簧振子中动能、势能、总能量的变化规律。</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>二、知识讲解</h2></div><p>1.简谐运动的回复力</p>
+<p>(1)简谐运动的动力学定义:如果 所受的力与它偏离平衡位置位移的大小成，并且总是指向，质点的运动就是简谐运动。</p>
+<p>(2)回复力的方向跟振子偏离平衡位置的位移方向，总是指向 ，它的作用是使振子能够平衡位置。</p>
+<p>(3)表达式: ，即回复力与物体的位移大小成正比，负号表明 ，k是常数。对于弹簧振子，k为弹簧的</p>
+<p>2.简谐运动的能量</p>
+<p>(1)振子的速度与动能: 不断变化， 也在不断变化。</p>
+<p>(2)弹簧形变量与势能:弹簧形变量在 ，因而势能也在</p>
+<p>(3)简谐运动过程是一个动能和势能不断变化的过程，在任意时刻振动物体的总机械能不变。在平衡位置处，动能 ，势能 ；在最大位移处，势能 ，动能 \_\_。振动的机械能与\_\_\_有关，振幅，机械能就 0</p>
+<p>(4)实际的运动都有一定的能量损耗，所以简谐运动是一种理想化的模型。</p>
+<p>思考</p>
+<p>1.正确理解回复力</p>
+<p>(1)回复力是新命名的一种新力吗？它的命名方式与那个力的命名方式相同 (摩擦力或向心力)。</p>
+<p>(2)有人说回复力只能由一个力提供，不可能由几个力的合力或者一个力的分力提供这种说法多吗？为什么？</p>
+<p>2.简谐运动中机械能的转化与守恒</p>
+<p>(1）简谐运动过程中动能和势能不断地发生转化。在平衡位置时，动能最 ，势能最；在位移最大时，势能最 ，动能最 。在任意时刻动能和势能的总和 (相等或不相等)。</p>
+<p>(2)机械系统的机械能跟振幅有无关系？如果有，那是正相关还是负相关？</p>
+<p>例题1</p>
+<p>以下关于简谐运动的回复力，说法正确的是() A. 回复力是简谐运动的物体受到的一种新的性质的力B. 回复力可能是一个力的分力，也可能是几个力的合力C. 回复力可以是方向不变而大小变化的力D. 回复力可以是方向变化而大小不变的力E. 回复力一定是变力F. 回复力为零的位置振动物体所受的合外力也必为零G. 回复力的大小必与振子的位移大小成正比H. 回复力必满足关系式F = -kx I. 回复力的方向不一定总是指向平衡位置</p>
+<p>【答案】BEGH</p>
+<p>【解析】A.回复力不是一种特殊性质的力，故A错误；B.回复力可以是一个力，也可以是几个力的合力，故B正确；CDE.复力是大小和方向均发生变化的变力，故CD错误；E正确；F.平衡位置是指回复力为零的位置，物体在该位置所受的合外力不一定为零.(如单摆摆到最低点时，沿振动方向的合力为零，但在指向悬点方向上的合力却不等于零），故F错误；GH.根据F= 一kx,振子所受的回复力大小与位移成正比,方向相反，故GH正确；Ⅰ. 回复力是指振动物体所受的总是指向平衡位置的合外力，故I错误故选BEGH.</p>
+<p>【标注】【知识点】简谐振动的能量问题；简谐运动的回复力</p>
+<p>练习1简谐运动的回复力（）A. 可以是恒力 B. 可以是方向不变而大小变化的力C. 可以是大小不变而方向改变的力 D. 一定是变力</p>
+<p>【答案】D</p>
+<p>【解析】由F=一kx可知，由于位移的大小和方向在变化，因此回复力的大小和方向也在变化，一定是变力.故选D.</p>
+<p>【标注】【知识点】简谐振动的能量问题；简谐运动的回复力</p>
+<p>例题2</p>
+<p>弹簧振子在光滑水平面上做简谐运动，在振子向平衡位置运动的过程中() A. 振子所受的回复力逐渐增大 B. 振子的位移逐渐增大C. 振子的速度逐渐减小 D. 振子的加速度逐渐减小</p>
+<p>【答案】D</p>
+<p>【解析】A选项:回复力与位移成正比，在振子向着平衡位置运动的过程中回复力减小，故A错误；B选项:振子的位移指由平衡位置指向振动物体所在位置的有向线段，因而向平衡位置运动时位移逐渐减小，故B错误；C选项:物体向着平衡位置运动时，回复力与速度方向一致，故物体的速度逐渐增大，故C错误；D选项:由牛顿第二定律 <span class="tex" data-tex="i a = { \frac { F } { m } }"></span> 可知，加速度也减小，故D正确.故选D.</p>
+<p>【标注】【知识点】简谐振动的能量问题；简谐运动的回复力</p>
+<p>练习2</p>
+<p>一弹簧振子在一条直线上做简谐运动，第一次先后经过M、N两点时速度v(v≠0)相同，那么，下列说法正确的是()</p>
+<p><img class="qimg" src="img/L31/p-01.jpg"></p>
+<p>A. 振子在M、N两点受回复力相同B. 振子在M、N两点相对平衡位置的位移相同C. 振子在M、N两点加速度大小相等D. 从M点到N点，振子先做匀加速运动，后做匀减速运动</p>
+<p>【答案】C</p>
+<p>【解析】AB.弹簧振子做简谐运动，先后经过M、N两点时速度v(v≠0)相同，根据对称性可知M、N两点关于平衡位置对称，两点相对于平衡位置的位移大小相等、方向相反，根据F=一kx可知，回复力大小相等、方向相反，说明回复力相反，故AB错误；C.M、N两点相对于平衡位置的位移大小相等，根据 <span class="tex" data-tex="\mathbf { \mathit { i } } a = - \frac { k \mathbf { \mathit { x } } } { m }"></span> 分析可知加速度大小相等，故C正确；D.从M点到N点，回复力先减小后增大，振子的加速度先减小后增大，所以振子先做变加速运动，后做变减速运动，故D错误.故选C.【标注】【知识点】简谐运动的图像和公式</p>
+<p>例题3</p>
+<p>关于弹簧振子做简谐运动时的能量，下列说法不正确的有() A. 等于在平衡位置时振子的动能 B. 等于在最大位移时弹簧的弹性势能C. 等于任意时刻振子动能与弹簧弹性势能之和D. 位移越大振动能量也越大</p>
+<p>【答案】D</p>
+<p>解析】ABC.弹簧振子做简谐运动时的能量等于任意时刻振子的动能与弹簧的弹性势能之和，根据机械能守恒可知，总能量等于在平衡位置时振子的动能，也等于在最大位移时弹簧的弹性势能，故A、B、C正确；D.振子在振动过程中，只有弹力做功，其机械能守恒，故D不正确，本题选不正确的故选D.</p>
+<p>【标注】【知识点】简谐振动的能量问题</p>
+<p>练习3</p>
+<p>当一弹簧振子在竖直方向上做简谐运动时，下列说法中正确的是（() A. 振子在振动过程中，速度相同时，弹簧的长度一定相等，弹性势能相同B. 振子从最低点向平衡位置运动过程中，弹簧弹力始终做负功</p>
+<p>C. 振子在运动过程中的回复力由弹簧的弹力和振子的重力的合力提供D. 振子在运动过程中，系统的机械能守恒</p>
+<p>【答案】CD</p>
+<p>解析】A、简谐运动具有对称性，关于平衡位置对称的点动能相同，故速度相同时，弹簧的长度有两个可能的值，不一定相等，弹性势也就不一定相同，故A错误；B、振子从最低点向平衡位置运动过程中，弹簧弹力与位移同方向，故始终做正功，故B错误；C、振子在运动过程中的回复力由弹簧的弹力和振子的重力的合力提供，故C正确；D、振子在运动过程中，只有重力和弹力做功，故系统的机械能守恒，故D正确故选:CD.</p>
+<p>【标注】【知识点】简谐运动的图像和公式；简谐运动的振幅、周期、相位</p>
+<p>例题4</p>
+<p>如图所示，两根劲度系数相同的轻弹簧a、和一根张紧的细线将甲、乙两物块束缚在光滑水平面上，已知甲的质量大于乙的质量，a的原长小于6的原长.当细线突然断开时，两物块都开始做简谐运动，在运动过程中(）</p>
+<p><img class="qimg" src="img/L31/p-02.jpg"></p>
+<p>A. 甲的振幅大于乙的振幅 B. 甲的最大加速度大于乙的最大加速度C. 甲的最大速度小于乙的最大速度 D. 甲的最大动能大于乙的最大的动能</p>
+<p>【答案】C【标注】【知识点】简谐振动的能量问题；简谐运动的回复力【素养】运动与相互作用观念</p>
+<p>练习4</p>
+<p>一根弹簧原长为l0，挂一质量为m的物体时伸长x.当把这根弹簧与该物体套在一光滑水平的杆上组成弹簧振子，且其振幅为A时，物体振动的最大加速度为（) A. <span class="tex" data-tex="\frac { A g } { l _ { 0 } }"></span> B. <span class="tex" data-tex="\frac { A g } { x }"></span> C. <span class="tex" data-tex="\frac { x g } { l _ { 0 } }"></span> D. <span class="tex" data-tex="\frac { l _ { 0 } g } { A }"></span></p>
+<p>【答案】B</p>
+<p>【解析】振子的最大加速度 <span class="tex" data-tex="l a = { \frac { k A } { m } }"></span> <span class="tex" data-tex="mg = kx"></span> 解得 <span class="tex" data-tex="\cdot a = { \frac { A g } { x } }"></span> B项正确【标注】【素养】科学推理【知识点】简谐运动的回复力；简谐振动的能量问题</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>例题5</h2></div><p>如图所示，质量为m的物块放置在质量为M的木板上，木板与弹簧相连，它们一起在光滑水平面上做简谐运动，振动过程中m、M之间无相对运动.设弹簧的劲度系数为k、m和M之间滑动摩擦因数为 <span class="tex" data-tex="\mu"></span> ，当整体离开平衡位置的位移为x时，物块与木板间摩擦力的大小等于()</p>
+<p>m wwwww M <span class="tex" data-tex="\frac { m } { m + M } k x"></span> <span class="tex" data-tex="\frac { M m } { \mu m g m + M }"></span> <span class="tex" data-tex="\frac { m } { M } k x"></span> M A. B. C. D. kx m + M</p>
+<p><img class="qimg" src="img/L31/p-03.jpg"></p>
+<p>【答案】A【解析】略.【标注】【知识点】简谐运动的回复力；简谐振动的能量问题</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>练习5</h2></div><p>如图所示，质量为m的物体A放置在质量为M的物体B上，B与弹簧相连，它们一起在光滑水平面上做简谐振动，振幅为A，振动过程中A、B之间无相对运动.设弹簧的劲度系数为k，当物体离开平衡位置的位移为 <span class="tex" data-tex="\frac { A } { 2 }"></span> 时，A、B间摩擦力f的大小等于()</p>
+<p><img class="qimg" src="img/L31/p-04.jpg"></p>
+<p>【答案】D【标注】【素养】科学推理【知识点】简谐振动的能量问题；简谐运动的回复力</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>例题6</h2></div><p>如图所示，物体A放置在物体B上，B与一轻弹簧相连，它们一起在光滑水平面上以O点为平衡位置做简谐运动，所能到达相对于O点的最大位移处分别为P点和Q点，运动过程中A、B之间无相对运动.已知弹簧的劲度系数为k，系统的振动周期为T，弹簧始终处于弹性限度内.下列说法中正确的是（）</p>
+<p><img class="qimg" src="img/L31/p-05.jpg"></p>
+<p>A. 物体B从P向O运动的过程中，弹簧的弹性势能逐渐变小B. 物体B处于PO之间某位置时开始计时，经T/2时间，物体B一定运动到OQ之间C. 物体B的速度为v时开始计时，每经过T时间，物体B的速度仍为v D. 当物体B相对平衡位置的位移为x时，A、B间摩擦力的大小等于kx</p>
+<p>【答案】ABC</p>
+<p>【解析】A.P→0，弹簧形变减小，，弹性势能减小，A对；B.由简谐运动对称性可知， <span class="tex" data-tex="\frac { T } { 2 }"></span> 后A、B整体在OQ之间关于初始位置对称的那一点，B对；C.每经过一个周期T，物体所有的状态完全一致，C对；D.B的位移为x时，对整体，有 <span class="tex" data-tex="k x = ( m _ { A } + m _ { B } ) a"></span>对A，有 <span class="tex" data-tex="f _ { A B } = m _ { B } a"></span> <span class="tex" data-tex="f _ { A B } = \frac { m _ { A } } { m _ { A } + m _ { b } } k x"></span> ，D错.故选ABC.</p>
+<p>【标注】【知识点】简谐运动的回复力</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>练习6</h2></div><p>如图，一轻弹簧一端固定，另一端连接一物块构成弹簧振子，该物块是由a、6两个小物块粘在一起组成的.物块在光滑水平面上左右振动，振幅为 <span class="tex" data-tex="A _ { 0 }"></span> ，周期为 <span class="tex" data-tex="| T _ { 0 }"></span> .当物块向右通过平衡位置时，a、b之间的粘胶脱开；以后小物块a振动的振幅和周期分别为A和 <span class="tex" data-tex="| T |"></span> ，则A <span class="tex" data-tex="A _ { 0 }"></span> (填 <span class="tex" data-tex="``&gt;&#x27;&#x27;"></span> <span class="tex" data-tex="&quot; &#x27;&#x27;"></span> 、“&lt;”或“=”）.</p>
+<p><img class="qimg" src="img/L31/p-06.jpg"></p>
+<p>【答案】 <span class="tex" data-tex="&lt; ; &lt;"></span></p>
+<p>【解析】弹簧振子通过平衡位置时弹性势能为零，动能最大.向右通过平衡位置时，a由于受到弹簧弹力做减速运动，b做匀速运动，两者分离.小物块a与弹簧组成的系统的机械能小于原来系统的机械能，物块a的最大位移减小，所以物块a振动的振幅减小， <span class="tex" data-tex="A &lt; A _ { 0 }"></span> .由于振子质量减小所以周期減小， <span class="tex" data-tex="T &lt; T _ { 0 }"></span></p>
+<p>【标注】【知识点】简谐运动的回复力</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>例题7</h2></div><p>如图所示，质量为M= 0.5kg的框架B放在水平地面上.劲度系数为 <span class="tex" data-tex="k = 100\mathrm{N/m}"></span> 的轻弹簧竖直放在框架B中，轻弹簧的上端和质量为m = 0.2kg的物体C连在一起.轻弹簧的下端连在框架B的底部.物体C在轻弹簧的上方静止不动.现将物体C竖直向下缓慢压下一段距离 <span class="tex" data-tex="x = 0.03 m"></span> 后释放，物体C就在框架B中上下做简谐运动.在运动过程中，框架B始终不离开地面，物体C始终不碰撞框架B的顶部.已知重力加速度大小为 <span class="tex" data-tex="g = 10  m/s ^2"></span> .试求:当物体C运动到最低点时，物体C的加速度大小和此时物体B对地面的压力大小</p>
+<p><img class="qimg" src="img/L31/p-07.jpg"></p>
+<p>【答案】当物体C运动到最低点时，物体C的加速度为 <span class="tex" data-tex="\mathbf { 1 5 m / s ^ { 2 } }"></span> ，此时物体B对地面的压力大小为10N</p>
+<p>【解析】物体C放上之后静止时:设弹簧的压缩量为 <span class="tex" data-tex="\pmb { x } _ { 0 }"></span> 1</p>
+<p>对物体C，有: <span class="tex" data-tex="\pmb { m } g = \pmb { k } \pmb { x } _ { 0 }"></span> 1</p>
+<p>解得: <span class="tex" data-tex="x _ { 0 } = 0 . 0 2 \mathrm { m }"></span> I</p>
+<p>当物体C从静止向下压缩后释放，物体C就以原来的静止位置为中心上下做简谐运动，振幅<span class="tex" data-tex="A = x = 0 . 0 3 \mathrm { m }"></span> 1</p>
+<p>当物体C运动到最低点时，</p>
+<p>对物体C，有:k <span class="tex" data-tex="( x + x _ { 0 } ) - m g = m a"></span> 1</p>
+<p>解得: <span class="tex" data-tex="a = 1 5 \mathrm { m / s ^ { 2 } }"></span></p>
+<p>当物体C运动到最低点时，设地面对框架B的支持力大小为 <span class="tex" data-tex="F"></span></p>
+<p>对框架B，有: <span class="tex" data-tex="F = M g + k \left( x + x _ { 0 } \right)"></span></p>
+<p>解得: <span class="tex" data-tex="F = 1 0 \mathrm { N }"></span> 1</p>
+<p>所以，由牛顿第三定律得知框架B对地面的压力大小为10N</p>
+<p>故答案为:当物体C运动到最低点时，物体C的加速度为 <span class="tex" data-tex="1 5 \mathrm { { m } / \mathrm { { s } ^ { 2 } } }"></span> ，此时物体B对地面的压力大小为10N.</p>
+<p>【标注】【素养】运动与相互作用观念</p>
+<p>【知识点】简谐振动的能量问题</p>
+<p>【知识点】简谐运动的回复力</p>
+<p>练习7</p>
+<p>两块质量分别为 <span class="tex" data-tex="| m _ { 1 }"></span> 、 <span class="tex" data-tex="m _ { 2 }"></span> 的A、B木板，被一根劲度系数为的轻质弹簧拴连在一起，A板在压力F的作用下处于静止状态，如图所示.撤去F后，A板将做简谐运动.为了使得撤去F后，A跳起时恰好能带起B板，则所加压力F的最小值为（)</p>
+<p>$<span class="tex" data-tex=" m _ { 1 } g "></span>$</p>
+<p>$<span class="tex" data-tex=" ( m _ { 1 } + m _ { 2 } ) g "></span>$</p>
+<p>$<span class="tex" data-tex=" 2 m _ { 1 } g "></span>$</p>
+<p><img class="qimg" src="img/L31/p-08.jpg"></p>
+<p>【答案】B</p>
+<p>【标注】【知识点】简谐运动的回复力；简谐振动的能量问题</p>
+<p>例题8</p>
+<p>一根劲度系数为k的轻弹簧，上端固定，下端挂一质量为m的物体，让其上下振动，振幅为A，当物体运动最高点时，其回复力大小为() A. <span class="tex" data-tex="m g + k A"></span> B. mg − kA C. kA D. kA − mg</p>
+<p>【答案】C</p>
+<p>【解析】当物体运动最高点时，物体偏离平衡位置的位移为 <span class="tex" data-tex="x = A"></span> 根据简谐运动的特征<span class="tex" data-tex="F = - k x"></span> ，得知，回复力的大小 <span class="tex" data-tex="F = k A"></span> ，故C正确；</p>
+<p>故选C.</p>
+<p>【标注】【素养】运动与相互作用观念</p>
+<p>【知识点】简谐运动的回复力</p>
+<p>【知识点】简谐振动的能量问题</p>
+<p>【方法】对称法</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>练习8</h2></div><p>两木块A、B质量分别为m、M，用劲度系数为k的轻质弹簧连在一起，放在水平地面上，如图所示，用外力将木块A压下一段距离静止，释放后A做简谐运动，在A振动过程中，木块B刚好始终未离开地面，求木块A的最大加速度</p>
+<p><img class="qimg" src="img/L31/p-09.jpg"></p>
+<p>【答案】 <span class="tex" data-tex="a _ { \mathrm { m } } = { \frac { ( M + m ) g } { m } }"></span> ，方向向下</p>
+<p>【解析】撤去外力后，A以未加外力时的位置为平衡位置作简谐运动，当A运动到平衡位置上方最大位移处时，B恰好对地面压力为零，此时A的加速度最大，设为 <span class="tex" data-tex="| a _ { \mathbf { m } }"></span></p>
+<p>对A:由牛顿第二定律有 <span class="tex" data-tex="k(x - x_0) + mg = ma_m"></span></p>
+<p>对B: <span class="tex" data-tex="k(x - x_0) = Mg"></span></p>
+<p>所以 <span class="tex" data-tex="a _ { \mathrm { m } } = { \frac { ( M + m ) g } { m } }"></span> ，方向向下</p>
+<p>故答案为: <span class="tex" data-tex="a _ { \mathfrak { m } } = { \frac { ( M + m ) g } { m } }"></span> ，方向向下</p>
+<p>【标注】【素养】运动与相互作用观念</p>
+<p>【知识点】简谐运动的回复力</p>
+<p>【知识点】简谐振动的能量问题</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>例题9</h2></div><p>如图所示，物体1与一竖直放置的轻质弹簧栓接组成弹簧振子，静止于0点，将另一个相同质量的物体2从距O点上方某一高处的C点由静止开始释放.1、2两物体在O点发生碰撞后立刻结合为一个整体3以v开始做简谐振动，B点是整体3运动的最低点.已知整体3从O点第一次到B点所用时间为t，O、B两点间距为h.则对物体1、2和弹簧组成的系统，下列说法中正确的是（)</p>
+<p><img class="qimg" src="img/L31/p-10.jpg"></p>
+<p>A. 该系统做简谐振动的周期T满足2t <span class="tex" data-tex="&lt; T &lt; 4 t"></span> ，振幅 <span class="tex" data-tex="A &lt; h"></span> B. 在从C点到B点的过程中，该系统机械能守恒C. 从O点到B点的过程中，整体3重力势能减小量等于弹簧弹性势能增加量D. 整体3的最大速度一定大于v，最大加速度一定大于 <span class="tex" data-tex="\frac { g } { 2 }"></span></p>
+<p>【答案】AD</p>
+<p>【解析】A.振动系统的平衡位置在OB之间，整体3从O到B的时间大于 <span class="tex" data-tex="\frac{1}{4}T 小于 \frac{1}{2}T"></span> ，所以该系统做简谐振动的周期T满足 <span class="tex" data-tex="2 t &lt; T &lt; 4 t"></span> ，由于振动系统的平衡位置在OB之间，所以振幅 <span class="tex" data-tex="A &lt; h"></span>，故A正确；B.在从C点到B点的过程中，2与1碰撞的过程中有机械能的损失，所以该系统机械能不守恒，故B错误；C.从O点到B点的过程中，整体3重力势能减小量和动能的减少量等于弹簧弹性势能增加量，故C错误；D.结合为一个整体3后以速度v开始做简谐振动，开始时弹簧的弹力小于3的重力，物体做加速运动，所以整体3的最大速度一定大于v；根据机械能守恒可得，整体3返回时上升的高度一定高于O点；又整体3在0点的加速度: <span class="tex" data-tex="a = { \frac { 2 m g - F _ { 1 } } { 2 m } } = { \frac { 1 } { 2 } } g"></span> ，而3处于O点上方受到的弹力小于mg，所以加速度大于 <span class="tex" data-tex="\cdot { \frac { 1 } { 2 } } g"></span> ，故D正确.故选AD.</p>
+<p>【标注】【知识点】简谐运动的回复力</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><h2>习题</h2></div><figure class="figure q r" data-q="01" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">1.</b> 如图所示，A、B两物体与一轻质弹簧相连，静止在地面上，有一小物体C从距物体A高度为h处由静止释放，当下落至与A相碰后立即粘在一起向下运动，以后不再分开，当A与C运动到最低点又向上运动，到最高点时物体B对地面刚好无压力.设A、B、C三物体的质量均为m，弹簧的劲度系数为k，不计空气阻力且弹簧始终处于弹性限度内.已知弹簧的弹性势能由弹簧劲度系数和形变量大小决定，重力加速度为g，求:
+
+<img class="qimg" src="img/L31/p-11.jpg">
+
+(1）当C与A碰撞前瞬间的速度大小.
+
+(2）物体C下落时的高度h与m和k满足怎样的关系.
+
+(3）在C运动过程中，B对地面最大压力的大小.</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）</b></p><p class="aexp">（1）C自由下落的过程，由机械能守恒定律有: <span class="tex" data-tex="m g h = { \frac { 1 } { 2 } } m v ^ { 2 }"></span>解得: <span class="tex" data-tex="v = { \sqrt { 2 g h } }"></span></p><p class="aexp">（2）C与A碰撞过程，取向下为正方向，由动量守恒定律有: <span class="tex" data-tex="m v = 2 m v _ { 1 }"></span>要使C对地面的压力恰好为零，弹簧必须由压缩态变为伸长态，弹簧开始时和最高点时的形态量相同，为: <span class="tex" data-tex="x = { \frac { m g } { k } }"></span>碰撞后系统的机械能守恒，选碰撞位置为重力势能的参考平面，则有:<span class="tex" data-tex="\frac { 1 } { 2 } \cdot 2 m v _ { 1 } ^ { 2 } + E _ { \mathrm { p } } + 0 = 0 + E _ { \mathrm { p } } + 2 m g \cdot 2 x"></span>解得: <span class="tex" data-tex="h = { \frac { 8 m g } { k } }"></span></p><p class="aexp">(3）B对地面的最大压力发生在A、C运动到最低点的时候，根据简谐运动的对称性，最低点振子的加速度与最高点的加速度大小相等，方向相反最高点振子的加速度设为a，对AC整体，由牛顿第二定律有: <span class="tex" data-tex="3 m g = 2 m a"></span>得: <span class="tex" data-tex="a = 1 . 5 g"></span>最低点的弹簧弹力设为F，对AC整体，由牛顿第二定律有: <span class="tex" data-tex="F - 2 m g = 2 m a"></span>解得: <span class="tex" data-tex="F = 5 m g"></span> B受力平衡，有: <span class="tex" data-tex="N = mg + F = 6mg"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="02" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">2.</b> 如图所示，弹簧上面固定一质量为m的小球，小球在竖直方向上做振幅为A的简谐运动，当小球振动到最高点时弹簧正好为原长，则小球在振动过程中（）TTTTITTTTI</p><p class="qopt">A. 小球最大动能应等于mgA</p><p class="qopt">B. 弹簧的弹性势能和小球动能总和保持不变</p><p class="qopt">C. 弹簧最大弹性势能等于2mgA</p><p class="qopt">D. 小球在最低点时的弹力大于2mg
+
+<img class="qimg" src="img/L31/p-12.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">A选项:小球在平衡位置时 <span class="tex" data-tex="k x _ { 0 } = m g , x _ { 0 } = A = \frac { m g } { k }"></span> ，当到达平衡位置时，有<span class="tex" data-tex="m g A = { \frac { 1 } { 2 } } m v ^ { 2 } + { \frac { 1 } { 2 } } k A ^ { 2 }"></span> ，故A错误；B选项:机械能守恒，是动能、重力势能和弹性势能之和保持不变，故B错误；C选项，D选项:从最高点到最低点，重力势能全部转化为弹性势能 <span class="tex" data-tex="E _ { \mathrm { p } } = 2 m g A"></span> ，最低点加速度大小等于最高点加速度大小g，在最低点对小球受力分析，据牛顿第二定律 <span class="tex" data-tex="F - mg = mg"></span> <span class="tex" data-tex="F = 2 m g"></span> ，故C正确，故D错误；故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+</div></section>
+<div id="fabs"><button class="fab ghost" id="fab-note"><span class="dot"></span><span class="t">讲授要点</span></button></div>
+<script src="../lib/katex.min.js"></script>
+<script>/* 课件：滚动阅读 + 三维演示开关 + 备注 */
+(function () {
+  'use strict';
+
+  /* ---------- 滚动出现 ---------- */
+  const io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) {
+        e.target.classList.add('on');
+        io.unobserve(e.target);
+      }
+    });
+  }, { rootMargin: '0px 0px -10% 0px', threshold: 0.05 });
+  document.querySelectorAll('.r').forEach(function (el) { io.observe(el); });
+
+  /* ---------- 题目图：按顺序一张一张加载（前面的先来） ---------- */
+  const qimgs = Array.prototype.slice.call(document.querySelectorAll('img.lazy-q'));
+  let busy = false;
+
+  function pickNext() {
+    const vh = window.innerHeight || 800;
+    // 视口附近优先，其余按文档顺序（从头往后）
+    const near = qimgs.find(function (im) {
+      if (im.dataset.loaded) return false;
+      const r = im.getBoundingClientRect();
+      return r.top < vh + 700 && r.bottom > -400;
+    });
+    if (near) return near;
+    return qimgs.find(function (im) { return !im.dataset.loaded; });
+  }
+
+  function pump() {
+    if (busy) return;
+    const im = pickNext();
+    if (!im) return;
+    busy = true;
+    im.dataset.loaded = '1';
+    im.addEventListener('load', function () {
+      busy = false;
+      im.classList.add('ready');
+      setTimeout(pump, 35);
+    }, { once: true });
+    im.addEventListener('error', function () {
+      busy = false;
+      setTimeout(pump, 500);
+    }, { once: true });
+    im.src = im.dataset.src;
+  }
+
+  let tick = 0;
+  window.addEventListener('scroll', function () {
+    if (++tick % 5) return;
+    if (!busy) pump();
+  }, { passive: true });
+
+  if (qimgs.length) {
+    if (document.readyState === 'complete') setTimeout(pump, 120);
+    else window.addEventListener('load', function () { setTimeout(pump, 120); });
+  }
+
+
+  /* ---------- 顶部进度 ---------- */
+  const bar = document.getElementById('progress');
+  function onScroll() {
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0).toFixed(2) + '%';
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+
+  /* ---------- 备注 ---------- */
+  const noteBtn = document.getElementById('fab-note');
+  function toggleNotes() {
+    const on = document.body.classList.toggle('show-notes');
+    if (noteBtn) noteBtn.querySelector('.t').textContent = on ? '隐藏要点' : '讲授要点';
+  }
+
+  if (noteBtn) noteBtn.addEventListener('click', toggleNotes);
+
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'n' || e.key === 'N') toggleNotes();
+  });
+
+  /* ---------- 题目卡：点一下出答案 ---------- */
+  document.querySelectorAll('.figure.q').forEach(function (fig) {
+    function toggle() {
+      const open = fig.classList.toggle('open');
+      const img = fig.querySelector('.ans img');
+      if (open && img && !img.getAttribute('src')) img.setAttribute('src', img.getAttribute('data-src'));
+      const hint = fig.querySelector('.qhint');
+      if (hint) hint.textContent = open ? '收起答案' : '点一下看答案';
+    }
+    fig.addEventListener('click', toggle);
+    fig.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    });
+  });
+
+  /* ---------- 给验收脚本用 ---------- */
+  window.__deck = {
+    count: document.querySelectorAll('.page').length,
+    notes: toggleNotes,
+    labUrl: (document.getElementById('fab-lab') || {}).href || '',
+    state: function () {
+      return { notes: document.body.classList.contains('show-notes') };
+    }
+  };
+})();
+
+
+/* ---------- 公式渲染（KaTeX） ---------- */
+(function () {
+  if (typeof katex === 'undefined') return;
+  var list = document.querySelectorAll('.tex');
+  for (var i = 0; i < list.length; i++) {
+    var el = list[i];
+    var src = el.getAttribute('data-tex') || '';
+    if (!src) continue;
+    try {
+      katex.render(src, el, { throwOnError: true, displayMode: false, strict: false });
+    } catch (e) {
+      el.textContent = src;
+      el.classList.add('tex-raw');
+    }
+  }
+})();
+</script></body></html>
