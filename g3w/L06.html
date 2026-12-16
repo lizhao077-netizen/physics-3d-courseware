@@ -1,0 +1,871 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>力学实验二 · 网页课件</title>
+<link rel="stylesheet" href="../lib/katex.min.css">
+<style>:root{
+  --bg:#f7f8fb; --panel:#ffffff; --ink:#16202f; --ink2:#33415a; --dim:#5f6f86;
+  --line:#e2e7f0; --line2:#cfd7e4;
+  --cyan:#0d9c84; --cyan-d:#0a7d6a; --soft-cyan:#e9f7f4;
+  --amber:#d07a1c; --amber-d:#a85f10; --soft-amber:#fdf3e6;
+  --blue:#2f6fd0; --soft-blue:#ecf2fc;
+  --red:#c9433c; --violet:#6b4ec9;
+  --shadow:0 10px 30px rgba(22,32,47,.07);
+  --shadow-lg:0 22px 60px rgba(22,32,47,.16);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);line-height:1.72;
+  font-family:"Microsoft YaHei","PingFang SC","Source Han Sans SC",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+img,svg,canvas{max-width:100%}
+
+/* ---------- 进度条 ---------- */
+#progress{position:fixed;left:0;top:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,var(--cyan),var(--blue));transition:width .12s linear}
+
+/* ---------- 页面 ---------- */
+.page{padding:72px 0 64px;position:relative}
+.page .wrap{max-width:1040px;margin:0 auto;padding:0 48px;position:relative}
+.page.fresh{border-top:1px solid var(--line)}
+
+.cover{padding:0;min-height:92vh;display:flex;align-items:center;
+  background:linear-gradient(160deg,#ffffff 0%,#f2f6fc 55%,#eaf3f8 100%)}
+.cover .wrap{padding-top:40px;padding-bottom:40px}
+.cover .eyebrow{font-size:15px;letter-spacing:4px;color:var(--cyan-d);font-weight:700}
+.cover h1{font-size:76px;line-height:1.12;margin:18px 0 18px;letter-spacing:2px;font-weight:800}
+.cover .lead{font-size:22px;color:var(--ink2);max-width:760px}
+.cover .rule{width:92px;height:5px;border-radius:3px;margin:26px 0 0;
+  background:linear-gradient(90deg,var(--cyan),var(--blue))}
+
+.divider .bignum{font-size:120px;font-weight:900;line-height:.92;color:#e9eef7;
+  letter-spacing:-2px;margin-bottom:-6px}
+.divider h2{font-size:46px;margin-bottom:12px}
+.divider .lead{font-size:20px;color:var(--dim);max-width:720px}
+
+/* ---------- 标题层级 ---------- */
+.tag{display:inline-block;font-size:13px;letter-spacing:3px;color:var(--cyan-d);
+  font-weight:700;margin-bottom:10px}
+h2{font-size:38px;line-height:1.28;font-weight:800;letter-spacing:.3px;margin-bottom:22px}
+h3{font-size:19px;font-weight:700;color:var(--ink);margin-bottom:8px}
+p{font-size:18px;color:var(--ink2);margin-bottom:14px}
+.lead{font-size:21px;color:var(--ink2)}
+.small{font-size:15.5px;color:var(--dim);line-height:1.85}
+.hl{color:var(--cyan-d);font-weight:700}
+.hl2{color:var(--amber-d);font-weight:700}
+.hl3{color:var(--blue);font-weight:700}
+.warn{color:var(--red);font-weight:700}
+b{font-weight:700;color:var(--ink)}
+
+/* ---------- 版式 ---------- */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.cols.w6{grid-template-columns:1.05fr .95fr}
+.cols.w3{grid-template-columns:repeat(3,1fr)}
+.cols>*{min-width:0}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.stack{display:flex;flex-direction:column;gap:14px}
+.mt{margin-top:20px}.mt2{margin-top:32px}
+.ctr{display:flex;align-items:center;justify-content:center}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;
+  padding:20px 22px;box-shadow:var(--shadow)}
+.card.cy{background:var(--soft-cyan);border-color:#c7e9e2}
+.card.am{background:var(--soft-amber);border-color:#f0dcc0}
+.card p,.card li{font-size:16px;line-height:1.72;color:var(--ink2);margin-bottom:0}
+.card p+p{margin-top:8px}
+
+.figure{background:var(--panel);border:1px solid var(--line);border-radius:18px;
+  padding:14px 16px 8px;box-shadow:var(--shadow)}
+.figure figcaption{font-size:14px;color:var(--dim);text-align:center;padding:8px 0 6px}
+
+/* ---------- 题目卡（点击出答案） ---------- */
+.figure.q{cursor:pointer;padding:0;overflow:hidden;transition:border-color .18s,box-shadow .18s}
+.figure.q:hover{border-color:var(--cyan);box-shadow:0 12px 30px rgba(13,156,132,.13)}
+.figure.q:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.figure.q .qimg{padding:14px 16px 4px}
+.figure.q .qimg img{width:100%;display:block}
+.figure.q .ans{display:none;border-top:1px dashed var(--line2);background:#fbfcfe;padding:12px 16px 14px}
+.figure.q .ans img{width:100%;display:block}
+
+/* 题目图：加载中占位（宽高已由属性占好，不会跳动） */
+.figure.q img.lazy-q{background:linear-gradient(100deg,#f1f4f9 25%,#e6edf6 45%,#f1f4f9 65%);
+  background-size:220% 100%;animation:qload 1.5s linear infinite;border-radius:6px}
+.figure.q img.lazy-q.ready{background:none;animation:none}
+@keyframes qload{0%{background-position:120% 0}100%{background-position:-40% 0}}
+
+.figure.q.open .ans{display:block}
+.figure.q .qhint{font-size:13.5px;font-weight:700;color:var(--cyan-d);text-align:right;
+  padding:4px 16px 12px}
+.figure.q .qhint::after{content:" ↓"}
+.figure.q.open .qhint::after{content:" ↑"}
+
+/* ---------- 列表 ---------- */
+ul.dot{list-style:none;display:flex;flex-direction:column;gap:11px}
+ul.dot>li{font-size:17.5px;line-height:1.7;color:var(--ink2);padding-left:24px;position:relative}
+ul.dot>li::before{content:"";position:absolute;left:2px;top:.66em;width:8px;height:8px;
+  border-radius:2px;background:var(--cyan);transform:rotate(45deg)}
+ul.num{list-style:none;counter-reset:n;display:flex;flex-direction:column;gap:13px}
+ul.num>li{counter-increment:n;position:relative;padding-left:50px;font-size:17.5px;
+  line-height:1.7;color:var(--ink2)}
+ul.num>li::before{content:counter(n);position:absolute;left:0;top:2px;width:30px;height:30px;
+  border-radius:9px;background:var(--soft-cyan);border:1px solid #bfe4dc;color:var(--cyan-d);
+  font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center}
+
+/* ---------- 公式 ---------- */
+.fml{font-family:"Cambria Math",Georgia,"Times New Roman",serif;font-size:30px;line-height:1.7;
+  text-align:center;color:var(--ink);background:var(--soft-cyan);border:1px solid #c7e9e2;
+  border-radius:14px;padding:14px 20px;margin:16px 0;overflow-x:auto}
+.fml i{font-style:italic;color:var(--cyan-d);padding:0 1px}
+.fml.big{font-size:38px;padding:18px 22px;background:var(--panel);border-color:#cfe9e4;
+  box-shadow:var(--shadow)}
+.fml.am{background:var(--soft-amber);border-color:#f0dcc0}
+.fml.am i{color:var(--amber-d)}
+.fml .op{color:var(--dim);padding:0 6px;font-style:normal}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.72em;line-height:1.18;margin:0 4px}
+.frac>span:first-child{border-bottom:1.5px solid rgba(22,32,47,.5);padding:0 6px 2px}
+
+/* ---------- 表格 ---------- */
+.tbl{width:100%;border-collapse:collapse;font-size:16.5px;background:var(--panel);
+  border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:10px}
+.tbl th{text-align:left;font-weight:700;color:var(--ink);padding:13px 14px;
+  background:#f1f4fa;border-bottom:1px solid var(--line);font-size:15.5px}
+.tbl td{padding:13px 14px;border-bottom:1px solid var(--line);color:var(--ink2);line-height:1.6}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .k{color:var(--amber-d);font-weight:700}
+.tbl.center td,.tbl.center th{text-align:center}
+
+/* ---------- 滚动出现 ---------- */
+.r{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.3,1)}
+.r.on{opacity:1;transform:none}
+
+/* ---------- 备注 ---------- */
+.note{display:none;margin-top:26px;padding:16px 18px;border-radius:12px;
+  background:#fffbe9;border:1px dashed #e8d9a8;font-size:15px;line-height:1.8;color:#6b5c2e}
+.note::before{content:"讲授要点";display:block;font-size:11.5px;letter-spacing:2px;
+  color:#a8873a;font-weight:700;margin-bottom:6px}
+body.show-notes .note{display:block}
+
+/* ---------- 浮动按钮 ---------- */
+#fabs{position:fixed;right:26px;bottom:26px;z-index:55;display:flex;flex-direction:column;
+  gap:10px;align-items:flex-end}
+a.fab{text-decoration:none}
+.fab{display:inline-flex;align-items:center;gap:9px;font-size:14.5px;font-weight:700;
+  color:#fff;background:linear-gradient(180deg,#12a88e,#0b8f79);border:none;border-radius:999px;
+  padding:12px 20px;cursor:pointer;box-shadow:0 10px 26px rgba(11,143,121,.32);
+  transition:transform .15s,box-shadow .15s;font-family:inherit}
+.fab:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(11,143,121,.4)}
+.fab.ghost{background:#fff;color:var(--ink2);border:1px solid var(--line2);
+  box-shadow:0 8px 22px rgba(22,32,47,.1);font-weight:600}
+.fab .dot{width:8px;height:8px;border-radius:50%;background:#fff;opacity:.9}
+.fab.ghost .dot{background:var(--line2)}
+
+/* ---------- 三维演示浮层 ---------- */
+
+/* ---------- 小按钮 ---------- */
+.ctl{display:inline-flex;align-items:center;gap:9px;font-family:inherit;font-size:15px;
+  color:var(--ink2);background:var(--panel);border:1px solid var(--line2);border-radius:10px;
+  padding:9px 16px;cursor:pointer;transition:.15s;margin-top:6px}
+.ctl:hover{border-color:var(--cyan);color:var(--cyan-d)}
+.ctl .dot{width:8px;height:8px;border-radius:50%;background:var(--cyan)}
+.ck{color:var(--cyan-d);font-weight:700}
+
+/* ---------- 打印 ---------- */
+@media print{
+  #fabs,#progress{display:none}
+  .page{page-break-after:always;padding:24px 0}
+  .r{opacity:1;transform:none}
+}
+
+@media (max-width:860px){
+  .page .wrap{padding:0 26px}
+  .cols,.cols.w6,.cols.w3{grid-template-columns:1fr}
+  .cover h1{font-size:48px}
+  h2{font-size:28px}
+  .fml{font-size:23px}
+  .fml.big{font-size:27px}
+  #fabs{right:14px;bottom:14px}
+}
+
+/* ---------- 表格（对比 / 步骤） ---------- */
+table{width:100%;border-collapse:separate;border-spacing:0 9px;margin:4px 0 2px}
+thead th{font-size:13.5px;color:var(--dim);font-weight:700;text-align:left;padding:2px 16px 0}
+tbody td{padding:14px 16px;background:var(--panel);font-size:19px;color:var(--ink2);
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);vertical-align:middle}
+tbody td:first-child{border-left:1px solid var(--line);border-radius:13px 0 0 13px;
+  font-weight:700;color:var(--cyan-d);white-space:nowrap}
+tbody td:last-child{border-right:1px solid var(--line);border-radius:0 13px 13px 0}
+tbody tr{box-shadow:var(--shadow)}
+
+/* ---------- 题目正文（文字 + 裁剪配图） ---------- */
+.figure.q .qtext{font-size:17.5px;line-height:1.85;color:var(--ink)}
+.figure.q .qline{margin:0 0 8px;text-align:justify}
+.figure.q .qline .qno{color:var(--cyan-d);margin-right:2px}
+.figure.q .qopt{display:inline-block;width:48%;vertical-align:top;margin:0 0 2px;font-size:17.5px}
+.figure.q .qfigs{margin:12px 0 10px;display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end}
+.figure.q .qfigs img{display:block;max-width:100%;height:auto}
+
+.figure.q .qfigs .cap{font-size:14px;color:var(--dim);text-align:center;margin-top:4px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.86em;line-height:1.15;margin:0 .18em}
+.fr>span:first-child{border-bottom:1px solid currentColor;padding:0 .18em}
+.fr>span:last-child{padding:0 .18em}
+.rt{border-top:1px solid currentColor;padding:0 1px;margin-right:-1px}
+
+/* ---------- 文字版答案 ---------- */
+.figure.q .atext{font-size:16.5px;line-height:1.9;color:var(--ink2)}
+.figure.q .atext .alab{color:var(--blue);font-weight:700;margin:0 0 8px}
+.figure.q .atext .alab b{color:var(--cyan-d)}
+.figure.q .atext .aexp{margin:0 0 6px;text-align:justify}
+.figure.q .atext .aexp:last-child{margin-bottom:0}
+
+/* ---------- 题目卡内边距（别贴着边框） ---------- */
+.figure.q .qtext{padding:22px clamp(18px,2.4vw,30px) 6px}
+.figure.q .qhint{padding-right:clamp(18px,2.4vw,30px)}
+.figure.q .atext{padding:4px 2px}
+
+/* ---------- 不同屏幕适配 ---------- */
+.page .wrap{padding:0 clamp(18px,4vw,52px)}
+h2{font-size:clamp(26px,3.1vw,38px)}
+.cover h1{font-size:clamp(36px,6.4vw,76px)}
+.cover .lead{font-size:clamp(17px,1.6vw,22px)}
+.figure.q .qtext{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .qopt{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .atext{font-size:clamp(15px,.4vw + 13px,17.5px)}
+
+.figure.q .qfigs{gap:clamp(10px,1.6vw,22px)}
+.fml{overflow-x:auto;overflow-y:hidden}
+table{display:table;width:100%}
+.tblwrap{overflow-x:auto}
+
+@media (max-width:760px){
+  .page{padding:48px 0 44px}
+  .figure.q .qopt{display:block;width:100%}
+  .figure.q .qfigs{justify-content:flex-start}
+  
+  tbody td{font-size:16px;padding:11px 12px}
+  thead th{padding:2px 12px 0}
+  .note{font-size:14px}
+}
+@media (max-width:480px){
+  .figure.q .qtext{padding:16px 14px 4px}
+  .figure.q .qhint{padding-right:14px}
+  
+}
+
+.m_img img{max-width:100%}
+.qtext img.qimg{max-width:100%;display:block;margin:10px 0}
+.tex-raw{font-family:ui-monospace,Consolas,monospace;font-size:.92em;color:#33415a;background:#f1f5fa;border-radius:4px;padding:0 3px}
+</style></head><body>
+<div id="progress"></div>
+<section class="page cover"><div class="wrap"><div class="tag">高中物理</div><h1>力学实验二</h1><div class="rule"></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>6力学实验二</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>一、动能定理探究实验</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>知识讲解</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>1、实验目的</h2></div><p>①通过实验探究外力对物体做功与物体速度的关系；</p>
+<p>②通过实验数据分析，总结出做功与物体速度平方的正比关系。</p>
+<p><img class="qimg" src="img/L06/p-01.jpg"></p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>2、实验原理</h2></div><p>①不是直接测量对小车做功，而是通过改变橡皮筋条数确定对小车做功W、2W、3W..</p>
+<p>②由于橡皮筋做功而使小车获得的速度可以由纸带和打点计时器测出，也可以用其他方法测出。这样，进行若干次测量，就得到若干组功和速度的数据；</p>
+<p>③以橡皮筋对小车做的功为纵坐标，小车获得的速度为横坐标，作出W\~v曲线，分析这条曲线，可以得知橡皮筋对小车做的功与小车获得的速度的定量关系。</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>3、实验分析</h2></div><p>①数据采集求小车的速度:利用纸带上点迹均匀的一段测出两点间的距离x，则 <span class="tex" data-tex="v = { \frac { x } { T } }"></span> (其中T为打点周期）；</p>
+<p>②数据记录:把计算出的速度填入表中并算出 <span class="tex" data-tex="v ^ { 2 }"></span> 值；</p>
+<p>③数据处理:在坐标纸上画出 <span class="tex" data-tex="W \sim v   和   W \sim v^{2}"></span> 图线。</p>
+<p><img class="qimg" src="img/L06/p-02.jpg"></p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>4、误差分析</h2></div><p>①误差的主要来源是橡皮筋的长度、粗细不一，使橡皮筋的拉力做功W与橡皮筋的条数不成正比；</p>
+<p>②没有完全平衡摩擦力或平衡摩擦力时倾角过大也会造成误差；</p>
+<p>③利用打上点的纸带计算小车的速度时，测量不准带来误差。</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>5、注意事项</h2></div><p>①平衡摩擦力很关键，将木板一端垫高，使小车重力沿斜面向下的分力与摩擦阻力平衡。方法是轻推小车，由打点计时器打在纸带上的点的均匀程度判断小车是否匀速运动，找到木板一个合适的倾角；</p>
+<p>②每次实验小车要拖动到同一位置释放；</p>
+<p>③测小车速度时，纸带上的点应选均匀部分的，也就是选小车做匀速运动的部分；</p>
+<p>④橡皮筋应选规格一样的。力对小车做的功以一条橡皮筋做的功为单位即可，不必计算出具体数值；</p>
+<p>⑤小车质量应大一些，使纸带上打的点多一些。</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>随堂巩固</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><h2>习题</h2></div><figure class="figure q r" data-q="01" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">1.</b> 在“探究功与速度变化的关系”的实验中，某同学是用下面的方法和器材进行实验的:放在长木板上由静止开始在几条完全相同的橡皮筋的作用下沿木板运动，小车拉动固定在它上面的纸带，纸带穿过打点计时器，关于这一实验，下列说法中正确的是()
+
+<img class="qimg" src="img/L06/p-03.jpg"></p><p class="qopt">A. 要使橡皮筋对小车做不同的功，是靠改变小车上的橡皮筋的条数来达到的</p><p class="qopt">B. 实验时，橡皮筋每次拉伸的长度没必要保持一致</p><p class="qopt">C. 放小车的长木板应该尽量使其水平</p><p class="qopt">D. 可不必算出橡皮筋每次对小车做功的具体数值E. 利用纸带上的点计算小车的速度时，应选用纸带上打点最密集的部分进行计算</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>AD</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="02" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">2.</b> 某同学用图甲所示装置探究功与物体速度变化的关系，实验中，小车在橡皮筋弹力的作用下从某一位置由静止被弹出，沿木板滑行，小车最终获得的速度v通过纸带测出.若实验做了n次，所用橡皮筋分别为1根、2根并在一起 <span class="tex" data-tex=". . . . . n ^ { \gamma }"></span> 根并在一起，小车获得的速度分别为 <span class="tex" data-tex="| v _ { 1 }"></span> <span class="tex" data-tex="v _ { 2 } . . . . v _ { n }"></span> ，用 <span class="tex" data-tex="W _ { 1 }"></span> 表示一根橡皮筋对小车所做的功，则n根橡皮筋对小车做的功 <span class="tex" data-tex="W = n W _ { 1 }"></span>
+
+打点计时器
+
+<img class="qimg" src="img/L06/p-04.jpg">
+
+甲
+
+(1）在某次实验中得到如图乙所示的一条纸带，纸带上相邻两点间的时间间隔为0.02s，由纸带上的数据求得小车最终获得的速度为m/s；
+
+<img class="qimg" src="img/L06/p-05.jpg">
+
+(2）该同学根据多次测量的数据画出的W-v图像如图丙所示，他猜想该图线可能是抛物线.为验证这一猜想，他需要继续做的探究工作是:
+
+<img class="qimg" src="img/L06/p-06.jpg"></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）2.00</b></p><p class="aexp">（1）略.（2）略.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="03" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">3.</b> 某同学为探究“合力做功与物体动能改变的关系”，设计了如下实验，他的操作步骤是:
+
+①按图 <span class="tex" data-tex="| a \rangle"></span> 摆好实验装置，其中小车质量 <span class="tex" data-tex="M = 0 . 2 0 \mathrm { k g }"></span> ，钩码总质量 <span class="tex" data-tex="m = 0 . 0 5 \mathrm { k g }"></span>
+
+②释放小车，然后接通打点计时器的电源（电源频率为 <span class="tex" data-tex="\mathbf { | } f = 5 0 \mathrm { H z } \mathbf { \rangle }"></span> ，打出一条纸带:
+
+<img class="qimg" src="img/L06/p-07.jpg">
+
+图a
+
+(1）他在多次重复实验得到的纸带中取出自认为满意的一条，如图b所示.把打下的第一点记作0，然后依次取若干个计数点，相邻计数点间还有4个点未画出，用厘米刻度尺测得各计数点到0点距离分别为 <span class="tex" data-tex="d_{1}=0.0041\mathrm{m}"></span> <span class="tex" data-tex="d _ { 2 } = 0 . 0 5 5 \mathrm { m }"></span> <span class="tex" data-tex="d _ { 3 } = 0 . 1 6 7 \mathrm { m }"></span> <span class="tex" data-tex="d _ { 4 } = 0 . 2 5 6 \mathrm { m }"></span> <span class="tex" data-tex="d_{5} = 0.360\mathrm{m}"></span> 1 <span class="tex" data-tex="d_{6}=0.480\mathrm{m}\cdots"></span> ，他把钩码重力（当地重力加速度 <span class="tex" data-tex="g = 9.8  m/s ^2"></span> 作为小车所受合力.算出打下0点到打下第5点合力做功W= J（结果保留三位有效数字），把打下第5点时小车动能作为小车动能的改变量，算得 <span class="tex" data-tex="E _ { \mathrm { k } } = \underline { { \phantom { E _ { \mathrm { k } } } } } \mathrm { ~ J ~ }"></span> .(结果保留三位有效数字）0 2 3 4 5 6
+
+图b
+
+(2）此次实验探究的结果，他没能得到“合力对物体做的功，等于物体动能的增量”，且误差很大.通过反思，他认为产生误差的原因如下，其中正确的是</p><p class="qopt">A. 钩码质量太大，使得合力对物体做功的测量值比真实值偏大太多</p><p class="qopt">B. 没有平衡摩擦力，使得合力对物体做功的测量值比真实值偏大太多</p><p class="qopt">C. 释放小车和接通电源的次序有误，使得动能增量的测量值比真实值偏小</p><p class="qopt">D. 没有使用最小刻度为毫米的刻度尺测距离也是产生此误差的重要原因
+
+(3）在（2）的基础上该同学对操作步骤进行了改进（步骤已正确），小车质量M，钩码总质量m，让钩码带动小车加速运动.用打点计时器记录其运动情况，在打点计时器打出的纸带上取两点，测出这两点的间距L和这两点的速度大小 <span class="tex" data-tex="w _ { 1 }"></span> 与 <span class="tex" data-tex="v _ { 2 } ( v _ { 1 } &lt; v _ { 2 } )"></span> ，则本实验最终要验证的数学表达式为\_（用题中的字母表示实验中测量得到的物理量）.</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）0.176J；0.125J</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="04" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">4.</b> 如图甲所示，打点计时器固定在铁架台上，使重物带动纸带从静止开始自由下落，利用此装置验证机械能守恒定律
+
+<img class="qimg" src="img/L06/p-08.jpg">
+
+甲
+
+(1）对于该实验，下列操作中对减小实验误差有利的是</p><p class="qopt">A. 重物选用质量和密度较大的金属锤</p><p class="qopt">B. 两限位孔在同一竖直面内上下对正</p><p class="qopt">C. 精确测量出重物的质量</p><p class="qopt">D. 用手托稳重物，接通电源后，撒手释放重物
+
+(2）某实验小组利用上述装置将打点计时器接到50Hz的交流电源上，按正确操作得到了一条完整的纸带，由于纸带较长，图乙中有部分未画出，如图所示.纸带上各点是打点计时器打出的计时点，其中O点为纸带上打出的第一个点.重物下落高度应从纸带上计时点间的距离直接测出，利用下列测量值能完成验证机械能守恒定律的选项有B D E F乙A. OA、AD和EG的长度 B. OC、BC和CD的长度C. BD、CF和EG的长度 D. AC、BD和EG的长度
+
+<img class="qimg" src="img/L06/p-09.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）B（2）BC</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="05" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">5.</b> 在“验证机械能守恒定律的实验”中，质量为m的重锤从高处由静止开始下落，重锤拖着的纸带通过打点计时器打出一系列点，对纸带上的点进行测量，就可以验证机械能守恒定律.如图所示，选取纸带上打出的连续A、B、C、D、E，测出A点距起始点O的距离为 <span class="tex" data-tex="| s _ { 0 }"></span> ，点A、C间的距离为s1，点C、E间的距离为 <span class="tex" data-tex="| s _ { 2 }"></span> ，交流电的频率为f，用以上给出的已知量写出C点速度的表达式:vc=
+
+；在OC这段时间内，重锤的重力势能的减少量为；利用这个装置还可以测量重锤下落的加速度，则加速度的表达式为a=
+
+<img class="qimg" src="img/L06/p-10.jpg"></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>$\frac{(s_{1}+s_{2})f}{4};mg(s_{0}+s_{1});\frac{(s_{2}-s_{1})f^{2}}{4}$</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="06" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">6.</b> 某同学用图（甲）所示的实验装置验证机械能守恒定律，已知打点计时器所用电源的频率为50Hz当地重力加速度为 <span class="tex" data-tex="g = 9.80  m/s ^2"></span> .实验中该同学得到的一条点迹清晰的完整纸带如图（乙）所示，纸带上的第一个点记为0，另选连续的三个点A、B、C进行测量，图中给出了这三个点到O点的距离 <span class="tex" data-tex="i h _ { A }"></span> 、hB和hc的值，回答下列问题（计算结果均保留1位小数）:
+
+<img class="qimg" src="img/L06/p-11.jpg">
+
+甲
+
+(1)要点计时器打B点时，重物速度的大小vB = <span class="tex" data-tex="\mathbf { m } / \mathbf { s }"></span>
+
+(2）设重物物质为2kg，OB对应的下落过程中，重力势能减少量 <span class="tex" data-tex="\Delta E _ { \mathrm { p } } ="></span> J，动能增加量<span class="tex" data-tex="\Delta E _ { \mathrm { k } } ="></span> J.
+
+（3)实验结果 <span class="tex" data-tex=". \Delta E _ { \mathtt { p } }"></span> 与 <span class="tex" data-tex="\Delta E _ { \mathbf { k } }"></span> 并不相等，关于这个误差下列说法正确的是</p><p class="qopt">A.可能是由于先释放的重力后闭合电源造成的</p><p class="qopt">B.可能是由于重物质量较小体积较大造成的</p><p class="qopt">C. 可以通过多次测量取平均值的方法来减小该误差</p><p class="qopt">D.可以通过减小空气阻力和摩擦阻力的影响来减小该误差</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）3.9</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="07" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">7.</b> 进行“验证机械能守恒定律”的实验:
+
+(1）现有以下器材:带铁夹的铁架台、打点计时器以及复写纸、刻度尺、纸带、导线，还需要的器材是 1
+
+（2）选出一条纸带如图1所示，其中O点为打点计时器打下的第一个点，A、B、C为三个计数点，打点计时器通以50Hz的交流电.用刻度尺测得 <span class="tex" data-tex="OA = 12.41  cm  , OB = 19.10  cm"></span> <span class="tex" data-tex="OC = 27.29    cm"></span> ，在计数点A和B、B和C之间还各有一个点，重物的质量为1.00kg，取<span class="tex" data-tex="g = 9.80  m/s ^2"></span> 甲同学根据以上数据算出:当打点计时器打到B点时重物的重力势能比开始下落时减少了\_J；此时重物的动能比开始下落时增加了\_\_J（结果均保留三位有效数字)；实验结论是
+
+<img class="qimg" src="img/L06/p-12.jpg">
+
+图1
+
+(3）乙同学利用他自己实验时打出的纸带，测量出了各计数点到打点计时器打下的第一个点的距离h，算出了各计数点对应的速度v，以h为横轴，以 <span class="tex" data-tex="\frac { 1 } { 2 } v ^ { 2 }"></span> 为纵轴画出了如图2的图线.图线的斜率数值上近似等于(填代号）
+
+<img class="qimg" src="img/L06/p-13.jpg">
+
+图2</p><p class="qopt">A. 2.45</p><p class="qopt">B. 3.60</p><p class="qopt">C. 4.90</p><p class="qopt">D. 9.80</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）带铁夹的重物；低压交流电源</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="08" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">8.</b> 现要通过实验验证机械能守恒定律.实验装置如图所示:水平桌面上固定一倾斜的气垫导轨；导轨上A点处有一带长方形遮光片的滑块，其总质量为M，左端由跨过轻质光滑定滑轮的细绳与一质量为m的砝码相连；遮光片两条长边与导轨垂直；导轨上B点有一光电门，可以测试遮光片经过光电门时的挡光时间t，用d表示A点到导轨低端C点的距离，h表示A与C的高度差，6表示遮光片的宽度，s表示A，B两点的距离，将遮光片通过光电门的平均速度看作滑块通过B点时的瞬时速度.用g表示重力加速度.完成下列填空和作图；
+
+<img class="qimg" src="img/L06/p-14.jpg">
+
+(1）若将滑块自A点由静止释放，则在滑块从A运动至B的过程中，滑块、遮光片与砝码组成的系统重力势能的减小量可表示为\_\_.动能的增加量可表示为\_\_.若在运动过程中机械能守恒， <span class="tex" data-tex="\frac { 1 } { t ^ { 2 } }"></span> 与s的关系式为
+
+(2）多次改变光电门的位置，每次均令滑块自同一点（A点）下滑，测量相应的s与t值，结果如下表所示:
+
+|  | 1 | 2 | 3 | 4 | 5 |
+| --- | --- | --- | --- | --- | --- |
+| <span class="tex" data-tex="\pmb { s } ( \mathbf { m } )"></span> | 0.600 | 0.800 | 1.000 | 1.200 | 1.400 |
+| t(ms) | 8.22 | 7.17 | 6.44 | 5.85 | 5.43 |
+| <span class="tex" data-tex="\overline { { \frac { 1 } { t ^ { 2 } } ( \times 1 0 ^ { 4 } \mathrm { s } ^ { - 2 } ) } }"></span> | 1.48 | 1.95 | 2.41 | 2.92 | 3.39 |
+
+以s为横坐标， <span class="tex" data-tex="\frac { 1 } { t ^ { 2 } }"></span> 为纵坐标，在答题卡上对应图2位置的坐标纸中描出第1和第5个数据点；根据5个数据点作直线，求得该直线的斜率k=（保留3位有效数字)
+
+由测得的h、d、b、M和m数值可以计算出 <span class="tex" data-tex="{ \frac { 1 } { t ^ { 2 } } } - s _ { t }"></span> 直线的斜率 <span class="tex" data-tex="k _ { 0 }"></span> ，将k和 <span class="tex" data-tex="k _ { 0 }"></span> 进行比较，若其差值在试验允许的范围内，则可认为此试验验证了机械能守恒定律.
+
+<img class="qimg" src="img/L06/p-15.jpg"></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）</b></p><p class="aexp">（1）当M沿斜面向下运动s的距离时，下落的高度为 <span class="tex" data-tex="\boldsymbol { h } ^ { \prime }"></span> ，则 <span class="tex" data-tex="\frac { h } { d } = \frac { h ^ { \prime } } { s }"></span> ，所以 <span class="tex" data-tex="h ^ { \prime } = \frac { h } { d } s"></span>所以系统重力势能的减少量 <span class="tex" data-tex="i \Delta E _ { \mathrm { p } } = M g h ^ { \prime } - m g s = \left( \frac { M g h } { d } - m g \right) ^ { \circ }   s ^ { \prime }"></span> ，动能的增加量<span class="tex" data-tex="\Delta E _ { \mathrm { k } } = \frac { 1 } { 2 } ( M + m ) v ^ { 2 } , v = \frac { b } { t }"></span> ，所以 <span class="tex" data-tex="\Delta E _ { \mathrm { k } } = \frac { 1 } { 2 } ( M + m ) \frac { b ^ { 2 } } { t ^ { 2 } }"></span> ，根据机械能守恒，有<span class="tex" data-tex="\Delta E _ { \mathrm { p } } = \Delta E _ { \mathrm { k } }"></span> ，即 <span class="tex" data-tex="\left( \frac { M g h } { d } - m g \right) s = \frac { 1 } { 2 } ( M + m ) \frac { b ^ { 2 } } { t ^ { 2 } }"></span> ，所以 <span class="tex" data-tex="\frac { 1 } { t ^ { 2 } } = \frac { 2 ( M g h - m g d ) } { ( M + m ) b ^ { 2 } d } s ."></span></p><p class="aexp">$<span class="tex" data-tex="
+A ^ { \frac { 1 } { { \it I } ^ { 2 } } ( 1 0 ^ { 4 } { \it s } ^ { - 2 } ) }
+"></span>$</p><p class="aexp"><img class="qimg" src="img/L06/p-16.jpg"></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="09" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">9.</b> 某同学用实验的方法探究影响单摆周期的因素
+
+(1）他组装单摆时，在摆线上端的悬点处，用一块开有狭缝的橡皮夹牢摆线，再用铁架台的铁夹将橡皮夹紧，如图甲所示.这样做的目的是 （填字母代号)
+
+<img class="qimg" src="img/L06/p-17.jpg">
+
+甲</p><p class="qopt">A. 保证摆动过程中摆长不变</p><p class="qopt">B. 可使周期测量得更加准确</p><p class="qopt">C. 需要改变摆长时便于调节</p><p class="qopt">D. 保证摆球在同一竖直平面内摆动
+
+(2）他组装好单摆后，在摆球自然悬垂的情况下，用毫米刻度尺从悬点量到摆球的最底端的长度<span class="tex" data-tex="L = 0.9990\mathrm{m}"></span> ，再用游标卡尺测量摆球直径，结果如图乙所示，则该摆球的直径为mm，单摆摆长为\_\_\_m.
+
+<img class="qimg" src="img/L06/p-18.jpg">
+
+乙
+
+(3）如图所示的振动图象真实地描述了对摆长为1m的单摆进行周期测量的四种操作过程，图中横坐标原点表示计时开始，A、B、C均为30次全振动的图象，已知 <span class="tex" data-tex="\mathrm{l}\sin5^{\circ}=0.087"></span> 1 <span class="tex" data-tex="\sin 1 5 ^ { \circ } = 0 . 2 6"></span> ，这四种操作过程合乎实验要求且误差最小的是 （填字母代号）. A. B.
+
+<img class="qimg" src="img/L06/p-19.jpg">
+
+<img class="qimg" src="img/L06/p-20.jpg">
+
+C.
+
+<img class="qimg" src="img/L06/p-21.jpg">
+
+D.
+
+<img class="qimg" src="img/L06/p-22.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）AC</b></p><p class="aexp">（1）组装单摆时，在摆线上端的悬点处，用一块开有狭缝的橡皮夹牢摆线，再用铁架台的铁夹将橡皮夹紧，这样做的目的是保证摆长不变，便于调节摆长故选AC.</p><p class="aexp">（2）游标卡尺的主尺读数为12mm，游标读数为0.0mm，则摆球的直径 <span class="tex" data-tex="d = 12.0  mm"></span> ，摆长等于悬点到球心的距离，则摆长为 <span class="tex" data-tex="0.9990\mathrm{m}-0.006\mathrm{m}=0.9930\mathrm{m}"></span>故答案为:12.0；0.9930</p><p class="aexp">（3）摆角小于等于5°时，我们认为小球做单摆运动，所以振幅约为: <span class="tex" data-tex="1 \times 0.087  m  = 8.7  cm"></span>当小球摆到最低点开始计时，误差较小，测量周期时要让小球做30-50次全振动，求平均值，所以A合乎实验要求且误差最小，故选A.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="10" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">10.</b> 用单摆测定重力加速度的实验装置如图所示.
+
+(1）组装单摆时，应在下列器材中最好选用 \_（选填选项前的字母）.</p><p class="qopt">A. 长度为1m左右的细线</p><p class="qopt">B. 长度为30cm左右的细线</p><p class="qopt">C. 直径为1.8cm的塑料球</p><p class="qopt">D. 直径为1.8cm的铁球
+
+(2）测出并计算悬点O到小球球心的距离（摆长）L及单摆完成n次全振动所用的时间t，则重力加速度g=\_（用L、n、t表示）.
+
+（3）用多组实验数据作出 <span class="tex" data-tex="| T ^ { 2 } - L |"></span> 图象，也可以求出重力加速度g.已知三位同学作出的 <span class="tex" data-tex="| \boldsymbol { T } ^ { 2 } - \boldsymbol { L }"></span> 图线的示意图如图中的a、b、c所示，其中a和b平行，和c都过原点，图线b对应的g值最接近当地重力加速度的值.则相对于图线b，下列分析正确的是 (选填选项前的字母)
+
+<img class="qimg" src="img/L06/p-23.jpg">
+
+A. 出现图线a的原因可能是误将悬点到小球下端的距离记为摆长L B. 图线c对应的g值小于图线b对应的g值C. 出现图线c的原因可能是误将49次全振动记为50次D. 图线a对应的g值大于图线b对应的g值
+
+(4）某同学测出不同摆长时对应的周期Y，作出 <span class="tex" data-tex="\mathsf { T } ^ { 2 }"></span> - L图线，如图3所示，再利用图线上任两点A、B的坐标 <span class="tex" data-tex="( \mathsf { \Delta x _ { 1 } } \; , \; \mathsf { y _ { 1 } } \; ) \; , \; \mathsf { B } \; ( \mathsf { \Delta x _ { 1 } } \; , \; \mathsf { y _ { 2 } } \; )"></span> ，可求得g=\_。若该同学测摆长时漏加了小球半径，而其它测量、计算均无误，也不考虑实验误差，则用伤处方法算得的g值和真实值相比是的（选项“偏大”、“偏小”或“不变”）。
+
+<img class="qimg" src="img/L06/p-24.jpg">
+
+图1
+
+<img class="qimg" src="img/L06/p-25.jpg">
+
+图2
+
+<img class="qimg" src="img/L06/p-26.jpg">
+
+图3</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）AD（2）</b></p><p class="aexp">（1）组装单摆时应该用大约1m的不可伸长的细线作为摆线，用质量较大体积较小的金属做摆球比较合适，故选AD.</p><p class="aexp">（2）单摆的周期 <span class="tex" data-tex="T = { \frac { t } { n } }"></span> 由单摆周形公式 <span class="tex" data-tex="T = 2 \pi { \sqrt { \frac { L } { g } } }"></span> 可知，重力加速度<span class="tex" data-tex="g = { \frac { 4 \pi ^ { 2 } L } { T ^ { 2 } } } = { \frac { 4 \pi ^ { 2 } n ^ { 2 } L } { t ^ { 2 } } }"></span></p><p class="aexp">（3）</p><p class="aexp">根据单据的周期公式 <span class="tex" data-tex="T = 2 \pi { \sqrt { \frac { L } { g } } }"></span> 得， <span class="tex" data-tex="T ^ { 2 } = { \frac { 4 \pi ^ { 2 } L } { g } }"></span> 根据数学知识可知， <span class="tex" data-tex="T ^ { 2 } - L"></span> 图象的斜率 <span class="tex" data-tex="k = { \frac { 4 \pi ^ { 2 } } { g } }"></span> ，当地的重力加速度 <span class="tex" data-tex="i g = { \frac { 4 \pi ^ { 2 } } { k } }"></span> .若衡量摆长时忘了加上摆球的半径，则摆长变成摆线的长度l，则有 <span class="tex" data-tex="\lceil T ^ { 2 } = { \frac { 4 \pi ^ { 2 } L } { g } }"></span> 根据数学知识可知，对 <span class="tex" data-tex="T ^ { 2 } - L"></span> 图象来说，<span class="tex" data-tex="T ^ { 2 } = { \frac { 4 \pi ^ { 2 } L } { g } } + { \frac { 4 \pi ^ { 2 } r } { g } }"></span> 与b线 <span class="tex" data-tex="T ^ { 2 } \stackrel { o } { = } \frac { 4 \pi ^ { 2 } L } { g }"></span> 斜率相等，两者应该平行， <span class="tex" data-tex="\frac { 4 \pi ^ { 2 } r } { g }"></span> 是截距；故做出的 <span class="tex" data-tex="| T ^ { 2 } - L |"></span> 图象中a线的原因可能是误将悬点到小球上端的距离记为摆长L.故A错误；实验中误将49次全振动记为50次，则周期的测量值偏小，导致重力加速度的测量值偏大图线的斜率k偏小.故C正确；由图可知，图线c对应的斜率k偏小，根据 <span class="tex" data-tex="{ \bf \nabla } ^ { \bf \cdot } { \pmb T } ^ { 2 } - { \pmb L }"></span> 图象的斜率 <span class="tex" data-tex="k = { \frac { 4 \pi ^ { 2 } } { g } }"></span> ，当地的重力加速度 <span class="tex" data-tex="i g = { \frac { 4 \pi ^ { 2 } } { k } }"></span> 可知，g值大于图线b对应的g值.故B错误故选C.</p><p class="aexp">（4）</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="11" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">11.</b> 某同学在做“用单摆测定重力加速度”的实验:
+
+(1）测摆长时测量结果如图1所示（单摆的另一端与刻度尺的零刻线对齐），摆长为 cm ;然后用秒表记录了单摆全振动50次所用的时间如图2所示，秒表读数为 \_S.
+
+图1
+
+<img class="qimg" src="img/L06/p-27.jpg">
+
+(2）他测得的g值偏小，可能的原因是</p><p class="qopt">A. 测摆线长时摆线拉得过紧</p><p class="qopt">B. 摆线上端未牢固地系于悬点，振动中出现了松动，使摆线长度增加了</p><p class="qopt">C. 开始计时时，秒表提前按下</p><p class="qopt">D. 实验中误将49次全振动数为50次
+
+（3）如果该同学没有单摆，他如何借助摆线、石块和现有器材测定当地的重力加速度（写出方法).</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）99.90；100</b></p><p class="aexp">（1）由图1所示可以知道，刻度尺的分度值为1mm，单摆摆长为99.80cm；由图2所示秒表可以知道，分针示数为1 <span class="tex" data-tex=".5 min  = 90 s"></span> ，秒针示数为10s，秒表示数为<span class="tex" data-tex="90\mathrm{s}+10\mathrm{s}=100\mathrm{s}"></span></p><p class="aexp">（2） 由单摆周期公式 <span class="tex" data-tex="T = 2 \pi { \sqrt { \frac { L } { g } } }"></span> 可以知道，重力加速度 <span class="tex" data-tex="i g = { \frac { 4 \pi ^ { 2 } L } { T ^ { 2 } } }"></span> A选项:测摆线长时摆线拉得过紧，摆长L偏大，所测重力加速度偏大，故A错误；B选项:摆线上端未牢固地系于悬点，振动中出现了松动，使摆线长度增加了，使所测周期T偏大，求出的重力加速度g偏小，故B正确；C选项:开始计时时，秒表提前按下，使所测周期偏大，重力加速度偏小，故C正确；D选项:实验中误将49次全振动数为50次，使所测周期偏小，重力加速度偏大，故D错误；故选BC.</p><p class="aexp">(3)①用摆线拴住小石块做成单摆，测出摆线长度为 <span class="tex" data-tex="L _ { 1 }"></span> 时的周期T1，然后改变摆线的长度，使摆线长度为 <span class="tex" data-tex="L _ { 2 }"></span> ，测出此时单摆的周期 <span class="tex" data-tex="T _ { 2 }"></span> ；②悬点到石块重心的距离是单摆的摆长，设摆线系石块的结点到石块重心的距离为r，则单摆周期</p><p class="aexp">$<span class="tex" data-tex="
+T _ { 1 } = 2 \pi \sqrt { \frac { L _ { 1 } + r } { g } } , T _ { 2 } = 2 \pi \sqrt { \frac { L _ { 2 } + r } { g } } ,  计算得出   g = \frac { 4 \pi ^ { 2 } ( L _ { 1 } - L _ { 2 } ) } { T _ { 1 } ^ { 2 } - T _ { 2 } ^ { 2 } }
+"></span>$</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="12" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">12.</b> 在“利用单摆测重力加速度”的实验中.
+
+（1）某同学尝试用DIS测量周期.如图，用一个磁性小球代替原先的摆球，在单摆下方放置一个磁传感器，其轴线恰好位于单摆悬挂点正下方.图中磁传感器的引出端A应接到.使单摆做小角度摆动，当磁感应强度测量值最大时，磁性小球位于.若测得连续N个磁感应强度最大值之间的时间间隔为t，则单摆周期的测量值为（地磁场和磁传感器的影响可忽略）.
+
+<img class="qimg" src="img/L06/p-28.jpg">
+
+(2）多次改变摆长使单摆做小角度摆动，测量摆长L及相应的周期T.此后，分别取L和T的对数，所得到的1 <span class="tex" data-tex="\mathtt { g }   T - \mathtt { l g }   L"></span> 图线为\_（填:“直线”、“对数曲线”或“指数曲线”）；读得图线与纵轴交点的纵坐标为c，由此得到该地重力加速度g=</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）数据采集器；最低点</b></p><p class="aexp">（1）只有小球在最低点时，磁感应器中的磁感强度才最大；连续N个磁感应强度最大值应有N-1个时间间隔，这段时间应为 <span class="tex" data-tex="N - 1 / 2 ^ { \prime }"></span> 个周期，即: <span class="tex" data-tex="\frac { N - 1 } { 2 } T ="></span> 烟此<span class="tex" data-tex="T = { \frac { 2 t } { N - 1 } }"></span></p><p class="aexp">（2）根据: <span class="tex" data-tex="T = 2 \pi { \sqrt { \frac { L } { g } } }"></span> 取对数得 <span class="tex" data-tex="\lg T = \frac{1}{2} \lg L + \lg 2\pi - \frac{1}{2}"></span> lgg因此图象为一条直线；图象与纵坐标交点为c，则 <span class="tex" data-tex="c = \lg 2 \pi - \frac { 1 } { 2 } \lg g"></span> g整理得: <span class="tex" data-tex="g = { \frac { 4 \pi ^ { 2 } } { 1 0 ^ { 2 c } } }"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="13" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">13.</b> 在“利用单摆测重力加速度”的实验中:
+
+(1)已知单摆小球的质量为m，摆长为I，某地重力加速度为g，当单摆做摆角不超过5°的振动时，通过证明可以得到回复力 <span class="tex" data-tex="F = - k x"></span> ，其中k=
+
+(2）某同学尝试用DIS测量周期，如图甲所示，用一个磁性小球代替原先的摆球，在单摆下方放置一个磁传感器，其轴线恰好位于单摆悬挂点正下方，使单摆做小角度摆动。当磁感应强度测量值最大时，磁性小球位于最低点。若测得连续N个磁感应强度最大值之间的时间间隔为t，则单摆周期的测量值
+
+为 (地磁场和磁传感器的影响可忽略）；
+
+(3)经理论推导可知，单摆在任意摆角θ时的周期公式可近似为 <span class="tex" data-tex="\mathsf{T}=\mathsf{T}_{0}\left(1+\frac{1}{4}\sin^{2}\frac{\theta}{2}\right)"></span> ，式中 <span class="tex" data-tex="\intercal _ { 0 }"></span>为当摆角θ趋近于 <span class="tex" data-tex=": 0 ^ { \circ }"></span> 时的周期。为了用图象法验证该关系式，若某同学在实验中得到了如图乙所示的图线，则图线的斜率为\_，纵轴截距为
+
+<img class="qimg" src="img/L06/p-29.jpg">
+
+甲
+
+<img class="qimg" src="img/L06/p-30.jpg"></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="14" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">14.</b> 某小组在做“用单摆测定重力加速度”实验后，为进一步探究，将单摆的轻质细线改为刚性重杆通过查资料得知，这样做成的“复摆”做简谐运动的周期 <span class="tex" data-tex="T = 2 \pi \sqrt { \frac { I _ { c } + m r ^ { 2 } } { m g r } } ."></span> ，式中 <span class="tex" data-tex="I _ { c }"></span> 为由该摆决定的常量，m为摆的质量， <span class="tex" data-tex="g ^ { \flat }"></span> 重力加速度，r为转轴到重心C的距离.如图（a)，实验时在杆上不同位置打上多个小孔，将其中一个小孔穿在光滑水平轴O上，使杆做简谐运动，测量并记录r和相应的运动周期T；然后将不同位置的孔穿在轴上重复实验，实验数据见表，并测得摆的质量<span class="tex" data-tex="m = 0 . 5 0 \mathrm { k g }"></span>
+
+| <span class="tex" data-tex="r / \mathbf { m }"></span> | 0.45 | 0.40 | 0.35 | 0.30 | 0.25 | 0.20 |
+| --- | --- | --- | --- | --- | --- | --- |
+| <span class="tex" data-tex="T / \mathbf { s }"></span> | 2.11 | 2.14 | 2.20 | 2.30 | 2.43 | 2.64 |
+
+<img class="qimg" src="img/L06/p-31.jpg">
+
+图(a)
+
+<img class="qimg" src="img/L06/p-32.jpg">
+
+图(b)
+
+(1）由实验数据得出图（b）所示的拟合直线，图中纵轴表示
+
+（2） <span class="tex" data-tex="I _ { c } |"></span> 的国际单位为，由拟合直线得到 <span class="tex" data-tex="I _ { c } \mathbb { f }"></span> 值为（保留到小数点后二位）.
+
+(3）若摆的质量测量值偏大，重力加速度g的测量值.（选填:“偏大”、“偏小”或“不变”)</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）</b></p><p class="aexp">（1） <span class="tex" data-tex="T = 2 \pi \sqrt { \frac { I _ { c } + m r ^ { 2 } } { m g r } }"></span> <span class="tex" data-tex="T ^ { 2 } r = \frac { 4 \pi ^ { 2 } I _ { c } } { m g } + \frac { 4 \pi ^ { 2 } r ^ { 2 } } { g }"></span>根据复摆的周期公式 得 题图中纵坐标表示 <span class="tex" data-tex="T ^ { 2 } r"></span></p><p class="aexp">（2）根据关系式，利用单位关系可知 <span class="tex" data-tex="\vert I _ { c }"></span> 的国际单位为 <span class="tex" data-tex="\mathbf { k g \cdot m ^ { 2 } }"></span> ；根据图线的截距得 <span class="tex" data-tex="{ \frac { 4 \pi ^ { 2 } I _ { c } } { m g } } = 1 . 2 5 ."></span>，解得 <span class="tex" data-tex="I _ { c } = 0 . 1 7"></span></p><p class="aexp">(3）本实验数据处理是通过图线的斜率分析出的，与质量无关，所以质量变化后，重力加速度的测量值不变</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="15" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">15.</b> 某同学用如图所示的（a）图装置通过半径相同的A、B两球的碰撞来探究碰撞中的守恒量，图中PQ是斜槽，QR为水平槽，实验时先使A球从斜槽上某一固定位置G由静止开始滚下，落到位于水平地面的记录纸上，留下痕迹，重复上述操作10次，得到10个落点痕迹.再把B球放在水平槽上靠近槽末端的地方，让A球仍从位置G由静止开始滚下，和B球碰撞后，A、B球分别在记录纸上留下各自的落点痕迹，重复这种操作10次.图（a）中O点是水平槽末端R在记录纸上的垂直投影点，B球落点痕迹如图（b），其中米尺水平放置，且平行于G、R、O所在的平面，米尺的零点与O点对齐:
+
+<img class="qimg" src="img/L06/p-33.jpg">
+
+(a)
+
+<img class="qimg" src="img/L06/p-34.jpg">
+
+(1）从图（b)可以测出碰撞后B球的水平射程应取为 cm.
+
+（2）在以下选项中，\_ 是本次实验必须进行的测量（填选项号）</p><p class="qopt">A. 水平槽上未放B球时，测量A球落点位置到O点的距离OP</p><p class="qopt">B. A球与B球碰撞后，测量A球落点位置到O点的距离OM</p><p class="qopt">C. 测量A球或B球的直径</p><p class="qopt">D. 测量A球和B球的质量（或两球质量之比）E. 测量G点相对于水平槽面的高度</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）64.5</b></p><p class="aexp">（1）</p><p class="aexp">（2）</p><p class="aexp">根据实验原理可得 <span class="tex" data-tex="m _ { a } v _ { 0 } = m _ { b } v _ { 1 } + m _ { b } v _ { 2 }"></span> ，由已测量的物理量 <span class="tex" data-tex="m _ { a }"></span> 、 <span class="tex" data-tex="m _ { b }"></span> 、OB、OA、OC又因下落时间相同，即可求得 <span class="tex" data-tex="m_{a}OB = m_{a}OA + m_{b}OC"></span> ，所以不需要测量水平槽面离地面的高度或小球在空中飞行时间，需要测量A球和B球的质量以及A球两次落地时的水平距离和B球落地时的水平距离，故CE错误，ABD正确.故选ABD.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="16" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">16.</b> 如图，用“碰撞实验器”可以验证动量守恒定律，即研究两个小球在轨道水平部分碰撞前后的动量关系.
+
+<img class="qimg" src="img/L06/p-35.jpg">
+
+图1
+
+<img class="qimg" src="img/L06/p-36.jpg">
+
+图2
+
+(1）实验中，直接测定小球碰撞前后的速度是不容易的，但是，可以通过仅测量 （填选项前的符号），间接地解决这个问题.</p><p class="qopt">A. 小球开始释放高度h</p><p class="qopt">B. 小球抛出点距地面的高度H</p><p class="qopt">C. 小球做平抛运动的射程
+
+(2）图中O点是小球抛出点在地面上的垂直投影.实验时，先让入射球 <span class="tex" data-tex="m _ { 1 }"></span> 多次从斜轨上S位置静止释放，找到其平均落地点的位置P，测量平抛射程 <span class="tex" data-tex="O P"></span> .然后，把被碰小球 <span class="tex" data-tex="m _ { 2 }"></span> 静置于轨道的水平部分，再将入射球 <span class="tex" data-tex="m _ { 1 }"></span> 从斜轨上S位置静止释放，与小球 <span class="tex" data-tex="m _ { 2 }"></span> 相碰，并多次重复.接下来要完成的必要步骤是 \_.（填选项前的符号）A. 用天平测量两个小球的质量 <span class="tex" data-tex="m _ { 1 }"></span> <span class="tex" data-tex="m _ { 2 }"></span> B. 测量小球 <span class="tex" data-tex="m _ { 1 }"></span> 开始释放高度h C. 测量抛出点距地面的高度H</p><p class="qopt">D. 分别找到 <span class="tex" data-tex="| m _ { 1 }"></span> 、 <span class="tex" data-tex="m _ { 2 }"></span> 相碰后平均落地点的位置M、N E. 测量平抛射程OM，ON
+
+(3）若两球相碰前后的动量守恒，其表达式可表示为 （用第（2）小题中测量的量表示）；若碰撞是弹性碰撞，那么还应满足的表达式为 （用第（2)小题中测量的量表示）.
+
+（4)经测定， <span class="tex" data-tex="m_{1}=45.0g"></span> <span class="tex" data-tex="m _ { 2 } = 7 . 5 g"></span> ，小球落地点的平均位置距O点的距离如图2所示。碰撞前、后 <span class="tex" data-tex="\mathsf { m } _ { 1 }"></span> 的动量分别为 <span class="tex" data-tex="\mathsf { p } _ { 1 }"></span> 与 <span class="tex" data-tex="\left[ { \mathsf { p } _ { 1 } } ^ { \prime } \right]"></span> ，则 <span class="tex" data-tex="\mathsf { p } _ { 1 } : \mathsf { p } _ { 1 } { } ^ { r } ="></span> 11；若碰撞结束时 <span class="tex" data-tex="\mathsf { m } _ { 2 }"></span> 的动量为 <span class="tex" data-tex="{ \mathsf { p } _ { 2 } } ^ { \prime }"></span> ，则<span class="tex" data-tex="{ \mathsf { p } _ { 1 } } ^ { \prime } : { \mathsf { p } _ { 2 } } ^ { \prime } { = } 1 1"></span> ；实验结果说明，碰撞前、后总动量的比值 <span class="tex" data-tex="\frac{\mathtt{p}_{1}}{\mathtt{p}_{1}^{&#x27;}+\mathtt{p}_{2}^{&#x27;}}"></span> 为；
+
+(5）有同学认为，在上述实验中仅更换两个小球的材质，其它条件不变，可以使被碰小球做平抛运动的射程增大。请你用④中已知的数据，分析和计算出被碰小球 <span class="tex" data-tex="\mathsf { m } _ { 2 ^ { \circ } }"></span> 平抛运动射程ON的最大值为\_\_\_cm</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）C（2）ADE（3）</b></p><p class="aexp">（1）如前面的分析，可以用位移x来代替速度v，因此待测的物理量就是位移x、小球的质量m.故选C.</p><p class="aexp">（2）待测的物理量就是位移x（水平射程OM，ON）和小球的质量m，所以，要完成的必要步骤是ADE.故选ADE.</p><p class="aexp">（3）若两球相碰前后的动量守恒，则 <span class="tex" data-tex="m _ { 1 } v _ { 0 } = m _ { 1 } v _ { 1 } + m _ { 2 } v _ { 2 }"></span> ,又 <span class="tex" data-tex="O P = v _ { 0 } t"></span> <span class="tex" data-tex="O M = v _ { 1 } t"></span> <span class="tex" data-tex="O N = v _ { 2 } t"></span> ，代入得: <span class="tex" data-tex="m_{1}OP = m_{1}OM + m_{2}ON"></span> 若碰撞是弹性碰撞，满足动能守恒则: <span class="tex" data-tex="\frac { 1 } { 2 } m _ { 1 } v _ { 0 } ^ { 2 } = \frac { 1 } { 2 } m _ { 1 } v _ { 1 } ^ { 2 } + \frac { 1 } { 2 } m _ { 2 } v _ { 2 } ^ { 2 }"></span> ，代入得； <span class="tex" data-tex="m_{1}OP^{2}=m_{1}OM^{2}+m_{2}ON^{2}"></span></p><p class="aexp">（5）</p><p class="aexp">##</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="06" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">6.</b> 误差及分析
+
+①为了准确测量入射光线、出射光线，要求入射侧、出射侧所插两枚大头针间距宜大点；
+
+②测量入射角与折射角时的误差，故入射角不宜过小。入射角也不宜过大，过大则反射光较强，出射光较弱。
+
+## 随堂巩固
+
+类型一:测量玻璃折射率的误差分析</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="18" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">18.</b> 在“测玻璃的折射率”实验中:
+
+(1）为取得较好的实验效果，下列操作正确的是（）</p><p class="qopt">A. 必须选用上下表面平行的玻璃砖</p><p class="qopt">B. 选择的入射角应尽量小些</p><p class="qopt">C. 大头针应垂直地插在纸面上</p><p class="qopt">D. 大头针 <span class="tex" data-tex="P _ { 1 }"></span> 和 <span class="tex" data-tex="P _ { 2 }"></span> 及 <span class="tex" data-tex="P _ { 3 }"></span> 和 <span class="tex" data-tex="P _ { 4 }"></span> 之间的距离适当大些
+
+(2）某同学在量入射角和折射角时，由于没有量角器，在完成了光路图以后，用圆规以O点为圆心，OA为半径画圆，交 <span class="tex" data-tex="O O ^ { \prime }"></span> 延长线于C点，过A点和C点作垂直法线的直线分别交于B点和D点.如图1所示，若他测得 <span class="tex" data-tex="AB = 7.5  cm  , \quad CD = 5  cm"></span> ，则可求出玻璃的折射率n =
+
+<img class="qimg" src="img/L06/p-39.jpg">
+
+图1
+
+(3）有甲、乙、丙三位同学在纸上画出的界面ab、cd与玻璃砖位置的关系分别如图2中①、②和③所示，其中甲、丙同学用的是矩形玻璃砖，甲同学所画两界面ab和cd间距与玻璃砖宽度一样，乙同学用的是梯形玻璃砖.他们的其它操作均正确，且均以ab、cd为界面画光路图.则甲、乙、丙三位同学测得的折射率与真实值相比分别是 和\_（填“偏大”、“偏小”或“不变”）
+
+<img class="qimg" src="img/L06/p-40.jpg">
+
+①
+
+<img class="qimg" src="img/L06/p-41.jpg">
+
+图2
+
+<img class="qimg" src="img/L06/p-42.jpg">
+
+③</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）CD</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="19" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">19.</b> 某同学在做测玻璃折射率的实验中，使用的是半圆形玻璃砖， <span class="tex" data-tex="P _ { 1 }"></span> <span class="tex" data-tex="P _ { 2 }"></span> <span class="tex" data-tex="P _ { 3 }"></span> <span class="tex" data-tex="P _ { 4 }"></span> 是按顺序插在软木板上的大头针.如图所示，下述实验操作中正确的是（）
+
+<img class="qimg" src="img/L06/p-43.jpg"></p><p class="qopt">A. 若任意选取 <span class="tex" data-tex="P _ { 1 }"></span> 、 <span class="tex" data-tex="P _ { 2 }"></span> 连线的方向和入射点A的位置，都可以在圆弧外侧适当位置处插上第三个大头针同时挡住 <span class="tex" data-tex="P _ { 1 }"></span> 、 <span class="tex" data-tex="P _ { 2 }"></span> 的像</p><p class="qopt">B. 如果入射点A恰在玻璃砖圆心处，可不使用大头针 <span class="tex" data-tex="P _ { 4 }"></span></p><p class="qopt">C. 可以用 <span class="tex" data-tex="P _ { 1 }"></span> 、 <span class="tex" data-tex="P _ { 2 }"></span> 连线作为入射光线，也可以用 <span class="tex" data-tex="P _ { 4 }"></span> 、 <span class="tex" data-tex="P _ { 3 }"></span> 连线作为入射光线</p><p class="qopt">D. 为减小误差， <span class="tex" data-tex="P _ { 1 }"></span> 、 <span class="tex" data-tex="P _ { 2 }"></span> 间距和 <span class="tex" data-tex="P _ { 3 }"></span> 、 <span class="tex" data-tex="P _ { 4 }"></span> 间距应适当大一些E. 本实验可以不做任何标记，撤掉玻璃砖后连接 <span class="tex" data-tex="P _ { 1 } P _ { 2 }"></span> 和 <span class="tex" data-tex="P _ { 3 } P _ { 4 }"></span> 计算折射率</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BCD</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="21" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">21.</b> 学校开展研究性学习，某研究小组的同学根据所学的光学知识，设计了一个测量液体折射率的仪器.如图所示，在一圆盘上，过其圆心O作两条互相垂直的直径BC、 <span class="tex" data-tex="E F"></span> ，在半径OA上，垂直盘面插下两枚大头针 <span class="tex" data-tex="P _ { 1 }"></span> 、 <span class="tex" data-tex="P _ { 2 }"></span> 并保持 <span class="tex" data-tex="P _ { 1 }"></span> 、 <span class="tex" data-tex="P _ { 2 }"></span> 位置不变.每次测量时让圆盘的下半部分竖直进入液体中，而且总使得液面与直径BC相平，EF作为界面的法线，而后在图中右上方区域观察 <span class="tex" data-tex="P _ { 1 }"></span> 、 <span class="tex" data-tex="P _ { 2 }"></span> 的像，并在圆周上插上大头针 <span class="tex" data-tex="P _ { 3 }"></span> ，使 <span class="tex" data-tex="P _ { 3 }"></span> 正好挡住 <span class="tex" data-tex="P _ { 1 }"></span> 、 <span class="tex" data-tex="P _ { 2 }"></span> 的像.同学们通过计算，预先在圆周EC部分刻好了折射率的值，这样只要根据 <span class="tex" data-tex="P _ { 3 } ."></span> 所插的位置，就可直接读出液体折射率的值，若 <span class="tex" data-tex="\angle AOF = 30^{\circ}"></span> 则（）
+
+<img class="qimg" src="img/L06/p-45.jpg"></p><p class="qopt">A. 用该装置能测量所有液体的折射率</p><p class="qopt">B. 图中 <span class="tex" data-tex="P _ { 3 }"></span> 位置处所对应的折射率 <span class="tex" data-tex="P _ { 4 }"></span> 处的大</p><p class="qopt">C. 作AO的延长线交圆周于K，K处所对应的折射率值应为1</p><p class="qopt">D. 若 <span class="tex" data-tex="{ } ^ { \prime } O P _ { \mathbf { 3 } }"></span> 与 <span class="tex" data-tex="O C"></span> 的夹角为 <span class="tex" data-tex="3 0 ^ { \circ }"></span> ，则P3处所对应的折射率的值为 <span class="tex" data-tex="\sqrt { 3 }"></span>
+
+E. 测某液体折射率时，在右上方区域观察不到 <span class="tex" data-tex="P _ { 1 }"></span> 、 <span class="tex" data-tex="P _ { 2 }"></span> 的像，说明该液体的折射率大于2</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>CDE</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="22" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">22.</b> 用双缝干涉测光的波长，实验装置如图甲所示.已知单缝与双缝间的距离 <span class="tex" data-tex="L_{1} = 100  mm"></span> ，双缝与屏的距离 <span class="tex" data-tex="L_{2}=700\mathrm{mm}"></span> ，双缝间距 <span class="tex" data-tex="d = 0.25  mm"></span> .用测量头来测量亮纹中心的距离，测量头由分划板、目镜、手轮等构成.转动手轮，使分划板左右移动，让分划板的中心刻线对准亮纹的中心（如图乙所示），记下此时手轮上的读数，转动测量头，使分划板中心刻线对准另一条亮纹的中心，记下此时手轮上的读数:
+
+<img class="qimg" src="img/L06/p-48.jpg">
+
+图乙
+
+<img class="qimg" src="img/L06/p-49.jpg">
+
+第1条时读数
+
+<img class="qimg" src="img/L06/p-50.jpg">
+
+第4条时读数
+
+图丙
+
+<img class="qimg" src="img/L06/p-51.jpg">
+
+图丁
+
+(1）分划板的中心刻线分别对准第1条和第4条亮纹的中心时，手轮上的读数如图丙所示，则对准第1条时读数 <span class="tex" data-tex="x_{1} = \underline{\hspace{1cm}}  mm ,"></span> 对准第4条时读数 <span class="tex" data-tex="( x _ { 2 } ="></span> mm.
+
+（2）写出计算波长λ的表达式，λ=\_（用符号表示），λ=\_nm.
+
+双逢干涉实验装置如图丁所示，双缝间的距离为d，双缝到像屏的距离为L，调整实验装置使得像屏上可以见到清晰的干涉条纹，关于干涉条纹的情况，下列叙述正确的是</p><p class="qopt">A. 若将像屏向左平移一小段距离，屏上的干涉条纹将变得不清晰</p><p class="qopt">B. 若将像屏向右平移一小段距离，屏上仍有清晰的干涉条纹</p><p class="qopt">C. 若将双缝间距离d减小，像屏上的两个相邻明条纹间的距离变小</p><p class="qopt">D. 若将双缝间距离d减小，像屏上的两个相邻暗条纹间的距离增大</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）2.191；7.869（2）</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="23" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">23.</b> 现有毛玻璃屏A、双缝B、白光光源C、单缝D、透红光的滤光片E等光学元件，要把它们放在图甲所示的光具座上组装成双缝干涉装置，用以测量红光的波长:
+
+<img class="qimg" src="img/L06/p-52.jpg">
+
+乙
+
+丙
+
+（1）本实验的步骤有:
+
+①调节单缝与双缝的间距为5～10cm，并使单缝与双缝相互平行；
+
+②按合理顺序在光具座上放置各光学元件，并使各元件的中心位于遮光筒的轴线上；
+
+③取下遮光筒右侧的元件，打开光源，调节光源高度，使光束能直接沿遮光筒轴线把屏照亮；
+
+④用米尺测出双缝到屏的距离；用测量头（读数方法同螺旋测微器）测量数条亮纹间的距离；
+
+⑤将测得的数据代入公式求出红光的波长；
+
+以上步骤合理的顺序是 (只填步骤代号).
+
+(2）将测量头的分划板中心刻线与某条亮纹中心对齐，将该亮纹定为第1条亮纹，此时手轮上的示数如图乙所示；然后同方向转动测量头，使分划板的中心刻线与第5条亮纹中心对齐，此时手轮上的示数如图丙所示，则图乙中手轮上的示数是 mm；图丙中手轮上的示数是\_\_mm.
+
+(3）已知双缝到屏的距离为0.500m，使用的双缝间距为 <span class="tex" data-tex="1 2 . 8 \times 1 0 ^ { - 4 } \mathrm { m }"></span> ，由此可求得所测红光波长为λ=\_\_m（结果保留三位有效数字）</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）③②①④⑤</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="24" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">24.</b> 现有毛玻璃屏A、双缝B、白光光源C、单缝D和透红光的滤光片E等光学元件，要把它们放在图1所示的光具座上组装成双缝干涉装置，用以测量红光的波长:
+
+<img class="qimg" src="img/L06/p-53.jpg">
+
+图1
+
+(1）将白光光源C放在光具座最左端，依次放置其他光学元件，由左至右，表示各光学元件的字母排列顺序应为C、
+
+（2）本实验的步骤有:
+
+①取下遮光筒左侧的元件，调节光源高度，使光束能直接沿遮光筒轴线把屏照亮；
+
+②按合理顺序在光具座上放置各光学元件，并使各元件的中心位于遮光筒的轴线上；
+
+③用米尺测量双缝到屏的距离；
+
+④用测量头（其读数方法同螺旋测微器）测量数条亮纹间的距离；
+
+在操作步骤②时还应注意 和
+
+(3）将测量头的分划板中心刻线与某条亮纹中心对齐，将该亮纹定为第1条亮纹，此时手轮上的示数如图2所示.然后同方向转动测量头，使分划板中心刻线与第6条亮纹中心对齐，记下此时图3中手轮上的示数 mm，求得相邻亮纹的间距△x为 mm.
+
+<img class="qimg" src="img/L06/p-54.jpg">
+
+图2
+
+<img class="qimg" src="img/L06/p-55.jpg">
+
+图3
+
+（4）
+
+已知双缝间距d为 <span class="tex" data-tex="1 2 . 0 \times 1 0 ^ { 4 } \mathrm { m }"></span> ，测得双缝到屏的距离1为0.700m，由计算式λ=\_，求得所测红光波长为\_\_\_nm.</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）CEDBA（2）单双缝间距5-10cm；单双缝相互平行(3)13.870</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="25" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">25.</b> 图中给出了“用双缝干涉测量光的波长”实验示意图，双缝 <span class="tex" data-tex="S _ { 1 }"></span> 和 <span class="tex" data-tex="S _ { 2 }"></span> 间距为0.80mm，双缝到屏的距离为0.80m，波长为500nm的单色平行光垂直入射到双缝 <span class="tex" data-tex="S _ { 1 }"></span> 和 <span class="tex" data-tex="| S _ { 2 } |"></span> 上，在屏上形成干涉条纹，中心轴线 <span class="tex" data-tex="[ O O ^ { \prime } ]"></span> 上方第1条亮纹中心位置在 <span class="tex" data-tex="P _ { 1 }"></span> 处，第3条亮纹中心位置在 <span class="tex" data-tex="P _ { 2 } ."></span> 处，现有1号、2号虫子分别从 <span class="tex" data-tex="S _ { 1 }"></span> 和<span class="tex" data-tex="S _ { 2 }"></span> 出发以相同速度沿垂直屏方向飞行，1号虫子到达屏后，沿屏直线爬行到 <span class="tex" data-tex="P _ { 1 }"></span> ；2号虫子到达屏后，沿屏直线爬行到 <span class="tex" data-tex="P _ { 2 }"></span> ，假设两条虫子爬行速率均为 <span class="tex" data-tex="1 0 ^ { - 3 } \mathrm { m / s }"></span> ，正确的是（）
+
+<img class="qimg" src="img/L06/p-56.jpg"></p><p class="qopt">A. 1号虫子运动路程比2号短</p><p class="qopt">B. 两只虫子运动的时间差为0.2s</p><p class="qopt">C. 两只虫子运动的时间差为1.0s</p><p class="qopt">D. 已知条件不够，两只虫子运动时间差无法计算</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>AB</b></p><p class="aexp">解:由题，结合干涉条纹的宽度公式: <span class="tex" data-tex="x = { \frac { L } { d } }"></span> λ可知，该光的干涉条纹的宽度:<span class="tex" data-tex="x = \frac{0.80}{0.80 \times 10^{-3}} \times 500 \times 10^{-9}  m  = 5 \times 10^{-4}  m ."></span>第1条亮纹中心位置在 <span class="tex" data-tex="P _ { 1 }"></span> 处，所以 <span class="tex" data-tex="\overline { { O P _ { 1 } } } = x = 5 \times 1 0 ^ { - 4 } \mathrm { m }"></span>第3条亮纹中心位置在 <span class="tex" data-tex="P _ { 2 }"></span> 处，所以 <span class="tex" data-tex="\overline{OP_{2}} = 3x = 1.5 \times 10^{-3}  m"></span>所以1号虫子的路程为 <span class="tex" data-tex="s _ { 1 } = L + \overline { { O P _ { 1 } } } + \frac { d } { 2 }"></span> 2号虫子的路程为: <span class="tex" data-tex="s _ { 2 } = L + \overline { { O P _ { 2 } } } - \frac { d } { 2 }"></span></p><p class="aexp">则: <span class="tex" data-tex="s_{2}-s_{1}=\overline{OP_{2}}-\overline{OP_{1}}-d=1.5\times10^{-3}\mathrm{m}-5\times10^{-4}\mathrm{m}-0.80\times10^{-3}\mathrm{m}=0.2\times10^{-3}\mathrm{m}"></span>，故A正确。</p><p class="aexp">两只虫子运动的时间差 <span class="tex" data-tex="t \Delta t = \frac{s_{2} - s_{1}}{v} = \frac{0.2 \times 10^{-3}}{1 \times 10^{-3}}  s  = 0.2  s"></span> 故B正确，CD错误。</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="26" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">26.</b> 1801年，托马斯，杨用双缝干涉实验研究了光波的性质。1834年，洛埃利用单面镜同样得到了杨氏双缝干涉的结果（称洛埃镜实验）。
+
+(1)洛埃镜实验的基本装置如图所示，S为单色光源，M为一平面镜。试用平面镜成像作图法画出S经平面镜反射后的光与直接发出的光在光屏上相交的区域。
+
+(I)设光源S到平面镜的垂直距离和光屏的垂直距离分别为a和L，光的波长为λ，在光屏上形成干涉条纹，写出相邻两条亮纹（或暗纹）间距离Δx的表达式。
+
+<img class="qimg" src="img/L06/p-57.jpg"></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（I)</b></p><p class="aexp">(I)根据平面镜成像特点（对称性），先作出S在镜中的像 <span class="tex" data-tex="S ^ { \prime }"></span> ，画出边缘光线，范围如下图所示。</p><p class="aexp">(II)根据杨氏双缝干涉实验中干涉条纹宽度与双缝间距、缝屏距离、光波波长之间的关系式<span class="tex" data-tex="\Delta x = \frac { L } { d } \lambda"></span> ，因为 <span class="tex" data-tex="d = 2 a"></span> ，所以 <span class="tex" data-tex="\Delta x = { \frac { L } { 2 a } } \lambda _ { \circ }"></span></p><p class="aexp"><img class="qimg" src="img/L06/p-59.jpg"></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+</div></section>
+<div id="fabs"><button class="fab ghost" id="fab-note"><span class="dot"></span><span class="t">讲授要点</span></button></div>
+<script src="../lib/katex.min.js"></script>
+<script>/* 课件：滚动阅读 + 三维演示开关 + 备注 */
+(function () {
+  'use strict';
+
+  /* ---------- 滚动出现 ---------- */
+  const io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) {
+        e.target.classList.add('on');
+        io.unobserve(e.target);
+      }
+    });
+  }, { rootMargin: '0px 0px -10% 0px', threshold: 0.05 });
+  document.querySelectorAll('.r').forEach(function (el) { io.observe(el); });
+
+  /* ---------- 题目图：按顺序一张一张加载（前面的先来） ---------- */
+  const qimgs = Array.prototype.slice.call(document.querySelectorAll('img.lazy-q'));
+  let busy = false;
+
+  function pickNext() {
+    const vh = window.innerHeight || 800;
+    // 视口附近优先，其余按文档顺序（从头往后）
+    const near = qimgs.find(function (im) {
+      if (im.dataset.loaded) return false;
+      const r = im.getBoundingClientRect();
+      return r.top < vh + 700 && r.bottom > -400;
+    });
+    if (near) return near;
+    return qimgs.find(function (im) { return !im.dataset.loaded; });
+  }
+
+  function pump() {
+    if (busy) return;
+    const im = pickNext();
+    if (!im) return;
+    busy = true;
+    im.dataset.loaded = '1';
+    im.addEventListener('load', function () {
+      busy = false;
+      im.classList.add('ready');
+      setTimeout(pump, 35);
+    }, { once: true });
+    im.addEventListener('error', function () {
+      busy = false;
+      setTimeout(pump, 500);
+    }, { once: true });
+    im.src = im.dataset.src;
+  }
+
+  let tick = 0;
+  window.addEventListener('scroll', function () {
+    if (++tick % 5) return;
+    if (!busy) pump();
+  }, { passive: true });
+
+  if (qimgs.length) {
+    if (document.readyState === 'complete') setTimeout(pump, 120);
+    else window.addEventListener('load', function () { setTimeout(pump, 120); });
+  }
+
+
+  /* ---------- 顶部进度 ---------- */
+  const bar = document.getElementById('progress');
+  function onScroll() {
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0).toFixed(2) + '%';
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+
+  /* ---------- 备注 ---------- */
+  const noteBtn = document.getElementById('fab-note');
+  function toggleNotes() {
+    const on = document.body.classList.toggle('show-notes');
+    if (noteBtn) noteBtn.querySelector('.t').textContent = on ? '隐藏要点' : '讲授要点';
+  }
+
+  if (noteBtn) noteBtn.addEventListener('click', toggleNotes);
+
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'n' || e.key === 'N') toggleNotes();
+  });
+
+  /* ---------- 题目卡：点一下出答案 ---------- */
+  document.querySelectorAll('.figure.q').forEach(function (fig) {
+    function toggle() {
+      const open = fig.classList.toggle('open');
+      const img = fig.querySelector('.ans img');
+      if (open && img && !img.getAttribute('src')) img.setAttribute('src', img.getAttribute('data-src'));
+      const hint = fig.querySelector('.qhint');
+      if (hint) hint.textContent = open ? '收起答案' : '点一下看答案';
+    }
+    fig.addEventListener('click', toggle);
+    fig.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    });
+  });
+
+  /* ---------- 给验收脚本用 ---------- */
+  window.__deck = {
+    count: document.querySelectorAll('.page').length,
+    notes: toggleNotes,
+    labUrl: (document.getElementById('fab-lab') || {}).href || '',
+    state: function () {
+      return { notes: document.body.classList.contains('show-notes') };
+    }
+  };
+})();
+
+
+/* ---------- 公式渲染（KaTeX） ---------- */
+(function () {
+  if (typeof katex === 'undefined') return;
+  var list = document.querySelectorAll('.tex');
+  for (var i = 0; i < list.length; i++) {
+    var el = list[i];
+    var src = el.getAttribute('data-tex') || '';
+    if (!src) continue;
+    try {
+      katex.render(src, el, { throwOnError: true, displayMode: false, strict: false });
+    } catch (e) {
+      el.textContent = src;
+      el.classList.add('tex-raw');
+    }
+  }
+})();
+</script></body></html>

@@ -1,0 +1,930 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>电路实验二 · 网页课件</title>
+<link rel="stylesheet" href="../lib/katex.min.css">
+<style>:root{
+  --bg:#f7f8fb; --panel:#ffffff; --ink:#16202f; --ink2:#33415a; --dim:#5f6f86;
+  --line:#e2e7f0; --line2:#cfd7e4;
+  --cyan:#0d9c84; --cyan-d:#0a7d6a; --soft-cyan:#e9f7f4;
+  --amber:#d07a1c; --amber-d:#a85f10; --soft-amber:#fdf3e6;
+  --blue:#2f6fd0; --soft-blue:#ecf2fc;
+  --red:#c9433c; --violet:#6b4ec9;
+  --shadow:0 10px 30px rgba(22,32,47,.07);
+  --shadow-lg:0 22px 60px rgba(22,32,47,.16);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);line-height:1.72;
+  font-family:"Microsoft YaHei","PingFang SC","Source Han Sans SC",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+img,svg,canvas{max-width:100%}
+
+/* ---------- 进度条 ---------- */
+#progress{position:fixed;left:0;top:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,var(--cyan),var(--blue));transition:width .12s linear}
+
+/* ---------- 页面 ---------- */
+.page{padding:72px 0 64px;position:relative}
+.page .wrap{max-width:1040px;margin:0 auto;padding:0 48px;position:relative}
+.page.fresh{border-top:1px solid var(--line)}
+
+.cover{padding:0;min-height:92vh;display:flex;align-items:center;
+  background:linear-gradient(160deg,#ffffff 0%,#f2f6fc 55%,#eaf3f8 100%)}
+.cover .wrap{padding-top:40px;padding-bottom:40px}
+.cover .eyebrow{font-size:15px;letter-spacing:4px;color:var(--cyan-d);font-weight:700}
+.cover h1{font-size:76px;line-height:1.12;margin:18px 0 18px;letter-spacing:2px;font-weight:800}
+.cover .lead{font-size:22px;color:var(--ink2);max-width:760px}
+.cover .rule{width:92px;height:5px;border-radius:3px;margin:26px 0 0;
+  background:linear-gradient(90deg,var(--cyan),var(--blue))}
+
+.divider .bignum{font-size:120px;font-weight:900;line-height:.92;color:#e9eef7;
+  letter-spacing:-2px;margin-bottom:-6px}
+.divider h2{font-size:46px;margin-bottom:12px}
+.divider .lead{font-size:20px;color:var(--dim);max-width:720px}
+
+/* ---------- 标题层级 ---------- */
+.tag{display:inline-block;font-size:13px;letter-spacing:3px;color:var(--cyan-d);
+  font-weight:700;margin-bottom:10px}
+h2{font-size:38px;line-height:1.28;font-weight:800;letter-spacing:.3px;margin-bottom:22px}
+h3{font-size:19px;font-weight:700;color:var(--ink);margin-bottom:8px}
+p{font-size:18px;color:var(--ink2);margin-bottom:14px}
+.lead{font-size:21px;color:var(--ink2)}
+.small{font-size:15.5px;color:var(--dim);line-height:1.85}
+.hl{color:var(--cyan-d);font-weight:700}
+.hl2{color:var(--amber-d);font-weight:700}
+.hl3{color:var(--blue);font-weight:700}
+.warn{color:var(--red);font-weight:700}
+b{font-weight:700;color:var(--ink)}
+
+/* ---------- 版式 ---------- */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.cols.w6{grid-template-columns:1.05fr .95fr}
+.cols.w3{grid-template-columns:repeat(3,1fr)}
+.cols>*{min-width:0}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.stack{display:flex;flex-direction:column;gap:14px}
+.mt{margin-top:20px}.mt2{margin-top:32px}
+.ctr{display:flex;align-items:center;justify-content:center}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;
+  padding:20px 22px;box-shadow:var(--shadow)}
+.card.cy{background:var(--soft-cyan);border-color:#c7e9e2}
+.card.am{background:var(--soft-amber);border-color:#f0dcc0}
+.card p,.card li{font-size:16px;line-height:1.72;color:var(--ink2);margin-bottom:0}
+.card p+p{margin-top:8px}
+
+.figure{background:var(--panel);border:1px solid var(--line);border-radius:18px;
+  padding:14px 16px 8px;box-shadow:var(--shadow)}
+.figure figcaption{font-size:14px;color:var(--dim);text-align:center;padding:8px 0 6px}
+
+/* ---------- 题目卡（点击出答案） ---------- */
+.figure.q{cursor:pointer;padding:0;overflow:hidden;transition:border-color .18s,box-shadow .18s}
+.figure.q:hover{border-color:var(--cyan);box-shadow:0 12px 30px rgba(13,156,132,.13)}
+.figure.q:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.figure.q .qimg{padding:14px 16px 4px}
+.figure.q .qimg img{width:100%;display:block}
+.figure.q .ans{display:none;border-top:1px dashed var(--line2);background:#fbfcfe;padding:12px 16px 14px}
+.figure.q .ans img{width:100%;display:block}
+
+/* 题目图：加载中占位（宽高已由属性占好，不会跳动） */
+.figure.q img.lazy-q{background:linear-gradient(100deg,#f1f4f9 25%,#e6edf6 45%,#f1f4f9 65%);
+  background-size:220% 100%;animation:qload 1.5s linear infinite;border-radius:6px}
+.figure.q img.lazy-q.ready{background:none;animation:none}
+@keyframes qload{0%{background-position:120% 0}100%{background-position:-40% 0}}
+
+.figure.q.open .ans{display:block}
+.figure.q .qhint{font-size:13.5px;font-weight:700;color:var(--cyan-d);text-align:right;
+  padding:4px 16px 12px}
+.figure.q .qhint::after{content:" ↓"}
+.figure.q.open .qhint::after{content:" ↑"}
+
+/* ---------- 列表 ---------- */
+ul.dot{list-style:none;display:flex;flex-direction:column;gap:11px}
+ul.dot>li{font-size:17.5px;line-height:1.7;color:var(--ink2);padding-left:24px;position:relative}
+ul.dot>li::before{content:"";position:absolute;left:2px;top:.66em;width:8px;height:8px;
+  border-radius:2px;background:var(--cyan);transform:rotate(45deg)}
+ul.num{list-style:none;counter-reset:n;display:flex;flex-direction:column;gap:13px}
+ul.num>li{counter-increment:n;position:relative;padding-left:50px;font-size:17.5px;
+  line-height:1.7;color:var(--ink2)}
+ul.num>li::before{content:counter(n);position:absolute;left:0;top:2px;width:30px;height:30px;
+  border-radius:9px;background:var(--soft-cyan);border:1px solid #bfe4dc;color:var(--cyan-d);
+  font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center}
+
+/* ---------- 公式 ---------- */
+.fml{font-family:"Cambria Math",Georgia,"Times New Roman",serif;font-size:30px;line-height:1.7;
+  text-align:center;color:var(--ink);background:var(--soft-cyan);border:1px solid #c7e9e2;
+  border-radius:14px;padding:14px 20px;margin:16px 0;overflow-x:auto}
+.fml i{font-style:italic;color:var(--cyan-d);padding:0 1px}
+.fml.big{font-size:38px;padding:18px 22px;background:var(--panel);border-color:#cfe9e4;
+  box-shadow:var(--shadow)}
+.fml.am{background:var(--soft-amber);border-color:#f0dcc0}
+.fml.am i{color:var(--amber-d)}
+.fml .op{color:var(--dim);padding:0 6px;font-style:normal}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.72em;line-height:1.18;margin:0 4px}
+.frac>span:first-child{border-bottom:1.5px solid rgba(22,32,47,.5);padding:0 6px 2px}
+
+/* ---------- 表格 ---------- */
+.tbl{width:100%;border-collapse:collapse;font-size:16.5px;background:var(--panel);
+  border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:10px}
+.tbl th{text-align:left;font-weight:700;color:var(--ink);padding:13px 14px;
+  background:#f1f4fa;border-bottom:1px solid var(--line);font-size:15.5px}
+.tbl td{padding:13px 14px;border-bottom:1px solid var(--line);color:var(--ink2);line-height:1.6}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .k{color:var(--amber-d);font-weight:700}
+.tbl.center td,.tbl.center th{text-align:center}
+
+/* ---------- 滚动出现 ---------- */
+.r{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.3,1)}
+.r.on{opacity:1;transform:none}
+
+/* ---------- 备注 ---------- */
+.note{display:none;margin-top:26px;padding:16px 18px;border-radius:12px;
+  background:#fffbe9;border:1px dashed #e8d9a8;font-size:15px;line-height:1.8;color:#6b5c2e}
+.note::before{content:"讲授要点";display:block;font-size:11.5px;letter-spacing:2px;
+  color:#a8873a;font-weight:700;margin-bottom:6px}
+body.show-notes .note{display:block}
+
+/* ---------- 浮动按钮 ---------- */
+#fabs{position:fixed;right:26px;bottom:26px;z-index:55;display:flex;flex-direction:column;
+  gap:10px;align-items:flex-end}
+a.fab{text-decoration:none}
+.fab{display:inline-flex;align-items:center;gap:9px;font-size:14.5px;font-weight:700;
+  color:#fff;background:linear-gradient(180deg,#12a88e,#0b8f79);border:none;border-radius:999px;
+  padding:12px 20px;cursor:pointer;box-shadow:0 10px 26px rgba(11,143,121,.32);
+  transition:transform .15s,box-shadow .15s;font-family:inherit}
+.fab:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(11,143,121,.4)}
+.fab.ghost{background:#fff;color:var(--ink2);border:1px solid var(--line2);
+  box-shadow:0 8px 22px rgba(22,32,47,.1);font-weight:600}
+.fab .dot{width:8px;height:8px;border-radius:50%;background:#fff;opacity:.9}
+.fab.ghost .dot{background:var(--line2)}
+
+/* ---------- 三维演示浮层 ---------- */
+
+/* ---------- 小按钮 ---------- */
+.ctl{display:inline-flex;align-items:center;gap:9px;font-family:inherit;font-size:15px;
+  color:var(--ink2);background:var(--panel);border:1px solid var(--line2);border-radius:10px;
+  padding:9px 16px;cursor:pointer;transition:.15s;margin-top:6px}
+.ctl:hover{border-color:var(--cyan);color:var(--cyan-d)}
+.ctl .dot{width:8px;height:8px;border-radius:50%;background:var(--cyan)}
+.ck{color:var(--cyan-d);font-weight:700}
+
+/* ---------- 打印 ---------- */
+@media print{
+  #fabs,#progress{display:none}
+  .page{page-break-after:always;padding:24px 0}
+  .r{opacity:1;transform:none}
+}
+
+@media (max-width:860px){
+  .page .wrap{padding:0 26px}
+  .cols,.cols.w6,.cols.w3{grid-template-columns:1fr}
+  .cover h1{font-size:48px}
+  h2{font-size:28px}
+  .fml{font-size:23px}
+  .fml.big{font-size:27px}
+  #fabs{right:14px;bottom:14px}
+}
+
+/* ---------- 表格（对比 / 步骤） ---------- */
+table{width:100%;border-collapse:separate;border-spacing:0 9px;margin:4px 0 2px}
+thead th{font-size:13.5px;color:var(--dim);font-weight:700;text-align:left;padding:2px 16px 0}
+tbody td{padding:14px 16px;background:var(--panel);font-size:19px;color:var(--ink2);
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);vertical-align:middle}
+tbody td:first-child{border-left:1px solid var(--line);border-radius:13px 0 0 13px;
+  font-weight:700;color:var(--cyan-d);white-space:nowrap}
+tbody td:last-child{border-right:1px solid var(--line);border-radius:0 13px 13px 0}
+tbody tr{box-shadow:var(--shadow)}
+
+/* ---------- 题目正文（文字 + 裁剪配图） ---------- */
+.figure.q .qtext{font-size:17.5px;line-height:1.85;color:var(--ink)}
+.figure.q .qline{margin:0 0 8px;text-align:justify}
+.figure.q .qline .qno{color:var(--cyan-d);margin-right:2px}
+.figure.q .qopt{display:inline-block;width:48%;vertical-align:top;margin:0 0 2px;font-size:17.5px}
+.figure.q .qfigs{margin:12px 0 10px;display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end}
+.figure.q .qfigs img{display:block;max-width:100%;height:auto}
+
+.figure.q .qfigs .cap{font-size:14px;color:var(--dim);text-align:center;margin-top:4px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.86em;line-height:1.15;margin:0 .18em}
+.fr>span:first-child{border-bottom:1px solid currentColor;padding:0 .18em}
+.fr>span:last-child{padding:0 .18em}
+.rt{border-top:1px solid currentColor;padding:0 1px;margin-right:-1px}
+
+/* ---------- 文字版答案 ---------- */
+.figure.q .atext{font-size:16.5px;line-height:1.9;color:var(--ink2)}
+.figure.q .atext .alab{color:var(--blue);font-weight:700;margin:0 0 8px}
+.figure.q .atext .alab b{color:var(--cyan-d)}
+.figure.q .atext .aexp{margin:0 0 6px;text-align:justify}
+.figure.q .atext .aexp:last-child{margin-bottom:0}
+
+/* ---------- 题目卡内边距（别贴着边框） ---------- */
+.figure.q .qtext{padding:22px clamp(18px,2.4vw,30px) 6px}
+.figure.q .qhint{padding-right:clamp(18px,2.4vw,30px)}
+.figure.q .atext{padding:4px 2px}
+
+/* ---------- 不同屏幕适配 ---------- */
+.page .wrap{padding:0 clamp(18px,4vw,52px)}
+h2{font-size:clamp(26px,3.1vw,38px)}
+.cover h1{font-size:clamp(36px,6.4vw,76px)}
+.cover .lead{font-size:clamp(17px,1.6vw,22px)}
+.figure.q .qtext{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .qopt{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .atext{font-size:clamp(15px,.4vw + 13px,17.5px)}
+
+.figure.q .qfigs{gap:clamp(10px,1.6vw,22px)}
+.fml{overflow-x:auto;overflow-y:hidden}
+table{display:table;width:100%}
+.tblwrap{overflow-x:auto}
+
+@media (max-width:760px){
+  .page{padding:48px 0 44px}
+  .figure.q .qopt{display:block;width:100%}
+  .figure.q .qfigs{justify-content:flex-start}
+  
+  tbody td{font-size:16px;padding:11px 12px}
+  thead th{padding:2px 12px 0}
+  .note{font-size:14px}
+}
+@media (max-width:480px){
+  .figure.q .qtext{padding:16px 14px 4px}
+  .figure.q .qhint{padding-right:14px}
+  
+}
+
+.m_img img{max-width:100%}
+.qtext img.qimg{max-width:100%;display:block;margin:10px 0}
+.tex-raw{font-family:ui-monospace,Consolas,monospace;font-size:.92em;color:#33415a;background:#f1f5fa;border-radius:4px;padding:0 3px}
+</style></head><body>
+<div id="progress"></div>
+<section class="page cover"><div class="wrap"><div class="tag">高中物理</div><h1>电路实验二</h1><div class="rule"></div></section><section class="page fresh"><div class="wrap"><p># 8电路实验二</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>一、测量金属丝的电阻率</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><h2>习题</h2></div><figure class="figure q r" data-q="01" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">1.</b> 实验目的:用伏安法间接测定某种金属导体的电阻率；练习使用螺旋测微器。</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="02" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">2.</b> 实验原理:根据电阻定律公式 <span class="tex" data-tex="R   =   \rho { \frac { 1 } { S } }"></span> ，只要测量出金属导线的长度1和它的直径d，计算出导线的横截面积S，并用伏安法测出金属导线的电阻R，即可计算出金属导线的电阻率。</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="03" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">3.</b> 实验电路图:
+
+<img class="qimg" src="img/L08/p-01.jpg"></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="04" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">4.</b> 注意事项:
+
+(1)测量被测金属导线的有效长度，是指测量待测导线接入电路的两个端点之间的长度，亦即电压表两并入点间的部分待测导线长度，测量时应将导线拉直。
+
+(2)本实验中被测金属导线的电阻值较小，因此实验电路必须采用电流表外接法。
+
+(3)实验连线时，应先从电源的正极出发，依次将电源、电键、电流表、待测金属导线、滑动变阻器连成主干线路（闭合电路），然后再把电压表并联在待测金属导线的两端。
+
+(4)闭合电键S之前，一定要使滑动变阻器的滑动片处在有效电阻值最大的位置
+
+(5)在用伏安法测电阻时，通过待测导线的电流强度I的值不宜过大（电流表用0\~0.6A量程），通电时间不宜过长，以免金属导线的温度明显升高，造成其电阻率在实验过程中逐渐增大。
+
+## 随堂巩固
+
+类型一:游标卡尺与螺旋测微器的读数</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="01" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">1.</b> 某同学利用螺旋测微器测量一金属板的厚度.该螺旋测微器校零时的示数如图（a）所示，测量金属板厚度时的示数如图（b）所示.图（a）所示读数为 mm，图（b）所示读数为 mm，所测金属板的厚度为 mm.
+
+<img class="qimg" src="img/L08/p-02.jpg">
+
+图(a)
+
+<img class="qimg" src="img/L08/p-03.jpg">
+
+图(b)</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>0.010;6.870;6.860</b></p><p class="aexp">（a）图螺旋测微器的读数步骤如下.首先，确定从主尺读出毫米数为0.0mm，可动刻度与主尺对齐格数为1.0（格），读数为0.010mm，则螺旋测微器读数为<span class="tex" data-tex="0.0mm+0.010mm=0.010mm"></span></p><p class="aexp">(b）图螺旋测微器的读数步骤如下:首先，确定从主尺读出毫米数为6.5mm，可动刻度与主尺对齐格数为37.0（格），读数为0.370mm，则螺旋测微器读数为<span class="tex" data-tex="6.5 mm  + 0.370 mm  = 6.870 mm"></span> ，考虑调零问题金属板实际厚度<span class="tex" data-tex="d = 6.870  mm  - 0.010  mm  = 6.860  mm"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="02" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">2.</b> 某同学要测量一圆柱体，用螺旋测微器测量其直径如图1所示，可知其直径为 mm，用20分度的游标卡尺测量其长度如图2所示，可知其长度为 mm.
+
+<img class="qimg" src="img/L08/p-04.jpg">
+
+图1
+
+<img class="qimg" src="img/L08/p-05.jpg">
+
+图2</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>3.853；91.70</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="03" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">3.</b> 如图甲所示是用主尺最小分度为1mm，游标上有20个小的等分刻度的游标卡尺测量一工件的内径的实物图，图乙是游标部分放大后的示意图.则该工件的内径为 \_cm，用螺旋测微器测一金属杆的直径，结果如图丙所示，则杆的直径是 mm.
+
+<img class="qimg" src="img/L08/p-06.jpg">
+
+<img class="qimg" src="img/L08/p-07.jpg">
+
+图乙
+
+<img class="qimg" src="img/L08/p-08.jpg">
+
+图丙</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>2.280;2.697</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="04" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">4.</b> 在“测定金属的电阻率”的实验中，若待测金属丝的电阻约为5Ω，提供以下器材供选择:</p><p class="qopt">A.电池组(3V，内阻1Ω)</p><p class="qopt">B.电流表(0～3A，内阻0.0125Ω)</p><p class="qopt">C.电流表(0～0.6A，内阻0.125Ω)</p><p class="qopt">D.电压表(0～3V，内阻4kΩ) E.电压表(0～15V，内阻15kΩ) F.滑动变阻器(0～20Ω，允许最大电流1A) G.滑动变阻器(0～2000Ω，允许最大电流0.3A) H.开关、导线若干 μ开关已线芒工
+
+<img class="qimg" src="img/L08/p-09.jpg">
+
+<img class="qimg" src="img/L08/p-10.jpg">
+
+(1）实验时应从上述器材中选用（填写仪器前的字母代号），并在虚线框中画出实验电路图。
+
+（2）待测金属丝电阻的测量值比真实值偏 (选填“大”或“小”)。
+
+(3）若用螺旋测微器测得金属丝的直径d的读数如图所示，则读数为 mm。
+
+（4）
+
+若用L表示金属丝的长度，d表示直径，测得电阻为R，请写出计算金属丝电阻率的表达式ρ=</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）ACDFH</b></p><p class="aexp">（1）解:电源选电池组A，电路最大电流约为: <span class="tex" data-tex="I = { \frac { E } { R } } = { \frac { 3 } { 5 } } \mathrm { A } = 0 . 6 \mathrm { A }"></span> ，电流表应选择C，电源电动势为3V，则电压表应选择D，为方便实验操作，滑动变阻器应选择F，还需要开关导线，选H，所以选用的器材为ACDFH，待测电阻阻值约为5Ω，电流表内阻约为0.125Ω，电压表内阻约为4kΩ，电压表内阻远大于待测电阻值，电流表应采用外接法，滑动变阻器最大阻值为20Ω，远大于待测电阻阻值，滑动变阻器可以采用限流接法，电路图如图所示:</p><p class="aexp"><img class="qimg" src="img/L08/p-12.jpg"></p><p class="aexp">(2）解:电流表采用外接法，由于电压表的分流作用，所测电流偏大，由欧姆定律可知，电阻测量值偏小。</p><p class="aexp">（3）解:由图示螺旋测微器可知，其示数为: <span class="tex" data-tex="0.5 mm  + 40.0 \times 0.01 mm  = 0.900 mm"></span> 0</p><p class="aexp">（4）解:根据 <span class="tex" data-tex="R = \rho { \frac { L } { S } }"></span> ，其中 <span class="tex" data-tex="S = \frac { 1 } { 4 } \pi d ^ { 2 }"></span>得: <span class="tex" data-tex="\rho = { \frac { \pi R d ^ { 2 } } { 4 L } } ."></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="05" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">5.</b> 有一根长陶瓷管，其表面均匀地镀有一层很薄的电阻膜，管的两端有导电箍M和N。如图甲所示，用多用电表欧姆挡测得MN问的电阻膜的电阻约为1kΩ，陶瓷管的直径远大于电阻膜的厚度，某同学利用下列器材设计了一个测量该电阻膜厚度d的实验:</p><p class="qopt">A.刻度尺（最小分度为毫米）；</p><p class="qopt">B.游标卡尺（游标尺为20分度）</p><p class="qopt">C.电流表 <span class="tex" data-tex="\mathsf { : A _ { 1 } }"></span> (量程0\~5mA，内阻约10Ω)；</p><p class="qopt">D.电流表 <span class="tex" data-tex="\mathsf { : } \mathsf { A } _ { 2 }"></span> (量程0\~100mA，内阻约0.6Ω) E.电压表 <span class="tex" data-tex="\nabla _ { 1 }"></span> (量程5V，内阻约5kΩ)；F.电压表 <span class="tex" data-tex="\nabla _ { 2 }"></span> (量程15V，内阻约15kΩ) G.滑动变阻器R（阻值范围0\~10Ω，额定电流1.5A)；H.滑动变阻器R:（阻值范围0\~100Ω，额定电流1A) I. 电源E（电动势6V，内阻不计）；J.开关S及导线若干 Ⅰ中源/中动执6\/内阳不+・1关C已线芒工
+
+(1）他用毫米刻度尺测出电阻膜的长度为L=10.00cm，用游标卡尺测量该陶瓷管的外径，其示数如图乙所示，该陶瓷管的外径D=\_
+
+(2)为了更准确地测量电阻膜的电阻，且调节方便，实验中应选用电流表\_，电压表\_，滑动变阻器\_\_\_\_（填写器材前面的字母代号）
+
+(3）在图丙中画出测量电阻膜的电阻R的实验电路原理图（图中器材用题干中相应的物理量符号标注）
+
+<img class="qimg" src="img/L08/p-13.jpg">
+
+甲
+
+<img class="qimg" src="img/L08/p-14.jpg">
+
+乙
+
+<img class="qimg" src="img/L08/p-15.jpg">
+
+丙
+
+(4)若电压表的读数为U，电流表的读数为I，镀膜材料的电阻率为\rho，计算电阻膜厚度d的数学表达式为d=\_\_（用已知量的符号表示）</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）1.340</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="06" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">6.</b> 某小组同学通过实验测量金属丝的电阻率，现有的器材规格如下:</p><p class="qopt">A. 待测金属丝电阻 <span class="tex" data-tex="R _ { x }"></span> (大约10Ω，长度为L)；</p><p class="qopt">B.直流电流表 <span class="tex" data-tex="\mathbf { A _ { 1 } }"></span> (量程0～100mA，内阻约10Ω)；</p><p class="qopt">C. 直流电流表 <span class="tex" data-tex="\mathbf { A _ { 2 } }"></span> (量程0～0.6A，内阻约4Ω)；</p><p class="qopt">D.直流电压表V（量程0～3V，内阻为3kΩ）；E. 定值电阻 <span class="tex" data-tex="R _ { 0 } = 3 \mathrm { k } \Omega"></span> F.直流电源（输出电压6V，、内阻不计）；G.滑动变阻器R（阻值范围0～5Ω，允许最大电流2A）；H.开关一个、导线若干.
+
+(1）用螺旋测微器测量金属丝的直径d，示数如图1所示，读数为 mm.
+
+<img class="qimg" src="img/L08/p-16.jpg">
+
+图1
+
+(2）根据器材的规格和实验要求，为了减小测量误差，直流电流表应选 \_\_（填选项前的字母）.
+
+(3）在如图2方框内画出实验电路图（要求电压和电流的变化范围尽可能大一些）.
+
+<img class="qimg" src="img/L08/p-17.jpg">
+
+图2
+
+(4）某次测量中，电流表的读数为I，电压表的读数为U，则该金属丝的电阻率表达式为 <span class="tex" data-tex="\rho"></span> =\_ \_（用题中所给物理量的字母表示并忽略电表内阻的影响）</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）2.200</b></p><p class="aexp">（1）由图甲所示螺旋测微器可知，固定刻度为2mm，可动刻度示数为</p><p class="aexp"><span class="tex" data-tex="20.0 \times 0.01 \mathrm{mm} = 0.200 \mathrm{mm}"></span> ，金属丝直径 <span class="tex" data-tex="d = 2\mathrm{mm} + 0.200\mathrm{mm} = 2.200\mathrm{mm}"></span></p><p class="aexp">(2)电阻丝电阻约为10Ω；则电流最大约为 <span class="tex" data-tex="{ \frac { 6 } { 1 0 } } = 0 . 6 \mathrm { A }"></span> 故电流表应选择C</p><p class="aexp">(3）根据实验要求以及给出的滑动变阻器可知，本实验应采用滑动变阻器分压接法；同时因电阻丝阻值较小，故应采用电流表外接法；原理图如图所示</p><p class="aexp"><img class="qimg" src="img/L08/p-19.jpg"></p><p class="aexp">（4）</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="07" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">7.</b> 某同学利用图甲电路测量自来水的电阻率，其中内径均匀的圆柱形玻璃管侧壁连接一细管，细管上加有阀门K以控制管内自来水的水量，玻璃管两端接有导电活塞（活塞电阻可忽略），右侧活塞固定，左侧活塞可自由移动，实验器材还有:电源(电动势约为2V，内阻不可忽略)两个完全相同的电流表 <span class="tex" data-tex="\mathbf { A _ { 1 } }"></span> <span class="tex" data-tex="\mathbf { A _ { 2 } } ("></span> 量程为3mA，内阻不计)电阻箱R(最大阻值9999Ω)定值电阻 <span class="tex" data-tex="R _ { 0 }"></span> (可供选择的阻值由100Ω、1kΩ、10kΩ)开关S，导线若干，刻度尺。实验步骤如下:</p><p class="qopt">A.测得圆柱形玻璃管内径d = 20mm</p><p class="qopt">B.向玻璃管内注满自来水，并用刻度尺测量水柱长度L</p><p class="qopt">C.连接好电路，闭合开关S，调整电阻箱阻值，读出电流表 <span class="tex" data-tex="\mathbf { \partial } _ { \mathbf { \partial } } \mathbf { A } _ { 1 }"></span> 、 <span class="tex" data-tex="\mathbf { A _ { 2 } }"></span> 示数分别记为 <span class="tex" data-tex="I _ { 1 }"></span> 、 <span class="tex" data-tex="I _ { 2 }"></span> ，记录电阻箱的阻值R</p><p class="qopt">D.该表玻璃管内水柱长度，多次重复实验步骤B、C，记录每一次水柱长度L和电阻箱阻值R E.断开S，整理好器材
+
+<img class="qimg" src="img/L08/p-20.jpg">
+
+图甲
+
+<img class="qimg" src="img/L08/p-21.jpg">
+
+图乙
+
+(1）为了较好的完成该实验，定值电阻 <span class="tex" data-tex="R _ { 0 } ,"></span> 应选
+
+（2）玻璃管内水柱的电阻 <span class="tex" data-tex="R _ { x }"></span> 的表达式 <span class="tex" data-tex="{ \mathbf { \mathit { \Omega } } } _ { \mathbf { \mathit { R } } _ { x } } ="></span> (用 <span class="tex" data-tex="R _ { 0 }"></span> 、R、 <span class="tex" data-tex="I _ { 1 }"></span> <span class="tex" data-tex="I _ { 2 } ^ { \mathrm { ~ i ~ } }"></span> 表示)。
+
+（3）若在上述步骤C中每次调整电阻箱阻值，使电流表 <span class="tex" data-tex="\mathbf { \dot { A } _ { 1 } }"></span> 、A2示数均相等，利用记录的多组水柱长度L和对应的电阻箱阻值R的数据，绘制出如图乙所示的R一L关系图象，则自来水的电阻率ρ=\_Ω·m（保留两位有效数字），在用本实验方法测电阻率实验中，若电流表内阻不能忽略，则自来水电阻率测量值与上述测量值相比将(选填“偏大”、“不变”或“偏小”)。</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）1000Ω（2）</b></p><p class="aexp">（1）解:定值电阻所在支路最小电阻约为: <span class="tex" data-tex="R_{1 总 } = \frac{E}{I_{1 max }} = \frac{2}{0.003} \Omega \approx 666.67 \Omega"></span>已知:电阻箱R(最大阻值9999Ω)，为测多组实验数据定值电阻 <span class="tex" data-tex="R _ { 0 }"></span> 应选1000Ω。</p><p class="aexp">（2）解:并联电路电压相等，则有: <span class="tex" data-tex="I _ { 2 } ( R + R _ { 0 } ) = I _ { 1 } R _ { x }"></span>则待测电阻阻值为 <span class="tex" data-tex="R _ { x } = \frac { I _ { 2 } ( R + R _ { 0 } ) } { I _ { 1 } }"></span></p><p class="aexp">（3）解:由电阻定律可知: <span class="tex" data-tex="R_{x}=\rho\frac{L}{S}=\rho\frac{L}{\pi\left(\frac{d}{2}\right)^{2}}=\rho\frac{4L}{\pi d^{2}}=\frac{I_{2}\left(R+R_{0}\right)}{I_{1}}"></span>则有: <span class="tex" data-tex="R = \frac { 4 \rho I _ { 1 } } { \pi d ^ { 2 } I _ { 2 } } L - R _ { 0 }"></span>由题意可知:电流表 <span class="tex" data-tex="\mathbf { \boldsymbol { A } _ { 1 } }"></span> <span class="tex" data-tex="\mathbf { A _ { 2 } }"></span> 示数I1、 <span class="tex" data-tex="I _ { 2 }"></span> 均相等，则有 <span class="tex" data-tex="R = \frac { 4 \rho } { { \pi d } ^ { 2 } } L - R _ { 0 }"></span>由图示图象可知，图象斜率 <span class="tex" data-tex="k = \frac{4\rho}{\pi d^{2}} = \frac{4 \times 10^{3} - (-1) \times 10^{3}}{10 \times 10^{-2}} = 5 \times 10^{4}"></span>电阻率为: <span class="tex" data-tex="\rho=\frac{\pi d^{2}k}{4}=\frac{3.14\times\left(20\times10^{-3}\right)^{2}\times5\times10^{4}}{4}\approx16\Omega\cdot m"></span>电流表内阻不能忽略，则有 <span class="tex" data-tex="R = \frac { 4 \rho I _ { 1 } } { \pi d ^ { 2 } I _ { 2 } } L + r _ { 2 } - r _ { 1 } - R _ { 0 } ,"></span> 电阻率为 <span class="tex" data-tex="| \rho = { \frac { \pi d ^ { 2 } k } { 4 } }"></span> 保持不变。</p><p class="aexp">##</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="08" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">8.</b> 某同学测量一段长度已知的电阻丝的电阻率，实验操作如下:
+
+(1)螺旋测微器如图1所示，在测量电阻丝直径时，先将电阻丝轻轻地夹在测砧与测微螺杆之间，再旋动\_（选填“A““B”或“C“），直到听见“喀喀”的声音，以保证压力适当，同时防止螺旋测微器的损坏；
+
+<img class="qimg" src="img/L08/p-22.jpg">
+
+(2)选择电阻丝的 （选填“同一”或“不同”）位置进行多次测量，取其平均值作为电阻丝的直径；
+
+<img class="qimg" src="img/L08/p-23.jpg">
+
+图2甲
+
+(3)图2甲中 <span class="tex" data-tex="\mathsf { R } _ { \mathsf { X } }"></span> 为待测电阻丝，请用笔画线代替导线，将滑动变阻器接入图2乙实物电路中的正确位置；
+
+<img class="qimg" src="img/L08/p-24.jpg">
+
+(4)为测量 <span class="tex" data-tex="\mathsf { R } _ { \mathsf { X } }"></span> ，利用图2甲所示的电路，调节滑动变阻器测得5组电压 <span class="tex" data-tex="\mathsf { U } _ { 1 }"></span> 和电流 <span class="tex" data-tex="\mathrm { I } _ { 1 }"></span> 的值，作出的 <span class="tex" data-tex="\mathsf { U } _ { 1 }"></span> <span class="tex" data-tex="\mathrm { I _ { 1 } }"></span> 关系图象如图3所示。接着，将电压表改接在a、b两端，测得5组电压 <span class="tex" data-tex="\mathsf { U } _ { 2 } \dot { \mathsf { r } }"></span> 和电流 <span class="tex" data-tex="\mathrm { I } _ { 2 }"></span> 的值，数据见下表:请根据表中的数据，在方格纸上作出 <span class="tex" data-tex="\mathrm { U } _ { 2 } \mathrm { ~ - ~ } \mathrm { I } _ { 2 }"></span> 图象。
+
+| <span class="tex" data-tex="\mathrm { U } _ { 2 } / \mathrm { V }"></span> | 0.50 | 1.02 | 1.54 | 2.05 | 2.55 |
+| --- | --- | --- | --- | --- | --- |
+| <span class="tex" data-tex="\mathrm { I } _ { 2 } / \mathsf { m A }"></span> | 20.0 | 40.0 | 60.0 | 80.0 | 100.0 |
+
+(5)由此，可求得电阻丝的 <span class="tex" data-tex="\mathsf { R } _ { \mathsf { X } } { = }"></span> <span class="tex" data-tex="\Omega"></span> ，根据电阻定律可得到电阻丝的电阻率。</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C；不同；23.5</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="10" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">10.</b> 某同学为了测量一节电池的电动势和内阻，从实验室找到以下器材:一个满偏电流为100μA，内阻为2500Ω的表头，一个开关，两个电阻箱（0—999.9Ω）和若干导线.
+
+(1）由于表头量程偏小，该同学首先需将表头改装成量程为50mA的电流表，则应将表头与电阻箱（填“串联”或“并联”），并将该电阻箱阻值调为 Ω.
+
+(2）接着该同学用改装的电流表对电池的电动势及内阻进行测量，实验电路如图1所示，通过改变电阻R测相应的电流I，且作相关计算后一并记录如下表.
+
+|  | 1 | 2 | 3 | 4 | 5 | 6 |
+| --- | --- | --- | --- | --- | --- | --- |
+| R(Ω) | 95.0 | 75.0 | 55.0 | 45.0 | 35.0 | 25.0 |
+| I(mA) | 15.0 | 18.7 | 24.8 | 29.5 | 36.0 | 48.0 |
+| IR(V) | 1.42 | 1.40 | 1.36 | 1.33 | 1.26 | 1.20 |
+
+<img class="qimg" src="img/L08/p-38.jpg">
+
+①根据表中数据，图2中已描绘出四个点，请将第5、6两组数据也描绘在图2中，并画IR—I图线
+
+图1
+
+<img class="qimg" src="img/L08/p-39.jpg">
+
+②根据图线可得电池的电动势E是 V，内阻r是 Ω.</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）并联；5.0</b></p><p class="aexp">（1） <span class="tex" data-tex="I _ { \mathrm { g } } = 1 0 0 \; \mu \mathrm { A } \; , \; R _ { \mathrm { g } } = 2 5 0 0 \Omega"></span> ，量程I = 50 mA，根据并联分流原理，改装成大量程电流表需并联的电阻 <span class="tex" data-tex="R = \frac{I_{\mathrm{g}}R_{\mathrm{g}}}{I - I_{\mathrm{g}}} = 5.0\Omega"></span></p><p class="aexp">根据闭合电路欧姆定律 <span class="tex" data-tex="E = I R + I ( r + r _ { A } )"></span> ，即 <span class="tex" data-tex="I R = E - I ( r + r _ { A } )"></span> ，所以IR-I图像的纵轴截距即等于电池的电动势E的大小，斜率的绝对值即等于电池内阻和电流表内阻之和 <span class="tex" data-tex="| r + r _ { A }"></span> 的大小，由图像可求出 <span class="tex" data-tex="E = 1 . 5 3 \mathrm { V }"></span> <span class="tex" data-tex="r = 2 . 0 0 \Omega"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="11" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">11.</b> 用如图1所示电路测量电源的电动势和内阻。实验器材:
+
+待测电源(电动势约3V，内阻约2Ω)，保护电阻 <span class="tex" data-tex="R _ { 1 }"></span> (阻值10Ω)和 <span class="tex" data-tex="R _ { 2 }"></span> (阻值5Ω)，滑动变阻器R，电流表A，电压表V，开关S，导线若干。
+
+<img class="qimg" src="img/L08/p-40.jpg">
+
+待测电源
+
+图1
+
+<img class="qimg" src="img/L08/p-41.jpg">
+
+图2
+
+实验主要步骤:
+
+(I)将滑动变阻器接入电路的阻值调到最大，闭合开关；
+
+(II)逐渐减小滑动变阻器接入电路的阻值，记下电压表的示数U和相应电流表的示数I
+
+(I)在图2中，以U为纵坐标，I为横坐标，做U一I图线(U、I都用国际单位)
+
+(IV)求出U一I图线斜率的绝对值k和在横轴上的截距a。
+
+回答下列问题:
+
+(1)电压表最好选用\_；电流表最好选用</p><p class="qopt">A.电压表 <span class="tex" data-tex="( 0 \sim \mathbf { 3 } \mathbf { V }"></span> ，内阻约15kΩ)</p><p class="qopt">B.电压表(0～3V，内阻约3kΩ)</p><p class="qopt">C.电流表(0～200mA，内阻约2Ω)</p><p class="qopt">D.电流表(0～30mA，内阻约2Ω)
+
+(2）滑动变阻器的滑片从左向右滑动，发现电压表示数增大。两导线与滑动变阻器接线柱连接情况是() A. 两导线接在滑动变阻器电阻丝两端接线柱B. 两导线接在滑动变阻器金属杆两端接线柱C. 一条导线接在滑动变阻器金属杆左端接线柱，另一条导线接在电阻丝左端接线柱
+
+D. 一条导线接在滑动变阻器金属杆右端接线柱，另一条导线接在电阻丝右端接线柱
+
+（3）选用k、a、 <span class="tex" data-tex="R _ { 1 }"></span> 和 <span class="tex" data-tex="R _ { 2 } ]"></span> 表示待测电源的电动势E和内阻r的表达式E =\_，r =\_，代入数值可得E和r的测量值。</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）A；C</b></p><p class="aexp">（1）解:电压表并联在电路中，故电压表内阻越大，分流越小，误差也就越小，因此应选内阻较大的A电压表；当滑动变阻器接入电阻最小时，通过电流表电流最大，此时通过电流表电流大小约为<span class="tex" data-tex="I = \frac{E}{R_{1} + R_{2} + r} = \frac{3}{10 + 5 + 2} = 176 mA"></span> ；因此，电流表选择C。</p><p class="aexp">(2）解:分析电路可知，滑片右移电压表示数变大，则说明滑动变阻器接入电路部分阻值增大，而A项中两导线均接在金属柱的两端上，接入电阻为零；而B项中两导线接在电阻丝两端，接入电阻最大并保持不变；C项中一导线接在金属杆左端，而另一导线接在电阻丝左端，则可以保证滑片右移时阻值增大；而D项中导线分别接右边上下接线柱，滑片右移时，接入电阻减小；故D错误；故选:C。</p><p class="aexp">（3）解:由闭合电路欧姆定律可知: <span class="tex" data-tex="U = E - I ( r + R _ { 2 } )"></span> ，对比伏安特性曲线可知，图象的斜率为k = r + R2 ;则内阻 <span class="tex" data-tex="| \boldsymbol { r } = \boldsymbol { k } - \boldsymbol { R } _ { 2 }"></span>令U=0，则有:<span class="tex" data-tex="I = { \frac { E } { r + R _ { 2 } } } = { \frac { E } { k } }"></span> ；由题意可知，图象与横轴截距为a，则有: <span class="tex" data-tex="a = I = { \frac { E } { k } }"></span> ；解得:E = ka。</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="12" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">12.</b> 某研究性学习小组利用伏安法测定某一电池组的电动势和内阻，实验原理如图甲所示，其中，虚线框内为用灵敏电流计G改装的电流表A，V为标准电压表，E为待测电池组，S为开关，R为滑动变阻器， <span class="tex" data-tex="R _ { 0 } ,"></span> 是标称值为4.0Ω的定值电阻。
+
+<img class="qimg" src="img/L08/p-42.jpg">
+
+甲
+
+<img class="qimg" src="img/L08/p-43.jpg">
+
+乙
+
+(1）已知灵敏电流计?的满偏电流 <span class="tex" data-tex="I _ { \mathrm { g } } = 1 0 0 \mu \mathrm { ~ A ~ }"></span> 、内阻 <span class="tex" data-tex="r _ { \mathrm { g } } = 2 . 0 \mathrm { k }   \Omega"></span> ，若要改装后的电流表满偏电流为200mA，应并联一只Ω（保留一位小数）的定值电阻 <span class="tex" data-tex="R _ { 1 }"></span>
+
+（2）根据图甲，用笔画线代替导线将图乙连接成完整电路。
+
+（3）某次实验的数据如下表所示:
+
+| 测量次数 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 电压表读数U/V | 5.26 | 5.16 | 5.04 | 4.94 | 4.83 | 4.71 | 4.59 | 4.46 |
+| 改装表读数I/mA | 20 | 40 | 60 | 80 | 100 | 120 | 140 | 160 |
+
+该小组借鉴“研究匀变速直线运动”实验中计算加速度的方法（逐差法），计算出电池组的内阻r=\_Ω（保留两位小数）；为减小偶然误差，逐差法在数据处理方面体现出的主要优点是 C
+
+(4）该小组在前面实验的基础上，为探究图甲电路中各元器件的实际阻值对测量结果的影响，用一已知电动势和内阻的标准电池组，通过上述方法多次测量后发现:电动势的测量值与已知值几乎相同，但内阻的测量值总是偏大。若测量过程无误，则内阻测量值总是偏大的原因是（)</p><p class="qopt">A. 电压表内阻的影响</p><p class="qopt">B. 滑动变阻器的最大阻值偏小</p><p class="qopt">C. <span class="tex" data-tex="R _ { 1 }"></span> 的实际阻值比计算值偏小</p><p class="qopt">D. <span class="tex" data-tex="R _ { 0 }"></span> 的实际阻值比标称值偏大</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）1.0</b></p><p class="aexp">（1）根据并联分流规律可知， <span class="tex" data-tex="I _ { g } r _ { g } = ( I - I _ { g } ) R _ { 1 }"></span> 代入解得 <span class="tex" data-tex="R _ { 1 } \approx 1 . 0 \Omega _ { \circ }"></span></p><p class="aexp">(2）连接实物电路图时，注意按照电流的方向依次连接各用电器，最后将电压表和电流计分别并入电路。</p><p class="aexp"><img class="qimg" src="img/L08/p-45.jpg"></p><p class="aexp">（3）根据电源的伏安特性曲线可知，电源的内阻 <span class="tex" data-tex="r = \frac { \Delta U } { \Delta I } - R _ { 0 }"></span>结合逐差法可得，<span class="tex" data-tex="\tau + R_{0} = \left( \frac{U_{1} - U_{5}}{I_{5} - I_{1}} + \frac{U_{2} - U_{6}}{I_{6} - I_{2}} + \frac{U_{3} - U_{7}}{I_{7} - I_{3}} + \frac{U_{4} - U_{8}}{I_{8} - I_{2}} \right) \div 4 = \frac{(U_{1} + U_{2} + U_{3} + U_{4}) - (U_{5} + U_{6} + U_{7} + U_{8})}{4(I_{5} - I_{1})} \approx 5.66\Omega"></span> 1所以 <span class="tex" data-tex="r \approx 1 . 6 6 \Omega"></span> ；逐差法处理实验数据时能够充分利用已测得的数据，以减小实验的偶然误差。</p><p class="aexp">(4）电动势测量值误差很小，说明电压表分流产生的误差可以忽略不计，而内阻测量值偏大，根据③中计算式可知，其可能原因是 <span class="tex" data-tex="( R _ { 0 } )"></span> 标称值比实际值小，D项正确；或者通过电源的电流的测量值小于真实值，即与电流计并联的电阻 <span class="tex" data-tex="R _ { 1 }"></span> 的实际值小于计算值，C项正确。</p><p class="aexp">## 类型二:利用线性拟合的方法求解电源的电动势和内阻</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="13" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">13.</b> 某同学利用图（a）中的电路测量电流表 <span class="tex" data-tex="\textcircled { d }"></span> 的内阻 <span class="tex" data-tex="R _ { \mathbf { A } }"></span> (约为5Ω）和直流电源的电动势E（约为10V).图中 <span class="tex" data-tex="R _ { 1 }"></span> 和 <span class="tex" data-tex="R _ { 2 }"></span> 为电阻箱， <span class="tex" data-tex="\mathbb { S } _ { 1 }"></span> 和 <span class="tex" data-tex="\mathbb { S } _ { 2 }"></span> 为开关.已知电流表的量程为100mA，直流电源的内阻为r
+
+<img class="qimg" src="img/L08/p-46.jpg">
+
+图(a)
+
+<img class="qimg" src="img/L08/p-47.jpg">
+
+图(b)
+
+<img class="qimg" src="img/L08/p-48.jpg">
+
+图(c)
+
+（1）断开 <span class="tex" data-tex="\mathbf { S _ { 2 } }"></span> ，闭合 <span class="tex" data-tex="\mathbf { S _ { 1 } }"></span> ，调节 <span class="tex" data-tex="R _ { 1 }"></span> 的阻值，使 <span class="tex" data-tex="\circleddash"></span> 满偏；保持 <span class="tex" data-tex="i R _ { 1 }"></span> 的阻值不变，闭合 <span class="tex" data-tex="\mathbf { S _ { 2 } }"></span> ，调节 <span class="tex" data-tex="R _ { 2 }"></span> ，当 <span class="tex" data-tex="R _ { 2 }"></span>的阻值为4.8Ω时 <span class="tex" data-tex="\textcircled { \times }"></span> 的示数为48.0mA.忽略 <span class="tex" data-tex="\mathbf { S _ { 2 } }"></span> 闭合后电路中总电阻的变化，经计算得 <span class="tex" data-tex="{ : } R _ { \mathrm { A } } ="></span> <span class="tex" data-tex="\Omega"></span> (保留2位有效数字)
+
+（2）保持 <span class="tex" data-tex="\mathbf { S _ { 1 } }"></span> 闭合，断开 <span class="tex" data-tex="\mathbf { \dot { S } _ { 2 } }"></span> ，多次改变 <span class="tex" data-tex="R _ { 1 }"></span> 的阻值，并记录电流表的相应示数.若某次 <span class="tex" data-tex="R _ { 1 }"></span> 的示数如图(b)所示，则此次 <span class="tex" data-tex="R _ { 1 }"></span> 的阻值为\_\_Ω.
+
+（3）利用记录的 <span class="tex" data-tex="R _ { 1 }"></span> 的阻值和相应的电流表示数I，作出 <span class="tex" data-tex="I ^ { - 1 } - R _ { 1 }"></span> 图线，如图（c）所示.用电池的电动势E、内阻r和电流表内阻 <span class="tex" data-tex="R _ { \mathbf { A } }"></span> 表示 <span class="tex" data-tex="I ^ { - 1 }"></span> 随 <span class="tex" data-tex="R _ { 1 }"></span> 变化的关系式为 <span class="tex" data-tex="I ^ { - 1 } ="></span> .利用图（c）可求得E =\_V.(保留2位有效数字）</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）5.2</b></p><p class="aexp">（1）由题意可知，干电路电流不变为: <span class="tex" data-tex="I _ { \mathrm { g } } = 1 0 0 \mathrm { m A }"></span></p><p class="aexp">流过电阻箱的电流: <span class="tex" data-tex="I_{2}=I_{\mathrm{g}}-I_{\mathrm{A}}=100\mathrm{mA}-48\mathrm{mA}=52\mathrm{mA}"></span> 1</p><p class="aexp">电流表内阻: <span class="tex" data-tex="R_{\mathrm{A}}=\frac{U}{I_{\mathrm{A}}}=\frac{I_{2}R_{2}}{I_{\mathrm{A}}}=\frac{52\mathrm{mA}\times4.8\Omega}{48\mathrm{mA}}=5.2\Omega"></span></p><p class="aexp">（2）由图（b）所示可知，电阻箱阻值为:</p><p class="aexp">$<span class="tex" data-tex="
+1 \times 1 0 0 \Omega + 4 \times 1 0 \Omega + 8 \times 1 \Omega + 2 \times 0 . 1 \Omega = 1 4 8 . 2 \Omega .
+"></span>$</p><p class="aexp">（3）断开 <span class="tex" data-tex="\mathbf { S _ { 2 } }"></span> 、闭合 <span class="tex" data-tex="\mathbf { S _ { 1 } }"></span> 1</p><p class="aexp">由图示电路图可知，电源电动势: <span class="tex" data-tex="E = I ( r + R _ { 1 } + R _ { \mathrm { A } } )"></span></p><p class="aexp">则: <span class="tex" data-tex="{ \frac { 1 } { I } } = { \frac { 1 } { E } } R _ { 1 } + { \frac { r + R _ { \mathrm { A } } } { E } }"></span> 1</p><p class="aexp"><span class="tex" data-tex="\stackrel { \triangledown } { \frac { 1 } { I } - R _ { 1 } }"></span> 图像的斜率 <span class="tex" data-tex="\stackrel { D } { k } = \frac { 1 } { E } = \frac { 1 5 - 1 2 } { 1 2 8 - 1 0 0 }"></span> ，解得: <span class="tex" data-tex="E \approx 9 . 3 \mathrm { V }"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="14" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">14.</b> 利用如图（a）所示电路，可以测量电源的电动势和内阻，所用的实验器材有:
+
+<img class="qimg" src="img/L08/p-49.jpg">
+
+图(a)
+
+待测电源，电阻箱R（最大阻值999.9Ω)，电阻 <span class="tex" data-tex="| R _ { 0 }"></span> (阻值为3.0Ω)，电阻 <span class="tex" data-tex="R _ { 1 }"></span> (阻值为3.0Ω)，电流表A（量程为200mA，内阻为 <span class="tex" data-tex="R _ { \mathrm { A } } = 6 . 0 \Omega )"></span> ，开关S。
+
+实验步骤如下:
+
+①将电阻箱阻值调到最大，闭合开关S；
+
+②多次调节电阻箱，记下电流表的示数I和电阻箱相应的阻值R；
+
+③以 <span class="tex" data-tex="\frac { 1 } { I }"></span> 为纵坐标，R为横坐标，作 <span class="tex" data-tex="{ \frac { 1 } { I } } - R"></span> 图线（用直线拟合）；
+
+④求出直线的斜率k和在纵轴上的截距b。
+
+回答下列问题:
+
+（1）分别用E和r表示电源的电动势和内阻，则 <span class="tex" data-tex="\frac { 1 } { I }"></span> 与R的关系式为
+
+(2）实验得到的部分数据如下表所示，其中电阻 <span class="tex" data-tex="R = 3 . 0 \Omega"></span> 时电流表的示数如图（b）所示，读出数据，完成下表。答:① ， ②
+
+| R/Ω | 1.0 | 2.0 | 3.0 | 4.0 | 5.0 | 6.0 | 7.0 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| <span class="tex" data-tex="I / \mathrm { A }"></span> | 0.143 | 0.125 | ① | 0.100 | 0.091 | 0.084 | 0.077 |
+| <span class="tex" data-tex="I ^ { - 1 } / \mathrm { A } ^ { - 1 }"></span> | 6.99 | 8.00 | ② | 10.0 | 11.0 | 11.9 | 13.0 |
+
+<img class="qimg" src="img/L08/p-50.jpg">
+
+图(b)
+
+(3）在图（c)的坐标纸上将所缺数据点补充完整并作出图像，计算斜率k= <span class="tex" data-tex="\mathbf { A } ^ { - 1 } \cdot \mathbf { \Omega } ^ { - 1 }"></span>截距b = <span class="tex" data-tex="\mathbf { A } ^ { - 1 }"></span>
+
+<img class="qimg" src="img/L08/p-51.jpg">
+
+图(c)
+
+(4)根据图线求得电源电动势E=. V，内阻r = \_Ω。
+
+<span class="tex" data-tex="\begin{aligned}\frac{1}{I} &amp;= \frac{R_{\mathrm{A}} + R_{1}}{ER_{1}}R + \frac{1}{E}\left[R_{\mathrm{A}} + \frac{R_{\mathrm{A}} + R_{1}}{R_{1}}(r + R_{0})\right]  或  \\\frac{1}{I} &amp;= \frac{3.0}{E}R + \frac{3.0}{E}(5.0 + r)\end{aligned}"></span>
+
+( 2 ) 0.110 ; 9.09
+
+<img class="qimg" src="img/L08/p-52.jpg">
+
+1.0（在0.96-1.04之间均对）；6.0（在5.9-6.1之间均对）
+
+（4）3.0（在2.7-3.3之间均对）；1.0（在0.6-1.4之间均对）
+
+【解析】（1）由闭合电路欧姆定律有 <span class="tex" data-tex="E = I R _ { \mathrm { A } } + \left( I + \frac { I R _ { \mathrm { A } } } { R _ { 1 } } \right) ( R + R _ { 0 } + r )"></span> 整理得<span class="tex" data-tex="\frac{1}{I} = \frac{R_{\mathrm{A}} + R_{1}}{ER_{1}} r + \frac{1}{E} \left[ R_{\mathrm{A}} + \frac{R_{\mathrm{A}} + R_{1}}{R_{1}} (r + R_{0}) \right]"></span> ，代入数据得<span class="tex" data-tex="\frac { 1 } { I } = \frac { 3 . 0 } { E } \overset { \frown } { R } + \frac { 3 . 0 } { E } \overset { \frown } { ( 5 . 0 + r ) } _ { \circ }"></span>
+
+(2）①由图知该电流表的分度值为2mA，读数为110mA，考虑到表格内各组数据的单位及有效数字位数，故结果应为0.110A。 <span class="tex" data-tex="\textcircled{2} \frac { 1 } { I } = 9 . 0 9 \mathrm { A ^ { - 1 } }"></span>
+
+（3）描点作图如图所示，由图线可得 <span class="tex" data-tex="k = \frac{13.0 - 6.0}{7.0 - 0} \mathrm{A}^{-1} \cdot \Omega^{-1} = 1.0 \mathrm{A}^{-1} \cdot \Omega^{-1} , b = 6.1 \mathrm{A}^{-1}"></span>
+
+<img class="qimg" src="img/L08/p-53.jpg">
+
+（4）由 <span class="tex" data-tex="\frac{1}{I}=\frac{3.0}{E}R+\frac{3.0}{E}(5.0+r) 可知 k=\frac{3.0}{E}, b=\frac{3.0}{E}(5.0+r)"></span> ，将k <span class="tex" data-tex="\mathsf { t } = 1 . 0 \mathsf { A } ^ { - 1 } \cdot \mathsf { \Omega } ^ { - 1 }"></span> <span class="tex" data-tex="b = 6 . 0 \mathrm { A ^ { - 1 } }"></span> 代入可得 <span class="tex" data-tex="E = 3 . 0 \mathrm { V }"></span> 1 <span class="tex" data-tex="r = 1 . 0 \Omega ,"></span></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="15" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">15.</b> 某探究性学习小组利用如图所示的电路测量电池的电动势和内阻.其中电流表 <span class="tex" data-tex="\mathbf { A _ { 1 } }"></span> 的内阻<span class="tex" data-tex="r _ { 1 } = 1 . 0 \mathrm { k } \Omega"></span> ，电阻 <span class="tex" data-tex="R _ { 1 } = 9 . 0 \mathrm { k } \Omega"></span> ，为了方便读数和作图，给电池串联一个 <span class="tex" data-tex="R _ { 0 } = 3 . 0 \Omega"></span> 的电阻.
+
+（1）按图示电路进行连接后，发现 <span class="tex" data-tex="aa&#x27;、bb&#x27;  和 cc&#x27;"></span> 三条导线中，混进了一条内部断开的导线.为了确定哪一条导线内部是断开的，将开关S闭合，用多用电表的电压挡先测量a、 <span class="tex" data-tex="b ^ { \prime }"></span> 间电压，读数不为零，再测量a、 <span class="tex" data-tex="a ^ { \prime }"></span> 间电压，若读数不为零，则一定是 导线断开；若读数为零，则一定是\_\_导线断开.
+
+<img class="qimg" src="img/L08/p-54.jpg">
+
+(2）排除故障后，该小组顺利完成实验.通过多次改变滑动变阻器触头位置，得到电流表 <span class="tex" data-tex="\mathbf { A _ { 1 } }"></span> 和 <span class="tex" data-tex="\mathbf { A _ { 2 } }"></span>的多组 <span class="tex" data-tex="I _ { 1 }"></span> <span class="tex" data-tex="I _ { 2 } ^ { \mathrm { ~ i ~ } }"></span> 数据，作出图像如图所示.由 <span class="tex" data-tex="I _ { 1 } – I _ { 2 }"></span> 图像得到电池的电动势E =\_\_V，内阻r=\_Ω.
+
+<img class="qimg" src="img/L08/p-55.jpg"></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）</b></p><p class="aexp">（1）将开关S闭合，用多用电表的电压挡先测量a、6′间电压，读数不为零，可以知道<span class="tex" data-tex="c c ^ { \prime }"></span> 不断开，再测a、 <span class="tex" data-tex="a ^ { \prime }"></span> 间电压，若读数不为零，可以知道66′间不断开，则一定是 <span class="tex" data-tex="| a a ^ { \prime } |"></span> 间断开，若 <span class="tex" data-tex="\mathrm { i } a a ^ { \prime }"></span> 间电压为零，则 <span class="tex" data-tex="b b ^ { \prime }"></span> 断开.故答案为: <span class="tex" data-tex="a a ^ { \prime } : b b ^ { \prime }"></span></p><p class="aexp">（2）根据串联并联电路特点，结合闭合电路欧姆定律得 <span class="tex" data-tex="E = U + I r"></span> ，则有<span class="tex" data-tex="E = I _ { 1 } ( R _ { 1 } + r _ { 1 } ) + I _ { 2 } ( R _ { 0 } + r )"></span> 可以知道 <span class="tex" data-tex="I_{1} = \frac{I_{2}(r + 3)}{10^{4}} + \frac{E}{10^{4}}"></span> 纵轴截距<span class="tex" data-tex="\frac { E } { { 1 0 } ^ { 4 } } = 0 . 1 4 \times { 1 0 } ^ { - 3 }"></span> ，计算得出 <span class="tex" data-tex="E = 1 . 4 \mathrm { V }"></span> 图线斜率的绝对值为<span class="tex" data-tex="\frac{r + 3}{10^{4}} = \frac{(0.14 - 0.05) \times 10^{-3}}{260 \times 10^{-3}}"></span> ，计算得出 <span class="tex" data-tex="r \approx 0 . 5 \Omega"></span>故答案为:1.4；0.5</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="16" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">16.</b> 某同学为了测电流表 <span class="tex" data-tex="\mathbf { A _ { 1 } }"></span> 的内电阻和电阻 <span class="tex" data-tex="R _ { 0 }"></span> 的阻值，有如下器材可供选择:待测电流表 <span class="tex" data-tex="\mathbf { \dot { A } _ { 1 } }"></span> (量程3mA，内阻约为500Ω)；电流表 <span class="tex" data-tex="\mathbf { A _ { 2 } }"></span> (量程6mA，内阻约为150Ω)电压表V(量程15V，内阻约为3KΩ)；待测电阻 <span class="tex" data-tex="R _ { 0 }"></span> (约为600Ω)变阻箱 <span class="tex" data-tex="R   (   0 \sim 9 9 9 9 . 9 9 \Omega"></span> ，额定电流为1A）；滑动变阻器 <span class="tex" data-tex="R _ { 2 } \mathrm { ~ ( ~ } 0 \sim 5 0 \Omega"></span> ，额定电流为1A)电源E（电动势3V，内阻较小）；导线、开关若干
+
+(1）该同学设计的测量用的电路图如图甲，请标出图中P、Q位置所用仪器的代号，P处电表是，Q处电表是 \_
+
+(2）通过改变滑动变阻器和变阻箱的电阻，测量出多组数据，设P、Q处电表读数分别为 <span class="tex" data-tex="P  和  Q"></span>对应的变阻箱电阻为R，以R为横坐标， <span class="tex" data-tex="\frac { Q } { P }"></span> 的比值为纵坐标，作出的图像是一条直线如图乙.该图线纵坐标截距为b，斜率为k，则可求得电流表 <span class="tex" data-tex="\mathbf { A _ { 1 } }"></span> 的内阻 <span class="tex" data-tex="| r _ { 1 } -"></span> ，定值电阻 <span class="tex" data-tex="R _ { 0 } ="></span>
+
+<img class="qimg" src="img/L08/p-56.jpg">
+
+图甲
+
+<img class="qimg" src="img/L08/p-57.jpg">
+
+图乙</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="17" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">17.</b> 如图所示，为一正在测量中的多用电表表盘:
+
+<img class="qimg" src="img/L08/p-59.jpg">
+
+（1）如果是用直流10V挡测量电压，则读数为 V.
+
+（2）如果是用×100Ω挡测电阻，则读数为 Ω.
+
+（3）如果是用直流5mA挡测量电流，则读数为\_\_mA.</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）5.0</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="19" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">19.</b> 用如图所示的多用电表测量电阻，要用到选择开关T和两个部件P、Q.请根据下列步骤完成电阻测量:
+
+（1）旋动部件 ，使指针对准电流的“0”刻线.
+
+(2）将T旋转到电阻挡“×100”的位置将插入“+”、“一”插孔的表笔短接，旋动部件\_，使指针对准电阻的\_（填“0刻线”或“∞刻线”）.
+
+(3）将两表笔分别与侍测电阻相接，发现指针偏转角度过小.为了得到比较准确的测量结果，请从下列选项中挑出合理的步骤，并按的顺序进行操作，再完成读数测量</p><p class="qopt">A.将T旋转到电阻挡“×1k”的位置</p><p class="qopt">B.将T旋转到电阻挡“×10”的位置</p><p class="qopt">C.将两表笔的金属部分分别与被测电阻的两根引线相接</p><p class="qopt">D.将两表笔短接，旋动合适部件，对电表进行校准
+
+(4）某同学用该多用电表测量一个量程为3V的电压表的内阻，他选择了电阻挡 <span class="tex" data-tex="\text{&quot; } \times 100 \text{&quot; }"></span> 并进行了正确的操作.测量时指针位置如图所示，得出电压表内阻为 <span class="tex" data-tex="\mathbf { ] 3 . 0 0 \times 1 0 ^ { 3 } \Omega }"></span> ，此时电压表的指针也偏转了.已知多用电表欧姆档表盘中央刻度值为“15”，表内电池电动势为1.5V，则电压表的示数应为\_V(结果保留两位有效数字)
+
+<img class="qimg" src="img/L08/p-61.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）P</b></p><p class="aexp">（1）旋动机械调零旋钮P，使指针对准电流的“0”刻线.</p><p class="aexp">（2）将插入“+”、“一”插孔的表笔短接，旋动欧姆调零旋钮Q，使指针对准电阻的0刻线（3）</p><p class="aexp">将两表笔分别与侍测电阻相接，指针偏转角度过小，说明所选挡位太小，为准确测量电阻阻值，</p><p class="aexp">应将T旋转到电阻挡 <span class="tex" data-tex="\mathbf { \nabla } ^ { \prime \prime } \times \mathbf { 1 } \mathbf { k } ^ { \prime \prime }"></span> 的位置，然后进行欧姆调零，然后再测电阻阻值，故正确操作为:ADC.</p><p class="aexp">（4）欧姆表的内电阻等于中值电阻，为: <span class="tex" data-tex="R = 1 5 \times 1 0 0 = 1 5 0 0 \Omega"></span></p><p class="aexp">电压表的内电阻为: <span class="tex" data-tex="R _ { \mathrm { V } } = 3 0 0 0 \Omega"></span></p><p class="aexp">故电压表读数为: <span class="tex" data-tex="U = IR_{\mathrm{V}} = \frac{E}{R + R_{\mathrm{V}}}R_{\mathrm{V}} = \frac{1.5}{1500 + 3000} \times 3000 = 1.0\mathrm{V}"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="20" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">20.</b> 指针式多用电表是实验室中常用的测量仪器。
+
+<img class="qimg" src="img/L08/p-62.jpg">
+
+图1
+
+<img class="qimg" src="img/L08/p-63.jpg">
+
+图2
+
+（1）如图1所示为某同学设计的多用电表的原理示意图。虚线框中S为一个单刀多掷开关，通过操作开关，接线柱B可以分别与触点1、2、3接通，从而实现使用多用电表测量不同物理量的不同功能。关于此多用电表，下列说法中正确的是（）（选填选项前面的字母）</p><p class="qopt">A. 当S接触点1时，多用电表处于测量电流的挡位，其中接线柱B接的是黑表笔</p><p class="qopt">B. 当S接触点2时，多用电表处于测量电压的挡位，其中接线柱B接的是黑表笔</p><p class="qopt">C. 当S接触点2时，多用电表处于测量电阻的挡位，其中接线柱B接的是黑表笔</p><p class="qopt">D. 当S接触点3时，多用电表处于测量电压的挡位，其中接线柱B接的是红表笔
+
+(2）用实验室的多用电表进行某次测量时，指针在表盘的位置如图2所示。A.若所选挡位为直流50mA挡，则示数为\_mA。B.若所选挡位为电阻×10Ω挡，则示数为 Ω。
+
+(3）用表盘为图2所示的多用电表正确测量了一个约15Ω的电阻后，需要继续测量一个阻值约2kΩ的电阻。在用红、黑表笔接触这个电阻两端之前，请选择以下必须的步骤，并按操作顺序逐一写出步骤的序号: C A.将红表笔和黑表笔接触B.把选择开关旋转到“×100”位置C.把选择开关旋转到“×1k”位置
+
+D.调节欧姆调零旋钮使表针指向欧姆零点
+
+(4）某小组同学们发现欧姆表的表盘刻度线不均匀，分析在同一个挡位下通过待测电阻的电流I和它的阻值 <span class="tex" data-tex="| R _ { x } |"></span> 关系，他们分别画出了如图3所示的几种图象，其中可能正确的是\_。（选填选项下面的字母）
+
+<img class="qimg" src="img/L08/p-64.jpg">
+
+<img class="qimg" src="img/L08/p-65.jpg">
+
+图3
+
+<img class="qimg" src="img/L08/p-66.jpg">
+
+<img class="qimg" src="img/L08/p-67.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）AC</b></p><p class="aexp">（1）解:由图示电路图可知，当开关置于2位置时多用电表是欧姆表，A与内置电源负极相连，A为红表笔，B与内置电源正极相连，B为黑表笔；A、由图示电路图可知，当S接触点1时，表头与分流电阻并联，此时多用电表处于测量电流的挡位，其中接线柱B接的是黑表笔，故A正确；BC、由图示电路图可知，当S接触点2时，表头与电源相连，此时多用电表处于测量电阻的挡位，其中接线柱B接的是黑表笔，故B错误，C正确；D、由图示电路图可知，当S接触点3时，表头与分压电阻串联，此时多用电表处于测量电压的挡位，其中接线柱B接的是黑表笔，故D错误；故选:AC。</p><p class="aexp">（2）解:A、若所选挡位为直流50mA挡，由图2所示可知，其分度值为1mA，则示数为21.0mA。B、若所选挡位为电阻×10Ω挡，由图2所示可知，示数为:19×10=190Ω。</p><p class="aexp">(3）解:用多用电表正确测量了一个约15Ω的电阻后，要继续测量一个阴值约2kΩ的电阻首先要把选择开关置于×100挡位位置，然后进行欧姆调零，把红黑表笔短接，调节欧姆调零旋钮使指针指针欧姆零刻度线位置，最后再测电阻，故合理的步骤是:BA D。</p><p class="aexp">（4）解:设欧姆表内电池电动势为E，内阻为r，电流表内阻与调零电阻的和为 <span class="tex" data-tex="R _ { g }"></span> ，则有:</p><p class="aexp"><span class="tex" data-tex="I = \frac { E } { R _ { g } + r + R _ { x } }"></span> ，则 <span class="tex" data-tex="I - R _ { x }"></span> 图象是双曲线的一条，随着 <span class="tex" data-tex="R _ { x }"></span> 的增大，I减小，故C正确D错误；上式的倒数: <span class="tex" data-tex="\frac { 1 } { I } = \frac { R _ { g } + r + R _ { x } } { E }"></span> ，可知 <span class="tex" data-tex="\frac { 1 } { I } - R _ { x }"></span> 是线性函数， <span class="tex" data-tex="R _ { x } = 0"></span> 寸， <span class="tex" data-tex="\frac { 1 } { I } &gt; 0"></span> 且有最小值， <span class="tex" data-tex="\frac { 1 } { I }"></span> 随着 <span class="tex" data-tex="R _ { x }"></span> 的增大而增大，故A正确，B错误。故选: <span class="tex" data-tex="\mathsf { A C _ { \circ } }"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="21" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">21.</b> <img class="qimg" src="img/L08/p-68.jpg">
+
+(1）用多用电表的欧姆挡测量阻值时，选择倍率为×100欧姆挡，按正确的实验操作步骤测量，表盘指针位置如图所示，该电阻的阻值约为\_Ω。
+
+(2)下列关于用多用电表欧姆挡测电阻的说法中正确的是（)</p><p class="qopt">A. 测量电阻时，如果红、黑表笔分别插在负、正插孔，则不会影响测量结果</p><p class="qopt">B. 测量阻值不同的电阻时，都必须重新调零</p><p class="qopt">C. 测量电路中的电阻时，应该把该电阻与电路断开</p><p class="qopt">D. 欧姆表使用一段时间后，电池电动势变小，内阻变大，但仍能调零，其测量结果与原来相比不变。
+
+(3）用多用电表探测二极管的极性，用欧姆挡测量，黑表笔接a端，红表笔接b端时，指针偏转角较大，然后黑、红表笔反接指针偏转角较小，说明\_\_(填 <span class="tex" data-tex="\text{&quot; } a \text{&quot; }"></span> 或“b”)端是二极管正极。
+
+(4）若这块多用电表经过长期使用导致内部电池电动势减小，内阻变大，则用这块电表的欧姆挡测电阻时测量值\_(填“偏大”“偏小”或“不变”)。</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）1700</b></p><p class="aexp">（1）解:欧姆表的读数为: <span class="tex" data-tex="R = 1 7 \times 1 0 0 \Omega = 1 7 0 0 \Omega ."></span> 8</p><p class="aexp">（2）</p><p class="aexp">解:A、测量电阻时，多用电表内部电源被接通，电流从多用电表内部流出，因为电阻不分正负极，所以电流流向电阻哪一端无所谓，红、黑表笔分别插在负、正插孔不会影响测量结果。故A正确；B、每次换挡后才需要重新调零，不换挡时不需要重新调零，故B错误；C、为防止有电源时烧坏表头或其他电阻影响待测电阻，测量时应将该电阻与外电路断开，故C正确；D、根据闭合电路欧姆定律，调零时应有 <span class="tex" data-tex="I_{g}=\frac{E}{r+R_{g}+R_{0}}=\frac{E}{R_{ 中 }}"></span> ，可知，若电池电动势变小，内阻变大，调零时应有: <span class="tex" data-tex="I _ { g } = \frac { E ^ { \prime } } { r ^ { \prime } + R _ { g } + { R _ { 0 } } ^ { \prime } } = \frac { E ^ { \prime } } { { R _ { \mathrm { { 中 } } } } ^ { \prime } }"></span>比较可知，两次的中值电阻阻值不同，即测量结果会发生变化，故D错误；故选:AC。</p><p class="aexp">(3）解:根据欧姆表改装原理可知，红表笔应接“+”插孔，与欧姆表内部电池的负极相接黑表笔应接“一”插孔，电阻较小，所以黑表笔接a端，红表笔接b端时，指针偏转角较大，然后黑、红表笔反接指针偏转角较小，说明a端是二极管的正极。</p><p class="aexp">(4）解:欧姆表使用一段时间后，电池电动势变小，内阻变大，测量时电流将偏小，指针偏转角度将变小一点，测量结果与原来相比偏大。</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="22" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">22.</b> 如图所示，其中电流表A的量程为0.6A，表盘均匀划分为30个小格，每一小格表示0.02A； <span class="tex" data-tex="\mathsf { R } _ { \mathrm { 1 } }"></span> 的阻值等于电流表内阻的 <span class="tex" data-tex="\frac { 1 } { 2 }"></span> ；R₂的阻值等于电流表内阻的2倍。若用电流表A的表盘刻度表示流过接线柱
+
+1的电流值，则下列分析正确的是（)
+
+<img class="qimg" src="img/L08/p-69.jpg"></p><p class="qopt">A. 将接线柱1、2接入电路时，每一小格表示0.04A</p><p class="qopt">B. 将接线柱1、2接入电路时，每一小格表示0.02A</p><p class="qopt">C. 将接线柱1、3接入电路时，每一小格表示0.06A</p><p class="qopt">D. 将接线柱1、3接入电路时，每一小格表示0.01A</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">【详解】AB.将接线柱1、2接入电路时</p><p class="aexp">$<span class="tex" data-tex="
+\mathsf { I } _ { \mathsf { g } } \mathsf { R } _ { \mathsf { g } } = \mathsf { I } _ { 1 } \mathsf { R } _ { 1 }
+"></span>$</p><p class="aexp">得</p><p class="aexp">$<span class="tex" data-tex="
+\mathrm { I } _ { 1 } = 2 \mathrm { I } _ { \mathrm { g } } \mathrm { ~ , ~ } \mathrm { I } = \mathrm { I } _ { \mathrm { g } } + \mathrm { I } _ { 1 } = 3 \mathrm { I } _ { \mathrm { g } }
+"></span>$</p><p class="aexp">故每一小格表示0.06A，AB错误；CD.将接线柱1、3接入电路时， <span class="tex" data-tex="\mathsf { R } _ { 1 }"></span> 与电流表A并联，整体与R <span class="tex" data-tex="2 ^ { \mathrm { i } }"></span> 串联，则由串并联电流规律可知，并联电路电流之比等于电阻的反比，则此时流过 <span class="tex" data-tex="\mathsf { R } _ { 1 }"></span> 的电流为电流表的2倍，串联电路电流相等，则由此可得干路电流，即流过接线柱1的电流值为电流表的3倍，因此</p><p class="aexp">$<span class="tex" data-tex="
+\mathrm { I } = \mathrm { I } _ { \mathfrak { g } } + \mathrm { I } _ { 1 } = 3 \mathrm { I } _ { \mathfrak { g } }
+"></span>$</p><p class="aexp">则每一小格表示0.06A，C正确、D错误。故选C。</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="23" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">23.</b> 多用电表是实验室和生产实际中常用的仪器。
+
+<img class="qimg" src="img/L08/p-70.jpg">
+
+<img class="qimg" src="img/L08/p-71.jpg">
+
+(1）如图（左）是一个多用电表的内部电路图，在进行电阻测量时，应将S拨到或
+
+（2）在进行电压测量时，应将S拨到\_或 档位量程更大。
+
+（3）在进行电流测量时，应将S拨到或 档位量程更大。
+
+（4）使用多用电表进行了两次测量，指针所指的位置分别如图（右）中a、6所示。若选择开关处在 <span class="tex" data-tex="\times 1 0 \Omega"></span> 的电阻档时指针位于a，则被测电阻的阻值是 <span class="tex" data-tex="\Omega _ { 0 }"></span> 若选择开关处在“直流电压2 <span class="tex" data-tex=". 5 \mathbf { V } ^ { \prime \prime }"></span> 档时指针位于6，则被测电压是 V。</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）3；4</b></p><p class="aexp">（1）解:由左图所示电路图可知，将S拨到3或4时，电表与内置电源相连，此时测多用电表为欧姆表，可以进行电阻的测量。</p><p class="aexp">（2）</p><p class="aexp">解:由左图所示电路图可知，将S拨到5或6表头与分压电阻串联，此时多用电表测量电压；S接5时分压电阻大，6档位量程更大。</p><p class="aexp">(3）解:由图示左图可知，将S拨到1或2时表头与分流电阻并联，此时多用电表测电流，S接1时分流电阻小，1档位量程更大。</p><p class="aexp">（4）解:选择开关处在 <span class="tex" data-tex="\times 1 0 \Omega"></span> 的电阻档时指针位于a，则被测电阻的阻值是:</p><p class="aexp">$<span class="tex" data-tex="
+5 0 \times 1 0 = 5 0 0 \Omega _ { \circ }
+"></span>$</p><p class="aexp">选择开关处在“直流电压 <span class="tex" data-tex="\mathrm { { } ^ { \mathrm { { } } } { } ^ { \mathrm { { } } } { } ^ { \mathrm { { } } } { } ^ { \mathrm { { } } } { } ^ { \mathrm { { } } } { } ^ { \mathrm { { } } } { } ^ { \mathrm { { } } } { } ^ { \mathrm { { } } } { } ^ { \mathrm { { } } } { } ^ { \mathrm { { } } } { } ^ { \mathrm { { } } } { } ^ { \mathrm { { } } } { } ^ { \mathrm { { } } } { } ^ { \mathrm { { } } } { } ^ { \mathrm { { } } } { } ^ { \mathrm { { } } { } } { } ^ { \mathrm { { } } } { } ^ { \mathrm { { } } { } } { } ^ { \mathrm { { } } { } } { } ^ { \mathrm { { } } { } } { } ^ { \mathrm { { } } { } } { } ^ { \mathrm { { } } { } } { } ^ { \mathrm { { } } { } } { } ^ { \mathrm { { } } { } } { } ^ { \mathrm { { } } { } } { } ^ { \mathrm { { } } { } } { } ^ { \mathrm { { } } { } } { } ^ { \mathrm { { } } { } } { } ^ { \mathrm { { } } { } } { } ^ { \mathrm { { } } { } } { } ^ { \mathrm { { } } { } } { } ^ { \mathrm { { } { } } { } } { } ^ { \mathrm { { } } { } } { } ^ { \mathrm { { } } { } } { } ^ { \mathrm { { } } { } } { } ^ { \mathrm { { } } { } } { } ^ { \mathrm { { } { } } { } } { } ^ { \mathrm { { } } { } } { } ^ { \mathrm { { } { } } { } ^ { { } { } } { } ^ { { } { } } ^ { { \mathrm { } { } { } } } { } ^ { { { } } { } } ^ { { \mathrm { } { } { } } } { ^ { { } { } } { } ^ { { } { } } ^ { { { } } { } } ^ { { { } } { } } ^ { { { } } { } } ^ { { { } } { } } ^ { { { } } { } } ^ { { { } } { } } ^ { { } { } { } ^ { { } } { } } ^ { { } { } { } } ^ { { } { } { } ^ { } { } { } ^ { { } { } } { } ^ { { } { } } ^ { { } { } { } } ^ { { } { } { } } ^ { { } { } { } } ^ { { } { } { } } ^ { { } { } { } } ^ { { } { } { } } ^ { { } { } { } } ^ { { } { } { } ^ { } { } { } ^ { } { } { } ^ { { } { } } { } ^ { { } { } { } } ^ { { } { } { } } ^ { { } { } { } } ^ { { } {"></span> 档，由图示表盘可知，其分度值为0.05V，指针位于b，则被测电压是:2.00V。</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="24" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">24.</b> 图(a)为某同学改装和校准毫安表的电路图，其中虚线框内是毫安表的改装电路
+
+<img class="qimg" src="img/L08/p-72.jpg">
+
+图(a)
+
+<img class="qimg" src="img/L08/p-73.jpg">
+
+图(b)
+
+(1）已知毫安表表头的内阻为100Ω，满偏电流为1mA； <span class="tex" data-tex="R _ { 1 }"></span> 和 <span class="tex" data-tex="R _ { 2 }"></span> 为阻值固定的电阻。若使用a和b两个接线柱，电表量程为3mA；若使用a和c两个接线柱，电表量程为10mA。由题给条件和数据，可以求出 <span class="tex" data-tex="R _ { 1 } ="></span> Ω, <span class="tex" data-tex="R _ { 2 } ="></span> <span class="tex" data-tex="\Omega _ { \circ }"></span>
+
+(2）现用一量程为3mA，内阻为150Ω的标准电流表A对改装电表的3mA档进行校准，校准时需选取的刻度为0.5、1.0、1.5、2.0、2.5、3.0mA。电池的电动势为1.5V，内阻忽略不计；定值电阻 <span class="tex" data-tex="R _ { 0 }"></span> 有两种规格，阻值分别为300Ω和1000Ω；滑动变阻器R有两种规格，最大阻值分别为750Ω和3000Ω，则 <span class="tex" data-tex="R _ { 0 }"></span> 应选用阻值为\_\_Ω的电阻，R应选用最大阻值为\_Ω的滑动变阻器。
+
+（3）若电阻 <span class="tex" data-tex="R _ { 1 }"></span> 和 <span class="tex" data-tex="R _ { 2 }"></span> 中有一个因损坏而阻值变为无穷大，利用图(b)的电路可以判断出损坏的电阻。图(b)中的 <span class="tex" data-tex="R ^ { \prime } )"></span> 为保护电阻，虚线框内未画出的电路即为图(a)虚线框的电路。则图中的d点应和接线柱\_\_(填 <span class="tex" data-tex="{ { } ^ { \prime }   b } ^ { \prime \prime }"></span> 或 <span class="tex" data-tex="{ } ^ { \prime } c ^ { \prime \prime }"></span> )相连。判断依据是</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）15；35</b></p><p class="aexp">（1）使用a、b接线柱时 <span class="tex" data-tex="I_{ab} = I_{g} + \frac{I_{g}r_{g}}{R_{1} + R_{2}} = 0.001 + \frac{0.001 \times 100}{R_{1} + R_{2}} = 0.003"></span>使用a、c接线柱时 <span class="tex" data-tex="I_{ac} = I_g + \frac{I_g(r_g + R_2)}{R_1} = 0.001 + \frac{0.001 \times (100 + R_2)}{R_1} = 0.010"></span> I解得: <span class="tex" data-tex="R _ { 1 } = 1 5 \Omega \mathrm { ~ , ~ } R _ { 2 } = 3 5 \Omega"></span> 1</p><p class="aexp">（2）改装后电流表内阻: <span class="tex" data-tex="r = \frac{r_{g}(R_{1} + R_{2})}{r_{g} + R_{1} + R_{2}} = \frac{100 \times (15 + 35)}{100 + 15 + 35} \approx 33\Omega"></span> <span class="tex" data-tex="R _ { 0 } { &#x27; }"></span> 作为保护电阻，电流最大时，电路总电阻约为:<span class="tex" data-tex="R = r + R_{A} + R_{0} = \frac{E}{I} = \frac{1.5}{0.003} = 500\Omega ,"></span> <span class="tex" data-tex="R _ { 0 } = R - r - R _ { A } = 5 0 0 - 3 3 - 1 5 0 = 3 1 7 \Omega"></span> ，则 <span class="tex" data-tex="R _ { 0 } ,"></span> 应选300Ω；电路电流最小时: <span class="tex" data-tex="R_{ 滑 } = \frac{E}{I_{ 最小 }} - R = \frac{1.5}{0.0005} - 500 = 2500\Omega &gt; 750\Omega"></span> 则滑动变阻器应选择3000Ω的。</p><p class="aexp">(3）由图示电路图可知，图中的d点与接线柱c相连时，闭合开关时，若电表指针偏转，则损坏的电阻是 <span class="tex" data-tex="R _ { 1 }"></span> ，若电表指针不动，则损坏的电阻是 <span class="tex" data-tex="R _ { 2 }"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="25" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">25.</b> 某同学改装和校准电压表的电路图如图所示，图中虚线框内是电压表的改装电路.已知表头G满偏电流为 <span class="tex" data-tex="1 0 0 \mu \mathbf { A }"></span> ，表头上标记的内阻值为900Ω. <span class="tex" data-tex="R _ { 1 }"></span> 、 <span class="tex" data-tex="R _ { 2 }"></span> 和 <span class="tex" data-tex="R _ { 3 }"></span> 是定值电阻.利用 <span class="tex" data-tex="R _ { 1 }"></span> 和表头构成1mA的电流表，然后再将其改装为两个量程的电压表
+
+<img class="qimg" src="img/L08/p-74.jpg">
+
+(1）若使用a、6两个接线柱，电压表的量程为1V；若使用a、c两个接线柱，电压表的量程为3V则根据题给条件，定值电阻的阻值应选 <span class="tex" data-tex="R_{1} = \underline{\hspace{1cm}} \Omega , R_{2} = \underline{\hspace{1cm}} \Omega , R_{3} = \underline{\hspace{1cm}} \Omega"></span>
+
+(2）用量程为3V，内阻为2500Ω的标准电压表V对改装表3V挡的不同刻度进行校准.所用电池的电动势E为5V；滑动变阻器R有两种规格，最大阻值分别为50Ω和5kΩ.为了方便实验中调节电压，图中R应选用最大阻值为\_\_Ω的滑动变阻器
+
+（3）校准时，在闭合开关S前，滑动变阻器的滑动端P应靠近\_（填 <span class="tex" data-tex="{ } ^ { \prime } M ^ { \prime \prime }"></span> 或 <span class="tex" data-tex="{ } ^ { n } { \cal N } ^ { \prime \prime } \quad )"></span> 端.
+
+(4）若由于表头G上标记的内阻值不准，造成改装后电压表的读数比标准电表的读数偏小，则表头G内阻的真实值\_（填“大于”或“小于”)900Ω.</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）100；910；2000（2）50（3)M（4）大于</b></p><p class="aexp">（1）根据题意与表头G构成1mA的电流表，则有:<span class="tex" data-tex="R_{1}=\frac{I_{g}R_{g}}{I-I_{g}}=\frac{100\times10^{-6}\times900}{1\times10^{-3}-100\times10^{-6}}=100\Omega"></span>若使用a、6两个接线柱，电压表的量程为1V，则有:<span class="tex" data-tex="R _ { 2 } = \frac { U _ { a b } - I _ { g } R _ { g } } { I } = \frac { 1 - 0 . 0 9 } { 1 \times 1 0 ^ { - 3 } } = 9 1 0 \Omega ,"></span>若使用a、c两个接线柱，电压表的量程为3V，则有 <span class="tex" data-tex="R_{3}=\frac{U_{ac}-I_{g}R_{g}-IR_{2}}{I}=2000\Omega"></span>故答案为:100，910，2000.</p><p class="aexp">(2）电压表与之并联之后，电阻小于2500Ω，对于分压式电路，要求滑动变阻器的最值远小于并联部分，同时还要于调节，故滑动变阻器选择小电阻，即选择50Ω的电阻.故答案为:50.</p><p class="aexp">(3）在闭合开关S前，滑动变阻器的滑动端P应靠近M端，这样把并联部分电路短路，起到一种保护作用.故答案为:M.</p><p class="aexp">(4）造成改装后电压表的读数比标准电压表的读数偏小，说明通过表头G的电流偏小，则实际其电阻偏大，故其实际值大于900Ω.故答案为:大于.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+</div></section>
+<div id="fabs"><button class="fab ghost" id="fab-note"><span class="dot"></span><span class="t">讲授要点</span></button></div>
+<script src="../lib/katex.min.js"></script>
+<script>/* 课件：滚动阅读 + 三维演示开关 + 备注 */
+(function () {
+  'use strict';
+
+  /* ---------- 滚动出现 ---------- */
+  const io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) {
+        e.target.classList.add('on');
+        io.unobserve(e.target);
+      }
+    });
+  }, { rootMargin: '0px 0px -10% 0px', threshold: 0.05 });
+  document.querySelectorAll('.r').forEach(function (el) { io.observe(el); });
+
+  /* ---------- 题目图：按顺序一张一张加载（前面的先来） ---------- */
+  const qimgs = Array.prototype.slice.call(document.querySelectorAll('img.lazy-q'));
+  let busy = false;
+
+  function pickNext() {
+    const vh = window.innerHeight || 800;
+    // 视口附近优先，其余按文档顺序（从头往后）
+    const near = qimgs.find(function (im) {
+      if (im.dataset.loaded) return false;
+      const r = im.getBoundingClientRect();
+      return r.top < vh + 700 && r.bottom > -400;
+    });
+    if (near) return near;
+    return qimgs.find(function (im) { return !im.dataset.loaded; });
+  }
+
+  function pump() {
+    if (busy) return;
+    const im = pickNext();
+    if (!im) return;
+    busy = true;
+    im.dataset.loaded = '1';
+    im.addEventListener('load', function () {
+      busy = false;
+      im.classList.add('ready');
+      setTimeout(pump, 35);
+    }, { once: true });
+    im.addEventListener('error', function () {
+      busy = false;
+      setTimeout(pump, 500);
+    }, { once: true });
+    im.src = im.dataset.src;
+  }
+
+  let tick = 0;
+  window.addEventListener('scroll', function () {
+    if (++tick % 5) return;
+    if (!busy) pump();
+  }, { passive: true });
+
+  if (qimgs.length) {
+    if (document.readyState === 'complete') setTimeout(pump, 120);
+    else window.addEventListener('load', function () { setTimeout(pump, 120); });
+  }
+
+
+  /* ---------- 顶部进度 ---------- */
+  const bar = document.getElementById('progress');
+  function onScroll() {
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0).toFixed(2) + '%';
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+
+  /* ---------- 备注 ---------- */
+  const noteBtn = document.getElementById('fab-note');
+  function toggleNotes() {
+    const on = document.body.classList.toggle('show-notes');
+    if (noteBtn) noteBtn.querySelector('.t').textContent = on ? '隐藏要点' : '讲授要点';
+  }
+
+  if (noteBtn) noteBtn.addEventListener('click', toggleNotes);
+
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'n' || e.key === 'N') toggleNotes();
+  });
+
+  /* ---------- 题目卡：点一下出答案 ---------- */
+  document.querySelectorAll('.figure.q').forEach(function (fig) {
+    function toggle() {
+      const open = fig.classList.toggle('open');
+      const img = fig.querySelector('.ans img');
+      if (open && img && !img.getAttribute('src')) img.setAttribute('src', img.getAttribute('data-src'));
+      const hint = fig.querySelector('.qhint');
+      if (hint) hint.textContent = open ? '收起答案' : '点一下看答案';
+    }
+    fig.addEventListener('click', toggle);
+    fig.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    });
+  });
+
+  /* ---------- 给验收脚本用 ---------- */
+  window.__deck = {
+    count: document.querySelectorAll('.page').length,
+    notes: toggleNotes,
+    labUrl: (document.getElementById('fab-lab') || {}).href || '',
+    state: function () {
+      return { notes: document.body.classList.contains('show-notes') };
+    }
+  };
+})();
+
+
+/* ---------- 公式渲染（KaTeX） ---------- */
+(function () {
+  if (typeof katex === 'undefined') return;
+  var list = document.querySelectorAll('.tex');
+  for (var i = 0; i < list.length; i++) {
+    var el = list[i];
+    var src = el.getAttribute('data-tex') || '';
+    if (!src) continue;
+    try {
+      katex.render(src, el, { throwOnError: true, displayMode: false, strict: false });
+    } catch (e) {
+      el.textContent = src;
+      el.classList.add('tex-raw');
+    }
+  }
+})();
+</script></body></html>

@@ -1,0 +1,651 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>电磁感应其它模型 · 网页课件</title>
+<link rel="stylesheet" href="../lib/katex.min.css">
+<style>:root{
+  --bg:#f7f8fb; --panel:#ffffff; --ink:#16202f; --ink2:#33415a; --dim:#5f6f86;
+  --line:#e2e7f0; --line2:#cfd7e4;
+  --cyan:#0d9c84; --cyan-d:#0a7d6a; --soft-cyan:#e9f7f4;
+  --amber:#d07a1c; --amber-d:#a85f10; --soft-amber:#fdf3e6;
+  --blue:#2f6fd0; --soft-blue:#ecf2fc;
+  --red:#c9433c; --violet:#6b4ec9;
+  --shadow:0 10px 30px rgba(22,32,47,.07);
+  --shadow-lg:0 22px 60px rgba(22,32,47,.16);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);line-height:1.72;
+  font-family:"Microsoft YaHei","PingFang SC","Source Han Sans SC",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+img,svg,canvas{max-width:100%}
+
+/* ---------- 进度条 ---------- */
+#progress{position:fixed;left:0;top:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,var(--cyan),var(--blue));transition:width .12s linear}
+
+/* ---------- 页面 ---------- */
+.page{padding:72px 0 64px;position:relative}
+.page .wrap{max-width:1040px;margin:0 auto;padding:0 48px;position:relative}
+.page.fresh{border-top:1px solid var(--line)}
+
+.cover{padding:0;min-height:92vh;display:flex;align-items:center;
+  background:linear-gradient(160deg,#ffffff 0%,#f2f6fc 55%,#eaf3f8 100%)}
+.cover .wrap{padding-top:40px;padding-bottom:40px}
+.cover .eyebrow{font-size:15px;letter-spacing:4px;color:var(--cyan-d);font-weight:700}
+.cover h1{font-size:76px;line-height:1.12;margin:18px 0 18px;letter-spacing:2px;font-weight:800}
+.cover .lead{font-size:22px;color:var(--ink2);max-width:760px}
+.cover .rule{width:92px;height:5px;border-radius:3px;margin:26px 0 0;
+  background:linear-gradient(90deg,var(--cyan),var(--blue))}
+
+.divider .bignum{font-size:120px;font-weight:900;line-height:.92;color:#e9eef7;
+  letter-spacing:-2px;margin-bottom:-6px}
+.divider h2{font-size:46px;margin-bottom:12px}
+.divider .lead{font-size:20px;color:var(--dim);max-width:720px}
+
+/* ---------- 标题层级 ---------- */
+.tag{display:inline-block;font-size:13px;letter-spacing:3px;color:var(--cyan-d);
+  font-weight:700;margin-bottom:10px}
+h2{font-size:38px;line-height:1.28;font-weight:800;letter-spacing:.3px;margin-bottom:22px}
+h3{font-size:19px;font-weight:700;color:var(--ink);margin-bottom:8px}
+p{font-size:18px;color:var(--ink2);margin-bottom:14px}
+.lead{font-size:21px;color:var(--ink2)}
+.small{font-size:15.5px;color:var(--dim);line-height:1.85}
+.hl{color:var(--cyan-d);font-weight:700}
+.hl2{color:var(--amber-d);font-weight:700}
+.hl3{color:var(--blue);font-weight:700}
+.warn{color:var(--red);font-weight:700}
+b{font-weight:700;color:var(--ink)}
+
+/* ---------- 版式 ---------- */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.cols.w6{grid-template-columns:1.05fr .95fr}
+.cols.w3{grid-template-columns:repeat(3,1fr)}
+.cols>*{min-width:0}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.stack{display:flex;flex-direction:column;gap:14px}
+.mt{margin-top:20px}.mt2{margin-top:32px}
+.ctr{display:flex;align-items:center;justify-content:center}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;
+  padding:20px 22px;box-shadow:var(--shadow)}
+.card.cy{background:var(--soft-cyan);border-color:#c7e9e2}
+.card.am{background:var(--soft-amber);border-color:#f0dcc0}
+.card p,.card li{font-size:16px;line-height:1.72;color:var(--ink2);margin-bottom:0}
+.card p+p{margin-top:8px}
+
+.figure{background:var(--panel);border:1px solid var(--line);border-radius:18px;
+  padding:14px 16px 8px;box-shadow:var(--shadow)}
+.figure figcaption{font-size:14px;color:var(--dim);text-align:center;padding:8px 0 6px}
+
+/* ---------- 题目卡（点击出答案） ---------- */
+.figure.q{cursor:pointer;padding:0;overflow:hidden;transition:border-color .18s,box-shadow .18s}
+.figure.q:hover{border-color:var(--cyan);box-shadow:0 12px 30px rgba(13,156,132,.13)}
+.figure.q:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.figure.q .qimg{padding:14px 16px 4px}
+.figure.q .qimg img{width:100%;display:block}
+.figure.q .ans{display:none;border-top:1px dashed var(--line2);background:#fbfcfe;padding:12px 16px 14px}
+.figure.q .ans img{width:100%;display:block}
+
+/* 题目图：加载中占位（宽高已由属性占好，不会跳动） */
+.figure.q img.lazy-q{background:linear-gradient(100deg,#f1f4f9 25%,#e6edf6 45%,#f1f4f9 65%);
+  background-size:220% 100%;animation:qload 1.5s linear infinite;border-radius:6px}
+.figure.q img.lazy-q.ready{background:none;animation:none}
+@keyframes qload{0%{background-position:120% 0}100%{background-position:-40% 0}}
+
+.figure.q.open .ans{display:block}
+.figure.q .qhint{font-size:13.5px;font-weight:700;color:var(--cyan-d);text-align:right;
+  padding:4px 16px 12px}
+.figure.q .qhint::after{content:" ↓"}
+.figure.q.open .qhint::after{content:" ↑"}
+
+/* ---------- 列表 ---------- */
+ul.dot{list-style:none;display:flex;flex-direction:column;gap:11px}
+ul.dot>li{font-size:17.5px;line-height:1.7;color:var(--ink2);padding-left:24px;position:relative}
+ul.dot>li::before{content:"";position:absolute;left:2px;top:.66em;width:8px;height:8px;
+  border-radius:2px;background:var(--cyan);transform:rotate(45deg)}
+ul.num{list-style:none;counter-reset:n;display:flex;flex-direction:column;gap:13px}
+ul.num>li{counter-increment:n;position:relative;padding-left:50px;font-size:17.5px;
+  line-height:1.7;color:var(--ink2)}
+ul.num>li::before{content:counter(n);position:absolute;left:0;top:2px;width:30px;height:30px;
+  border-radius:9px;background:var(--soft-cyan);border:1px solid #bfe4dc;color:var(--cyan-d);
+  font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center}
+
+/* ---------- 公式 ---------- */
+.fml{font-family:"Cambria Math",Georgia,"Times New Roman",serif;font-size:30px;line-height:1.7;
+  text-align:center;color:var(--ink);background:var(--soft-cyan);border:1px solid #c7e9e2;
+  border-radius:14px;padding:14px 20px;margin:16px 0;overflow-x:auto}
+.fml i{font-style:italic;color:var(--cyan-d);padding:0 1px}
+.fml.big{font-size:38px;padding:18px 22px;background:var(--panel);border-color:#cfe9e4;
+  box-shadow:var(--shadow)}
+.fml.am{background:var(--soft-amber);border-color:#f0dcc0}
+.fml.am i{color:var(--amber-d)}
+.fml .op{color:var(--dim);padding:0 6px;font-style:normal}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.72em;line-height:1.18;margin:0 4px}
+.frac>span:first-child{border-bottom:1.5px solid rgba(22,32,47,.5);padding:0 6px 2px}
+
+/* ---------- 表格 ---------- */
+.tbl{width:100%;border-collapse:collapse;font-size:16.5px;background:var(--panel);
+  border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:10px}
+.tbl th{text-align:left;font-weight:700;color:var(--ink);padding:13px 14px;
+  background:#f1f4fa;border-bottom:1px solid var(--line);font-size:15.5px}
+.tbl td{padding:13px 14px;border-bottom:1px solid var(--line);color:var(--ink2);line-height:1.6}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .k{color:var(--amber-d);font-weight:700}
+.tbl.center td,.tbl.center th{text-align:center}
+
+/* ---------- 滚动出现 ---------- */
+.r{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.3,1)}
+.r.on{opacity:1;transform:none}
+
+/* ---------- 备注 ---------- */
+.note{display:none;margin-top:26px;padding:16px 18px;border-radius:12px;
+  background:#fffbe9;border:1px dashed #e8d9a8;font-size:15px;line-height:1.8;color:#6b5c2e}
+.note::before{content:"讲授要点";display:block;font-size:11.5px;letter-spacing:2px;
+  color:#a8873a;font-weight:700;margin-bottom:6px}
+body.show-notes .note{display:block}
+
+/* ---------- 浮动按钮 ---------- */
+#fabs{position:fixed;right:26px;bottom:26px;z-index:55;display:flex;flex-direction:column;
+  gap:10px;align-items:flex-end}
+a.fab{text-decoration:none}
+.fab{display:inline-flex;align-items:center;gap:9px;font-size:14.5px;font-weight:700;
+  color:#fff;background:linear-gradient(180deg,#12a88e,#0b8f79);border:none;border-radius:999px;
+  padding:12px 20px;cursor:pointer;box-shadow:0 10px 26px rgba(11,143,121,.32);
+  transition:transform .15s,box-shadow .15s;font-family:inherit}
+.fab:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(11,143,121,.4)}
+.fab.ghost{background:#fff;color:var(--ink2);border:1px solid var(--line2);
+  box-shadow:0 8px 22px rgba(22,32,47,.1);font-weight:600}
+.fab .dot{width:8px;height:8px;border-radius:50%;background:#fff;opacity:.9}
+.fab.ghost .dot{background:var(--line2)}
+
+/* ---------- 三维演示浮层 ---------- */
+
+/* ---------- 小按钮 ---------- */
+.ctl{display:inline-flex;align-items:center;gap:9px;font-family:inherit;font-size:15px;
+  color:var(--ink2);background:var(--panel);border:1px solid var(--line2);border-radius:10px;
+  padding:9px 16px;cursor:pointer;transition:.15s;margin-top:6px}
+.ctl:hover{border-color:var(--cyan);color:var(--cyan-d)}
+.ctl .dot{width:8px;height:8px;border-radius:50%;background:var(--cyan)}
+.ck{color:var(--cyan-d);font-weight:700}
+
+/* ---------- 打印 ---------- */
+@media print{
+  #fabs,#progress{display:none}
+  .page{page-break-after:always;padding:24px 0}
+  .r{opacity:1;transform:none}
+}
+
+@media (max-width:860px){
+  .page .wrap{padding:0 26px}
+  .cols,.cols.w6,.cols.w3{grid-template-columns:1fr}
+  .cover h1{font-size:48px}
+  h2{font-size:28px}
+  .fml{font-size:23px}
+  .fml.big{font-size:27px}
+  #fabs{right:14px;bottom:14px}
+}
+
+/* ---------- 表格（对比 / 步骤） ---------- */
+table{width:100%;border-collapse:separate;border-spacing:0 9px;margin:4px 0 2px}
+thead th{font-size:13.5px;color:var(--dim);font-weight:700;text-align:left;padding:2px 16px 0}
+tbody td{padding:14px 16px;background:var(--panel);font-size:19px;color:var(--ink2);
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);vertical-align:middle}
+tbody td:first-child{border-left:1px solid var(--line);border-radius:13px 0 0 13px;
+  font-weight:700;color:var(--cyan-d);white-space:nowrap}
+tbody td:last-child{border-right:1px solid var(--line);border-radius:0 13px 13px 0}
+tbody tr{box-shadow:var(--shadow)}
+
+/* ---------- 题目正文（文字 + 裁剪配图） ---------- */
+.figure.q .qtext{font-size:17.5px;line-height:1.85;color:var(--ink)}
+.figure.q .qline{margin:0 0 8px;text-align:justify}
+.figure.q .qline .qno{color:var(--cyan-d);margin-right:2px}
+.figure.q .qopt{display:inline-block;width:48%;vertical-align:top;margin:0 0 2px;font-size:17.5px}
+.figure.q .qfigs{margin:12px 0 10px;display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end}
+.figure.q .qfigs img{display:block;max-width:100%;height:auto}
+
+.figure.q .qfigs .cap{font-size:14px;color:var(--dim);text-align:center;margin-top:4px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.86em;line-height:1.15;margin:0 .18em}
+.fr>span:first-child{border-bottom:1px solid currentColor;padding:0 .18em}
+.fr>span:last-child{padding:0 .18em}
+.rt{border-top:1px solid currentColor;padding:0 1px;margin-right:-1px}
+
+/* ---------- 文字版答案 ---------- */
+.figure.q .atext{font-size:16.5px;line-height:1.9;color:var(--ink2)}
+.figure.q .atext .alab{color:var(--blue);font-weight:700;margin:0 0 8px}
+.figure.q .atext .alab b{color:var(--cyan-d)}
+.figure.q .atext .aexp{margin:0 0 6px;text-align:justify}
+.figure.q .atext .aexp:last-child{margin-bottom:0}
+
+/* ---------- 题目卡内边距（别贴着边框） ---------- */
+.figure.q .qtext{padding:22px clamp(18px,2.4vw,30px) 6px}
+.figure.q .qhint{padding-right:clamp(18px,2.4vw,30px)}
+.figure.q .atext{padding:4px 2px}
+
+/* ---------- 不同屏幕适配 ---------- */
+.page .wrap{padding:0 clamp(18px,4vw,52px)}
+h2{font-size:clamp(26px,3.1vw,38px)}
+.cover h1{font-size:clamp(36px,6.4vw,76px)}
+.cover .lead{font-size:clamp(17px,1.6vw,22px)}
+.figure.q .qtext{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .qopt{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .atext{font-size:clamp(15px,.4vw + 13px,17.5px)}
+
+.figure.q .qfigs{gap:clamp(10px,1.6vw,22px)}
+.fml{overflow-x:auto;overflow-y:hidden}
+table{display:table;width:100%}
+.tblwrap{overflow-x:auto}
+
+@media (max-width:760px){
+  .page{padding:48px 0 44px}
+  .figure.q .qopt{display:block;width:100%}
+  .figure.q .qfigs{justify-content:flex-start}
+  
+  tbody td{font-size:16px;padding:11px 12px}
+  thead th{padding:2px 12px 0}
+  .note{font-size:14px}
+}
+@media (max-width:480px){
+  .figure.q .qtext{padding:16px 14px 4px}
+  .figure.q .qhint{padding-right:14px}
+  
+}
+
+.m_img img{max-width:100%}
+.qtext img.qimg{max-width:100%;display:block;margin:10px 0}
+.tex-raw{font-family:ui-monospace,Consolas,monospace;font-size:.92em;color:#33415a;background:#f1f5fa;border-radius:4px;padding:0 3px}
+</style></head><body>
+<div id="progress"></div>
+<section class="page cover"><div class="wrap"><div class="tag">高中物理</div><h1>电磁感应其它模型</h1><div class="rule"></div></section><section class="page fresh"><div class="wrap"><p># 3电磁感应其它模型</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>一、电磁感应中的动量求解</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>随堂巩固</h2></div><p>类型一:利用动量定理求解运动时间</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><h2>习题</h2></div><figure class="figure q r" data-q="01" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">1.</b> 如图所示，在空中有一水平方向的匀强磁场区域，区域的上下边缘间距为h，磁感应强度为B。有一宽度为 <span class="tex" data-tex="b ( b  v _ { a } )"></span> 竖直向上匀速运动，环离开桌面后经时间t达到最大速度，求此时间内环上升的高度h大小。
+
+(3）如果保持材料和半径都不变，仅将绕制铜环的铜线加粗一些，试分析说明第（2）问中铜环增加的动能如何变化。</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）</b></p><p class="aexp">（1） <span class="tex" data-tex="E = B \cdot 2 \pi r \cdot v _ { a } \textcircled { i } \; , \; I = \frac { E } { R } \textcircled { 2 } \; , \; B I \cdot 2 \pi r = m g \textcircled { 3 }"></span></p><p class="aexp">由①②③各式得 <span class="tex" data-tex="v _ { a } = \frac { m g R } { 4 B _ { c } ^ { 2 } \pi ^ { 2 } r ^ { 2 } } ."></span></p><p class="aexp">另外由 <span class="tex" data-tex="v _ { a } = k \cdot x \mathrm { ~ , ~ } Q = \frac { 0 + m g } { 2 } x ."></span></p><p class="aexp">可得 <span class="tex" data-tex="\mathrm { { } } ^ { 1 }   Q = \frac { m ^ { 2 } g ^ { 2 } R } { 8 k B ^ { 2 } \pi ^ { 2 } r ^ { 2 } } ."></span> 0</p><p class="aexp">（2）设环的最大速度为v，则</p><p class="aexp">$<span class="tex" data-tex="
+E _ { 1 } = B \cdot 2 \pi r \cdot ( v _ { b } - v ) , I _ { 1 } = \frac { E _ { 1 } } { R } \mathrm {  。  }
+"></span>$</p><p class="aexp">同理可得 <span class="tex" data-tex="\frac { B ^ { 2 } ( 2 \pi r ) ^ { 2 } ( v _ { b } - v ) } { R } = m g _ { \circ }"></span></p><p class="aexp">在时间t内对环用动量定理，得</p><p class="aexp">$<span class="tex" data-tex="
+\begin{aligned} &amp;\frac{B^{2}(2\pi r)^{2}\overline{\Delta v}}{R}t-mgt=mv-0\textcircled{i} \; , \\&amp;\overline{\Delta v} \; t=\Delta h\textcircled{z} \; ,\\ \end{aligned}
+"></span>$</p><p class="aexp">$<span class="tex" data-tex="
+h = v _ { b } t - \Delta h \textcircled { 3 } ,
+"></span>$</p><p class="aexp">由①②③各式得 <span class="tex" data-tex="t h = v _ { b } t - \frac { ( m g t + m v _ { b } - \frac { m ^ { 2 } g R } { 4 B ^ { 2 } \pi ^ { 2 } r ^ { 2 } } ) R } { 4 B ^ { 2 } \pi ^ { 2 } r ^ { 2 } } ."></span></p><p class="aexp">（3）设铜的密度为 <span class="tex" data-tex="\vert \rho"></span> ，电阻率为 <span class="tex" data-tex="\rho_{ 电 }"></span> ，铜线的横截面积为 <span class="tex" data-tex="1 S ,"></span></p><p class="aexp">因为 <span class="tex" data-tex="\mathrm{i}m = \rho \cdot 2\pi r \cdot S \; , \; R = \rho_{ 电 } \frac{2\pi r}{S}"></span> 1</p><p class="aexp">所以铜环最大速度v不变。</p><p class="aexp">又由于m增大，所以这段时间内铜环增加的动能增大。</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="05" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">5.</b> 如图所示，MN、PQ是两条水平放置彼此平行的金属导轨，匀强磁场的磁感线垂直导轨平面.导轨左端接阻值 <span class="tex" data-tex="R = 1 . 5 \Omega"></span> 的电阻，电阻两端并联一电压表，垂直导轨跨接一金属杆ab，ab的质量<span class="tex" data-tex="m = 0 . 1 \mathrm { k g }"></span> ，电阻 <span class="tex" data-tex="r = 0 . 5 \Omega"></span> . ab与导轨间动摩擦因数 <span class="tex" data-tex="\mu = 0 . 5"></span> ，导轨电阻不计，现用 <span class="tex" data-tex="F = 0 . 7 \mathrm { N }"></span> 的恒力水平向右拉ab，使之从静止开始运动，经时间t=2s后，ab开始做匀速运动，此时电压表示数<span class="tex" data-tex="U = 0 . 3 \mathrm { V }"></span> . 重力加速度 <span class="tex" data-tex="g = 10  m/s ^2"></span> .求:
+
+<img class="qimg" src="img/L03/p-04.jpg">
+
+<img class="qimg" src="img/L03/p-05.jpg">
+
+(1）ab匀速运动时，外力F的功率.
+
+（2）ab杆加速过程中，通过R的电量.
+
+(3)ab杆加速运动的距离.</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）ab匀速运动时，外力F的功率是0.28W</b></p><p class="aexp">（1）设导轨间距为L，磁感应强度为B，ab杆匀速运动的速度为v，电流为I，此时ab杆受力如图所示:</p><p class="aexp">由平衡条件得:</p><p class="aexp">$<span class="tex" data-tex="
+F = \mu mg + ILB
+"></span>$</p><p class="aexp">由欧姆定律得 <span class="tex" data-tex="I = \frac { B L v } { R + r } = \frac { U } { R } \mathcal { Q }"></span></p><p class="aexp">由①②解得: <span class="tex" data-tex="BL = 1\mathrm{T} \cdot \mathrm{m} , v = 0.4\mathrm{m/s}"></span> ③</p><p class="aexp">F的功率: <span class="tex" data-tex="P = F v = 0.7 \times 0.4  W  = 0.28  W"></span> 4</p><p class="aexp">（2）设ab加速时间为t，加速过程的平均感应电流为 <span class="tex" data-tex="\bar { I }"></span> ，由动量定理得:</p><p class="aexp">$<span class="tex" data-tex="
+F t - \mu m g t - \overline { { I } } L B t = m v \textcircled { 5 }
+"></span>$</p><p class="aexp">解得: <span class="tex" data-tex="q = \overline { { I } } \cdot t = 0 . 3 6 \mathrm { C } \textcircled { e }"></span></p><p class="aexp">(3）设加速运动距离为s，由法拉第电磁感应定律得 <span class="tex" data-tex="\mathbf { \nabla } \cdot \mathbf { \nabla } E = { \frac { \Delta { \bar { \boldsymbol { \Phi } } } } { \Delta t } } = { \frac { B L s } { t } }"></span> 7</p><p class="aexp">又 <span class="tex" data-tex="E = { \overline { { I } } } ( R + r ) \textcircled { s }"></span>由⑥⑦⑧解得 <span class="tex" data-tex="s = \frac{q(R + r)}{BL} = \frac{0.36 \times 2}{1}  m  = 0.72  m"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="06" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">6.</b> 如图所示，一对平行光滑轨道放置在水平面上，两轨道相距L=1m，两轨道之间用电阻R=2Ω连接，有一质量为 <span class="tex" data-tex="m = 0.5  kg"></span> 导体杆静止地放在轨道上与两轨道垂直，杆及轨道的电阻皆可忽略不计，整个装置处于磁感应强度B=2T的匀强磁场中，磁场方向垂直轨道平面向上.现用水平拉力沿轨道方向拉导体杆，使导体杆从静止开始做匀加速运动.经过位移s=0.5m后，撤去拉力，导体杆又滑行了相同的位移s后停下.求:
+
+<img class="qimg" src="img/L03/p-06.jpg">
+
+(1）全过程中通过电阻R的电荷量.
+
+（2）拉力的冲量
+
+(3)匀加速运动的加速度
+
+(4）画出拉力随时间变化的F-t图象</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）1C</b></p><p class="aexp">（1）设全过程中平均感应电动势为ε，平均感应电流为I，时间 <span class="tex" data-tex="| \Delta t |"></span> ，则通过电阻R的电荷量 <span class="tex" data-tex="\mathbf { \boldsymbol { \mathit { q } } } = \mathbf { \boldsymbol { \mathit { I } } } \Delta t"></span></p><p class="aexp"><span class="tex" data-tex="I = { \frac { \varepsilon } { R } } ,"></span> <span class="tex" data-tex="\varepsilon = \frac { \hat { \Delta } \bar { \varPhi } } { \Delta t } = \frac { 2 B L s } { 2 B \bar { \varepsilon }   \Delta t } ."></span>得 <span class="tex" data-tex="q = \frac{2BLs}{R} = 10"></span></p><p class="aexp">（2）设拉力作用时间为 <span class="tex" data-tex="\Delta t _ { 1 }"></span> ，拉力平均值为 <span class="tex" data-tex="F"></span> ，根据动量定理有:</p><p class="aexp">$<span class="tex" data-tex="
+F \Delta t _ { 1 } - B I \Delta t = 0 - 0 \; ,
+"></span>$</p><p class="aexp">所以有: <span class="tex" data-tex="F \Delta t _ { 1 } = B I L \Delta t = B L q = { \frac { 2 B ^ { 2 } L ^ { 2 } s } { R } } = 2 \mathrm { N } \cdot \mathbf { s } ."></span></p><p class="aexp">(3）拉力撤去时，导体杆的速度为v，拉力撤去后杆运动时间为 <span class="tex" data-tex="\Delta t _ { 2 }"></span> ，平均感应电流为 <span class="tex" data-tex="I _ { 2 }"></span> ，根据动量定理有:<span class="tex" data-tex="B I _ { 2 } L \Delta t _ { 2 } = m v"></span>即 <span class="tex" data-tex="\frac { B ^ { 2 } L ^ { 2 } s } { R } = m v"></span> <span class="tex" data-tex="v = { \frac { \stackrel { R } { B ^ { 2 } } L ^ { 2 } s } { m R } } = 2 \mathrm { m / s } ."></span>所以有: <span class="tex" data-tex="a = { \frac { v ^ { 2 } } { 2 s } } = 4 \mathrm { m / s ^ { 2 } }"></span>（4） <span class="tex" data-tex="F = m a + B I L = m a + { \frac { B ^ { 2 } L ^ { 2 } a t } { R } }"></span>拉力作用时间为 <span class="tex" data-tex=": t = { \frac { v } { a } } = 0 . 5 \mathrm { s }"></span>此时有: <span class="tex" data-tex="F _ { \mathrm { m a x } } = 6 \mathrm { N }"></span> t = 0时， <span class="tex" data-tex="F = m a = 2 \mathrm { N }"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="07" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">7.</b> 如图甲所示，MN、PQ是固定于同一水平面内相互平行的光滑长直导轨，间距 <span class="tex" data-tex="L = 2 0 \mathrm { m }"></span> ，R是连在导轨一端的电阻， <span class="tex" data-tex="R = 0 . 5 \Omega"></span> .质量 <span class="tex" data-tex="\mathrm { { [ } m = 1 0 k g { ] } }"></span> 的导体棒ab垂直跨在导轨上，电压传感器与这部分装置相连.导轨所在空间有磁感应强度 <span class="tex" data-tex="B = 0 . 5 0 \mathrm { T } ."></span> 方向竖直向下的匀强磁场.从t=0开始对导体棒ab施加一个水平向左的变力，使其由静止开始沿导轨向左运动，从1.5s起拉力保持不变.电压传感器测出R两端的电压随时间变化的图线如图乙所示，其中OA、BC段是直线，AB段是曲线.导轨和导体棒ab的电阻均可忽略不计，导轨足够长，导体棒ab在运动过程中始终与导轨垂直，且接触良好.不计电压传感器对电路的影响，求:
+
+<img class="qimg" src="img/L03/p-08.jpg">
+
+甲
+
+(1）在1.5s时导体棒ab受到的拉力F的大小
+
+<img class="qimg" src="img/L03/p-09.jpg">
+
+乙
+
+(2）导体棒ab的最大速度 <span class="tex" data-tex="\mathbf { \dot { \boldsymbol { v } } _ { m } }"></span> 的大小.
+
+(3）在1.5s～3.5s的时间内，通过导体棒ab横截面的电量 <span class="tex" data-tex="\mathbf { \nabla } _ { \mathbf { \nabla } } q"></span>
+
+（4）在1.5s～3.5s的时间内，该装置产生的焦耳热 <span class="tex" data-tex="\sqrt { Q }"></span></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）1.6</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="08" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">8.</b> 真空管道超高速列车的动力系统是一种将电能直接转换成平动动能的装置.图1是某种动力系统的简化模型，图中粗实线表示固定在水平面上间距为的两条平行光滑金属导轨，电阻忽略不计.ab和cd是两根与导轨垂直、长度均为、电阻均为R的金属棒，通过绝缘材料固定在列车底部，并与导轨良好接触，其间距也为l，列车的总质量为m.列车启动前，ab、cd处于磁感应强度为B的匀强磁场中，磁场方向垂直于导轨平面向下，如图1所示.为使列车启动，需在M、M间连接电动势为欧的直流电源，电源内阻及导线电阻忽略不计.列车启动后电源自动关闭
+
+<img class="qimg" src="img/L03/p-10.jpg">
+
+图1
+
+<img class="qimg" src="img/L03/p-11.jpg">
+
+图2
+
+(1）要使列车向右运行，启动时图1中M、N哪个接电源正极，并简要说明理由.
+
+(2）求刚接通电源时列车加速度a的大小.
+
+(3）列车减速时，需在前方设置如图2所示的一系列磁感应强度为B的匀强磁场区域，磁场宽度和相邻磁场间距均大于l.若某时刻列车的速度为v0，此时ab、cd均在无磁场区域，试讨论:要使列车停下来，前方至少需要多少块这样的有界磁场</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）要使列车向右运行，启动时图1中M接电源正极，理由见解析</b></p><p class="aexp">【解析】（1）</p><p class="aexp">M接电源正极，列车要向右运动，安培力方向向右，根据左手定则，接通电源后，金属棒中电流方向由a到b、由c到d，故M接电源正极</p><p class="aexp">（2）由题意，启动时ab、cd并联，设回路总电阻为 <span class="tex" data-tex="| R_{ 总 }"></span> ，由电阻的串并联知识可得:<span class="tex" data-tex="R_{ 总 } = \frac{R}{2}"></span>设回路总电流为I，根据闭合电路欧姆定律有:<span class="tex" data-tex="I = \frac{E}{R_{ 总 }}"></span>设两根金属棒所受安培力之和为 <span class="tex" data-tex="| F |"></span> ，有:<span class="tex" data-tex="F = I L B"></span>根据牛顿第二定律有:<span class="tex" data-tex="F = m a ."></span>解得: <span class="tex" data-tex="a = { \frac { F } { m } } = { \frac { I L B } { m } } = { \frac { 2 B E l } { m R } }"></span></p><p class="aexp">（3）设列车减速时，cd进入磁场后经 <span class="tex" data-tex="\Delta _ { l }"></span> 时间ab恰好进入磁场，此过程中穿过两金属棒与导轨所围回路的磁通量的变化率为 <span class="tex" data-tex="\Delta \bar { \phi }"></span> ，平均感应电动势为 <span class="tex" data-tex="E _ { 1 }"></span> ，则由法拉第电磁感应定律有:<span class="tex" data-tex="E _ { 1 } = \frac { \Delta \varPhi } { \Delta t }"></span>其中 <span class="tex" data-tex="\Delta \varPhi = B l ^ { 2 }"></span>设回路中平均电流为 <span class="tex" data-tex="I ^ { \prime }"></span> ，由闭合电路欧姆定律有:<span class="tex" data-tex="I ^ { \prime } = \frac { E _ { 1 } } { 2 R }"></span>设cd受到的平均安培力为 <span class="tex" data-tex="F ^ { \prime }"></span> ，有:<span class="tex" data-tex="F ^ { \prime } = I ^ { \prime } L B"></span>以向右为正方向，设∆t时间内cd受到的安培力冲量为 <span class="tex" data-tex="I_{ 冲 }"></span> ，有:<span class="tex" data-tex="I _ { \mathrm {  冲  } } = - F ^ { \prime } \Delta t"></span>同理可知，回路出磁场时ab受到的安培力冲量仍为上述值，设回路进出一块有界磁场区域安培力冲量为 <span class="tex" data-tex="I _ { 0 }"></span> ，有: <span class="tex" data-tex="I_{0} = 2I_{ 冲 }"></span>设列车停下来受到的总冲量为 <span class="tex" data-tex="I_{ 总 }"></span> ，由动量定理有:<span class="tex" data-tex="I_{ 总 } = 0 - m v_{0}"></span>联立上式解得:<span class="tex" data-tex="\frac{I_{ 总 }}{I_{0_{ 于 }}}=\frac{mv_{0}R}{B^{2}l^{3}}"></span>若 <span class="tex" data-tex="\frac{I_{ 总 }}{I_{0}}"></span> 恰好为整数，设其为n，则需设置n块有界磁场，若 <span class="tex" data-tex="\frac{I_{ 总 }}{I_{0}}"></span> 不是整数，设 <span class="tex" data-tex="\frac{I_{ 总 }}{I_{0}}"></span> 的整数部分为N，则需设置N+1块有界磁场</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="13" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">13.</b> 如图所示，水平放置两个平行金属导轨，间距 <span class="tex" data-tex="L = 0 . 5 \mathrm { m }"></span> ，左右两端分别连接阻值 <span class="tex" data-tex="r_{1} = r_{2} = 2\Omega"></span>电阻，整个装置处在垂直纸面向里的匀强磁场中，磁感应强度为 <span class="tex" data-tex="B = 2 \mathbf { T }"></span> .初始时将质量 <span class="tex" data-tex="\mathbf { \mathrm { i } } m = \mathbf { 2 } \mathbf { k } \mathbf { g } ."></span>电阻不计的金属棒ab放置在水平导轨上.某时刻给金属棒一水平向右的速度 <span class="tex" data-tex="v_{0} = 3\mathrm{m/s}"></span> ，运动一段时间后速度变为 <span class="tex" data-tex="v = 1 \mathrm { m / s }"></span> .金属棒与导轨接触良好，不计所有摩擦和导轨的电阻，则在此过程中（)
+
+<img class="qimg" src="img/L03/p-17.jpg"></p><p class="qopt">A. 金属棒上的电流方向由a到b</p><p class="qopt">B. 电阻 <span class="tex" data-tex="r _ { 2 }"></span> 上产生的焦耳热为8J</p><p class="qopt">C. 流过电阻 <span class="tex" data-tex="| r _ { 1 } |"></span> 的电荷量为4C</p><p class="qopt">D. 金属棒的位移为4m</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">A选项:根据右手定则可知，金属棒上的电流方向由b到a，故A错误；</p><p class="aexp">B选项:整个电路产生的焦耳热 <span class="tex" data-tex="\mathrm { s } Q = { \frac { 1 } { 2 } } m v _ { 0 } ^ { 2 } - { \frac { 1 } { 2 } } m v ^ { 2 } = 8 \mathrm { J } ."></span> ，则电阻 <span class="tex" data-tex="r _ { 2 }"></span> 上产生的焦耳热为4J，故B错误；</p><p class="aexp">C选项:由动量定理 <span class="tex" data-tex="- B \bar { I } L \Delta t = m v - m v _ { 0 }"></span> ，而 <span class="tex" data-tex="\mathsf { i } q = \bar { I } \Delta t"></span> ，则 <span class="tex" data-tex="q = { \frac { m v _ { 0 } - m v } { B L } } = 4 \mathrm { C }"></span> ，则流过电阻 <span class="tex" data-tex="r _ { 1 }"></span> 的电荷量为2C，故C错误；</p><p class="aexp">D选项:根据 <span class="tex" data-tex="\mathbf { \nabla } _ { \mathbf { \nabla } } q = { \frac { \Delta { \pmb { \varPhi } } } { R } } = { \frac { B L x } { { \displaystyle { \frac { 1 } { 2 } } } r _ { 1 } } } ."></span> ，解得金属棒的位移为 <span class="tex" data-tex="x = 4 \mathrm { m }"></span> ，故D正确；</p><p class="aexp">故选D。</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="15" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">15.</b> 光滑平行异形导轨abcd与 <span class="tex" data-tex="a ^ { \prime } b ^ { \prime } c ^ { \prime } d ^ { \prime }"></span> 如图所示，轨道的水平部分bcd处于竖直向上的匀强磁场中，bc段轨道宽度是cd段轨道宽度的2倍，轨道足够长，将质量相同的金属棒P和Q分别置于轨道上的ab段和cd段，将P棒从距水平轨道高为h的地方由静止释放，使其自由下滑，求棒P和Q的最终速度
+
+<img class="qimg" src="img/L03/p-19.jpg"></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>$v_{p}=\frac{1}{5}\sqrt{2gh};v_{Q}=\frac{2}{5}\sqrt{2gh}$</b></p><p class="aexp">本题考查感应电动势的大小、闭合电路欧姆定律、机械能守恒、动量定理等知识，是一道力、电综合题.P棒下滑过程机械能守恒，滑至水平轨道有一定的速度，切割磁感线，回路中产生感应电流为逆时针方向，由左手定则可以判断，P棒受安培力向左，Q棒受安培力向右，所以P棒做减速运动， <span class="tex" data-tex="Q ^ { \gamma }"></span> 棒做加速运动.因bc轨道宽是cd轨道宽的2倍，所以当 <span class="tex" data-tex="Q ^ { \prime }"></span> 棒速度是P棒速度的2倍时，回路中的磁通量不再变化，即此时回路中无感应电流，则PQ不再受安培力，速度不再变化即为最终速度.P棒下滑过程，由机械能守恒有 <span class="tex" data-tex="i m g h = { \frac { 1 } { 2 } } m v ^ { 2 }"></span> ，P棒减速、Q棒加速的过程，由动量定理对P棒 <span class="tex" data-tex="I _ { P } = F _ { P } t = m ( v - v _ { P } )"></span> ，对Q棒 <span class="tex" data-tex="I _ { Q } = F _ { Q } t = m \cdot v _ { Q }"></span> 且有 <span class="tex" data-tex="F _ { P } = 2 F _ { Q }"></span> <span class="tex" data-tex="v _ { Q } = 2 v _ { P }"></span> ，式联立求解得 <span class="tex" data-tex="v _ { P } = \frac { 1 } { 5 } \sqrt { 2 g h } \quad , \quad v _ { Q } = \frac { 2 } { 5 } \sqrt { 2 g h }"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="16" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">16.</b> 电磁轨道炮利用电流和磁场的作用使炮弹获得超高速度，其原理可用来研制新武器和航天运载器。电磁轨道炮示意如图，图中直流电源电动势为 <span class="tex" data-tex="E"></span> ，电容器的电容为 <span class="tex" data-tex="C _ { \circ }"></span> 两根固定于水平面内的光滑平行金属导轨间距为l，电阻不计。炮弹可视为一质量为m、电阻为R的金属棒MN，垂直放在两导轨间处于静止状态，并与导轨良好接触。首先开关S接1，使电容器完全充电。然后将S接至2，导轨间存在垂直于导轨平面、磁感应强度大小为B的匀强磁场（图中未画出），MN开始向右加速运动。
+
+当MN上的感应电动势与电容器两极板间的电压相等时，回路中电流为零，MN达到最大速度，之后离开导轨。问:
+
+<img class="qimg" src="img/L03/p-20.jpg">
+
+（1）磁场的方向。
+
+（2）MN刚开始运动时加速度a的大小。
+
+（3）MN离开导轨后电容器上剩余的电荷量Q是多少。</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）磁场的方向垂直于导轨平面向下。</b></p><p class="aexp">（1）电容器充电后上板带正电，下板带负电，放电时通过MN的电流由M到N，欲使炮弹射出，安培力应沿导轨向右，根据左手定则可知磁场的方向垂直于导轨平面向下。</p><p class="aexp">(2）电容器完全充电后，两极板间电压为E，根据欧姆定律，电容器刚放电时的电流: <span class="tex" data-tex="I = { \frac { E } { R } }"></span></p><p class="aexp">MN受到的安培力: <span class="tex" data-tex="F = I l B"></span></p><p class="aexp">根据牛顿第二定律: <span class="tex" data-tex="F = m a"></span></p><p class="aexp">解得加速度 <span class="tex" data-tex="\mathbf { f } a = { \frac { B E l } { m R } }"></span> o</p><p class="aexp">（3）电容器放电前所带的电荷量 <span class="tex" data-tex="Q _ { 1 } = C E"></span></p><p class="aexp">开关S接2后，MN开始向右加速运动，速度达到最大值 <span class="tex" data-tex="\bar { v } _ { m }"></span> 时，MN上的感应电动势:</p><p class="aexp">$<span class="tex" data-tex="
+E ^ { \prime } = B l v _ { m }
+"></span>$</p><p class="aexp">最终电容器所带电荷量 <span class="tex" data-tex="Q _ { 2 } = C E ^ { \prime }"></span></p><p class="aexp">设在此过程中MN的平均电流为I，MN上受到的平均安培力: <span class="tex" data-tex="\overline { { F } } = B \overline { { I } } l"></span></p><p class="aexp">由动量定理，有: <span class="tex" data-tex="\overline { { F \cdot } } \Delta t = m v _ { m } - 0"></span></p><p class="aexp">又: <span class="tex" data-tex="\overline { { I } } \cdot \Delta t = Q _ { 1 } - Q _ { 2 }"></span> 1</p><p class="aexp">最终电容器所带电荷量 <span class="tex" data-tex="\mathrm { t } Q _ { 2 } = \frac { B ^ { 2 } l ^ { 2 } C ^ { 2 } E } { B ^ { 2 } l ^ { 2 } C + m } ."></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="17" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">17.</b> 电磁弹射技术是一种新兴的直线推进技术，适宜于短行程发射大载荷，在军事、民用和工业领域具有广泛应用前景.我国已成功研制出用于航空母舰舰载机起飞的电磁弹射器，它由发电机、直线电机、强迫储能装置和控制系统等部分组成.电磁弹射器可以简化为如图所示的装置以说明其基本原理，电源和一对足够长平行金属导轨M、N分别通过单刀双挪开关K与电容器相连.电源的电动势<span class="tex" data-tex="E = 1 0 \mathbf { V }"></span> ，内阻不计.两条足够长的导轨相距 <span class="tex" data-tex="L = 0 . 1 \mathrm { m }"></span> 且水平放置，处于磁感应强度 <span class="tex" data-tex="B = 0.5 T"></span>匀强磁场中，磁场方向垂直于导轨平面且竖直向下，电容器的电容 <span class="tex" data-tex="C = 1 0 \mathrm { F }"></span> . 现将一质量<span class="tex" data-tex="m = 0 . 1 \mathrm { k g } ,"></span> 电阻 <span class="tex" data-tex="r = 0 . 1 \Omega"></span> 的金属滑块垂直放置于导轨的滑槽内，分别与两导轨良好接触.将开关K置于a使电容器充电，充电结束后，再将开关K置于b，金属滑块会在电磁力的驱动下运动.不计导轨和电路其他部分的电阻，且忽略金属滑块运动过程中的一切阻力，不计电容充放电过程中该装置向外辐射的电磁能量及导轨中电流产生的磁场对滑块的作用:
+
+<img class="qimg" src="img/L03/p-21.jpg">
+
+（1）求金属滑块最大速度v.
+
+（2）电容器是一种储能装置，当电容两极间电压为U时，它所储存的电能 <span class="tex" data-tex="A = { \frac { C U ^ { 2 } } { 2 } }"></span> . 求金属滑块在运动过程中产生的焦耳热Q.</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="18" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">18.</b> 如图.两条平行导轨所在平面与水平地面的夹角为θ，间距为L.导轨上端接有一平行板电容器，电容为C.导轨处于匀强磁场中，磁感应强度大小为B.方向垂直于导轨平面.在导轨上放置质量为m的金属棒，棒可沿导轨下滑，且在下滑过程中保持与导轨垂直并良好接触.已知金属棒与导轨之间的动摩擦因数为μ，重力加速度大小为g.忽略所有电阻.让金属棒从导轨上端由静止开始下滑求:
+
+<img class="qimg" src="img/L03/p-22.jpg">
+
+(1）电容器极板上积累的电荷量与金属棒速度大小的关系
+
+(2）若金属棒下滑过程中某时刻加速度大小为α，求此时金属棒受到的磁场的作用力大小.
+
+(3）金属棒的速度大小随时间变化的关系</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="19" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">19.</b> 如图所示，在竖直向下的磁感应强度为B的匀强磁场中，两根足够长的平行光滑金属轨道MN、PQ固定在水平面内，相距为L。一质量为m的导体棒ab垂直于MN、PQ放在轨道上，与轨道接触良好，轨道和导体棒的电阻均不计:
+
+(1)如图1，若轨道左端接一电动势为E、内阻为r的电源和一阻值未知的电阻，闭合开关S，导体棒从静止开始运动，经过一段时间后，导体棒达到稳定最大速度 <span class="tex" data-tex="\mathrm { i } _ { \mathrm { m } }"></span> ，求此时电源的输出功率；
+
+(2)如图2，若轨道左端接一电容器，电容器的电容为C，导体棒在水平恒定拉力的作用下从静止(t=0)开始向右运动。已知 <span class="tex" data-tex="\left| \mathrm { t } _ { C } \right|"></span> 时刻电容器两极板间的电势差为 <span class="tex" data-tex="\mathsf { U } _ { \mathsf { C } }"></span> ，求导体棒运动过程中受到的水平拉力大小？
+
+<img class="qimg" src="img/L03/p-23.jpg">
+
+图1
+
+<img class="qimg" src="img/L03/p-24.jpg">
+
+图2</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>(1)</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="20" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">20.</b> 在倾角为的斜面上固定两根足够长的光滑平行金属导轨PQ、MN，相距为L，导轨处于磁感应强度为B的匀强磁场中，磁场方向垂直导轨平面向下.有两根质量均为m的金属棒a、b，先将a棒垂直导轨放置，用跨过光滑定滑轮的细线与物块c连接，连接a棒的细线平行于导轨，由静止释放c，此后某时刻，将b也垂直导轨放置，a、c此刻起做匀速运动，6棒刚好能静止在导轨上.a棒在运动过程中始终与导轨垂直，两棒与导轨接触良好，导轨电阻不计.则（）
+
+<img class="qimg" src="img/L03/p-25.jpg"></p><p class="qopt">A. 物块c的质量是 <span class="tex" data-tex="2 m \sin \theta"></span></p><p class="qopt">B. 6棒放上导轨前，物块c减少的重力势能等于a、c增加的动能</p><p class="qopt">C. 6棒放上导轨后，物块c减少的重力势能等于回路消耗的电能</p><p class="qopt">D. 6棒放上导轨后，a棒中电流大小是 <span class="tex" data-tex="\frac { m g \sin \theta } { B L }"></span></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>AD</b></p><p class="aexp">6棒静止说明b棒受力平衡，即安培力和重力沿斜面向下的分力平衡，a棒匀速向上运动，说明a棒受绳的拉力和重力沿斜面向下的分力大小以及沿斜面向下的安培力三个力平衡，c匀速下降则c所受重力和绳的拉力大小平衡.由b平衡可知，安培力大小 <span class="tex" data-tex="F_{ 安 } = mg \sin \theta"></span> ，由a平衡可知 <span class="tex" data-tex="F_{ 绳 } = F_{ 安 } + mg \sin \theta = 2mg \sin \theta"></span> ，由c平衡可知: <span class="tex" data-tex="F_{ 绳 } = m_{c}g"></span> A选项:因为绳中拉力大小相等，故 <span class="tex" data-tex="2mg\sin\theta = m_{c}g"></span> ，即物块c的质量为2m sinθ，故A正确；B选项:b放上之前，根据能量守恒知a、c增加的动能和a增加的重力势能之和等于c减小的重力势能，故B错误；C选项:a匀速上升重力势能在增加，故根据能量守恒知，故C错误；D选项:根据b棒的平衡可知 <span class="tex" data-tex="F_{ 安 } = mg \sin \theta"></span> ，又因为 <span class="tex" data-tex="F_{ 安 } = BIL"></span> ，所以 <span class="tex" data-tex="I = \frac { m g \sin \theta } { B L }"></span> ，故D正确；故选AD.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="21" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">21.</b> 如图所示，两足够长的光滑平行金属导轨 <span class="tex" data-tex="PQ  和  P^{\prime}Q^{\prime}"></span> ，宽 <span class="tex" data-tex="L = \mathtt { l m }"></span> ，放在倾角 <span class="tex" data-tex="\mathbf { \boldsymbol { \theta } } = \mathbf { 3 0 ^ { \circ } }"></span> 的绝缘斜面上， <span class="tex" data-tex="在  Q  和  Q&#x27;"></span> 之间连有一个阻值 <span class="tex" data-tex="R = 1 . 0 \Omega"></span> 的电阻，导轨的电阻不计，导轨平面所围的区域存在一个磁感应强度 <span class="tex" data-tex="B = 2 . 0 \mathrm { T }"></span> ，方向垂直于斜面向上的匀强磁场.导轨上放置一根与导轨垂直质量为m，电阻 <span class="tex" data-tex="\boldsymbol { r } = 0 . 6 \Omega"></span> 的金属杆，用轻绳通过定滑轮将一质量M=1.2kg的小物块与杆的中点相连，绳与杆的连线平行于斜面，此时系统恰能保持静止.现将质量为m=0.4kg的粘性橡皮泥粘在M上并由静止释放，经过一段时间后系统达到稳定状态，求: <span class="tex" data-tex="g 取 10 m/s ^2"></span> 0
+
+<img class="qimg" src="img/L03/p-26.jpg">
+
+（1）金属杆的质量.
+
+（2）释放瞬间金属杆的加速度及稳定后金属杆的速度
+
+(3)若从释放到系统达到稳定状态，滑杆移动的距离d = 2m，该过程中电阻 <span class="tex" data-tex="R  产"></span> 生的热量</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）2.4kg（2）</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="22" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">22.</b> 如图所示，两根足够长的平行金属导轨MN、PQ固定在绝缘水平桌面上，间距 <span class="tex" data-tex="L = 0 . 4 \mathrm { m }"></span> ，导轨所在空间有竖直向上的匀强磁场，磁感应强度 <span class="tex" data-tex="B = 0 . 5 \mathrm { T }"></span> ，将两根质量均为 <span class="tex" data-tex="m = 0.1  kg"></span> 导体棒ab、cd放在金属导轨上，导体棒的电阻均为 <span class="tex" data-tex="R = 0 . 1 \Omega"></span> ，导体棒与导轨间的动摩擦因数为 <span class="tex" data-tex="| \mu = 0 . 2 ,"></span> 用一根绝缘细线跨过导轨右侧的光滑定滑轮将一物块和导体棒cd相连，物块质量 <span class="tex" data-tex="M = 0 . 2 \mathrm { k g }"></span> ，细线伸直且与导轨平行。现在由静止释放物块，导体棒在运动过程中始终与导轨垂直且两端与导轨保持良好接触，导体棒所受最大静摩擦力等于滑动摩擦力，取 <span class="tex" data-tex="g = 10  m/s ^2"></span> 。求:
+
+<img class="qimg" src="img/L03/p-27.jpg">
+
+(1）导体棒 <span class="tex" data-tex="\cdot a b \vert"></span> 刚要运动时cd的速度大小 <span class="tex" data-tex="w _ { \circ }"></span>
+
+(2）若从物体静止释放到a即将开始运动这段时间内，重物下降的高度为h为0.5m，则此过程中整个回路中产生的总的焦耳热是多少。
+
+(3)导体棒ab运动稳定后的加速度a以及由导体棒ab、cd组成闭合回路的磁通量的变化率。</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）导体棒ab刚要运动时cd的速度大小为</b></p><p class="aexp">（1）解:由题意可知:当导体棒ab受到水平向右的安培力增大到最大静摩擦力时，导体棒ab即将运动。设此时导体棒cd的速度为v，由法拉第电磁感应定律可得: <span class="tex" data-tex="E = B L v"></span>根据闭合电路的欧姆定律可得: <span class="tex" data-tex="I = { \frac { E } { 2 R } }"></span>根据安培力和摩擦力的计算公式可得: <span class="tex" data-tex="F_{ 安 } = BIL , f_{m} = \mu mg"></span>根据共点力的平衡条件可得: <span class="tex" data-tex="F_{ 安 } = f_{m}"></span>由以上公式可解得: <span class="tex" data-tex="v = 1 \mathrm { m / s } ."></span></p><p class="aexp">(2）解:当物块下降h=0.5m高度的过程中，对于由导体棒ab、cd以及物块M组成的系统，由能的转化和守恒定律可得:<span class="tex" data-tex="M g h - \frac { 1 } { 2 } ( m + M ) v ^ { 2 } = Q"></span>代入数据可得: <span class="tex" data-tex="Q = 0 . 8 5 \mathrm { J }"></span>而摩擦力做功产生热量 <span class="tex" data-tex="Q ^ { \prime } = \mu m g h = 0 . 2 \times 0 . 1 \times 1 0 \times 0 . 5 \mathrm { J } = 0 . 1 \mathrm { J }"></span>因此此过程中整个回路中产生的总的焦耳热是 <span class="tex" data-tex="Q ^ { \prime \prime } = Q - Q ^ { \prime } = 0 . 7 5 \mathrm { J } ."></span></p><p class="aexp">（3）解:当导体棒ab运动稳定后，所受安培力保持不变，导体棒ab和cd所受安培力 <span class="tex" data-tex="F_{ 安 }^{&#x27;}"></span> 大小相等，方向相反，闭合回路中感应电流大小 <span class="tex" data-tex="\lambda I ^ { \prime } \cdot"></span> 保持不变，两导体棒的加速度a相等，由牛顿第二定律可得:对M: <span class="tex" data-tex="M g - T = M a"></span>对cd棒: <span class="tex" data-tex="T - F_{ 安 } - \mu mg = ma"></span>对ab棒: <span class="tex" data-tex="F_{安} - \mu mg = ma"></span>解得: <span class="tex" data-tex="a=4 m/s ^2\ , F_{ 安 } =0.6 N"></span>根据安培力的计算公式可得: <span class="tex" data-tex="F_{ 安 }{}&#x27; = B I &#x27; L"></span> ，解得 <span class="tex" data-tex="I ^ { \prime } = { \frac { 0 . 6 } { 0 . 5 \times 0 . 4 } } = 3 \mathrm { A }"></span>根据闭合电路的欧姆定律可得 <span class="tex" data-tex="I ^ { \prime } = \frac { E ^ { \prime } } { 2 R }"></span> ，解得 <span class="tex" data-tex="E ^ { \prime } = 3 \times 2 \times 0 . 1 \mathrm { V } = 0 . 6 \mathrm { V }"></span>解得: <span class="tex" data-tex="\frac { \Delta \Phi } { \Delta t } = E ^ { \prime } = 0 . 6 \mathrm { W b / s _ { \circ } }"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="23" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">23.</b> 如图所示，水平面上有两根很长的平行导轨，导轨间有竖直方向等距离间隔的匀强磁场 <span class="tex" data-tex="B _ { 1 }"></span> 和 <span class="tex" data-tex="B _ { 2 }"></span>导轨上有金属框abcd，框的宽度与磁场间隔相同，当匀强磁场 <span class="tex" data-tex="B _ { 1 }"></span> 和 <span class="tex" data-tex="B _ { 2 }"></span> 同时以恒定速度 <span class="tex" data-tex="\dot { [ } v _ { 0 } ]"></span> 沿直导轨运动时，金属框也会随之沿直导轨运动，这就是磁悬浮列车运动的原理.如果金属框下始终有这样运动的磁场，框就会一直运动下去，设两根直导轨间距 <span class="tex" data-tex="L = 0 . 2 \mathrm { m }"></span> <span class="tex" data-tex="B _ { 1 } = B _ { 2 } = 1 \mathrm { T }"></span> ，磁场运动的速度<span class="tex" data-tex="v _ { 0 } = 4 \mathrm { m / s }"></span> ，金属框的电阻 <span class="tex" data-tex="R = 1 . 6 \Omega"></span> ，求:
+
+<img class="qimg" src="img/L03/p-28.jpg">
+
+(1)当匀强磁场 <span class="tex" data-tex="B _ { 1 }"></span> 和 <span class="tex" data-tex="B _ { 2 }"></span> 向左沿直导轨运动时，金属框运动的方向及在没有任何阻力时金属框的最大速度.
+
+(2）当金属框运动时始终受到 <span class="tex" data-tex="f = 0 . 1 \mathrm { N }"></span> 的阻力时，金属框的最大速度
+
+(3）在（2)的情况下，当金属框达到最大速度后，为了维持它的运动，磁场必须提供的功率.</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="24" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">24.</b> 如图（a）所示，光滑的平行长直金属导轨置于水平面内，间距为L、导轨左端接有阻值为R的电阻，质量为m的导体棒垂直跨接在导轨上.导轨和导体棒的电阻均不计，且接触良好.在导轨平面上有一矩形区域内存在着竖直向下的匀强磁场，磁感应强度大小为B.开始时，导体棒静止于磁场区域的右端，当磁场以速度 <span class="tex" data-tex="i v _ { 1 }"></span> 匀速向右移动时，导体棒随之开始运动，同时受到水平向左、大小为f的恒定阻力，并很快达到恒定速度，此时导体棒仍处于磁场区域内.
+
+<img class="qimg" src="img/L03/p-29.jpg">
+
+(1）求导体棒所达到的恒定速度 <span class="tex" data-tex="v _ { 2 }"></span>
+
+(2）为使导体棒能随磁场运动，阻力最大不能超过多少.
+
+(3）导体棒以恒定速度运动时，单位时间内克服阻力所做的功和电路中消耗的电功率各为多大
+
+(4）若t=0时磁场由静止开始水平向右做匀加速直线运动，经过较短时间后，导体棒也做匀加速直线运动，其v一t关系如图（b）所示，已知在时刻t导体棒瞬时速度大小为 <span class="tex" data-tex="| v _ { t }"></span> ，求导体棒做匀加速直线运动时的加速度大小
+
+<img class="qimg" src="img/L03/p-30.jpg"></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）</b></p><p class="aexp">（1） <span class="tex" data-tex="E = B L ( v _ { 1 } - v _ { 2 } ) , I = \frac { E } { R } , F = B I L = \frac { B ^ { 2 } L ^ { 2 } ( v _ { 1 } - v _ { 2 } ) } { R }"></span>速度恒定时有 <span class="tex" data-tex="\frac { B ^ { 2 } L ^ { 2 } ( v _ { 1 } - v _ { 2 } ) } { R } = f"></span>可得: <span class="tex" data-tex="v _ { 2 } = v _ { 1 } - \frac { \mathit { f R } ^ { - 1 } } { \mathit { B } ^ { 2 } \mathit { L } ^ { 2 } }"></span>故答案为 <span class="tex" data-tex=": v _ { 2 } = v _ { 1 } - { \frac { f R } { B ^ { 2 } L ^ { 2 } } }"></span></p><p class="aexp">（2） <span class="tex" data-tex="f _ { \mathrm { m } } = \frac { B ^ { 2 } L ^ { 2 } v _ { 1 } } { R _ { \mathrm { ~ \scriptsize ~ o ~ } } }"></span>故答案为 <span class="tex" data-tex="\frac { \left\lceil B ^ { 2 } L ^ { 2 } v _ { 1 } \right\rceil } { R }"></span>（3 <span class="tex" data-tex="P_{ 导体棒 } = F v_{2} = f \left( v_{1} - \frac{f R}{B^{2} L^{2}} \right)"></span> <span class="tex" data-tex="P_{电路} = \frac{E^{2}}{R} = \frac{B^{2}L^{2}(v_{1} - v_{2})^{2}}{R} = \frac{f^{2}R}{B^{2}L^{2}}"></span>故答案为 <span class="tex" data-tex="f \bigg ( v _ { 1 } - \frac { f R } { B ^ { 2 } L ^ { 2 } } \bigg ) ; \frac { f ^ { 2 } R } { B ^ { 2 } L ^ { 2 } } ."></span></p><p class="aexp">（4）因为 <span class="tex" data-tex="\frac{B^{2}L^{2}(v_{1}-v_{2})}{R}-f=ma"></span> 导体棒要做匀加速运动，必有 <span class="tex" data-tex="\bar { v } _ { 1 } - v _ { 2 }"></span> 为常数，设为 <span class="tex" data-tex="\Delta v"></span> <span class="tex" data-tex="a = { \frac { v _ { t } + \Delta v } { t } }"></span> ，则 <span class="tex" data-tex="\frac { B ^ { 2 } L ^ { 2 } ( a t - v _ { t } ) } { R } - f = m a"></span>可解得 <span class="tex" data-tex="a = { \frac { B ^ { 2 } L ^ { 2 } v _ { t } + f R } { B ^ { 2 } L ^ { 2 } t - m R } } ^ { 2 }"></span>故答案为 <span class="tex" data-tex="a = \frac{B^{2}L^{2}v_{t} + fR}{B^{2}L^{2}t - mR}"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="26" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">26.</b> 如图所示，两条电阻不计的金属导轨平行固定在倾角为37°的斜面上，两导轨间距为 <span class="tex" data-tex="L = 0 . 5 \mathrm { m }"></span> .上端通过导线与R=2Ω的电阻连接，下端通过导线与 <span class="tex" data-tex="R _ { \mathrm { L } } = 4 \Omega"></span> 的小灯泡连接.在CDFE矩形区域内有垂直斜面向上的匀强磁场，CE间距离d=2m.CDFE区域内磁场的磁感应强度B随时间变化的关系如图乙所示.在t=0时，一阻值为 <span class="tex" data-tex="R _ { 0 } = 2 \Omega"></span> 的金属棒从AB位置由静止开始运动，在金属棒从AB位置运动到EF位置过程中，小灯泡的亮度没有发生变化.设导轨AC段有摩擦，其他部分光滑， <span class="tex" data-tex="g 取 10 m/s ^2"></span> ，求:
+
+<img class="qimg" src="img/L03/p-32.jpg">
+
+<img class="qimg" src="img/L03/p-33.jpg">
+
+（1）通过小灯泡的电流强度.
+
+(2）金属导轨AC段的动摩擦因数.
+
+(3）金属棒从AB位置运动到EF位置过程中，整个系统产生的热量</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）0.05A（2）</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="27" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">27.</b> 如图(a)所示，一端封闭的两条平行光滑导轨相距L，距左端L处的中间一段被弯成半径为H的 <span class="tex" data-tex="\frac { 1 } { 4 }"></span> 圆弧，导轨左右两段处于高度相差H的水平面上。圆弧导轨所在区域无磁场，右段区域存在磁场 <span class="tex" data-tex="B _ { 0 }"></span>
+
+左段区域存在均匀分布但随时间线性变化的磁场B(t)，如图(b)所示，两磁场方向均竖直向上。在圆弧顶端，放置一质量为m的金属棒 <span class="tex" data-tex="i a b"></span> ，与导轨左段形成闭合回路，从金属棒下滑开始计时，经过时间 <span class="tex" data-tex="| t _ { 0 } \rangle"></span> 滑到圆弧底端。设金属棒在回路中的电阻为R，导轨电阻不计，重力加速度为g。
+
+<img class="qimg" src="img/L03/p-34.jpg">
+
+(a)
+
+<img class="qimg" src="img/L03/p-35.jpg">
+
+(b)
+
+(1）问金属棒在圆弧内滑动时，回路中感应电流的大小和方向是否发生改变？为什么？
+
+(2)求0到时间 <span class="tex" data-tex="| t _ { 0 }"></span> 内，回路中感应电流产生的焦耳热。
+
+(3）探讨在金属棒滑到圆弧底端进入匀强磁场 <span class="tex" data-tex="B _ { 0 }"></span> 的一瞬间，回路中感应电流的大小和方向。</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）金属棒在圆弧内滑动时，回路中感应电流的大小和方向均不发生改变。</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+</div></section>
+<div id="fabs"><button class="fab ghost" id="fab-note"><span class="dot"></span><span class="t">讲授要点</span></button></div>
+<script src="../lib/katex.min.js"></script>
+<script>/* 课件：滚动阅读 + 三维演示开关 + 备注 */
+(function () {
+  'use strict';
+
+  /* ---------- 滚动出现 ---------- */
+  const io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) {
+        e.target.classList.add('on');
+        io.unobserve(e.target);
+      }
+    });
+  }, { rootMargin: '0px 0px -10% 0px', threshold: 0.05 });
+  document.querySelectorAll('.r').forEach(function (el) { io.observe(el); });
+
+  /* ---------- 题目图：按顺序一张一张加载（前面的先来） ---------- */
+  const qimgs = Array.prototype.slice.call(document.querySelectorAll('img.lazy-q'));
+  let busy = false;
+
+  function pickNext() {
+    const vh = window.innerHeight || 800;
+    // 视口附近优先，其余按文档顺序（从头往后）
+    const near = qimgs.find(function (im) {
+      if (im.dataset.loaded) return false;
+      const r = im.getBoundingClientRect();
+      return r.top < vh + 700 && r.bottom > -400;
+    });
+    if (near) return near;
+    return qimgs.find(function (im) { return !im.dataset.loaded; });
+  }
+
+  function pump() {
+    if (busy) return;
+    const im = pickNext();
+    if (!im) return;
+    busy = true;
+    im.dataset.loaded = '1';
+    im.addEventListener('load', function () {
+      busy = false;
+      im.classList.add('ready');
+      setTimeout(pump, 35);
+    }, { once: true });
+    im.addEventListener('error', function () {
+      busy = false;
+      setTimeout(pump, 500);
+    }, { once: true });
+    im.src = im.dataset.src;
+  }
+
+  let tick = 0;
+  window.addEventListener('scroll', function () {
+    if (++tick % 5) return;
+    if (!busy) pump();
+  }, { passive: true });
+
+  if (qimgs.length) {
+    if (document.readyState === 'complete') setTimeout(pump, 120);
+    else window.addEventListener('load', function () { setTimeout(pump, 120); });
+  }
+
+
+  /* ---------- 顶部进度 ---------- */
+  const bar = document.getElementById('progress');
+  function onScroll() {
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0).toFixed(2) + '%';
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+
+  /* ---------- 备注 ---------- */
+  const noteBtn = document.getElementById('fab-note');
+  function toggleNotes() {
+    const on = document.body.classList.toggle('show-notes');
+    if (noteBtn) noteBtn.querySelector('.t').textContent = on ? '隐藏要点' : '讲授要点';
+  }
+
+  if (noteBtn) noteBtn.addEventListener('click', toggleNotes);
+
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'n' || e.key === 'N') toggleNotes();
+  });
+
+  /* ---------- 题目卡：点一下出答案 ---------- */
+  document.querySelectorAll('.figure.q').forEach(function (fig) {
+    function toggle() {
+      const open = fig.classList.toggle('open');
+      const img = fig.querySelector('.ans img');
+      if (open && img && !img.getAttribute('src')) img.setAttribute('src', img.getAttribute('data-src'));
+      const hint = fig.querySelector('.qhint');
+      if (hint) hint.textContent = open ? '收起答案' : '点一下看答案';
+    }
+    fig.addEventListener('click', toggle);
+    fig.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    });
+  });
+
+  /* ---------- 给验收脚本用 ---------- */
+  window.__deck = {
+    count: document.querySelectorAll('.page').length,
+    notes: toggleNotes,
+    labUrl: (document.getElementById('fab-lab') || {}).href || '',
+    state: function () {
+      return { notes: document.body.classList.contains('show-notes') };
+    }
+  };
+})();
+
+
+/* ---------- 公式渲染（KaTeX） ---------- */
+(function () {
+  if (typeof katex === 'undefined') return;
+  var list = document.querySelectorAll('.tex');
+  for (var i = 0; i < list.length; i++) {
+    var el = list[i];
+    var src = el.getAttribute('data-tex') || '';
+    if (!src) continue;
+    try {
+      katex.render(src, el, { throwOnError: true, displayMode: false, strict: false });
+    } catch (e) {
+      el.textContent = src;
+      el.classList.add('tex-raw');
+    }
+  }
+})();
+</script></body></html>
