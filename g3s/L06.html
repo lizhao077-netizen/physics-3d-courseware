@@ -1,0 +1,557 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>牛顿定律的应用（二） · 网页课件</title>
+<link rel="stylesheet" href="../lib/katex.min.css">
+<style>:root{
+  --bg:#f7f8fb; --panel:#ffffff; --ink:#16202f; --ink2:#33415a; --dim:#5f6f86;
+  --line:#e2e7f0; --line2:#cfd7e4;
+  --cyan:#0d9c84; --cyan-d:#0a7d6a; --soft-cyan:#e9f7f4;
+  --amber:#d07a1c; --amber-d:#a85f10; --soft-amber:#fdf3e6;
+  --blue:#2f6fd0; --soft-blue:#ecf2fc;
+  --red:#c9433c; --violet:#6b4ec9;
+  --shadow:0 10px 30px rgba(22,32,47,.07);
+  --shadow-lg:0 22px 60px rgba(22,32,47,.16);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);line-height:1.72;
+  font-family:"Microsoft YaHei","PingFang SC","Source Han Sans SC",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+img,svg,canvas{max-width:100%}
+
+/* ---------- 进度条 ---------- */
+#progress{position:fixed;left:0;top:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,var(--cyan),var(--blue));transition:width .12s linear}
+
+/* ---------- 页面 ---------- */
+.page{padding:72px 0 64px;position:relative}
+.page .wrap{max-width:1040px;margin:0 auto;padding:0 48px;position:relative}
+.page.fresh{border-top:1px solid var(--line)}
+
+.cover{padding:0;min-height:92vh;display:flex;align-items:center;
+  background:linear-gradient(160deg,#ffffff 0%,#f2f6fc 55%,#eaf3f8 100%)}
+.cover .wrap{padding-top:40px;padding-bottom:40px}
+.cover .eyebrow{font-size:15px;letter-spacing:4px;color:var(--cyan-d);font-weight:700}
+.cover h1{font-size:76px;line-height:1.12;margin:18px 0 18px;letter-spacing:2px;font-weight:800}
+.cover .lead{font-size:22px;color:var(--ink2);max-width:760px}
+.cover .rule{width:92px;height:5px;border-radius:3px;margin:26px 0 0;
+  background:linear-gradient(90deg,var(--cyan),var(--blue))}
+
+.divider .bignum{font-size:120px;font-weight:900;line-height:.92;color:#e9eef7;
+  letter-spacing:-2px;margin-bottom:-6px}
+.divider h2{font-size:46px;margin-bottom:12px}
+.divider .lead{font-size:20px;color:var(--dim);max-width:720px}
+
+/* ---------- 标题层级 ---------- */
+.tag{display:inline-block;font-size:13px;letter-spacing:3px;color:var(--cyan-d);
+  font-weight:700;margin-bottom:10px}
+h2{font-size:38px;line-height:1.28;font-weight:800;letter-spacing:.3px;margin-bottom:22px}
+h3{font-size:19px;font-weight:700;color:var(--ink);margin-bottom:8px}
+p{font-size:18px;color:var(--ink2);margin-bottom:14px}
+.lead{font-size:21px;color:var(--ink2)}
+.small{font-size:15.5px;color:var(--dim);line-height:1.85}
+.hl{color:var(--cyan-d);font-weight:700}
+.hl2{color:var(--amber-d);font-weight:700}
+.hl3{color:var(--blue);font-weight:700}
+.warn{color:var(--red);font-weight:700}
+b{font-weight:700;color:var(--ink)}
+
+/* ---------- 版式 ---------- */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.cols.w6{grid-template-columns:1.05fr .95fr}
+.cols.w3{grid-template-columns:repeat(3,1fr)}
+.cols>*{min-width:0}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.stack{display:flex;flex-direction:column;gap:14px}
+.mt{margin-top:20px}.mt2{margin-top:32px}
+.ctr{display:flex;align-items:center;justify-content:center}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;
+  padding:20px 22px;box-shadow:var(--shadow)}
+.card.cy{background:var(--soft-cyan);border-color:#c7e9e2}
+.card.am{background:var(--soft-amber);border-color:#f0dcc0}
+.card p,.card li{font-size:16px;line-height:1.72;color:var(--ink2);margin-bottom:0}
+.card p+p{margin-top:8px}
+
+.figure{background:var(--panel);border:1px solid var(--line);border-radius:18px;
+  padding:14px 16px 8px;box-shadow:var(--shadow)}
+.figure figcaption{font-size:14px;color:var(--dim);text-align:center;padding:8px 0 6px}
+
+/* ---------- 题目卡（点击出答案） ---------- */
+.figure.q{cursor:pointer;padding:0;overflow:hidden;transition:border-color .18s,box-shadow .18s}
+.figure.q:hover{border-color:var(--cyan);box-shadow:0 12px 30px rgba(13,156,132,.13)}
+.figure.q:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.figure.q .qimg{padding:14px 16px 4px}
+.figure.q .qimg img{width:100%;display:block}
+.figure.q .ans{display:none;border-top:1px dashed var(--line2);background:#fbfcfe;padding:12px 16px 14px}
+.figure.q .ans img{width:100%;display:block}
+
+/* 题目图：加载中占位（宽高已由属性占好，不会跳动） */
+.figure.q img.lazy-q{background:linear-gradient(100deg,#f1f4f9 25%,#e6edf6 45%,#f1f4f9 65%);
+  background-size:220% 100%;animation:qload 1.5s linear infinite;border-radius:6px}
+.figure.q img.lazy-q.ready{background:none;animation:none}
+@keyframes qload{0%{background-position:120% 0}100%{background-position:-40% 0}}
+
+.figure.q.open .ans{display:block}
+.figure.q .qhint{font-size:13.5px;font-weight:700;color:var(--cyan-d);text-align:right;
+  padding:4px 16px 12px}
+.figure.q .qhint::after{content:" ↓"}
+.figure.q.open .qhint::after{content:" ↑"}
+
+/* ---------- 列表 ---------- */
+ul.dot{list-style:none;display:flex;flex-direction:column;gap:11px}
+ul.dot>li{font-size:17.5px;line-height:1.7;color:var(--ink2);padding-left:24px;position:relative}
+ul.dot>li::before{content:"";position:absolute;left:2px;top:.66em;width:8px;height:8px;
+  border-radius:2px;background:var(--cyan);transform:rotate(45deg)}
+ul.num{list-style:none;counter-reset:n;display:flex;flex-direction:column;gap:13px}
+ul.num>li{counter-increment:n;position:relative;padding-left:50px;font-size:17.5px;
+  line-height:1.7;color:var(--ink2)}
+ul.num>li::before{content:counter(n);position:absolute;left:0;top:2px;width:30px;height:30px;
+  border-radius:9px;background:var(--soft-cyan);border:1px solid #bfe4dc;color:var(--cyan-d);
+  font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center}
+
+/* ---------- 公式 ---------- */
+.fml{font-family:"Cambria Math",Georgia,"Times New Roman",serif;font-size:30px;line-height:1.7;
+  text-align:center;color:var(--ink);background:var(--soft-cyan);border:1px solid #c7e9e2;
+  border-radius:14px;padding:14px 20px;margin:16px 0;overflow-x:auto}
+.fml i{font-style:italic;color:var(--cyan-d);padding:0 1px}
+.fml.big{font-size:38px;padding:18px 22px;background:var(--panel);border-color:#cfe9e4;
+  box-shadow:var(--shadow)}
+.fml.am{background:var(--soft-amber);border-color:#f0dcc0}
+.fml.am i{color:var(--amber-d)}
+.fml .op{color:var(--dim);padding:0 6px;font-style:normal}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.72em;line-height:1.18;margin:0 4px}
+.frac>span:first-child{border-bottom:1.5px solid rgba(22,32,47,.5);padding:0 6px 2px}
+
+/* ---------- 表格 ---------- */
+.tbl{width:100%;border-collapse:collapse;font-size:16.5px;background:var(--panel);
+  border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:10px}
+.tbl th{text-align:left;font-weight:700;color:var(--ink);padding:13px 14px;
+  background:#f1f4fa;border-bottom:1px solid var(--line);font-size:15.5px}
+.tbl td{padding:13px 14px;border-bottom:1px solid var(--line);color:var(--ink2);line-height:1.6}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .k{color:var(--amber-d);font-weight:700}
+.tbl.center td,.tbl.center th{text-align:center}
+
+/* ---------- 滚动出现 ---------- */
+.r{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.3,1)}
+.r.on{opacity:1;transform:none}
+
+/* ---------- 备注 ---------- */
+.note{display:none;margin-top:26px;padding:16px 18px;border-radius:12px;
+  background:#fffbe9;border:1px dashed #e8d9a8;font-size:15px;line-height:1.8;color:#6b5c2e}
+.note::before{content:"讲授要点";display:block;font-size:11.5px;letter-spacing:2px;
+  color:#a8873a;font-weight:700;margin-bottom:6px}
+body.show-notes .note{display:block}
+
+/* ---------- 浮动按钮 ---------- */
+#fabs{position:fixed;right:26px;bottom:26px;z-index:55;display:flex;flex-direction:column;
+  gap:10px;align-items:flex-end}
+a.fab{text-decoration:none}
+.fab{display:inline-flex;align-items:center;gap:9px;font-size:14.5px;font-weight:700;
+  color:#fff;background:linear-gradient(180deg,#12a88e,#0b8f79);border:none;border-radius:999px;
+  padding:12px 20px;cursor:pointer;box-shadow:0 10px 26px rgba(11,143,121,.32);
+  transition:transform .15s,box-shadow .15s;font-family:inherit}
+.fab:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(11,143,121,.4)}
+.fab.ghost{background:#fff;color:var(--ink2);border:1px solid var(--line2);
+  box-shadow:0 8px 22px rgba(22,32,47,.1);font-weight:600}
+.fab .dot{width:8px;height:8px;border-radius:50%;background:#fff;opacity:.9}
+.fab.ghost .dot{background:var(--line2)}
+
+/* ---------- 三维演示浮层 ---------- */
+
+/* ---------- 小按钮 ---------- */
+.ctl{display:inline-flex;align-items:center;gap:9px;font-family:inherit;font-size:15px;
+  color:var(--ink2);background:var(--panel);border:1px solid var(--line2);border-radius:10px;
+  padding:9px 16px;cursor:pointer;transition:.15s;margin-top:6px}
+.ctl:hover{border-color:var(--cyan);color:var(--cyan-d)}
+.ctl .dot{width:8px;height:8px;border-radius:50%;background:var(--cyan)}
+.ck{color:var(--cyan-d);font-weight:700}
+
+/* ---------- 打印 ---------- */
+@media print{
+  #fabs,#progress{display:none}
+  .page{page-break-after:always;padding:24px 0}
+  .r{opacity:1;transform:none}
+}
+
+@media (max-width:860px){
+  .page .wrap{padding:0 26px}
+  .cols,.cols.w6,.cols.w3{grid-template-columns:1fr}
+  .cover h1{font-size:48px}
+  h2{font-size:28px}
+  .fml{font-size:23px}
+  .fml.big{font-size:27px}
+  #fabs{right:14px;bottom:14px}
+}
+
+/* ---------- 表格（对比 / 步骤） ---------- */
+table{width:100%;border-collapse:separate;border-spacing:0 9px;margin:4px 0 2px}
+thead th{font-size:13.5px;color:var(--dim);font-weight:700;text-align:left;padding:2px 16px 0}
+tbody td{padding:14px 16px;background:var(--panel);font-size:19px;color:var(--ink2);
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);vertical-align:middle}
+tbody td:first-child{border-left:1px solid var(--line);border-radius:13px 0 0 13px;
+  font-weight:700;color:var(--cyan-d);white-space:nowrap}
+tbody td:last-child{border-right:1px solid var(--line);border-radius:0 13px 13px 0}
+tbody tr{box-shadow:var(--shadow)}
+
+/* ---------- 题目正文（文字 + 裁剪配图） ---------- */
+.figure.q .qtext{font-size:17.5px;line-height:1.85;color:var(--ink)}
+.figure.q .qline{margin:0 0 8px;text-align:justify}
+.figure.q .qline .qno{color:var(--cyan-d);margin-right:2px}
+.figure.q .qopt{display:inline-block;width:48%;vertical-align:top;margin:0 0 2px;font-size:17.5px}
+.figure.q .qfigs{margin:12px 0 10px;display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end}
+.figure.q .qfigs img{display:block;max-width:100%;height:auto}
+
+.figure.q .qfigs .cap{font-size:14px;color:var(--dim);text-align:center;margin-top:4px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.86em;line-height:1.15;margin:0 .18em}
+.fr>span:first-child{border-bottom:1px solid currentColor;padding:0 .18em}
+.fr>span:last-child{padding:0 .18em}
+.rt{border-top:1px solid currentColor;padding:0 1px;margin-right:-1px}
+
+/* ---------- 文字版答案 ---------- */
+.figure.q .atext{font-size:16.5px;line-height:1.9;color:var(--ink2)}
+.figure.q .atext .alab{color:var(--blue);font-weight:700;margin:0 0 8px}
+.figure.q .atext .alab b{color:var(--cyan-d)}
+.figure.q .atext .aexp{margin:0 0 6px;text-align:justify}
+.figure.q .atext .aexp:last-child{margin-bottom:0}
+
+/* ---------- 题目卡内边距（别贴着边框） ---------- */
+.figure.q .qtext{padding:22px clamp(18px,2.4vw,30px) 6px}
+.figure.q .qhint{padding-right:clamp(18px,2.4vw,30px)}
+.figure.q .atext{padding:4px 2px}
+
+/* ---------- 不同屏幕适配 ---------- */
+.page .wrap{padding:0 clamp(18px,4vw,52px)}
+h2{font-size:clamp(26px,3.1vw,38px)}
+.cover h1{font-size:clamp(36px,6.4vw,76px)}
+.cover .lead{font-size:clamp(17px,1.6vw,22px)}
+.figure.q .qtext{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .qopt{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .atext{font-size:clamp(15px,.4vw + 13px,17.5px)}
+
+.figure.q .qfigs{gap:clamp(10px,1.6vw,22px)}
+.fml{overflow-x:auto;overflow-y:hidden}
+table{display:table;width:100%}
+.tblwrap{overflow-x:auto}
+
+@media (max-width:760px){
+  .page{padding:48px 0 44px}
+  .figure.q .qopt{display:block;width:100%}
+  .figure.q .qfigs{justify-content:flex-start}
+  
+  tbody td{font-size:16px;padding:11px 12px}
+  thead th{padding:2px 12px 0}
+  .note{font-size:14px}
+}
+@media (max-width:480px){
+  .figure.q .qtext{padding:16px 14px 4px}
+  .figure.q .qhint{padding-right:14px}
+  
+}
+
+.m_img img{max-width:100%}
+.qtext img.qimg{max-width:100%;display:block;margin:10px 0}
+.tex-raw{font-family:ui-monospace,Consolas,monospace;font-size:.92em;color:#33415a;background:#f1f5fa;border-radius:4px;padding:0 3px}
+</style></head><body>
+<div id="progress"></div>
+<section class="page cover"><div class="wrap"><div class="tag">高中物理</div><h1>牛顿定律的应用（二）</h1><div class="rule"></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>5牛顿定律的应用（二）</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>学习目标</h2></div><p>1.掌握多过程问题的求解方法2.运用牛顿定律解决非平衡态的连接体问题3.分析与弹簧弹力有关的运动问题4.掌握水平和倾斜传送带模型</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>一、应用牛顿定律解决多过程问题</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>1.多过程问题</h2></div><p>很多动力学问题中涉及物体有两个或多个连续的运动过程，在物体不同的运动阶段，物体的运动情况和受力情况都发生了变化，这类问题称为牛顿运动定律中的多过程问题。</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><h2>习题</h2></div><figure class="figure q r" data-q="02" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">2.</b> 类型
+
+多过程问题可根据涉及物体的多少分为单体多过程问题和多体多过程问题
+
+(1）任何多过程的复杂物理问题都是由很多简单的小过程构成，有些是承上启下，上一过程的结果是下一过程的已知，这种情况，一步一步完成即可。
+
+(2)有些是树枝型，告诉的只是旁支，要求的是主于(或另一旁支)，这就要求仔细审题，找出各过程的关联，按顺序逐个分析；对于每一个研究过程，选择什么规律，应用哪一个运动学公式要明确。
+
+(3)注意两个过程的连接处，加速度可能突变，但速度不会突变，速度是联系前后两个阶段的桥梁。</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="01" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">1.</b> 如图所示，静止在光滑水平面上的物体A，一端固定着处于自然状态的轻质弹簧.现对物体作用一水平恒力F，在弹簧被压缩到最短这一过程中，物体的速度和加速度变化的情况是（）
+
+<img class="qimg" src="img/L06/p-01.jpg"></p><p class="qopt">A. 速度一直减小</p><p class="qopt">B. 速度先增大后减小</p><p class="qopt">C. 加速度一直增大</p><p class="qopt">D. 加速度先减小后增大</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BD</b></p><p class="aexp">对物体进行受力分析:竖直方向物体受力平衡，水平方向受向右的推力F和向左的弹簧的弹力，</p><p class="aexp">刚开始F大于弹力，加速度方向向右，根据牛顿第二定律得: <span class="tex" data-tex="a = { \frac { F - k x } { m } }"></span> ，而由于物体向右运动，x逐渐增大，加速度a逐渐减小，但加速度方向与速度方向相同，故物体速度逐渐增大，当F等于弹力时，加速度为0，速度达到最大值，继续向右运动时，弹力继续增大，加速度方向改变且逐渐增大，而速度逐渐减小，最后速度减为0，所以加速度先减小后增大，速度先增大后减小，故BD正确，AC错误；故选BD.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="02" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">2.</b> 图为蹦极运动的示意图.弹性绳的一端固定在O点，另一端和运动员相连.运动员从O点自由下落，至B点弹性绳自然伸直，经过合力为零的C点到达最低点D，然后弹起.整个过程中忽略空气阻力分析这一过程，下列表述正确的是(）
+
+<img class="qimg" src="img/L06/p-02.jpg"></p><p class="qopt">A. 经过B点时，运动员的速率最大</p><p class="qopt">B. 经过C点时，运动员的速率最大</p><p class="qopt">C. 从C点到D点，运动员的加速度增大</p><p class="qopt">D. 从C点到D点，运动员的加速度不变</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BC</b></p><p class="aexp">A.运动员从O到B做自由落体运动，速度一直在增加，B到C的过程中，弹性绳拉直，则开始有向上的弹力，由于此过程中，重力仍然大于弹力，加速度向下，则人做一个加速度逐渐减小的加速运动；A错误B.加速度为零时，速度取到最大；B正确；C、D.C到D的过程中，弹力大于重力，加速度向上，人做一个加速度逐渐增大的减速运动.C正确D错误.故选BC.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="03" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">3.</b> 如图所示，一轻质弹簧沿竖直方向放置在水平地面上，其下端固定，当弹簧的长度为原长时，其上端位于O点.现有一小球从O点由静止释放，将弹簧压缩至最低点（弹簧始终处于弹性限度内），不计空气阻力.在此过程中，关于小球的加速度a随下降位移x的变化关系，选项图中正确的是（）</p><p class="qopt">A.
+
+<img class="qimg" src="img/L06/p-03.jpg"></p><p class="qopt">B.
+
+<img class="qimg" src="img/L06/p-04.jpg">
+
+<img class="qimg" src="img/L06/p-05.jpg"></p><p class="qopt">C.
+
+<img class="qimg" src="img/L06/p-06.jpg"></p><p class="qopt">D.
+
+<img class="qimg" src="img/L06/p-07.jpg">
+
+【解析】 <span class="tex" data-tex="m a = m g - k x"></span> ，得 <span class="tex" data-tex="\cdot a = g - { \frac { k } { m } } x"></span> ，故在A、B里面选；由于小球是在弹簧原长处由静止释放，故加速和减速的位移应该相同故选A.【标注】【素养】科学推理【知识点】两类基本问题
+
+4.“蹦极”就是跳跃者把一端固定的长弹性绳绑在踝关节等处，从几十米高处跳下的一种极限运动某人做蹦极运动，所受绳子拉力F的大小随时间t变化的情况如图所示.将蹦极过程近似为在竖直方向的运动，重力加速度为g.据图可知，此人在蹦极过程中最大加速度约为（)
+
+<img class="qimg" src="img/L06/p-08.jpg">
+
+A. g B. 2g C. 3g D. 4g</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">方法一:由题图可知:绳子拉力F的最大值为 <span class="tex" data-tex="\frac { 9 F _ { 0 } } { 5 }"></span> 最终静止时绳子拉力为 <span class="tex" data-tex="\frac { 3 F _ { 0 } } { 5 } = m g"></span>根据牛顿第二定律得 <span class="tex" data-tex="\frac { 9 F _ { 0 } } { 5 } - \frac { 3 F _ { 0 } } { 5 } = m a"></span> ，所以 <span class="tex" data-tex="a = 2 g"></span> ，B正确，A、C、D错误.故选B.方法二:人落下后，做阻尼振动，振动幅度越来越小，最后静止不动，结合拉力与时间关系图象可以知道，人的重力等于 <span class="tex" data-tex="\mathbf { \cdot 0 . 6 } F _ { 0 }"></span> ，而最大拉力为1.8F0即: <span class="tex" data-tex="0.6F_{0} = mg"></span> <span class="tex" data-tex="F _ { \mathrm { m } } = 1 . 8 F _ { 0 } . . . \textcircled { 2 }"></span>结合牛顿第二定律，有:<span class="tex" data-tex="F - mg = ma..3"></span>当拉力最大时，加速度最大，因而有:<span class="tex" data-tex="1.8F_{0}-mg=ma_{m}"></span>由 <span class="tex" data-tex="\textcircled{1} \textcircled{4}"></span> 两式解得: <span class="tex" data-tex="a _ { \mathrm { m } } = 2 g"></span>所以 <span class="tex" data-tex="\langle \mathsf { A C D } \rangle"></span> 错误，B正确.故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="05" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">5.</b> 如图甲所示，劲度系数为的轻弹簧竖直放置，下端固定在水平地面上，一质量为m的小球，从离弹簧上端高h处由静止释放，落在弹簧上后继续向下运动到最低点的过程中，小球的速度v随时间t的变化图象如图乙所示.其中OA段为直线，AB段是与OA相切于A点的曲线，BCD是平滑的曲线，则关于A、B、C、D各点对应的小球下落的位置坐标及所对应的加速度a的大小，以下说法正确的是（）
+
+<img class="qimg" src="img/L06/p-09.jpg">
+
+<img class="qimg" src="img/L06/p-10.jpg">
+
+甲
+
+乙</p><p class="qopt">A. <span class="tex" data-tex="x _ { A } = h \; , \; a _ { A } = 0"></span></p><p class="qopt">B. <span class="tex" data-tex="x _ { B } = h + \frac { m g } { k } \; , \; a _ { B } = 0"></span></p><p class="qopt">C. <span class="tex" data-tex="x _ { C } = h + 2 \frac { m g } { k } , a _ { C } = g"></span></p><p class="qopt">D. <span class="tex" data-tex="x _ { D } = h + 2 \frac { m g } { k } , a _ { D } &gt; g"></span></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BC</b></p><p class="aexp">A.OA过程是自由落体，A的坐标是h，加速度为g，所以A错误；B.B点是速度最大的地方，此时重力和弹力相等，合力为0，加速度也就为0，由 <span class="tex" data-tex="m g = k x"></span> ，可能知道 <span class="tex" data-tex="i x = { \frac { m g } { k } }"></span> ，所以B的坐标为 <span class="tex" data-tex="h + { \frac { m g } { k } }"></span> ，所以B正确；C.A、C两点关于B点对称，由A点到B点的形变量为 <span class="tex" data-tex="\frac { m g } { k }"></span> ，由对称性得由B到D的形变量也为<span class="tex" data-tex="\frac { m g } { k }"></span> ，所以在C点的形变量为 <span class="tex" data-tex="\frac { 2 m g } { k }"></span> ，所以弹簧弹力 <span class="tex" data-tex="F = 2 m g \; , \; F - m g = m a \; , \; a = g"></span> <span class="tex" data-tex="x = { \frac { 2 m g } { k } }"></span> ，所以C的坐标为 <span class="tex" data-tex="\stackrel { \leftrightarrow } { h + \frac { 2 m g } { k } }"></span> ，所以C正确；D.到达D点时，速度为0，所以到达D点时形变量要大于C点的形变量，所以D的坐标大于<span class="tex" data-tex="h + { \frac { 2 m g } { k } }"></span> ，加速度 <span class="tex" data-tex="\dot { \boldsymbol { a } } _ { 0 } &gt; \boldsymbol { g }"></span> ，所以D错误故选BC.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="06" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">6.</b> 某装置的结构如图所示:在外壳的基板上固定一个螺栓，螺栓上有一顶端焊有钢球的弹簧，螺栓弹簧、钢球及外壳都是电的良导体.在静止状态下，钢球和外壳呈断开状态不会导通，当受到冲击，钢球产生运动与外壳接通，便可触发执行电路（未画出），使报警器等元件开始工作.若此装置由静止从高处坠落，重力加速度用g表示，以下说法正确的是(）
+
+<img class="qimg" src="img/L06/p-11.jpg">
+
+1.螺栓 2.弹簧 3. 钢球4.焊片 5.外壳 6.绝缘基板</p><p class="qopt">A. 开始下落的瞬间，钢球的加速度为g</p><p class="qopt">B. 开始下落的瞬间，外壳的加速度为g</p><p class="qopt">C. 在执行电路被接通前，钢球的加速度方向可能向上</p><p class="qopt">D. 在执行电路被接通前，外壳的加速度可能小于 <span class="tex" data-tex="i g"></span></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">开始下落时，钢球受重力和弹力二力平衡，加速度为0，外壳受向下的弹力，加速度大于g，A，B错；</p><p class="aexp">若要接通电路，弹簧处于伸长状态，故加速度向下，C错，外壳受向上弹力，加速度小于g，D对.</p><p class="aexp">故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="07" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">7.</b> 1966年曾在地球的上空完成了以牛顿第二定律为基础的测定质量的实验.实验时，用双子星号宇宙飞船 <span class="tex" data-tex="m _ { 1 }"></span> 去接触正在轨道上运行的火箭组 <span class="tex" data-tex="m _ { 2 }"></span> (后者的发动机已熄火).接触以后，开动双子星号飞船的推进器，使飞船和火箭组共同加速（如图所示）.推进器的平均推力 <span class="tex" data-tex="F = 8 9 5 \mathrm { N }"></span> ，推进器开动时间<span class="tex" data-tex="\Delta t = 7 \mathbf { s }"></span> .测出飞船和火箭组的速度变化 <span class="tex" data-tex="\Delta v = 0"></span> <span class="tex" data-tex="\mathtt { 9 l m / s }"></span> . 已知双子星号飞船的质量<span class="tex" data-tex="m_{1} = 3400\mathrm{kg}"></span> .由以上实验数据可计算出火箭组的质量 <span class="tex" data-tex="m _ { 2 }"></span> 为（）
+
+<img class="qimg" src="img/L06/p-13.jpg"></p><p class="qopt">A. 3400kg</p><p class="qopt">B. 3485kg</p><p class="qopt">C. 6800kg</p><p class="qopt">D. 6885kg</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">加速度 <span class="tex" data-tex="i a = \frac { \Delta v } { \Delta t } = 0 . 1 3 \mathrm { m / s ^ { 2 } }"></span> <span class="tex" data-tex="(m_{1} + m_{2})a = F"></span> ，解得 <span class="tex" data-tex="m _ { 2 } = { \frac { F } { a } } - m _ { 1 } = 3 4 8 5 \mathrm { k g }"></span>故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="08" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">8.</b> 如图所示，水平面光滑，绳的质量及绳与滑轮的摩擦可忽略不计.物体的质量为M，当在绳B端挂一质量为m的物体时，物体A的加速度大小为 <span class="tex" data-tex="| a _ { 1 } |"></span> ；当在绳B端施以大小 <span class="tex" data-tex="F = m g"></span> 的竖直向下的拉力作用时，A的加速度大小为 <span class="tex" data-tex="a _ { 2 }"></span> ，则 <span class="tex" data-tex="a _ { 1 }"></span> 与 <span class="tex" data-tex="i a _ { 2 }"></span> 的关系正确的是()
+
+A V B A. <span class="tex" data-tex="a _ { 1 } = a _ { 2 }"></span> B. <span class="tex" data-tex="a _ { 1 }  a _ { 2 }"></span> D. 无法判断
+
+<img class="qimg" src="img/L06/p-14.jpg"></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">当在绳的B端挂一质量为m的物体时，对整体分析，有: <span class="tex" data-tex="mg = Ma_{1} + ma_{1}"></span> ，则 <span class="tex" data-tex="a _ { 1 } = { \frac { m g } { M + m } }"></span> 1当在B端施以 <span class="tex" data-tex="F = m g \ell"></span> 的竖直向下的拉力作用时，对A分析，有: <span class="tex" data-tex="mg = Ma_{2} , \; a_{2} = \frac{mg}{M}"></span> .所以<span class="tex" data-tex="a _ { 1 }  \mu _ { B }"></span> .用水平力F向左压A，使弹簧被压缩，系统保持静止.撤去F后，A、B向右运动并最终分离.下列判断正确的是（）</p><p class="aexp"><img class="qimg" src="img/L06/p-38.jpg"></p><p class="aexp">A. A、B分离时，弹簧长度一定等于原长B. A、B分离时，弹簧长度一定大于原长C. A、B分离时，弹簧长度一定小于原长D. A、B分离后极短时间内，A的加速度大于B的加速度</p><p class="aexp">【答案】B</p><p class="aexp">【解析】撤去外力F后，对A: <span class="tex" data-tex="F _ { N } - \mu _ { A } m _ { A } g = m _ { A } a _ { A }"></span></p><p class="aexp">对B: <span class="tex" data-tex="k x - F _ { N } - \mu _ { B } m _ { B } g = m _ { B } a _ { B }"></span> 1</p><p class="aexp">所以A、B两物块先做加速度运动，当 <span class="tex" data-tex="F _ { N } = \mu _ { A } m _ { A } ;"></span> g时，a的速度最大，然后A做减速运动，由于A、B分开时， <span class="tex" data-tex="F _ { N } = 0"></span> ，则 <span class="tex" data-tex="a _ { A } = - \mu _ { A } g"></span>对B有:若弹簧仍是压缩的则有 <span class="tex" data-tex="i a _ { B } = \frac { k x } { m _ { B } } - \mu _ { B } g"></span> 则有 <span class="tex" data-tex="\dot { a } _ { B }  v_{ 传 }"></span> 且同向时，物块受的摩擦力与速度反向，物块减速；</p><p class="aexp">(4)当v物与v传反向时，物块受的摩擦力与速度反向，物块减速</p><p class="aexp">尝试一下:用速度时间图像描述物块的运动</p><p class="aexp">水平传送带模型</p><p class="aexp">项目 | 图示 | 滑块可能的运动情况 | 
+情景1 |  <span class="tex" data-tex="v _ { \mathrm { 0 } } { = } 0"></span>  | (1)可能一直加速(2)可能先加速后匀速 | 
+情景2 |  | (1 <span class="tex" data-tex=") v _ { 0 } \textgreater v"></span> 时，可能一直减速，也可能先减速再匀速(2) 时，可能一直加速，也可 <span class="tex" data-tex=") v _ { 0 } 情景3                                       | (1)传送带较短时，滑块一直减速达到左端(2)传送带较长时，滑块还要被传送带传回右端。其中，返回 "></span>v _ { 0 } { &gt; } v _ { 1 }<span class="tex" data-tex=" 时速度为v；当，返回时速度 "></span>v _ { 0 }   </p><p class="aexp">## 2. 解题思路</p><p class="aexp">分析物块速度与传送带速度的关系→判断物块的受力情况→分析物块的运动情况→与传送带的运动情况进行比较→找到物块与传送带的速度、位移、时间的关系，列方程求解.在这个过程中要注意共速时摩擦力是否消失.</p><p class="aexp"><img class="qimg" src="img/L06/p-40.jpg"></p><p class="aexp">## 3. 解题方法</p><p class="aexp">(1）过程法:分别对物块和传送带进行研究，然后进行比较，找出运动学关系，解决问题；</p><p class="aexp">(2)图像法:解题时，可以画出物体和传送带的v-t图像，据图像解决问题，图像法助于理解运动过程.（推荐）</p><p class="aexp">如图，质量为m的滑块静止放在传送带上，电动机带动滑块运动，直到滑块与传送带共速，滑块与传送带之间的动摩擦因数为 <span class="tex" data-tex="| \mu"></span> ，传送带速度为 <span class="tex" data-tex="v _ { 0 }"></span></p><p class="aexp"><img class="qimg" src="img/L06/p-41.jpg"></p><p class="aexp">（1）物块的位移: <span class="tex" data-tex="x _ { 1 } = 0 + \frac { 1 } { 2 } a t ^ { 2 } = \frac { { v _ { 0 } } ^ { 2 } } { 2 \mu g }"></span> (2）传送带的位移: <span class="tex" data-tex="x _ { 2 } = v _ { 0 } t = { \frac { { v _ { 0 } } ^ { 2 } } { \mu g } }"></span> (3)相对位移: <span class="tex" data-tex="\Delta x = x _ { 2 } - x _ { 1 } = { \frac { { v _ { 0 } } ^ { 2 } } { 2 \mu g } }"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="22" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">22.</b> 一条足够长的浅色水平传送带自左向右匀速运行.现将一个木炭包无初速地放在传送带的最左端木炭包在传送带上将会留下一段黑色的轨迹.下列说法中正确的是（）左 右</p><p class="qopt">A. 黑色的径迹将出现在木炭包的右侧</p><p class="qopt">B. 木炭包的质量越大，径迹的长度越短</p><p class="qopt">C. 传送带运动的速度越大，径迹的长度越短</p><p class="qopt">D. 木炭包与传送带间动摩擦因数越大，径迹的长度越短
+
+<img class="qimg" src="img/L06/p-42.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>AD</b></p><p class="aexp">A.木炭包放上传送带受滑动摩擦力做匀加速直线运动，在共速前， <span class="tex" data-tex="v_{ 传 } &gt; v_{ 物 }"></span> .因此，黑色径迹在炭包右侧，故A正确；B.黑色径迹长度与炭包质量无关，故B错误；CD.黑色径迹为炭包与传送带相对位移 <span class="tex" data-tex="\cdot \Delta x = v_{ 传 }t - \frac{1}{2}\mu g t^{2} , \; t = \frac{v_{ 传 }}{\mu g} , \; \Delta x = \frac{v_{ 传 }^{2}}{2\mu g}"></span> ，M越大， <span class="tex" data-tex="\Delta \mathfrak { a }"></span> c越小，v传越大， <span class="tex" data-tex="\Delta x ]"></span> 越大，故C错误，D正确.故选AD.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="23" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">23.</b> 如图所示，一质量为m的小物体以一定的速率v₀沿水平方向滑到水平传达带上左端的A点.当传送带始终静止时，已知物体能滑过其右端的B点，则下列判断正确的是（)
+
+<img class="qimg" src="img/L06/p-43.jpg"></p><p class="qopt">A. 传送带若逆时针方向匀速运行，物体也能滑过B点</p><p class="qopt">B. 传送带若逆时针方向匀速运行，物体可能先向右做匀减速运动直到速度减为零，然后向左加速，因此不能滑过B点</p><p class="qopt">C. 传送带若顺时针方向匀速运行，物体不可能一直做匀速直线运动且滑过B点</p><p class="qopt">D. 传送带若顺时针方向匀速运行，物体必将一直向右做匀加速运动且滑过B点</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p><p class="aexp">AB.传送带若逆时针方向匀速运行，A还是只受滑动摩擦力，和传送带静止时的情况样，故物体也能滑过B点，故A正确，B错误；CD.传送带若顺时针方向匀速运行，由于传送带的速度未知，故不能确定，故CD错误故选A.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="25" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">25.</b> 传送带以 <span class="tex" data-tex="v _ { 1 }"></span> 的速度匀速运动，物体以 <span class="tex" data-tex="v _ { 2 }"></span> 的速度滑上传送带，物体速度方向与传送带运行方向相反，如图所示，已知传送带长度为L，物体与传送带之间的动摩擦因素为μ，则以下判断正确的是()
+
+<img class="qimg" src="img/L06/p-44.jpg"></p><p class="qopt">A. 当 <span class="tex" data-tex="v _ { 2 } ."></span> <span class="tex" data-tex="\mu _ { \mathrm { v } }"></span> L满足一定条件时，物体可以从A端离开传送带，且物体在传送带上运动的时间与 <span class="tex" data-tex="v _ { 1 }"></span>无关</p><p class="qopt">B. 当 <span class="tex" data-tex="| v _ { 2 } |"></span> 、μ、L满足一定条件时，物体可以从B端离开传送带，且物体离开传送带时的速度可能大于 <span class="tex" data-tex="v _ { 1 }"></span></p><p class="qopt">C. 当v2、μ、L满足一定条件时，物体可以从B端离开传送带，且物体离开传送带时的速度可能等于 <span class="tex" data-tex="v _ { 1 }"></span></p><p class="qopt">D. 当 <span class="tex" data-tex="| v _ { 2 } |"></span> 、μ、L满足一定条件时，物体可以从B端离开传送带，且物体离开传送带时的速度可能小于 <span class="tex" data-tex="v _ { 1 }"></span></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>ACD</b></p><p class="aexp">A、物体受滑动摩擦力、重力和支持力，合力等于摩擦力，根据牛顿第二定律<span class="tex" data-tex="\mu mg = ma"></span>解得 <span class="tex" data-tex="{ \dot { \iota } } a = \mu g"></span>若皮带足够长，物体速度减为零滑行的距离为 <span class="tex" data-tex="\mathbf { \mathit { x } } = \frac { { \mathbf { \mathit { v } } _ { 2 } } ^ { 2 } } { 2 a } = \frac { { \mathbf { \mathit { v } } _ { 2 } } ^ { 2 } } { 2 \mu g }"></span>只要满足 <span class="tex" data-tex="x &gt; L"></span> ，物体就会从左侧滑出，故A正确B、C、D、若 <span class="tex" data-tex="\dot { \boldsymbol { x } } 项目 | 图示 | 滑块可能的运动情况 | 
+情景1 |  | (1)可能一直加速(2)可能先加速后匀速 | 
+情景2 |  | (1)可能一直加速(2)可能先加速后匀速(3)可能先以 加速后 "></span>. a _ { 1 } .<span class="tex" data-tex="  "></span>以  a_{2}]$ 加速 |</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="26" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">26.</b> 如图所示，倾斜角为θ的传送带沿逆时针方向以加速度a加速转动，小物体A与传送带相对静止.重力加速度为g.则（）
+
+<img class="qimg" src="img/L06/p-46.jpg">
+
+A. 只有 <span class="tex" data-tex="a &gt; g \sin \theta"></span> ，A才受到传送带向上的静摩擦力的作用B. 只有 <span class="tex" data-tex="a  g \sin"></span> θ时，物体有向后滑的趋势，所以物体A将受到沿传送带向下的静摩擦力作用，故A错误；B.当传送带的加速度 <span class="tex" data-tex="a  a"></span> ，位移不变，故由A滑到B的时间小于t，故C错误，D正确.故选D.【标注】【知识点】传送带问题</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="28" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">28.</b> 如图所示，工厂利用皮带传输机把货物从地面运送到高出水平地面的C平台上，C平台离地面的高度一定.运输机的皮带以一定的速度v顺时针转动且不打滑.将货物轻轻地放在A处，货物随皮带到达平台.货物在皮带上相对滑动时，会留下一定长度的痕迹.已知所有货物与皮带间的动摩擦因数为 <span class="tex" data-tex="| \mu"></span> .若皮带的倾角θ、运行速度v和货物质量m都可以改变，始终满足 <span class="tex" data-tex="\mathtt { t a n }   \theta &lt; \mu"></span> .可以认为最大静摩擦力等于滑动摩擦力.则下列说法正确的是()
+
+<img class="qimg" src="img/L06/p-48.jpg"></p><p class="qopt">A. 当速度v一定时，角θ0越大，运送时间越短</p><p class="qopt">B. 当倾角θ一定时，改变速度v，运送时间不变</p><p class="qopt">C. 当倾角θ和速度v一定时，货物质量m越大，皮带上留下的痕迹越长</p><p class="qopt">D. 当倾角θ和速度v一定时，货物质量m越大，物体受到的摩擦力越大</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">A.物体匀加速运动时，根据牛顿第二定律可得: <span class="tex" data-tex="\mu mg \cos \theta - mg \sin \theta = ma"></span>解得物体的加速度为: <span class="tex" data-tex="a = \mu g \cos \theta - g \sin \theta"></span>角θ越大，加速度越小，皮带 <span class="tex" data-tex="i x = { \frac { h } { \sin \theta } }"></span>运送时间可能变短，也有可能变长；B.当倾角θ一定时，加速度不变，皮带长度不变，速度增大，运送时间越短.故B错误；C. 皮带上留下的痕迹 <span class="tex" data-tex="\Delta x = v t - { \frac { 1 } { 2 } } a t ^ { 2 }"></span> <span class="tex" data-tex="t = { \frac { v } { a } }"></span> <span class="tex" data-tex="\Delta x = { \frac { v ^ { 2 } } { 2 a } }"></span> ，当倾角θ和速度v一定时，货物质量m越大，皮带上留下的痕迹不变，故C错误；D.皮带对物体的摩擦力 <span class="tex" data-tex="f = \mu mg \cos \theta"></span> ，当倾角θ和速度v一定时，加速度不变，货物质量m越大，摩擦力越大，故D正确.故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="29" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">29.</b> 如图甲所示，倾角为θ的足够长的传送带以恒定的速率v沿逆时针方向运行. <span class="tex" data-tex="t = 0  时"></span> ，将质量<span class="tex" data-tex="m = 1 \mathrm { k g } !"></span> 的物体（可视为质点）轻放在传送带上，物体相对地面的v-t图象如图乙所示.设沿传送带向下为正方向，取重力加速度 <span class="tex" data-tex="g = 10  m/s ^2"></span> ，则（）
+
+<img class="qimg" src="img/L06/p-49.jpg">
+
+甲
+
+<img class="qimg" src="img/L06/p-50.jpg">
+
+乙</p><p class="qopt">A. 传送带的速率 <span class="tex" data-tex="v_{0}=10\mathrm{m/s}"></span></p><p class="qopt">B. 传送带的倾角 <span class="tex" data-tex="| \pmb { \theta } = \mathtt { 3 0 ^ { \circ } }"></span></p><p class="qopt">C. 物体与传送带之间的动摩擦因数 <span class="tex" data-tex="\mu = 0 . 5"></span></p><p class="qopt">D. 0～2.0s内物体在传送带上留下的痕迹为6m</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>AC</b></p><p class="aexp">A.由图知，物体先做初速度为零的匀加速直线运动，速度达到传送带速度后（在<span class="tex" data-tex="t = 1.0  s   时刻"></span> ，由于重力沿斜面向下的分力大于摩擦力，物块继续向下做匀加速直线运动，从图象可知传送带的速度为 <span class="tex" data-tex="v_{0}=10\mathrm{m/s}"></span> ，故A正确；BC.在0～1.0s内，物体摩擦力方向沿斜面向下，匀加速运动的加速度为<span class="tex" data-tex="a _ { 1 } = { \frac { m g \sin \theta + \mu m g \cos \theta } { m } } = g \sin \theta + \mu g \cos \theta"></span>由图可得: <span class="tex" data-tex="a_{1} = \frac{\overset{...} \Delta v_{1}}{\Delta t_{1}} = \frac{10}{1}  m/s ^{2} = 10  m/s ^{2}"></span> 即有: <span class="tex" data-tex="g \sin \theta + \mu g \cos \theta = 10  m/s ^2"></span> ①在 <span class="tex" data-tex="1 . 0 \sim 2 . 0 \mathrm { s }"></span> 物体的加速度为 <span class="tex" data-tex="a _ { 2 } = { \frac { m g \sin \theta - \mu m g \cos \theta } { m } } = g \sin \theta - \mu g \cos \theta ."></span>由图可得: <span class="tex" data-tex="a_{2}=\frac{\Delta v_{2}}{\Delta t_{2}}=\frac{12-10}{1} m/s ^{2}=2 m/s ^{2}"></span>即有: <span class="tex" data-tex="g \sin \theta - \mu g \cos \theta = 2 \mathrm{m/s^2}"></span>联①②两式解得 <span class="tex" data-tex="\mu = 0 . 5 \mathrm { ~ , ~ } \theta = 3 7 ^ { \circ }"></span> ，故B错误，C正确；D.根据“面积”表示位移，可知0～1.0s物体相对于地的位移 <span class="tex" data-tex="x _ { 1 } = { \frac { 1 } { 2 } } \times 1 0 \times 1 = 5 \mathrm { m }"></span>传送带的位移为 <span class="tex" data-tex="x _ { 2 } = v _ { 0 } t _ { 1 } = 1 0 \times 1 = 1 0 \mathrm { m }"></span> 物体对传送带的位移大小为<span class="tex" data-tex="\Delta x_{1}=x_{2}-x_{1}=10-5=5\mathrm{m}"></span> ，故留下的痕迹为5m，故D错误故选AC.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="30" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">30.</b> 如图所示，传送带与水平面之间的夹角为 <span class="tex" data-tex="1 \theta = 3 7 ^ { \circ }"></span> ，其上A、B两点间的距离为5.6m，传送带在电动机的带动下以 <span class="tex" data-tex="v = 0 . 8 \mathrm { m } /"></span> s的速度匀速运转，现将一质量为m=5kg的小物体（可视为质点）轻放在传送带上A点，已知小物体从A到B的时间一共为8s，则在传送带将小物块从A传送到B的过程中，取 <span class="tex" data-tex="g = 10  m/s ^2"></span> ，求:
+
+<img class="qimg" src="img/L06/p-51.jpg">
+
+(1）小物块与传送带之间的动摩擦因数是多少.
+
+(2）若每隔T=2s轻放一个相同的物体，当物体稳定运行时，相邻匀速运动的两物体之间的距离多大.</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）0.8</b></p><p class="aexp">（1）小物块在传送带上先加速后匀速，设加速时间为 <span class="tex" data-tex="t _ { 1 }"></span></p><p class="aexp">则由 <span class="tex" data-tex="\frac { v } { 2 } t _ { 1 } + v ( t - t _ { 1 } ) = L t"></span> 解得 <span class="tex" data-tex="t _ { 1 } = 2 \mathbf { s }"></span>则加速时 <span class="tex" data-tex="\mathrm { {  ~ f } } a = \frac { v } { t } = 0 . 4 \mathrm { { m } / \mathrm { { s } ^ { 2 } } }"></span>由受力分析可得 <span class="tex" data-tex="\mu mg \cos \theta - mg \sin \theta = ma"></span>解得 <span class="tex" data-tex="\mu = 0 . 8"></span></p><p class="aexp">（2）物块间的距离为 <span class="tex" data-tex="\Delta x = v T = 1 . 6 \mathrm { m }"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="31" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">31.</b> 如图所示，传送带与水平地面间的夹角 <span class="tex" data-tex="1 \theta = 3 7 ^ { \circ }"></span> ，传送带上端A至下端B的长度l=16m.当传送带不转动时，在A处轻轻放上一个质量m=0.5kg的物块，它能沿传送带向下做匀加速直线运动.物块与传送带之间的动摩擦因数 <span class="tex" data-tex="\mu = 0 . 5"></span> .取 <span class="tex" data-tex="g = 10  m/s ^2"></span> <span class="tex" data-tex="\sin 37^{\circ} = 0.6 , \cos 37^{\circ} = 0.8"></span>
+
+<img class="qimg" src="img/L06/p-52.jpg">
+
+(1）若传送带以v=10m/s的速率顺时针转动，画出物块的受力图并求物块运动的加速度大小.
+
+(2)若传送带以v=10m/s的速率顺时针转动，求物块从A运动到B所需的时间
+
+(3)若传送带以v=10m/s的速率逆时针转动，求物块从A运动到B所需的时间</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）</b></p><p class="aexp">（1）设小物块所受重力为mg，受支持力为N，受摩擦力为f受力分析如图:</p><p class="aexp"><img class="qimg" src="img/L06/p-53.jpg"></p><p class="aexp">设小物块的加速度为 <span class="tex" data-tex="| a _ { 1 } |"></span> ，根据牛二定律:</p><p class="aexp"><span class="tex" data-tex="mg \sin \theta - f = ma_{1} , N - mg \cos \theta = 0 , f = \mu N ,"></span></p><p class="aexp">计算得出: <span class="tex" data-tex="a _ { 1 } = 2 \mathrm { m } / \mathrm { s } ^ { 2 }"></span></p><p class="aexp">(2）小物块一直以加速度 <span class="tex" data-tex="\mathbf { i } a _ { 1 }"></span> 运动下去，根据 <span class="tex" data-tex="= { \frac { 1 } { 2 } } a _ { 1 } t ^ { 2 }"></span> ，得: <span class="tex" data-tex="t = 4 \mathbf { s }"></span></p><p class="aexp">（3）若传送带逆时针转动，物块开始运动时受力分析如图:</p><p class="aexp"><img class="qimg" src="img/L06/p-54.jpg"></p><p class="aexp">设小物块的加速度为 <span class="tex" data-tex="a _ { 2 }"></span> ，根据牛二定律: <span class="tex" data-tex="mg\sin\theta + f = ma_{2}"></span> ，计算得出: <span class="tex" data-tex="a _ { 2 } = 1 0 \mathrm { m / s ^ { 2 } }"></span></p><p class="aexp">小物块向下运动达到速度和传送带相等后所受摩擦力的方向将改为向上，那么它加速度将和第一问的加速度相同为 <span class="tex" data-tex="| a _ { 1 }"></span></p><p class="aexp">设小物块达到与传送带速度相等用的时间为 <span class="tex" data-tex="| t _ { 1 }"></span> ，则 <span class="tex" data-tex="t _ { 1 } = { \frac { v } { a _ { 2 } } } = 1 \mathbf { s }"></span></p><p class="aexp">设这段时间内小物块的位移为x <span class="tex" data-tex="x = { \frac { 1 } { 2 } } a _ { 2 } t ^ { 2 } = 5 \mathrm { m }"></span></p><p class="aexp">之后小物块以加速度 <span class="tex" data-tex="\mathbf { i a _ { 1 } }"></span> 向下加速运动，</p><p class="aexp">设所用时间为 <span class="tex" data-tex="\vert t _ { 2 } \vert"></span> 根据时间位移公式有: <span class="tex" data-tex="l - x = v t _ { 1 } + \frac { 1 } { 2 } a _ { 1 } t _ { 2 } ^ { 2 }"></span> 一</p><p class="aexp">得: <span class="tex" data-tex="t _ { 2 } = 1 \mathbf { s } ("></span> （舍去负值），</p><p class="aexp">所以物块从A运动到B的时间为 <span class="tex" data-tex="t _ { 1 } + t _ { 2 } = 2 \mathbf { s }"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+</div></section>
+<div id="fabs"><button class="fab ghost" id="fab-note"><span class="dot"></span><span class="t">讲授要点</span></button></div>
+<script src="../lib/katex.min.js"></script>
+<script>/* 课件：滚动阅读 + 三维演示开关 + 备注 */
+(function () {
+  'use strict';
+
+  /* ---------- 滚动出现 ---------- */
+  const io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) {
+        e.target.classList.add('on');
+        io.unobserve(e.target);
+      }
+    });
+  }, { rootMargin: '0px 0px -10% 0px', threshold: 0.05 });
+  document.querySelectorAll('.r').forEach(function (el) { io.observe(el); });
+
+  /* ---------- 题目图：按顺序一张一张加载（前面的先来） ---------- */
+  const qimgs = Array.prototype.slice.call(document.querySelectorAll('img.lazy-q'));
+  let busy = false;
+
+  function pickNext() {
+    const vh = window.innerHeight || 800;
+    // 视口附近优先，其余按文档顺序（从头往后）
+    const near = qimgs.find(function (im) {
+      if (im.dataset.loaded) return false;
+      const r = im.getBoundingClientRect();
+      return r.top < vh + 700 && r.bottom > -400;
+    });
+    if (near) return near;
+    return qimgs.find(function (im) { return !im.dataset.loaded; });
+  }
+
+  function pump() {
+    if (busy) return;
+    const im = pickNext();
+    if (!im) return;
+    busy = true;
+    im.dataset.loaded = '1';
+    im.addEventListener('load', function () {
+      busy = false;
+      im.classList.add('ready');
+      setTimeout(pump, 35);
+    }, { once: true });
+    im.addEventListener('error', function () {
+      busy = false;
+      setTimeout(pump, 500);
+    }, { once: true });
+    im.src = im.dataset.src;
+  }
+
+  let tick = 0;
+  window.addEventListener('scroll', function () {
+    if (++tick % 5) return;
+    if (!busy) pump();
+  }, { passive: true });
+
+  if (qimgs.length) {
+    if (document.readyState === 'complete') setTimeout(pump, 120);
+    else window.addEventListener('load', function () { setTimeout(pump, 120); });
+  }
+
+
+  /* ---------- 顶部进度 ---------- */
+  const bar = document.getElementById('progress');
+  function onScroll() {
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0).toFixed(2) + '%';
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+
+  /* ---------- 备注 ---------- */
+  const noteBtn = document.getElementById('fab-note');
+  function toggleNotes() {
+    const on = document.body.classList.toggle('show-notes');
+    if (noteBtn) noteBtn.querySelector('.t').textContent = on ? '隐藏要点' : '讲授要点';
+  }
+
+  if (noteBtn) noteBtn.addEventListener('click', toggleNotes);
+
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'n' || e.key === 'N') toggleNotes();
+  });
+
+  /* ---------- 题目卡：点一下出答案 ---------- */
+  document.querySelectorAll('.figure.q').forEach(function (fig) {
+    function toggle() {
+      const open = fig.classList.toggle('open');
+      const img = fig.querySelector('.ans img');
+      if (open && img && !img.getAttribute('src')) img.setAttribute('src', img.getAttribute('data-src'));
+      const hint = fig.querySelector('.qhint');
+      if (hint) hint.textContent = open ? '收起答案' : '点一下看答案';
+    }
+    fig.addEventListener('click', toggle);
+    fig.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    });
+  });
+
+  /* ---------- 给验收脚本用 ---------- */
+  window.__deck = {
+    count: document.querySelectorAll('.page').length,
+    notes: toggleNotes,
+    labUrl: (document.getElementById('fab-lab') || {}).href || '',
+    state: function () {
+      return { notes: document.body.classList.contains('show-notes') };
+    }
+  };
+})();
+
+
+/* ---------- 公式渲染（KaTeX） ---------- */
+(function () {
+  if (typeof katex === 'undefined') return;
+  var list = document.querySelectorAll('.tex');
+  for (var i = 0; i < list.length; i++) {
+    var el = list[i];
+    var src = el.getAttribute('data-tex') || '';
+    if (!src) continue;
+    try {
+      katex.render(src, el, { throwOnError: true, displayMode: false, strict: false });
+    } catch (e) {
+      el.textContent = src;
+      el.classList.add('tex-raw');
+    }
+  }
+})();
+</script></body></html>

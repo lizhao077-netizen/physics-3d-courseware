@@ -1,0 +1,565 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>牛顿定律的应用（三） · 网页课件</title>
+<link rel="stylesheet" href="../lib/katex.min.css">
+<style>:root{
+  --bg:#f7f8fb; --panel:#ffffff; --ink:#16202f; --ink2:#33415a; --dim:#5f6f86;
+  --line:#e2e7f0; --line2:#cfd7e4;
+  --cyan:#0d9c84; --cyan-d:#0a7d6a; --soft-cyan:#e9f7f4;
+  --amber:#d07a1c; --amber-d:#a85f10; --soft-amber:#fdf3e6;
+  --blue:#2f6fd0; --soft-blue:#ecf2fc;
+  --red:#c9433c; --violet:#6b4ec9;
+  --shadow:0 10px 30px rgba(22,32,47,.07);
+  --shadow-lg:0 22px 60px rgba(22,32,47,.16);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);line-height:1.72;
+  font-family:"Microsoft YaHei","PingFang SC","Source Han Sans SC",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+img,svg,canvas{max-width:100%}
+
+/* ---------- 进度条 ---------- */
+#progress{position:fixed;left:0;top:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,var(--cyan),var(--blue));transition:width .12s linear}
+
+/* ---------- 页面 ---------- */
+.page{padding:72px 0 64px;position:relative}
+.page .wrap{max-width:1040px;margin:0 auto;padding:0 48px;position:relative}
+.page.fresh{border-top:1px solid var(--line)}
+
+.cover{padding:0;min-height:92vh;display:flex;align-items:center;
+  background:linear-gradient(160deg,#ffffff 0%,#f2f6fc 55%,#eaf3f8 100%)}
+.cover .wrap{padding-top:40px;padding-bottom:40px}
+.cover .eyebrow{font-size:15px;letter-spacing:4px;color:var(--cyan-d);font-weight:700}
+.cover h1{font-size:76px;line-height:1.12;margin:18px 0 18px;letter-spacing:2px;font-weight:800}
+.cover .lead{font-size:22px;color:var(--ink2);max-width:760px}
+.cover .rule{width:92px;height:5px;border-radius:3px;margin:26px 0 0;
+  background:linear-gradient(90deg,var(--cyan),var(--blue))}
+
+.divider .bignum{font-size:120px;font-weight:900;line-height:.92;color:#e9eef7;
+  letter-spacing:-2px;margin-bottom:-6px}
+.divider h2{font-size:46px;margin-bottom:12px}
+.divider .lead{font-size:20px;color:var(--dim);max-width:720px}
+
+/* ---------- 标题层级 ---------- */
+.tag{display:inline-block;font-size:13px;letter-spacing:3px;color:var(--cyan-d);
+  font-weight:700;margin-bottom:10px}
+h2{font-size:38px;line-height:1.28;font-weight:800;letter-spacing:.3px;margin-bottom:22px}
+h3{font-size:19px;font-weight:700;color:var(--ink);margin-bottom:8px}
+p{font-size:18px;color:var(--ink2);margin-bottom:14px}
+.lead{font-size:21px;color:var(--ink2)}
+.small{font-size:15.5px;color:var(--dim);line-height:1.85}
+.hl{color:var(--cyan-d);font-weight:700}
+.hl2{color:var(--amber-d);font-weight:700}
+.hl3{color:var(--blue);font-weight:700}
+.warn{color:var(--red);font-weight:700}
+b{font-weight:700;color:var(--ink)}
+
+/* ---------- 版式 ---------- */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.cols.w6{grid-template-columns:1.05fr .95fr}
+.cols.w3{grid-template-columns:repeat(3,1fr)}
+.cols>*{min-width:0}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.stack{display:flex;flex-direction:column;gap:14px}
+.mt{margin-top:20px}.mt2{margin-top:32px}
+.ctr{display:flex;align-items:center;justify-content:center}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;
+  padding:20px 22px;box-shadow:var(--shadow)}
+.card.cy{background:var(--soft-cyan);border-color:#c7e9e2}
+.card.am{background:var(--soft-amber);border-color:#f0dcc0}
+.card p,.card li{font-size:16px;line-height:1.72;color:var(--ink2);margin-bottom:0}
+.card p+p{margin-top:8px}
+
+.figure{background:var(--panel);border:1px solid var(--line);border-radius:18px;
+  padding:14px 16px 8px;box-shadow:var(--shadow)}
+.figure figcaption{font-size:14px;color:var(--dim);text-align:center;padding:8px 0 6px}
+
+/* ---------- 题目卡（点击出答案） ---------- */
+.figure.q{cursor:pointer;padding:0;overflow:hidden;transition:border-color .18s,box-shadow .18s}
+.figure.q:hover{border-color:var(--cyan);box-shadow:0 12px 30px rgba(13,156,132,.13)}
+.figure.q:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.figure.q .qimg{padding:14px 16px 4px}
+.figure.q .qimg img{width:100%;display:block}
+.figure.q .ans{display:none;border-top:1px dashed var(--line2);background:#fbfcfe;padding:12px 16px 14px}
+.figure.q .ans img{width:100%;display:block}
+
+/* 题目图：加载中占位（宽高已由属性占好，不会跳动） */
+.figure.q img.lazy-q{background:linear-gradient(100deg,#f1f4f9 25%,#e6edf6 45%,#f1f4f9 65%);
+  background-size:220% 100%;animation:qload 1.5s linear infinite;border-radius:6px}
+.figure.q img.lazy-q.ready{background:none;animation:none}
+@keyframes qload{0%{background-position:120% 0}100%{background-position:-40% 0}}
+
+.figure.q.open .ans{display:block}
+.figure.q .qhint{font-size:13.5px;font-weight:700;color:var(--cyan-d);text-align:right;
+  padding:4px 16px 12px}
+.figure.q .qhint::after{content:" ↓"}
+.figure.q.open .qhint::after{content:" ↑"}
+
+/* ---------- 列表 ---------- */
+ul.dot{list-style:none;display:flex;flex-direction:column;gap:11px}
+ul.dot>li{font-size:17.5px;line-height:1.7;color:var(--ink2);padding-left:24px;position:relative}
+ul.dot>li::before{content:"";position:absolute;left:2px;top:.66em;width:8px;height:8px;
+  border-radius:2px;background:var(--cyan);transform:rotate(45deg)}
+ul.num{list-style:none;counter-reset:n;display:flex;flex-direction:column;gap:13px}
+ul.num>li{counter-increment:n;position:relative;padding-left:50px;font-size:17.5px;
+  line-height:1.7;color:var(--ink2)}
+ul.num>li::before{content:counter(n);position:absolute;left:0;top:2px;width:30px;height:30px;
+  border-radius:9px;background:var(--soft-cyan);border:1px solid #bfe4dc;color:var(--cyan-d);
+  font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center}
+
+/* ---------- 公式 ---------- */
+.fml{font-family:"Cambria Math",Georgia,"Times New Roman",serif;font-size:30px;line-height:1.7;
+  text-align:center;color:var(--ink);background:var(--soft-cyan);border:1px solid #c7e9e2;
+  border-radius:14px;padding:14px 20px;margin:16px 0;overflow-x:auto}
+.fml i{font-style:italic;color:var(--cyan-d);padding:0 1px}
+.fml.big{font-size:38px;padding:18px 22px;background:var(--panel);border-color:#cfe9e4;
+  box-shadow:var(--shadow)}
+.fml.am{background:var(--soft-amber);border-color:#f0dcc0}
+.fml.am i{color:var(--amber-d)}
+.fml .op{color:var(--dim);padding:0 6px;font-style:normal}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.72em;line-height:1.18;margin:0 4px}
+.frac>span:first-child{border-bottom:1.5px solid rgba(22,32,47,.5);padding:0 6px 2px}
+
+/* ---------- 表格 ---------- */
+.tbl{width:100%;border-collapse:collapse;font-size:16.5px;background:var(--panel);
+  border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:10px}
+.tbl th{text-align:left;font-weight:700;color:var(--ink);padding:13px 14px;
+  background:#f1f4fa;border-bottom:1px solid var(--line);font-size:15.5px}
+.tbl td{padding:13px 14px;border-bottom:1px solid var(--line);color:var(--ink2);line-height:1.6}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .k{color:var(--amber-d);font-weight:700}
+.tbl.center td,.tbl.center th{text-align:center}
+
+/* ---------- 滚动出现 ---------- */
+.r{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.3,1)}
+.r.on{opacity:1;transform:none}
+
+/* ---------- 备注 ---------- */
+.note{display:none;margin-top:26px;padding:16px 18px;border-radius:12px;
+  background:#fffbe9;border:1px dashed #e8d9a8;font-size:15px;line-height:1.8;color:#6b5c2e}
+.note::before{content:"讲授要点";display:block;font-size:11.5px;letter-spacing:2px;
+  color:#a8873a;font-weight:700;margin-bottom:6px}
+body.show-notes .note{display:block}
+
+/* ---------- 浮动按钮 ---------- */
+#fabs{position:fixed;right:26px;bottom:26px;z-index:55;display:flex;flex-direction:column;
+  gap:10px;align-items:flex-end}
+a.fab{text-decoration:none}
+.fab{display:inline-flex;align-items:center;gap:9px;font-size:14.5px;font-weight:700;
+  color:#fff;background:linear-gradient(180deg,#12a88e,#0b8f79);border:none;border-radius:999px;
+  padding:12px 20px;cursor:pointer;box-shadow:0 10px 26px rgba(11,143,121,.32);
+  transition:transform .15s,box-shadow .15s;font-family:inherit}
+.fab:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(11,143,121,.4)}
+.fab.ghost{background:#fff;color:var(--ink2);border:1px solid var(--line2);
+  box-shadow:0 8px 22px rgba(22,32,47,.1);font-weight:600}
+.fab .dot{width:8px;height:8px;border-radius:50%;background:#fff;opacity:.9}
+.fab.ghost .dot{background:var(--line2)}
+
+/* ---------- 三维演示浮层 ---------- */
+
+/* ---------- 小按钮 ---------- */
+.ctl{display:inline-flex;align-items:center;gap:9px;font-family:inherit;font-size:15px;
+  color:var(--ink2);background:var(--panel);border:1px solid var(--line2);border-radius:10px;
+  padding:9px 16px;cursor:pointer;transition:.15s;margin-top:6px}
+.ctl:hover{border-color:var(--cyan);color:var(--cyan-d)}
+.ctl .dot{width:8px;height:8px;border-radius:50%;background:var(--cyan)}
+.ck{color:var(--cyan-d);font-weight:700}
+
+/* ---------- 打印 ---------- */
+@media print{
+  #fabs,#progress{display:none}
+  .page{page-break-after:always;padding:24px 0}
+  .r{opacity:1;transform:none}
+}
+
+@media (max-width:860px){
+  .page .wrap{padding:0 26px}
+  .cols,.cols.w6,.cols.w3{grid-template-columns:1fr}
+  .cover h1{font-size:48px}
+  h2{font-size:28px}
+  .fml{font-size:23px}
+  .fml.big{font-size:27px}
+  #fabs{right:14px;bottom:14px}
+}
+
+/* ---------- 表格（对比 / 步骤） ---------- */
+table{width:100%;border-collapse:separate;border-spacing:0 9px;margin:4px 0 2px}
+thead th{font-size:13.5px;color:var(--dim);font-weight:700;text-align:left;padding:2px 16px 0}
+tbody td{padding:14px 16px;background:var(--panel);font-size:19px;color:var(--ink2);
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);vertical-align:middle}
+tbody td:first-child{border-left:1px solid var(--line);border-radius:13px 0 0 13px;
+  font-weight:700;color:var(--cyan-d);white-space:nowrap}
+tbody td:last-child{border-right:1px solid var(--line);border-radius:0 13px 13px 0}
+tbody tr{box-shadow:var(--shadow)}
+
+/* ---------- 题目正文（文字 + 裁剪配图） ---------- */
+.figure.q .qtext{font-size:17.5px;line-height:1.85;color:var(--ink)}
+.figure.q .qline{margin:0 0 8px;text-align:justify}
+.figure.q .qline .qno{color:var(--cyan-d);margin-right:2px}
+.figure.q .qopt{display:inline-block;width:48%;vertical-align:top;margin:0 0 2px;font-size:17.5px}
+.figure.q .qfigs{margin:12px 0 10px;display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end}
+.figure.q .qfigs img{display:block;max-width:100%;height:auto}
+
+.figure.q .qfigs .cap{font-size:14px;color:var(--dim);text-align:center;margin-top:4px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.86em;line-height:1.15;margin:0 .18em}
+.fr>span:first-child{border-bottom:1px solid currentColor;padding:0 .18em}
+.fr>span:last-child{padding:0 .18em}
+.rt{border-top:1px solid currentColor;padding:0 1px;margin-right:-1px}
+
+/* ---------- 文字版答案 ---------- */
+.figure.q .atext{font-size:16.5px;line-height:1.9;color:var(--ink2)}
+.figure.q .atext .alab{color:var(--blue);font-weight:700;margin:0 0 8px}
+.figure.q .atext .alab b{color:var(--cyan-d)}
+.figure.q .atext .aexp{margin:0 0 6px;text-align:justify}
+.figure.q .atext .aexp:last-child{margin-bottom:0}
+
+/* ---------- 题目卡内边距（别贴着边框） ---------- */
+.figure.q .qtext{padding:22px clamp(18px,2.4vw,30px) 6px}
+.figure.q .qhint{padding-right:clamp(18px,2.4vw,30px)}
+.figure.q .atext{padding:4px 2px}
+
+/* ---------- 不同屏幕适配 ---------- */
+.page .wrap{padding:0 clamp(18px,4vw,52px)}
+h2{font-size:clamp(26px,3.1vw,38px)}
+.cover h1{font-size:clamp(36px,6.4vw,76px)}
+.cover .lead{font-size:clamp(17px,1.6vw,22px)}
+.figure.q .qtext{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .qopt{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .atext{font-size:clamp(15px,.4vw + 13px,17.5px)}
+
+.figure.q .qfigs{gap:clamp(10px,1.6vw,22px)}
+.fml{overflow-x:auto;overflow-y:hidden}
+table{display:table;width:100%}
+.tblwrap{overflow-x:auto}
+
+@media (max-width:760px){
+  .page{padding:48px 0 44px}
+  .figure.q .qopt{display:block;width:100%}
+  .figure.q .qfigs{justify-content:flex-start}
+  
+  tbody td{font-size:16px;padding:11px 12px}
+  thead th{padding:2px 12px 0}
+  .note{font-size:14px}
+}
+@media (max-width:480px){
+  .figure.q .qtext{padding:16px 14px 4px}
+  .figure.q .qhint{padding-right:14px}
+  
+}
+
+.m_img img{max-width:100%}
+.qtext img.qimg{max-width:100%;display:block;margin:10px 0}
+.tex-raw{font-family:ui-monospace,Consolas,monospace;font-size:.92em;color:#33415a;background:#f1f5fa;border-radius:4px;padding:0 3px}
+</style></head><body>
+<div id="progress"></div>
+<section class="page cover"><div class="wrap"><div class="tag">高中物理</div><h1>牛顿定律的应用（三）</h1><div class="rule"></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>6牛顿定律的应用（三）</h2></div><p><img class="qimg" src="img/L07/p-01.jpg"></p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>学习目标</h2></div><p>1.根据力的性质分析物理模型产生临界突变问题的条件</p>
+<p>2.运用牛顿定律求解板块模型问题</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>一、临界突变问题</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>1.动力学中的临界极值问题</h2></div><p>在应用牛顿运动定律解决动力学问题中，当物体运动的加速度不同时，物体有可能处于不同的状态，特别是题目中出现“最大”“最小”“刚好”等词语时，往往会有临界值出现。</p>
+<p>2.产生临界问题的条件</p>
+<p>(1）接触与脱离的临界条件:两物体相接触或脱离，临界条件是:弹力FN=0。</p>
+<p>(2）相对滑动的临界条件:两物体相接触且处于相对静止时，常存在着静摩擦力，则相对滑动的临界条件是:静摩擦力达到最大值。</p>
+<p>(3）绳子断裂与松弛的临界条件:绳子所能承受的张力是有限的，绳子断与不断的临界条件是绳中张力等于它所能承受的最大张力，绳子松弛的临界条件是 <span class="tex" data-tex="\mathsf { F T } = 0 ,"></span></p>
+<p>(4）加速度最大与速度最大的临界条件:当物体在受到变化的外力作用下运动时，其加速度和速度都会不断变化，当所受合外力最大时，具有最大加速度；合外力最小时，具有最小加速度。当加速度等于零时，速度最大。</p>
+<p>(5)两物体相接触或相脱离时的临界条件是弹力 <span class="tex" data-tex="F _ { N } = 0"></span> 1</p>
+<p>(6)绳所能承受的拉力是有限的，绳子断与不断取决于所受拉力是否达到最大拉力；绳子松弛的条件为 <span class="tex" data-tex="F _ { T } = 0"></span> • 1</p>
+<p>(7)两物体接触且处于相对静止状态时，常存在着静摩擦力，则相对静止或相对滑动的临界条件为静摩擦力达到最大值.</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>叠加体系统临界问题分析思路</h2></div><p><img class="qimg" src="img/L07/p-02.jpg"></p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><h2>习题</h2></div><figure class="figure q r" data-q="01" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">1.</b> 应用物理知识分析生活中的常见现象，可以使物理学习更加深入有趣.有一块橡皮静止于平整的水平桌面上，现用手指沿水平方向推橡皮，橡皮将由静止开始运动，并且在离开手指后还会在桌面上滑行一段距离才停止运动.关于橡皮从静止到离开手指的运动过程，下列说法中正确的是()</p><p class="qopt">A. 橡皮离开手指瞬间加速度为0</p><p class="qopt">B. 橡皮离开手指前一直做加速运动</p><p class="qopt">C. 水平推力越大，橡皮受到的摩擦力越大</p><p class="qopt">D. 橡皮一定在与手指分离之前出现最大速度</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">A.橡皮离开手指后，只受摩擦力，减速到零，故加速度不为零，故A错误；B.题中未说明物体受到的推力的大小，故物体的运动状态无法明确，故B错误；C.物体运动后，受到滑动摩擦力，摩擦力大小不变，故C错误；D.物体只能在受到推力的作用时，加速运动，速度最大一定出现在受到推力时，故D正确故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="02" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">2.</b> 如图所示，一夹子夹住木块，在力F作用下向上提升.夹子和木块的质量分别为m、M，夹子与木块两侧间的最大静摩擦力均为f.若木块不滑动，力F的最大值是(）
+
+<img class="qimg" src="img/L07/p-03.jpg"></p><p class="qopt">A. <span class="tex" data-tex="\frac { \displaystyle \frac { 2 f ( m + M ) } { M } } { \displaystyle \frac { 2 f ( m + M ) } { M } - ( m + M ) g }"></span></p><p class="qopt">B. <span class="tex" data-tex="\frac { \displaystyle \frac { 2 f ( m + M ) } { m } } { \displaystyle \frac { 2 f ( m + M ) } { m } + ( m + M ) g } ."></span></p><p class="qopt">C.</p><p class="qopt">D.</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p><p class="aexp">当木块所受的摩擦力最大时加速度最大，整体法: <span class="tex" data-tex="F _ { \mathrm { m } } - ( M + m ) g = ( m + M ) a _ { \mathrm { m } }"></span> ，隔离法:对木块， <span class="tex" data-tex="2f - Mg = Ma_{m}"></span> ，解得 <span class="tex" data-tex="F _ { \mathrm { m } } = { \frac { 2 f ( m + M ) } { M } }"></span>故选A.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="03" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">3.</b> 如图所示，车内绳AB与绳BC拴住一个小球，BC水平，车由原来的静止状态突然向左加速直线运动，小球仍处于图中所示的位置，则下列说法正确的是（)
+
+<img class="qimg" src="img/L07/p-04.jpg"></p><p class="qopt">A. AB、BC绳拉力都变大</p><p class="qopt">B. AB绳拉力不变、BC绳拉力变小</p><p class="qopt">C. AB绳拉力变大、BC绳拉力变小</p><p class="qopt">D. BC绳拉力可以为零</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BD</b></p><p class="aexp">对小球受力分析，受重力，AB绳子拉力 <span class="tex" data-tex="F _ { T 1 }"></span> ，BC绳子拉力 <span class="tex" data-tex="F _ { T 2 }"></span> ，则水平方向 <span class="tex" data-tex="F _ { T 1 } \sin \theta - F _ { T 2 } = m a"></span> ，竖直方向 <span class="tex" data-tex="F _ { T 1 } \cos \theta - G = 0"></span>得 <span class="tex" data-tex="F _ { T 1 } = \frac { G } { \cos \theta } , F _ { T 2 } = G \tan \theta - m a"></span> ，静止时 <span class="tex" data-tex="a = 0"></span> ，故向左加速后，AB绳子拉力不变，BC绳子的拉力变小，当 <span class="tex" data-tex="G \tan \theta = m a \vert"></span> 时 <span class="tex" data-tex="F _ { T 2 } = 0"></span> ，即BC断绳子拉力可以为零故选BD.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="04" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">4.</b> 如图所示，光滑水平面上放置质量分别为m和2m的四个木块，其中两个质量为m的木块间用一不可伸长的轻绳相连，木块间的最大静摩擦力是 <span class="tex" data-tex="; \mu m g"></span> .现用水平拉力F拉其中一个质量为2m的木块，使四个木块以同一加速度运动，则轻绳对m的最大拉力 <span class="tex" data-tex="| T _ { \mathbf { m } }"></span> 为（）m m C B 2m 2m F D A TTTTT TTTTTT</p><p class="qopt">A. <span class="tex" data-tex="\frac { 3 \mu m g } { 5 }"></span></p><p class="qopt">B. <span class="tex" data-tex="\frac { 3 \mu m g } { 4 }"></span></p><p class="qopt">C. <span class="tex" data-tex="\frac { 3 \mu m g } { 2 }"></span></p><p class="qopt">D. 3µmg
+
+<img class="qimg" src="img/L07/p-05.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">本题的关键是要想使四个木块一起加速，则任两个木块间的静摩擦力都不能超过最大静摩擦力.所以对左侧下面的大木块有 <span class="tex" data-tex="f _ { 1 } = 2 m a"></span> ，对左侧小木块有 <span class="tex" data-tex="T - f _ { 1 } = m a"></span> ；对右侧小木块有 <span class="tex" data-tex="\mathbf { \mathit { f } } _ { 2 } - \mathbf { \mathit { T } } = m a"></span> ，对右侧大木块有 <span class="tex" data-tex="F - f _ { 2 } = 2 m a"></span> ，又由于两个接触面的最大静摩擦力最大值为<span class="tex" data-tex="\mu m g"></span> ，所以 <span class="tex" data-tex="f _ { 2 } = \mu m g"></span> ，以上各式联立解得 <span class="tex" data-tex="\mathbf { : } T = { \frac { 3 \mu m g } { 4 } }"></span> . 也可求出F的最大值为<span class="tex" data-tex="F = 6 m a _ { \mathrm { m } } = { \frac { 3 \mu m g } { 2 } }"></span>故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="05" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">5.</b> 如图甲所示，静止在光滑水平面上的长木板B（长木板足够长）的左端放着小物块</p><p class="qopt">A.某时刻，A受到水平向右的外力F作用，F随时间的变化规律如图乙所示，即 <span class="tex" data-tex="F = k t"></span> ，其中k为已知常数.若物体之间的滑动摩擦力F的大小等于最大静摩擦力，且A、B的质量相等，由下列图中可以定性地描述长木板B运动的v-t图像的是()
+
+A.
+
+<img class="qimg" src="img/L07/p-06.jpg"></p><p class="qopt">B.
+
+<img class="qimg" src="img/L07/p-07.jpg">
+
+<img class="qimg" src="img/L07/p-08.jpg"></p><p class="qopt">C.
+
+<img class="qimg" src="img/L07/p-09.jpg">
+
+<img class="qimg" src="img/L07/p-10.jpg"></p><p class="qopt">D.
+
+<img class="qimg" src="img/L07/p-11.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">A、B发生相对运动前，根据牛顿第二定律得: <span class="tex" data-tex="a _ { 1 } = { \frac { F } { 2 m } }"></span> ；对B应用牛顿第二定律:<span class="tex" data-tex="a _ { 1 } = { \frac { f } { m } }"></span> ，对A应用牛顿第二定律: <span class="tex" data-tex="a _ { 1 } = { \frac { F - { \hat { f } } } { m } }"></span> ，经历时间 <span class="tex" data-tex="\begin{array} { l } { \displaystyle { : t = \frac { F } { k } } } \end{array}"></span> ，由以上解得: <span class="tex" data-tex="t = \frac { 2 F _ { \mathrm { f } } } { k }"></span>，F增大， <span class="tex" data-tex="a _ { 1 }"></span> 增大，静摩擦f增大，当 <span class="tex" data-tex="f = F _ { \mathrm { f } } |"></span> 时，静摩擦力达到最大，之后两者发生相对运动，B在水平方向上只受A给的向前的滑动摩擦力，所以B在A给的滑动摩擦力的作用下做匀加速直线运动，加速度 <span class="tex" data-tex="a _ { 2 } = { \frac { F _ { \mathbf { f } } } { m } }"></span> ，滑动摩擦力大于以前受到的静摩擦力，所以v一t图线斜率比 <span class="tex" data-tex="t = { \frac { 2 F _ { \mathrm { { f } } } } { k } }"></span> 以前的斜率大，故B正确.故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="06" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">6.</b> 如图所示，物体A叠放在物体B上，B置于光滑水平面上.A，B质量分别为6.0kg和2.0kg，A、B之间的动摩擦因数为0.2.在物体A上施加水平方向的拉力 <span class="tex" data-tex="F"></span> ，开始时 <span class="tex" data-tex="F = 1 0 \mathrm { N }"></span> ，此后逐渐增大，在增大到45N的过程中，以下判断正确的是（) A →F B 7 A. 两物体间始终没有相对运动B. 两物体间从受力开始就有相对运动C. 当拉力 <span class="tex" data-tex="F  1 8 \mathrm { N }"></span> 时，开始相对滑动
+
+<img class="qimg" src="img/L07/p-12.jpg"></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p><p class="aexp">隔离B分析，当AB间摩擦力达到最大静摩擦力时，A、B才发生相对滑动，则<span class="tex" data-tex="a_{B}=\frac{\mu m_{A}g}{m_{B}}=\frac{0.2\times6\times10}{2}=6\mathrm{m/s^{2}}"></span>再对整体分析有: <span class="tex" data-tex="F = (m_{A} + m_{B})a = 8 \times 6N = 48N"></span> ，当拉力达到48N时，A、B才发生相对滑动.故选A.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="07" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">7.</b> 如图所示，水平面光滑，在质量为M、倾角为0的斜面上，用平行于斜面的细绳把质量为m小球系在斜面上，现对斜面体施加水平方向的作用力，为使球在光滑斜面上不发生相对运动，水平向右的力不得大于多少？水平向左的力不得大于多少
+
+<img class="qimg" src="img/L07/p-13.jpg"></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>$(m</b></p><p class="aexp">水平向右的作用力达最大时，对小球受力分析，小球只受重力和绳的拉力，所以:<span class="tex" data-tex="{ \frac { m g } { \tan \theta } } = m a"></span> <span class="tex" data-tex="a = { \frac { g } { \tan \theta } }"></span>对整体: <span class="tex" data-tex="F = (m + M)a = (m + M)\frac{g}{\tan \theta}"></span></p><p class="aexp">水平向左作用力达最大时，对小球受力分析，小球只受重力和斜面的支持力，所以:</p><p class="aexp">$<span class="tex" data-tex="
+mg\tan\theta = ma^{&#x27;}
+"></span>$</p><p class="aexp">$<span class="tex" data-tex="
+a ^ { &#x27; } = g \tan \theta
+"></span>$</p><p class="aexp">对整体:</p><p class="aexp">$<span class="tex" data-tex="
+F ^ { &#x27; } = ( m + M ) a ^ { &#x27; } = ( m + M ) g \tan \theta .
+"></span>$</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="03" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">3.</b> 模型特点
+
+(1）该模型存在判断是否存在速度相等的“临界点”，来判定临界速度之后两者的运动形式。
+
+(2)两种位移关系，滑块由滑板的一端运动到另一端的过程中，若滑块和滑板同向运动，位移之差等于板长；反向运动时，位移之和等于板长。
+
+## 2. 解题思路
+
+（1）分析每个物体受力、运动情况；
+
+(2）根据牛顿运动定律求出各物体运动过程加速度（隔离法）；
+
+(3)找出物体之间位移的关系（或者速度关系)，列式解题
+
+确定滑块—滑板模型
+
+隔离法
+
+选研究→对滑块、滑板分别受力分析对象
+
+<img class="qimg" src="img/L07/p-14.jpg">
+
+## 3. 两种位移关系
+
+下面以物块恰好从木板上掉落为例:
+
+(1)同向运动时:滑块和木板位移差等于板长，即 <span class="tex" data-tex="x _ { 1 } - x _ { 2 } = L"></span> ，如图:
+
+<img class="qimg" src="img/L07/p-15.jpg">
+
+(2)反向运动时:位移之和等于板长， <span class="tex" data-tex="x _ { 1 } + x _ { 2 } = L"></span> ，如图:
+
+<img class="qimg" src="img/L07/p-16.jpg">
+
+## 4. 无外力情况
+
+(1）木板质量M，静止放在光滑水平面，木块质量m，以速度v₀冲上木板，木板和木块之间的动摩擦
+
+因数为μ.
+
+<img class="qimg" src="img/L07/p-17.jpg">
+
+思考1:分析木块和木板的受力、运动情况
+
+思考2:如果木块刚好没有滑下木板，则木板的长度应满足什么条件？
+
+思考3:如果木板和地面的动摩擦因数为 <span class="tex" data-tex="\mu ^ { \prime }"></span> ，木块和木板的运动情况又是怎样的？
+
+(2)木板质量M，在光滑水平面以 <span class="tex" data-tex="v _ { 1 }"></span> 匀速运动，木块质量 <span class="tex" data-tex="m"></span> ，以速度 <span class="tex" data-tex="( v _ { 0 } )"></span> 冲上木板，木板和木块之间的动摩擦因数为 <span class="tex" data-tex="\mu _ { 1 }"></span>
+
+<img class="qimg" src="img/L07/p-18.jpg">
+
+思考1:分析木块和木板的受力、运动情况
+
+思考2:如果木块刚好没有滑下木板，则木板的长度应满足什么条件？</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="08" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">8.</b> 质量为 <span class="tex" data-tex="m _ { 0 } = 2 0 \mathrm { k g } ."></span> 、长为 <span class="tex" data-tex="L = 5 \mathrm { m }"></span> 的木板静止在水平面上，木板与水平面间的动摩擦因数为<span class="tex" data-tex="\mu _ { 1 } = 0 . 1 5"></span> .在木板的左端有一质量 <span class="tex" data-tex="m = 1 0 \mathrm { k g }"></span> 的小木块（可视为质点），小木块的初速度为<span class="tex" data-tex="v _ { 0 } = 4 \mathrm { m / s }"></span> ，水平向右，小木块与木板面间的动摩擦因数为 <span class="tex" data-tex="| \mu _ { 2 } = 0 . 4"></span> (最大静摩擦力等于滑动摩擦力， <span class="tex" data-tex="g = 10  m/s ^2"></span> ，则以下正确的是（）
+
+<img class="qimg" src="img/L07/p-19.jpg"></p><p class="qopt">A. 木板一定静止不动，小木块不能滑出木板</p><p class="qopt">B. 木板一定静止不动，小木块能滑出木板</p><p class="qopt">C. 木板一定向右滑动，小木块不能滑出木板</p><p class="qopt">D. 木板一定向右滑动，小木块能滑出木板</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p><p class="aexp">m相对于 <span class="tex" data-tex="m _ { 0 }"></span> 向右运动，</p><p class="aexp">则 <span class="tex" data-tex="| m |"></span> 受到 <span class="tex" data-tex="f_{ 滑 } = \mu_{2}N_{1} = \mu_{2}mg = 40N"></span> <span class="tex" data-tex="m _ { 0 }"></span> 受到的最大静摩擦力 <span class="tex" data-tex="f_{ 静 } = \mu_{1}N_{2} = 45 N"></span> I <span class="tex" data-tex="\because {f_{ 滑 }}^{\prime}  2 \mu ( m _ { 1 } + m _ { 2 } ) g"></span>（3）即至少需要22.4N</p><p class="aexp">【解析】（1）砝码对纸板的摩擦力 <span class="tex" data-tex="f _ { 1 } = \mu m _ { 1 } g"></span>桌面对纸板的摩擦力 <span class="tex" data-tex="f _ { 2 } = \mu ( m _ { 1 } + m _ { 2 } ) g"></span> f = f1 + f2 i解得 <span class="tex" data-tex="f = \mu ( 2 m _ { 1 } + m _ { 2 } ) g"></span>故答案为: <span class="tex" data-tex="f = \mu ( 2 m _ { 1 } + m _ { 2 } ) g"></span></p><p class="aexp">（2）设砝码的加速度为 <span class="tex" data-tex="| a _ { 1 } |"></span> ，纸板的加速度为 <span class="tex" data-tex="| a _ { 2 } |"></span> ，则:<span class="tex" data-tex="f _ { 1 } = m _ { 1 } a _ { 1 } ,   F - f _ { 1 } - f _ { 2 } = m _ { 2 } a _ { 2 } ,"></span>发生相对运动 <span class="tex" data-tex="| a _ { 2 } &gt; a _ { 1 }"></span> 1解得 <span class="tex" data-tex="F &gt; 2 \mu ( m _ { 1 } + m _ { 2 } ) g"></span>故答案为: <span class="tex" data-tex="F &gt; 2 \mu ( m _ { 1 } + m _ { 2 } ) g"></span></p><p class="aexp">(3)纸板抽出前，砝码运动的距离 <span class="tex" data-tex="x _ { 1 } = \frac { 1 } { 2 } a _ { 1 } { t _ { 1 } } ^ { 2 }"></span>纸板运动的距离 <span class="tex" data-tex="i d + x _ { 1 } = \frac { 1 } { 2 } a _ { 2 } { t _ { 1 } } ^ { 2 }"></span>纸板抽出后，砝码在桌面上运动的距离 <span class="tex" data-tex="{ \it { i x } } _ { 2 } = \frac { 1 } { 2 } a _ { 3 } t _ { 2 } ^ { 2 } , \; { \it { l } } = { \it { x } } _ { 1 } + { \it { x } } _ { 2 }"></span>由题意知 <span class="tex" data-tex="| a _ { 1 } = a _ { 3 } \quad , \quad a _ { 1 } t _ { 1 } = a _ { 3 } t _ { 2 }"></span>解得 <span class="tex" data-tex="\mathbf { \nabla } _ { \mathbf { \nabla } } ^ { \mathbf { i } } F = 2 \mu [ m _ { 1 } + ( 1 + \frac { d } { l } ) m _ { 2 } ] g ,"></span>代入数据得 <span class="tex" data-tex="F = 2 2 . 4 \mathrm { N }"></span>故答案为:即至少需要22.4N.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="14" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">14.</b> 如图所示，质量 <span class="tex" data-tex="M = 8 . 0 \mathrm { k g } ."></span> 长 <span class="tex" data-tex="L = 2 . 0 \mathrm { m }"></span> 的薄木板静置在水平地面上，质量 <span class="tex" data-tex="m = 0 . 5 0 \mathrm { k g }"></span> 的小滑块(可视为质点)以速度 <span class="tex" data-tex="v_{0} = 3.0  m/s"></span> 从木板的左端冲上木板.已知滑块与木板间的动摩擦因数<span class="tex" data-tex="\mu = 0 . 2 0"></span> ，重力加速度 <span class="tex" data-tex="g 取 10 m/s ^2"></span>
+
+<img class="qimg" src="img/L07/p-38.jpg">
+
+（1）若木板固定，滑块将从木板的右端滑出，求:
+
+①滑块在木板上滑行的时间t.
+
+②滑块从木板右端滑出时的速度v.
+
+(2）若水平地面光滑，且木板不固定.在小滑块冲上木板的同时，对木板施加一个水平向右的恒力 <span class="tex" data-tex="F"></span> ，如果要使滑块不从木板上掉下，力F应满足什么条件.（假定滑块与木板之间最大静摩擦力与滑动摩擦力相等）</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1)①</b></p><p class="aexp">（1)①滑块在木板上做匀减速直线运动，初速度为 <span class="tex" data-tex="v_{0} = 3.0  m/s"></span> ，位移为 <span class="tex" data-tex="L = 2 . 0 \mathrm { m }"></span> .滑块在滑行的过程中受重力、支持力、和摩擦力，其中重力等于支持力.根据牛顿第二定律有，滑块加速度的大小:<span class="tex" data-tex="a = { \frac { F } { m } } = { \frac { \mu m g } { m } } = 2 . 0 { \mathrm { m / s ^ { 2 } } }"></span>设滑块在木板上滑行的时间为t，根据运动学公式有:<span class="tex" data-tex="L = v _ { 0 } t - \frac { 1 } { 2 } a _ { 1 } t ^ { 2 } \; ,"></span>所以 <span class="tex" data-tex="t = 1 . 0 \mathbf { s }"></span> 或t = 2.0s（舍）；之所以要舍去t = 2.0s，是因为如果木板足够长，当 <span class="tex" data-tex="t = \frac{0 - v_{0}}{- a} = \frac{3.0}{2.0}  s  = 1."></span> 5s时，滑块就静止了.</p><p class="aexp">② <span class="tex" data-tex="v = v_{0} - at = 1.0  m/s"></span></p><p class="aexp">（2）①设当 <span class="tex" data-tex="F = F _ { 1 }"></span> 时，滑块恰好运动到木板的右端，然后与木板一起运动.在滑块与木板有相对滑动的这段时间内，滑块做匀减速直线运动，木板做匀加速直线运动.设这段时间为 <span class="tex" data-tex="1 t _ { 1 }"></span>，滑块与木板共同运动的速度为 <span class="tex" data-tex="| v _ { 1 }"></span> ，则有:<span class="tex" data-tex="\begin{aligned} &amp;x_{ 块 } = \frac{1}{2}(v_{0} + v_{1})t_{1} ; \quad\\ &amp;x_{ 板 } = \frac{1}{2}v_{1}t_{1} ; \quad\\ &amp;x_{ 块 } - x_{ 板 } = L ;\\ \end{aligned}"></span></p><p class="aexp">所以 <span class="tex" data-tex="t_{1} = \frac{4}{3}  s  , v_{1} = \frac{1}{3}  m/s"></span> 。</p><p class="aexp">所以 <span class="tex" data-tex="\lambda a_{ 板 } = \frac{v_{1}}{t_{1}} = 0.25 m/s ^{2}"></span> ·-</p><p class="aexp">根据牛顿第二定律有:</p><p class="aexp">$<span class="tex" data-tex="
+F _ { 1 } + f = M a ,
+"></span>$</p><p class="aexp">所以 <span class="tex" data-tex="F _ { 1 } = 1 \mathrm { N }"></span></p><p class="aexp">所以，当 <span class="tex" data-tex="F _ { 1 } \geqslant 1 N"></span> 时，滑块不会从木板的右端滑出.</p><p class="aexp">②当滑块与木板共速后，只要不发生相对滑动，滑块就不会从木板的左端滑出，根据牛顿第二定律:滑块与木板共同运动的加速度 <span class="tex" data-tex="i a _ { 1 } = \frac { F } { M + m }"></span> ，而滑块在静摩擦力的作用下，能达到的最大加速度 <span class="tex" data-tex="a _ { 2 } = \mu g"></span> 因此，滑块不从木板左端滑出需满足的条件是 <span class="tex" data-tex="\mathbf { : } a _ { 2 } \geqslant a _ { 1 }"></span> ，即<span class="tex" data-tex="F \leqslant 1 7 \mathrm { N }"></span></p><p class="aexp">所以滑块不从木板掉下的条件是 <span class="tex" data-tex="1 \mathrm { N } \leqslant F \leqslant 1 7 \mathrm { N }"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="15" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">15.</b> 如图所示，倾角为θ的斜面底端固定挡板P，质量为m的小物块A与质量不计的木板B叠放在斜面上，A位于B的最上端且与P相距L.已知A与B、B与斜面间的动摩擦因数分别为 <span class="tex" data-tex="\mu _ { 1 } , \mu _ { 2 }"></span> ，且<span class="tex" data-tex="\mu _ { 1 } &gt; \tan \theta &gt; \mu _ { 2 }"></span> ，最大静摩擦力等于滑动摩擦力，A与挡板相撞没有机械能损失，木板B与挡板相碰后速度瞬间变为零且不与挡板P粘连.将A、B同时由静止释放，求:
+
+<img class="qimg" src="img/L07/p-39.jpg">
+
+(1）A、B释放时，物块A的加速度大小.
+
+(2）若A与挡板不相碰，木板的最小长度 <span class="tex" data-tex="l _ { 0 }"></span>
+
+(3）若木板长度为l，整个过程中木板运动的总路程</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）</b></p><p class="aexp">（1）释放木板与物块A它们一起加速下滑，以木板与物块A为研究对象，设其加速度大小为 <span class="tex" data-tex="| a _ { 1 }"></span> ，由牛二定律有: <span class="tex" data-tex="mg\sin\theta - \mu_{2}mg\cos\theta = ma_{1}"></span></p><p class="aexp">解得: <span class="tex" data-tex="a _ { 1 } = g \sin \theta - \mu _ { 2 } g \cos \theta"></span></p><p class="aexp">（2）</p><p class="aexp">在木板B与挡板未碰前，A和B相对静止，以相同加速度一起向下的匀速运动，木板B与挡板相碰后立即静止，A开始匀减速下滑，若物块A到达挡板时的速度恰好为0，此时木板长度 <span class="tex" data-tex="l _ { 0 }"></span> .设木板与挡板相撞瞬间速度为v，在有 <span class="tex" data-tex="v ^ { 2 } = 2 ( L - l _ { 0 } )"></span> ，木板静止后，物块减速下滑的加速度大小为 <span class="tex" data-tex="| a _ { 2 } |"></span> ，由牛二定律有: <span class="tex" data-tex="\mu _ { 1 } m g \cos \theta - m g \sin \theta = m a _ { 2 }"></span></p><p class="aexp">解得: <span class="tex" data-tex="a _ { 2 } = \mu _ { 1 } g \cos \theta - g \sin \theta"></span></p><p class="aexp">由运动学公式得 <span class="tex" data-tex="l _ { 0 } = \frac { \sin \theta - \mu _ { 2 } \cos \theta } { ( \mu _ { 1 } - \mu _ { 2 } ) \cos \theta } L"></span></p><p class="aexp">（3）分两种情况:</p><p class="aexp">①若 <span class="tex" data-tex="l \geqslant l _ { 0 }"></span> ，木板与挡板相撞后不反弹，物块A已知减速直到静止在木板上，故木板通过的路程 <span class="tex" data-tex="\boldsymbol { \mathscr { s } } = \boldsymbol { L } - \boldsymbol { l }"></span></p><p class="aexp">②若 <span class="tex" data-tex="l &lt; l _ { 0 }"></span> ，木板与挡板相撞后，物块A在木板上减速运动直至与挡板相撞.由于碰撞过程中没有机械能损失，A将以撞前速率返回，并带动木板一起随物块向上减速，当它们的速度减为零后，再重复上述过程，直至物块A停在挡板处</p><p class="aexp">物块与木板间由于摩擦产生的热量:</p><p class="aexp">$<span class="tex" data-tex="
+Q _ { 1 } = \mu _ { 1 } m g \cos \theta \cdot l .
+"></span>$</p><p class="aexp">木板与斜面间由于摩擦产生的热量:</p><p class="aexp">$<span class="tex" data-tex="
+Q _ { 2 } = \mu _ { 2 } m g \cos \theta \cdot s .
+"></span>$</p><p class="aexp">根据能量守恒得 <span class="tex" data-tex="mgL\sin\theta = Q_{1} + Q_{2}"></span></p><p class="aexp">解得 <span class="tex" data-tex="s = \frac{L\sin\theta - \mu_{1}l\cos\theta}{\mu_{2}\cos\theta}"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+</div></section>
+<div id="fabs"><button class="fab ghost" id="fab-note"><span class="dot"></span><span class="t">讲授要点</span></button></div>
+<script src="../lib/katex.min.js"></script>
+<script>/* 课件：滚动阅读 + 三维演示开关 + 备注 */
+(function () {
+  'use strict';
+
+  /* ---------- 滚动出现 ---------- */
+  const io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) {
+        e.target.classList.add('on');
+        io.unobserve(e.target);
+      }
+    });
+  }, { rootMargin: '0px 0px -10% 0px', threshold: 0.05 });
+  document.querySelectorAll('.r').forEach(function (el) { io.observe(el); });
+
+  /* ---------- 题目图：按顺序一张一张加载（前面的先来） ---------- */
+  const qimgs = Array.prototype.slice.call(document.querySelectorAll('img.lazy-q'));
+  let busy = false;
+
+  function pickNext() {
+    const vh = window.innerHeight || 800;
+    // 视口附近优先，其余按文档顺序（从头往后）
+    const near = qimgs.find(function (im) {
+      if (im.dataset.loaded) return false;
+      const r = im.getBoundingClientRect();
+      return r.top < vh + 700 && r.bottom > -400;
+    });
+    if (near) return near;
+    return qimgs.find(function (im) { return !im.dataset.loaded; });
+  }
+
+  function pump() {
+    if (busy) return;
+    const im = pickNext();
+    if (!im) return;
+    busy = true;
+    im.dataset.loaded = '1';
+    im.addEventListener('load', function () {
+      busy = false;
+      im.classList.add('ready');
+      setTimeout(pump, 35);
+    }, { once: true });
+    im.addEventListener('error', function () {
+      busy = false;
+      setTimeout(pump, 500);
+    }, { once: true });
+    im.src = im.dataset.src;
+  }
+
+  let tick = 0;
+  window.addEventListener('scroll', function () {
+    if (++tick % 5) return;
+    if (!busy) pump();
+  }, { passive: true });
+
+  if (qimgs.length) {
+    if (document.readyState === 'complete') setTimeout(pump, 120);
+    else window.addEventListener('load', function () { setTimeout(pump, 120); });
+  }
+
+
+  /* ---------- 顶部进度 ---------- */
+  const bar = document.getElementById('progress');
+  function onScroll() {
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0).toFixed(2) + '%';
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+
+  /* ---------- 备注 ---------- */
+  const noteBtn = document.getElementById('fab-note');
+  function toggleNotes() {
+    const on = document.body.classList.toggle('show-notes');
+    if (noteBtn) noteBtn.querySelector('.t').textContent = on ? '隐藏要点' : '讲授要点';
+  }
+
+  if (noteBtn) noteBtn.addEventListener('click', toggleNotes);
+
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'n' || e.key === 'N') toggleNotes();
+  });
+
+  /* ---------- 题目卡：点一下出答案 ---------- */
+  document.querySelectorAll('.figure.q').forEach(function (fig) {
+    function toggle() {
+      const open = fig.classList.toggle('open');
+      const img = fig.querySelector('.ans img');
+      if (open && img && !img.getAttribute('src')) img.setAttribute('src', img.getAttribute('data-src'));
+      const hint = fig.querySelector('.qhint');
+      if (hint) hint.textContent = open ? '收起答案' : '点一下看答案';
+    }
+    fig.addEventListener('click', toggle);
+    fig.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    });
+  });
+
+  /* ---------- 给验收脚本用 ---------- */
+  window.__deck = {
+    count: document.querySelectorAll('.page').length,
+    notes: toggleNotes,
+    labUrl: (document.getElementById('fab-lab') || {}).href || '',
+    state: function () {
+      return { notes: document.body.classList.contains('show-notes') };
+    }
+  };
+})();
+
+
+/* ---------- 公式渲染（KaTeX） ---------- */
+(function () {
+  if (typeof katex === 'undefined') return;
+  var list = document.querySelectorAll('.tex');
+  for (var i = 0; i < list.length; i++) {
+    var el = list[i];
+    var src = el.getAttribute('data-tex') || '';
+    if (!src) continue;
+    try {
+      katex.render(src, el, { throwOnError: true, displayMode: false, strict: false });
+    } catch (e) {
+      el.textContent = src;
+      el.classList.add('tex-raw');
+    }
+  }
+})();
+</script></body></html>
