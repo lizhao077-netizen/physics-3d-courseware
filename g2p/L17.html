@@ -1,0 +1,695 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>热力学定律 · 网页课件</title>
+<link rel="stylesheet" href="../lib/katex.min.css">
+<style>:root{
+  --bg:#f7f8fb; --panel:#ffffff; --ink:#16202f; --ink2:#33415a; --dim:#5f6f86;
+  --line:#e2e7f0; --line2:#cfd7e4;
+  --cyan:#0d9c84; --cyan-d:#0a7d6a; --soft-cyan:#e9f7f4;
+  --amber:#d07a1c; --amber-d:#a85f10; --soft-amber:#fdf3e6;
+  --blue:#2f6fd0; --soft-blue:#ecf2fc;
+  --red:#c9433c; --violet:#6b4ec9;
+  --shadow:0 10px 30px rgba(22,32,47,.07);
+  --shadow-lg:0 22px 60px rgba(22,32,47,.16);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);line-height:1.72;
+  font-family:"Microsoft YaHei","PingFang SC","Source Han Sans SC",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+img,svg,canvas{max-width:100%}
+
+/* ---------- 进度条 ---------- */
+#progress{position:fixed;left:0;top:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,var(--cyan),var(--blue));transition:width .12s linear}
+
+/* ---------- 页面 ---------- */
+.page{padding:72px 0 64px;position:relative}
+.page .wrap{max-width:1040px;margin:0 auto;padding:0 48px;position:relative}
+.page.fresh{border-top:1px solid var(--line)}
+
+.cover{padding:0;min-height:92vh;display:flex;align-items:center;
+  background:linear-gradient(160deg,#ffffff 0%,#f2f6fc 55%,#eaf3f8 100%)}
+.cover .wrap{padding-top:40px;padding-bottom:40px}
+.cover .eyebrow{font-size:15px;letter-spacing:4px;color:var(--cyan-d);font-weight:700}
+.cover h1{font-size:76px;line-height:1.12;margin:18px 0 18px;letter-spacing:2px;font-weight:800}
+.cover .lead{font-size:22px;color:var(--ink2);max-width:760px}
+.cover .rule{width:92px;height:5px;border-radius:3px;margin:26px 0 0;
+  background:linear-gradient(90deg,var(--cyan),var(--blue))}
+
+.divider .bignum{font-size:120px;font-weight:900;line-height:.92;color:#e9eef7;
+  letter-spacing:-2px;margin-bottom:-6px}
+.divider h2{font-size:46px;margin-bottom:12px}
+.divider .lead{font-size:20px;color:var(--dim);max-width:720px}
+
+/* ---------- 标题层级 ---------- */
+.tag{display:inline-block;font-size:13px;letter-spacing:3px;color:var(--cyan-d);
+  font-weight:700;margin-bottom:10px}
+h2{font-size:38px;line-height:1.28;font-weight:800;letter-spacing:.3px;margin-bottom:22px}
+h3{font-size:19px;font-weight:700;color:var(--ink);margin-bottom:8px}
+p{font-size:18px;color:var(--ink2);margin-bottom:14px}
+.lead{font-size:21px;color:var(--ink2)}
+.small{font-size:15.5px;color:var(--dim);line-height:1.85}
+.hl{color:var(--cyan-d);font-weight:700}
+.hl2{color:var(--amber-d);font-weight:700}
+.hl3{color:var(--blue);font-weight:700}
+.warn{color:var(--red);font-weight:700}
+b{font-weight:700;color:var(--ink)}
+
+/* ---------- 版式 ---------- */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.cols.w6{grid-template-columns:1.05fr .95fr}
+.cols.w3{grid-template-columns:repeat(3,1fr)}
+.cols>*{min-width:0}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.stack{display:flex;flex-direction:column;gap:14px}
+.mt{margin-top:20px}.mt2{margin-top:32px}
+.ctr{display:flex;align-items:center;justify-content:center}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;
+  padding:20px 22px;box-shadow:var(--shadow)}
+.card.cy{background:var(--soft-cyan);border-color:#c7e9e2}
+.card.am{background:var(--soft-amber);border-color:#f0dcc0}
+.card p,.card li{font-size:16px;line-height:1.72;color:var(--ink2);margin-bottom:0}
+.card p+p{margin-top:8px}
+
+.figure{background:var(--panel);border:1px solid var(--line);border-radius:18px;
+  padding:14px 16px 8px;box-shadow:var(--shadow)}
+.figure figcaption{font-size:14px;color:var(--dim);text-align:center;padding:8px 0 6px}
+
+/* ---------- 题目卡（点击出答案） ---------- */
+.figure.q{cursor:pointer;padding:0;overflow:hidden;transition:border-color .18s,box-shadow .18s}
+.figure.q:hover{border-color:var(--cyan);box-shadow:0 12px 30px rgba(13,156,132,.13)}
+.figure.q:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.figure.q .qimg{padding:14px 16px 4px}
+.figure.q .qimg img{width:100%;display:block}
+.figure.q .ans{display:none;border-top:1px dashed var(--line2);background:#fbfcfe;padding:12px 16px 14px}
+.figure.q .ans img{width:100%;display:block}
+
+/* 题目图：加载中占位（宽高已由属性占好，不会跳动） */
+.figure.q img.lazy-q{background:linear-gradient(100deg,#f1f4f9 25%,#e6edf6 45%,#f1f4f9 65%);
+  background-size:220% 100%;animation:qload 1.5s linear infinite;border-radius:6px}
+.figure.q img.lazy-q.ready{background:none;animation:none}
+@keyframes qload{0%{background-position:120% 0}100%{background-position:-40% 0}}
+
+.figure.q.open .ans{display:block}
+.figure.q .qhint{font-size:13.5px;font-weight:700;color:var(--cyan-d);text-align:right;
+  padding:4px 16px 12px}
+.figure.q .qhint::after{content:" ↓"}
+.figure.q.open .qhint::after{content:" ↑"}
+
+/* ---------- 列表 ---------- */
+ul.dot{list-style:none;display:flex;flex-direction:column;gap:11px}
+ul.dot>li{font-size:17.5px;line-height:1.7;color:var(--ink2);padding-left:24px;position:relative}
+ul.dot>li::before{content:"";position:absolute;left:2px;top:.66em;width:8px;height:8px;
+  border-radius:2px;background:var(--cyan);transform:rotate(45deg)}
+ul.num{list-style:none;counter-reset:n;display:flex;flex-direction:column;gap:13px}
+ul.num>li{counter-increment:n;position:relative;padding-left:50px;font-size:17.5px;
+  line-height:1.7;color:var(--ink2)}
+ul.num>li::before{content:counter(n);position:absolute;left:0;top:2px;width:30px;height:30px;
+  border-radius:9px;background:var(--soft-cyan);border:1px solid #bfe4dc;color:var(--cyan-d);
+  font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center}
+
+/* ---------- 公式 ---------- */
+.fml{font-family:"Cambria Math",Georgia,"Times New Roman",serif;font-size:30px;line-height:1.7;
+  text-align:center;color:var(--ink);background:var(--soft-cyan);border:1px solid #c7e9e2;
+  border-radius:14px;padding:14px 20px;margin:16px 0;overflow-x:auto}
+.fml i{font-style:italic;color:var(--cyan-d);padding:0 1px}
+.fml.big{font-size:38px;padding:18px 22px;background:var(--panel);border-color:#cfe9e4;
+  box-shadow:var(--shadow)}
+.fml.am{background:var(--soft-amber);border-color:#f0dcc0}
+.fml.am i{color:var(--amber-d)}
+.fml .op{color:var(--dim);padding:0 6px;font-style:normal}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.72em;line-height:1.18;margin:0 4px}
+.frac>span:first-child{border-bottom:1.5px solid rgba(22,32,47,.5);padding:0 6px 2px}
+
+/* ---------- 表格 ---------- */
+.tbl{width:100%;border-collapse:collapse;font-size:16.5px;background:var(--panel);
+  border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:10px}
+.tbl th{text-align:left;font-weight:700;color:var(--ink);padding:13px 14px;
+  background:#f1f4fa;border-bottom:1px solid var(--line);font-size:15.5px}
+.tbl td{padding:13px 14px;border-bottom:1px solid var(--line);color:var(--ink2);line-height:1.6}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .k{color:var(--amber-d);font-weight:700}
+.tbl.center td,.tbl.center th{text-align:center}
+
+/* ---------- 滚动出现 ---------- */
+.r{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.3,1)}
+.r.on{opacity:1;transform:none}
+
+/* ---------- 备注 ---------- */
+.note{display:none;margin-top:26px;padding:16px 18px;border-radius:12px;
+  background:#fffbe9;border:1px dashed #e8d9a8;font-size:15px;line-height:1.8;color:#6b5c2e}
+.note::before{content:"讲授要点";display:block;font-size:11.5px;letter-spacing:2px;
+  color:#a8873a;font-weight:700;margin-bottom:6px}
+body.show-notes .note{display:block}
+
+/* ---------- 浮动按钮 ---------- */
+#fabs{position:fixed;right:26px;bottom:26px;z-index:55;display:flex;flex-direction:column;
+  gap:10px;align-items:flex-end}
+a.fab{text-decoration:none}
+.fab{display:inline-flex;align-items:center;gap:9px;font-size:14.5px;font-weight:700;
+  color:#fff;background:linear-gradient(180deg,#12a88e,#0b8f79);border:none;border-radius:999px;
+  padding:12px 20px;cursor:pointer;box-shadow:0 10px 26px rgba(11,143,121,.32);
+  transition:transform .15s,box-shadow .15s;font-family:inherit}
+.fab:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(11,143,121,.4)}
+.fab.ghost{background:#fff;color:var(--ink2);border:1px solid var(--line2);
+  box-shadow:0 8px 22px rgba(22,32,47,.1);font-weight:600}
+.fab .dot{width:8px;height:8px;border-radius:50%;background:#fff;opacity:.9}
+.fab.ghost .dot{background:var(--line2)}
+
+/* ---------- 三维演示浮层 ---------- */
+
+/* ---------- 小按钮 ---------- */
+.ctl{display:inline-flex;align-items:center;gap:9px;font-family:inherit;font-size:15px;
+  color:var(--ink2);background:var(--panel);border:1px solid var(--line2);border-radius:10px;
+  padding:9px 16px;cursor:pointer;transition:.15s;margin-top:6px}
+.ctl:hover{border-color:var(--cyan);color:var(--cyan-d)}
+.ctl .dot{width:8px;height:8px;border-radius:50%;background:var(--cyan)}
+.ck{color:var(--cyan-d);font-weight:700}
+
+/* ---------- 打印 ---------- */
+@media print{
+  #fabs,#progress{display:none}
+  .page{page-break-after:always;padding:24px 0}
+  .r{opacity:1;transform:none}
+}
+
+@media (max-width:860px){
+  .page .wrap{padding:0 26px}
+  .cols,.cols.w6,.cols.w3{grid-template-columns:1fr}
+  .cover h1{font-size:48px}
+  h2{font-size:28px}
+  .fml{font-size:23px}
+  .fml.big{font-size:27px}
+  #fabs{right:14px;bottom:14px}
+}
+
+/* ---------- 表格（对比 / 步骤） ---------- */
+table{width:100%;border-collapse:separate;border-spacing:0 9px;margin:4px 0 2px}
+thead th{font-size:13.5px;color:var(--dim);font-weight:700;text-align:left;padding:2px 16px 0}
+tbody td{padding:14px 16px;background:var(--panel);font-size:19px;color:var(--ink2);
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);vertical-align:middle}
+tbody td:first-child{border-left:1px solid var(--line);border-radius:13px 0 0 13px;
+  font-weight:700;color:var(--cyan-d);white-space:nowrap}
+tbody td:last-child{border-right:1px solid var(--line);border-radius:0 13px 13px 0}
+tbody tr{box-shadow:var(--shadow)}
+
+/* ---------- 题目正文（文字 + 裁剪配图） ---------- */
+.figure.q .qtext{font-size:17.5px;line-height:1.85;color:var(--ink)}
+.figure.q .qline{margin:0 0 8px;text-align:justify}
+.figure.q .qline .qno{color:var(--cyan-d);margin-right:2px}
+.figure.q .qopt{display:inline-block;width:48%;vertical-align:top;margin:0 0 2px;font-size:17.5px}
+.figure.q .qfigs{margin:12px 0 10px;display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end}
+.figure.q .qfigs img{display:block;max-width:100%;height:auto}
+
+.figure.q .qfigs .cap{font-size:14px;color:var(--dim);text-align:center;margin-top:4px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.86em;line-height:1.15;margin:0 .18em}
+.fr>span:first-child{border-bottom:1px solid currentColor;padding:0 .18em}
+.fr>span:last-child{padding:0 .18em}
+.rt{border-top:1px solid currentColor;padding:0 1px;margin-right:-1px}
+
+/* ---------- 文字版答案 ---------- */
+.figure.q .atext{font-size:16.5px;line-height:1.9;color:var(--ink2)}
+.figure.q .atext .alab{color:var(--blue);font-weight:700;margin:0 0 8px}
+.figure.q .atext .alab b{color:var(--cyan-d)}
+.figure.q .atext .aexp{margin:0 0 6px;text-align:justify}
+.figure.q .atext .aexp:last-child{margin-bottom:0}
+
+/* ---------- 题目卡内边距（别贴着边框） ---------- */
+.figure.q .qtext{padding:22px clamp(18px,2.4vw,30px) 6px}
+.figure.q .qhint{padding-right:clamp(18px,2.4vw,30px)}
+.figure.q .atext{padding:4px 2px}
+
+/* ---------- 不同屏幕适配 ---------- */
+.page .wrap{padding:0 clamp(18px,4vw,52px)}
+h2{font-size:clamp(26px,3.1vw,38px)}
+.cover h1{font-size:clamp(36px,6.4vw,76px)}
+.cover .lead{font-size:clamp(17px,1.6vw,22px)}
+.figure.q .qtext{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .qopt{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .atext{font-size:clamp(15px,.4vw + 13px,17.5px)}
+
+.figure.q .qfigs{gap:clamp(10px,1.6vw,22px)}
+.fml{overflow-x:auto;overflow-y:hidden}
+table{display:table;width:100%}
+.tblwrap{overflow-x:auto}
+
+@media (max-width:760px){
+  .page{padding:48px 0 44px}
+  .figure.q .qopt{display:block;width:100%}
+  .figure.q .qfigs{justify-content:flex-start}
+  
+  tbody td{font-size:16px;padding:11px 12px}
+  thead th{padding:2px 12px 0}
+  .note{font-size:14px}
+}
+@media (max-width:480px){
+  .figure.q .qtext{padding:16px 14px 4px}
+  .figure.q .qhint{padding-right:14px}
+  
+}
+
+.m_img img{max-width:100%}
+.qtext img.qimg{max-width:100%;display:block;margin:10px 0}
+.tex-raw{font-family:ui-monospace,Consolas,monospace;font-size:.92em;color:#33415a;background:#f1f5fa;border-radius:4px;padding:0 3px}
+</style></head><body>
+<div id="progress"></div>
+<section class="page cover"><div class="wrap"><div class="tag">高中物理</div><h1>热力学定律</h1><div class="rule"></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>热力学定律</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>抛砖引玉</h2></div><p>热学这一门科学起源于人类对于热与冷现象的本质的追求.....（这）可能是人类最初对自然法则的追求之一。</p>
+<p>-王竹溪</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>本讲概述</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><h2>习题</h2></div><figure class="figure q r" data-q="01" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">1.</b> 理解热力学第一定律，正确认识物体或系统内能及其变化过程</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="02" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">2.</b> 理解热力学第二定律，正确理解能量传递或转化过程中的方向性</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="03" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">3.</b> 了解热机作用原理，理解热力学循环过程中的能量转换和变化过程
+
+## 知识结构
+
+热力学第一定律
+
+热力学定律
+
+<img class="qimg" src="img/L17/p-01.jpg">
+
+热力学第三定律
+
+## 一、热和内能的改变
+
+## 1. 核心知识
+
+## 物体内能的定义
+
+1.物体中所有分子做热运动的动能和分子势能的总和叫做物体的内能。</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="02" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">2.</b> 物体内能宏观与微观的决定因素对比
+
+| 宏观因素 | 物质的量 | 温度 | 体积 |
+| --- | --- | --- | --- |
+| 微观因素 | 分子个数 | 分子平均动能 | 分子势能 |
+
+注意:对理想气体，由于不考虑分子作用力，因而不考虑分子势能。所以，一定质量的理想气体，其内能仅与温度有关。
+
+## 内能改变的两种方式
+
+## 1.功和内能变化的关系
+
+从19世纪30年代起，人们逐渐认识到，为了使系统的热学状态发生变化，既可以向它传热，也可以对它做功。从1840年起，英国物理学家焦耳进行了多种多样的实验，以求精确测定外界对系统做功和传热对于系统状态的影响，以及功与热量的相互关系。
+
+（1）绝热过程:系统变化过程中，只由于做功而与外界交换能量，它不从外界吸热，也不向外界放热，这样的过程叫做绝热过程。
+
+（2）焦耳的实验表明，要使系统状态通过绝热过程发生变化，做功的数量只由始末两个状态决定，而与功的方式无关。
+
+（3）当系统从某一状态经过绝热过程达到另一状态时，内能的增加量 <span class="tex" data-tex="| \Delta U \rangle"></span> 就等于外界对系统所做的功 <span class="tex" data-tex="W"></span>，用式子表示为 <span class="tex" data-tex="\Delta U = U _ { 2 } - U _ { 1 } = W"></span> o
+
+## 2.热量和内能变化的关系
+
+不仅对系统做功可以改变系统的热力学状态，单纯的对系统传热也能改变系统的热力学状态。所以，热量是在单纯的传热过程中系统内能变化的量度。
+
+当系统从状态1经过单纯的传热到达状态2，内能的增加量 <span class="tex" data-tex="\Delta U = U _ { 2 } - U _ { 1 }"></span> 就等于外界向系统传递的热量 <span class="tex" data-tex="\mathbf { Q }"></span>，即 <span class="tex" data-tex="\Delta U = Q"></span> 0
+
+## 3.改变物体内能的两种方式的比较
+
+ | 做功 | 热传递 | 
+内能变化 | 外界对物体做功，物体的内能增加；物体对外界做功，物体的内能减少 | 物体吸收热量，内能增加；物体放出热量，内能减少 | 
+本质 | 其它形式的能与内能之间的转化 | 不同物体间或同一物体不同部分之间内能的转移 | 
+相互联系 | 做一定量的功或传递一定量的热在改变内能的效果上是相同的 | 
+
+
+## 2. 即学即练
+
+## 物体内能的大小</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="01" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">1.</b> 下列物理量与物体的内能无关的是（）</p><p class="qopt">A. 物体的温度</p><p class="qopt">B. 物体的体积</p><p class="qopt">C. 质量</p><p class="qopt">D. 物体的运动速度</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">物体的内能与温度、体积以及所含分子的数目有关，而与物体的运动状态无关故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="02" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">2.</b> 关于内能，下列说法中正确的是(）</p><p class="qopt">A. 一个物体的运动速度越大，其内能也越大</p><p class="qopt">B. 质量相同的两个物体，如果它们的温度相同，则它们的内能相同</p><p class="qopt">C. 物体的温度不变，其内能就不变</p><p class="qopt">D. 一定质量的理想气体，其内能只与温度有关</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">A选项:宏观物体的机械能不影响其内能，故A错；B选项:内能是由所有分子动能与分子势能组成的，温度只决定分子的平均动能，故B错；C选项:物体的温度不变，只能说明分子平均动能不变，但分子势能与体积有关，故其内能不定不变，故C错；</p><p class="aexp">D选项:对于理想气体，其内能只由分子动能组成，故其内能只与温度有关，故D对故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="03" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">3.</b> 关于物体的内能，正确的说法是()</p><p class="qopt">A. 温度、质量相同的物体具有相等的内能</p><p class="qopt">B. 物体中所有分子的热运动动能与分子势能的总和，叫做物体的内能</p><p class="qopt">C. 机械能越大的物体，内能也一定越大</p><p class="qopt">D. 温度相同的物体具有相同的内能
+
+解析】A、物体的内能与物质的量、温度、体积等因素有关.温度相同，质量相同的物体内能不定相等，还与分子数有关，以及体积有关.故A错误；B、根据内能的定义，物体的内能是物体内所有分子的动能和势能总和，故B正确；C、物体的内能与物体的机械能是两个不同的概念，二者没有关系，故C错误；D、温度越高，分子平均动能越大，但物体的内能不一定越大，还与物质的量有关.故D错误故选B.</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="04" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">4.</b> 关于物体的内能，下列说法正确的是(）</p><p class="qopt">A. 做功可以改变物体的内能</p><p class="qopt">B. 只有通过热传递才能改变物体的内能</p><p class="qopt">C. 对同一物体的不同物态，固态比液态的内能大</p><p class="qopt">D. 在物体内相邻的分子与分子之间距离越大，物体的内能越大</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p><p class="aexp">A选项:做功可以使内能与其他能之间发生转化，从而能改变物体的内能，故A正确B选项:做功和热传递都能改变物体的内能.故B错误；C选项:</p><p class="aexp">对同一物体的不同物态，由于固态变成液态时要吸收热量，所以液态比固态的内能大.故C错误；D选项:在物体内相邻的分子与分子之间距离越大，分子势能不一定越大，与分子力表现为引力还是斥力有关，所以物体的内能也不一定越大.故D错误.故选A.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="05" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">5.</b> 关于物体的内能，下列说法中正确的是()</p><p class="qopt">A. 水分子的内能比冰分子的内能大</p><p class="qopt">B. 一定质量的0°C的水结成0°C的冰，内能一定减少</p><p class="qopt">C. 物体所在的位置越高，分子势能就越大，内能越大</p><p class="qopt">D. 相同质量的两个同种物体，运动物体的内能一定大于静止物体的内能</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">A.内能是物体内所有分子热运动的动能和势能之和，不是分子具有的，所以这种说法是不科学的，故A错误；B.一定质量的0°C的水结成0°C的冰，放出热量，则内能一定减少，故B正确；C.物体的内能由物体的体积、温度、分子数等因素决定，与物体的位置无关，故C错误；D.物体的内能与物体宏观的速度无关，与温度、体积等因素有关，故D错误故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="06" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">6.</b> 质量相等，温度都为 <span class="tex" data-tex="1 0 0 ^ { \circ } \mathbf { C }"></span> 的水和水蒸气，它们的内能()</p><p class="qopt">A. 相等</p><p class="qopt">B. 水的内能比水蒸气的内能大</p><p class="qopt">C. 水蒸气的内能比水的内能大</p><p class="qopt">D. 无法确定</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">物体的内能为物体所有分子无规则运动的动能和由分子之间相对位置所决定的势能的总和.物体的温度是物体分子热运动的平均动能的标志.温度越高，分子热运动的平均动能越大温度越低，分子的平均动能越小.质量相同的水和水蒸气的温度都为 <span class="tex" data-tex="1 0 0 ^ { \circ } \mathbb { C }"></span> 时，水和水蒸气的分子数目相等，分子热运动的平均动能是相等的.由于水蒸气的体积比相同质量的水的体积来得</p><p class="aexp">大，也就是说水蒸气分子间的距离比水分子间的距离来得大，水蒸气分子势能比水分子势能来得大.所以，水蒸气的内能比质量相等、温度相同的水的内能大.故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="07" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">7.</b> 关于物体内能及其变化，下列说法正确的是()</p><p class="qopt">A. 物体的内能改变时，其温度必定改变</p><p class="qopt">B. 物体对外做功，其内能不一定改变；向物体传递热量，其内能不一定改变</p><p class="qopt">C. 对物体做功，其内能必定改变；物体对外传出一定热量，其内能必定改变</p><p class="qopt">D. 若物体与外界不发生热交换，其内能必定不改变</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">A.改变物体内能的方式有两种:做功和热传递，这两种方式即可同时进行也可单独进行.物体的内能变化时，其温度不一定改变，故A错误；B.物体对外做功或外界向物体传递热量，物体的内能不一定改变，因为物体对外做功的同时，外界向物体传递热量或外界向物体传递热量的同时，物体对外做功均能保证物体的内能不变，故B正确；C.同B，对物体做功或物体对外传出一定热量，物体的内能不一定改变，故C错误；D.若物体与外界不发生热传递，但若与对外做功或对物体做功，其内能也会改变，故D错误故选B.标注】</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="08" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">8.</b> 在下述现象中不是通过做功使物体内能改变的是()</p><p class="qopt">A. 电流通过电炉使温度升高</p><p class="qopt">B. 在阳光照射下，水的温度升高</p><p class="qopt">C. 铁锤锤打铁块，铁块温度升高</p><p class="qopt">D. 夏天在室内放几块冰，室内温度会降低</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BD</b></p><p class="aexp">电流通过电炉做功，使电能转化为内能在阳光照射下，水温升高是靠太阳的热辐射实现的；铁锤锤打铁块是做功过程；室内放上冰块是通过传热的方式改变内能.故选BD.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="09" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">9.</b> 下述各种改变物体内能的方法，属于做功方式的是()</p><p class="qopt">A. 冷物体接触热物体后变热</p><p class="qopt">B. 锯木头时，锯条发热</p><p class="qopt">C. 将一壶冷水烧开，沸腾</p><p class="qopt">D. 物体在火炉旁被烤热</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">A选项:冷物体接触热物体后变热属于热传递，故A错误；B选项:锯木头时，锯条发热是锯条克服摩擦力做功使内能增加，故B正确；C选项:将一壶冷水烧开，沸腾，属于热传递，故C错误；D选项:物体在火炉旁被烤热属于热传递，故D错误故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="10" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">10.</b> 下列例子中通过热传递改变物体内能的是()</p><p class="qopt">A. 用锤子锤击金属块后，锤子和金属块都变热</p><p class="qopt">B. 灼热的火炉使周围物体的温度升高</p><p class="qopt">C. 手感到冷时，搓搓手就会觉得暖和些</p><p class="qopt">D. 摩擦冰块使其熔解</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">A.用锤子锤击金属块后，锤子和金属块都变热，是机械能转化成内能，故A错误B.灼热的火炉使周围物体的温度升高是热传递改变内能，故B正确；C.搓手取暖是机械能转化成内能，故C错误；D.摩擦冰块使其熔解是机械能转化为内能，故D错误故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="11" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">11.</b> 快递公司用密封性好、充满气体的塑料袋包裹易碎品，如图所示.假设袋内气体与外界没有热交换，当充气袋四周被挤压时，袋内气体()充气袋易碎品</p><p class="qopt">A. 对外界做负功，内能增大</p><p class="qopt">B. 对外界做负功，内能减小</p><p class="qopt">C. 对外界做正功，内能增大</p><p class="qopt">D. 对外界做正功，内能减小
+
+<img class="qimg" src="img/L17/p-02.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p><p class="aexp">充气袋被挤压时，气体体积减小，外界对气体做正功，已知袋内气体与外界无热交换，则袋内气体对外界做负功，内能增加.故选A.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="12" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">12.</b> 下列说法正确的是()</p><p class="qopt">A. 做功和热传递是改变物体内能的两种不同的物理过程</p><p class="qopt">B. 做功和热传递在改变物体内能上是等效的，因此对物体做功就是对物体传热</p><p class="qopt">C. 热量是在热传递过程中，从一个物体向另一个物体或物体一部分向另一部分转移的内能的多少</p><p class="qopt">D. 高温的物体具有热量多，低温的物体具有热量少</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>AC</b></p><p class="aexp">做功和热传递是改变物体内能的两种不同的物理过程，A对；对物体做功和对物体传热的本质是不一样的，B错；热量是在热传递过程中，从一个物体向另一个物体或物体一部分向另一部分转移的内能的多少；热量是内能转化的量度，并不是内能的量度，所以C对，D错.故选AC.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="01" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">1.</b> 内容:一个热力学系统的内能增量等于外界向它传递的热量与外界对它做功之和。</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="02" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">2.</b> 表达式: <span class="tex" data-tex="\Delta \pmb { U } = \pmb { W } + \pmb { Q }"></span></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="03" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">3.</b> 符号规定:
+
+（1）外界对系统做功， <span class="tex" data-tex="W \geq 0"></span> ；系统对外界做功， <span class="tex" data-tex="W &lt; 0"></span>
+
+（2）系统从外界吸收热量， <span class="tex" data-tex="Q \geq 0 ;"></span> ；系统向外界放出热量， <span class="tex" data-tex="Q &lt; 0"></span>
+
+（3）系统内能增加， <span class="tex" data-tex="\Delta U \geq 0"></span> ，系统内能减少， <span class="tex" data-tex="\Delta U &lt; 0"></span>
+
+## 能量守恒定律的定义
+
+1.内容:能量既不能凭空产生，也不能凭空消失，它只能从一种形式转化为另一种形式，或者从一个物体转移到另一个物体，在转化和转移的过程中，其总量保持不变。
+
+2.第一类永动机不可能存在，因为它违背了能量守恒定律。
+
+## 2. 即学即练
+
+## 内能的改变</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="13" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">13.</b> 在热力学第一定律的表达式 <span class="tex" data-tex="\Delta U = W + Q"></span> 中，关于 <span class="tex" data-tex="\cdot \Delta U ."></span> 、W、Q各个物理量的正、负，下列说法中正确的是()</p><p class="qopt">A. 外界对物体做功时W为正，物体从外界吸热时Q为负，内能增加时 <span class="tex" data-tex="\Delta U"></span> 为正</p><p class="qopt">B. 物体对外界做功时W为负，物体从外界吸热时Q为正，内能增加时 <span class="tex" data-tex="\Delta U"></span> 为负</p><p class="qopt">C. 物体对外界做功时W为负，物体从外界吸热时Q为正，内能增加时 <span class="tex" data-tex="i \Delta U"></span> 为正</p><p class="qopt">D. 外界对物体做功时W为负，物体从外界吸热时Q为负，内能增加时 <span class="tex" data-tex="\Delta U"></span> 为负</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">表达式 <span class="tex" data-tex="\Delta U = W + Q"></span> 的意义是系统内能的增量等于外界对系统所做的功与系统从外界吸收的热量之和.故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="14" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">14.</b> 一个气缸里的气体膨胀时推动活塞做了800J的功，同时向外放出了300焦的热量，则气体内能\_（增加或减小）了\_J.</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>减小；1100</b></p><p class="aexp">根据热力学第一定律可得减小1100J</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="15" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">15.</b> 一定质量的气体在某一过程中，外界对气体做功7 <span class="tex" data-tex=". 0 \times 1 0 ^ { 4 } \mathrm { J }"></span> ，气体内能减少 <span class="tex" data-tex="\mathbf { \cdot 1 . 3 \times 1 0 ^ { 5 } J }"></span> ，则此过程中（）</p><p class="qopt">A. 气体从外界吸收热量 <span class="tex" data-tex="\mathbf { 2 . 0 \times 1 0 ^ { 5 } J }"></span></p><p class="qopt">B. 气体向外界放出热量 <span class="tex" data-tex="\mathbf { : } 2 . 0 \times 1 0 ^ { 5 } \mathbf { J }"></span></p><p class="qopt">C. 气体从外界吸收热量 <span class="tex" data-tex="6 . 0 \times 1 0 ^ { 4 } \mathrm { J }"></span></p><p class="qopt">D. 气体向外界放出热量 <span class="tex" data-tex="\mathbf { [ 6 . 0 \times 1 0 ^ { 4 } J }"></span></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="16" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">16.</b> 下列说法中正确的是()</p><p class="qopt">A. 物体吸收热量，其内能一定增大</p><p class="qopt">B. 物体对外做功，其内能一定减小</p><p class="qopt">C. 物体吸收热量，同时对外做功，其内能可能增加</p><p class="qopt">D. 物体对外做功，同时放出热量，其内能可能不变</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">AB.由热力学第一定律， <span class="tex" data-tex="\Delta U = Q + W"></span> ，只考虑单一方式改变内能的话，内能变化无法确定，故AB错误；C.吸收的热量Q若大于系统对外做功W的化、内能增加，故C正确；D.放热 <span class="tex" data-tex="\mathcal { Q } &lt; 0"></span> ，对外做功， <span class="tex" data-tex="W &lt; 0"></span> ，则 <span class="tex" data-tex="\Delta U &lt; 0"></span> ，故D错误.故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="17" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">17.</b> 关于系统内能的下列说法中正确的是()</p><p class="qopt">A. 物体内分子动能与分子势能的总和叫物体的内能</p><p class="qopt">B. 当一个物体的机械能发生变化时，其内能也一定发生变化</p><p class="qopt">C. 外界对系统做了多少功W，系统的内能就增加多少，即ΔU=W</p><p class="qopt">D. 系统从外界吸收了多少热量Q，系统的内能就增加多少，即ΔU= Q</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p><p class="aexp">A选项:物体的内能是指物体内所以分子做无规则运动时所具有的动能和势能的总和，故A正确；B选项:物体的内能和机械能是两个不同的物理概念.机械能是物体的动能和势能之和，内能是分子做无规则运动时所具有的动能和势能的总和.两者之间没有关联.故B错误；C选项:由热力学第一定律知，只有在一个和外界没有热量交换的系统里，外界对系统做的功全部转化为系统的内能，故C错误；D选项:由热力学第一定律知，只有当系统经历一个等容过程时，系统不对外做功时，系统吸收的热量才能全部转化为系统的内能，故D错误故选A.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="18" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">18.</b> 固定的水平气缸内由活塞B封闭着一定量的气体，气体分子之间的相互作用力可以忽略.假设气缸壁的导热性能很好，环境的温度保持不变.若用外力F向右缓慢拉动活塞B，如图所示，则在拉动活塞的过程中，下列关于气缸内气体的结论中正确的是（）
+
+<img class="qimg" src="img/L17/p-03.jpg"></p><p class="qopt">A. 气体内能增加</p><p class="qopt">B. 气体内能减小</p><p class="qopt">C. 气体向外界放热，气体内能不变</p><p class="qopt">D. 气体从外界吸热，气体内能不变</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">AB、气缸的导热性能很好，环境温度保持不变，故气体做等温变化，温度不变，内能不变，故AB错误；CD、用外力向右缓慢拉动活塞B,则气体等温膨胀，对外做功，温度不变，内能不变，根据热力学第一定律，此时气体从外界吸热，吸收的热量全部用来对外做功，故C错误，D正确故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="19" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">19.</b> 图示为某椅子与其升降部分的结构示意图，M、N两筒间密闭了一定质量的气体，M可以在N的内壁上下滑动，筒内气体不与外界发生热交换，在M向下滑动的过程中(）
+
+<img class="qimg" src="img/L17/p-04.jpg"></p><p class="qopt">A. 外界对气体做功，气体内能减小</p><p class="qopt">B. 外界对气体做功，气体内能增大</p><p class="qopt">C. 气体对外界做功，气体内能减小</p><p class="qopt">D. 气体对外界做功，气体内能增大</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">M向下滑动，压力与位移同方向，即外界对气体做正功，同时筒内气体不与外界发生热交换，所以气体内能一定增加.故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="20" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">20.</b> 在压燃实验中，在有机玻璃筒底放置少量易燃物，可能使它燃烧过程是（)</p><p class="qopt">A. 迅速向下压活塞</p><p class="qopt">B. 迅速向上拉活塞</p><p class="qopt">C. 缓慢向下推活塞</p><p class="qopt">D. 缓慢向上拉活塞</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p><p class="aexp">向下推活塞时，是外界对气缸内的气体做功，可以使气体的内能增加，温度升高；所以可使气缸中的柴油达到燃点；但如果缓慢推活塞，气体会与外界发生热传递，气体的温度会降低，不能达到柴油的燃点故选A.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="21" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">21.</b> 一个气泡从恒温水槽的底部缓慢向上浮起，（若不计气泡内空气分子势能的变化）则（）</p><p class="qopt">A. 气泡对外做功，内能不变，同时放热</p><p class="qopt">B. 气泡对外做功，内能不变，同时吸热</p><p class="qopt">C. 气泡内能减少，同时放热</p><p class="qopt">D. 气泡内能不变，不吸热也不放热</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">气泡缓慢上升的过程中，外部的压强逐渐减小，气泡膨胀对外做功，由于外部恒温，可以认为上升过程中气泡内空气的温度始终等于外界温度，则内能不变，由公式ΔU=W+Q知须从外界吸收热量，且吸收的热量等于对外界所做的功，故B正确故选B.标注】</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="22" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">22.</b> 下列对能量的转化和守恒定律的认识，不正确的是()</p><p class="qopt">A. 某种形式的能量减少，一定存在其他形式能量的增加</p><p class="qopt">B. 某个物体的能量减少，必然有其他物体的能量增加</p><p class="qopt">C. 不需要任何外界的动力而持续对外做功的机器第一类永动机不可能制成</p><p class="qopt">D. 石子从空中落下，最后静止在地面上，说明机械能消失了</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">石子的机械能在变化，但是并没有消失故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="23" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">23.</b> 下列关于第一类永动机的说法正确的是()</p><p class="qopt">A. 第一类永动机是不消耗任何能量却能源源不断地对外做功的机器</p><p class="qopt">B. 第一类永动机不能制成的原因是违背了热力学第一定律</p><p class="qopt">C. 第一类永动机不能制成的原因是技术问题</p><p class="qopt">D. 第一类永动机不能制成的原因是违背了能量守恒定律</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>AD</b></p><p class="aexp">第一类永动机是不消耗任何能量却能源源不断对外做功的机器，这是人们的美好愿望但它违背了能量守恒定律，这也是它不能制成的原因，故A、D两项正确，B、C两项错误故选AD.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="24" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">24.</b> 画作《瀑布》如图所示.有人对此画作了如下解读:水流从高处倾泻而下，推动水轮机发电，又顺着水渠流动，回到瀑布上方，然后再次倾泻而下，如此自动地周而复始.这一解读违背了（）
+
+<img class="qimg" src="img/L17/p-05.jpg"></p><p class="qopt">A. 库仑定律</p><p class="qopt">B. 质量守恒定律</p><p class="qopt">C. 电荷守恒定律</p><p class="qopt">D. 能量守恒定律</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">水流的重力势能一部分转化成水轮机的能量，另一部分会转化成内能，回到瀑布上方的水流一定会越来越少，题目中描述的周而复始是不成立的，违背了能量守恒定律.故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="25" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">25.</b> 下列说法中正确的是()</p><p class="qopt">A. 随着科技的发展，永动机是可以制成的</p><p class="qopt">B. 太阳照射到地球上的光能转化成了其他形式的能量，但照射到宇宙空间的能量都消失了</p><p class="qopt">C.“既要马儿跑，又让马儿不吃草”违背了能量转化和守恒定律，因而是不可能的</p><p class="qopt">D. 有种“全自动”手表，不用上发条，也不用任何形式的电源，却能一直走动，说明能量可以凭空产生</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">A.永动机是违背能量守恒定律的，所以不管科技多么发达，永动机也不能制成，故A错误；B.太阳照射到地球上的光能转化成了其他形式的能量，照射到宇宙空间的能量也没有消失，有的被其他颗粒吸收，转化为其他颗粒的内能，有的转化为其他形式的能量，故B错误；</p><p class="aexp"><img class="qimg" src="img/L17/p-06.jpg"></p><p class="aexp">C.要想让马跑动，马就需要能量，这时就需要给马补充能量（比如:可以吃草），否则，马是不能持续跑动的，故C正确；D.“全自动”手表是不存在的，因为它违背了能量的转化和守恒定律，故D错误故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="01" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">1.</b> 核心知识
+
+热力学第二定律的定义
+
+## 1. 热力学第二定律的克劳修斯表述
+
+热量不可能自发地由低温物体传到高温物体。
+
+## 2. 热力学第二定律的开尔文表述
+
+不可能从单一热库吸收热量，使之完全变成功，而不产生其它影响。
+
+注意:热力学第二定律的开尔文表述，阐述了机械能与内能转化的方向性，机械能可以全部转化为内能，而内能无法全部用来做功以转化成机械能。因此，一切热机输出的机械功W总要小于燃料产生的热量Q，即效率 <span class="tex" data-tex="i \eta = \frac { W } { Q } \times 1 0 0"></span> %总是小于100%。
+
+## 3. 热力学第二定律的实质
+
+热力学第二定律的两种表述是等价的，无论什么表述方式，都揭示了自然界的基本规律:一切与热现象有关的宏观过程都具有方向性，即一切与热现象有关的宏观自然过程都是不可逆的。
+
+## 4.第二类永动机
+
+不违背能量守恒定律，但它违背了宏观热现象方向性的机器叫作第二类永动机，也是不可能制成的。
+
+## 2. 即学即练
+
+## 热力学第二定律辨析</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="27" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">27.</b> 关于热力学第二定律，下列表述中正确的是()</p><p class="qopt">A. 不可能使热量从低温物体传递到高温物体</p><p class="qopt">B. 不可能从单一热源吸收热量并把它全部用来做功</p><p class="qopt">C. 第二类永动机是不可能制成的</p><p class="qopt">D. 热力学第二定律是热力学第一定律的推论
+
+##</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">如果有外界的帮助，可以使热量从低温物体传递到高温物体，也可以把热量全部用来做功，故A、B均错；</p><p class="aexp">热力学第一定律说明在任何过程中能量必须守恒，热力学第二定律却说明并非能量守恒的过程均能实现，热力学第二定律是反映自然界自发过程进行的方向和条件的一个规律，它指出自然界中出现的自发过程是有方向性的，某些方向的自发过程可以实现，而另一些方向的自发过程则不能实现，在热力学中，第二定律和第一定律相辅相成，缺一不可，故D错.故选C.</p><p class="aexp">##</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="28" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">28.</b> 根据热力学第二定律，下列判断正确的是(）</p><p class="qopt">A. 电能不可能全部变为内能</p><p class="qopt">B. 在火力发电机中，燃气的内能不可能全部变为电能</p><p class="qopt">C. 热机中，燃气的内能不可能全部变为机械能</p><p class="qopt">D. 在热传导中，热量不可能自发地从低温物体传递给高温物体</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BCD</b></p><p class="aexp">如果是纯电阻电路，电流通过电路时，电能可以全部变为内能，故A错误；根据热力学第二定律，在火力发电机中，燃气的内能不可能全部变为电能，故B正确；热机中，燃气的内能不可能全部变为机械能，故C正确；在热传导中，热量不可能自发地从低温物体传递给高温物体，故D正确.故选BCD.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="29" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">29.</b> 电冰箱能够不断地把热量从温度较低的冰箱内部传给温度较高的外界空气，这说明了() ①热量能自发的从温度低的物体传给温度高的物体②在一定条件下，热量能从温度低的物体传给温度高的物体③热量的传导过程具有方向性④热量的传导过程不具有方向性</p><p class="qopt">A. ①③</p><p class="qopt">B. ①④</p><p class="qopt">C. ②③</p><p class="qopt">D. ②④</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">①②.电冰箱正常工作时能够不断地把热量从温度较低的冰箱内部传给温度较高的外界空气，但必须耗电，说明在一定条件下，热量可以从低温物体传给高温物体，故①错误，②正确；③④.关闭电源后，热量就不可能从温度较低的冰箱内部传给温度较高的外界空气，说明在自发的条件下热量的传导过程具有方向性，但在耗电的情况下，热量传递没有方向性，故③错误，④正确.故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="30" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">30.</b> 下列说法正确的是()</p><p class="qopt">A. 满足能量守恒定律的宏观过程一定能够自发地进行</p><p class="qopt">B. 物体可以从单一热源吸收热量，使之完全变为功，而不产生其他影响</p><p class="qopt">C. 机械能全部变成内能是不可能的</p><p class="qopt">D. 功转变为热的实际宏观过程是不可逆过程
+
+E. 第二类永动机不可能制造成功的原因是因为能量既不会凭空产生，也不会凭空消失，只能从一个物体转移到另一个物体，或从一种形式转化成另一种形式</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">A选项:满足能量守恒定律的物理过程不一定能自发进行，还要遵守热力学第二定律，故A错误；</p><p class="aexp">B选项:热力学第二定律表述，不可能从单一热源取热，使之完全变为功而不产生其它变化，故B错误；</p><p class="aexp">C选项:不可能使热量从低温物体传向高温物体，而不产生其它变化，故C错误；</p><p class="aexp">D选项:热力学第二定律的实质:一切与热现象有关的实际宏观过程都是不可逆的，故D正确故选D。</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="31" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">31.</b> 有人设想用降低海水的温度可以得到大量的能量，相当于一个很好的永动机，关于这样的永动机，下列说法中正确的是()</p><p class="qopt">A. 这样做可以成功，因为它符合能量守恒定律</p><p class="qopt">B. 这样做不能成功，因为它违反能量守恒定律</p><p class="qopt">C. 这样做没有违反能量守恒定律，但是不能成功</p><p class="qopt">D. 这样做不能成功，因为它违反热力学第二定律</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>CD</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="32" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">32.</b> 关于永动机，下列说法正确的是()</p><p class="qopt">A. 第一类永动机不能制成，是因为违反了能量守恒定律</p><p class="qopt">B. 第二类永动机不违反能量守恒定律，所以能够制成</p><p class="qopt">C. 热效率是百分之百的热机是绝对不可能制成的</p><p class="qopt">D. 第二类永动机不可能制成，说明机械能可以全部转化为内能，而内能却不可能全部转化为机械能</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>AC</b></p><p class="aexp">第一类永动机违背了能量守恒定律，第二类永动机违背了热传递的方向性，机械能可以全部转化为内能，内能在引起其他变化时可能全部转化为机械能，故AC正确</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+</div></section>
+<div id="fabs"><button class="fab ghost" id="fab-note"><span class="dot"></span><span class="t">讲授要点</span></button></div>
+<script src="../lib/katex.min.js"></script>
+<script>/* 课件：滚动阅读 + 三维演示开关 + 备注 */
+(function () {
+  'use strict';
+
+  /* ---------- 滚动出现 ---------- */
+  const io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) {
+        e.target.classList.add('on');
+        io.unobserve(e.target);
+      }
+    });
+  }, { rootMargin: '0px 0px -10% 0px', threshold: 0.05 });
+  document.querySelectorAll('.r').forEach(function (el) { io.observe(el); });
+
+  /* ---------- 题目图：按顺序一张一张加载（前面的先来） ---------- */
+  const qimgs = Array.prototype.slice.call(document.querySelectorAll('img.lazy-q'));
+  let busy = false;
+
+  function pickNext() {
+    const vh = window.innerHeight || 800;
+    // 视口附近优先，其余按文档顺序（从头往后）
+    const near = qimgs.find(function (im) {
+      if (im.dataset.loaded) return false;
+      const r = im.getBoundingClientRect();
+      return r.top < vh + 700 && r.bottom > -400;
+    });
+    if (near) return near;
+    return qimgs.find(function (im) { return !im.dataset.loaded; });
+  }
+
+  function pump() {
+    if (busy) return;
+    const im = pickNext();
+    if (!im) return;
+    busy = true;
+    im.dataset.loaded = '1';
+    im.addEventListener('load', function () {
+      busy = false;
+      im.classList.add('ready');
+      setTimeout(pump, 35);
+    }, { once: true });
+    im.addEventListener('error', function () {
+      busy = false;
+      setTimeout(pump, 500);
+    }, { once: true });
+    im.src = im.dataset.src;
+  }
+
+  let tick = 0;
+  window.addEventListener('scroll', function () {
+    if (++tick % 5) return;
+    if (!busy) pump();
+  }, { passive: true });
+
+  if (qimgs.length) {
+    if (document.readyState === 'complete') setTimeout(pump, 120);
+    else window.addEventListener('load', function () { setTimeout(pump, 120); });
+  }
+
+
+  /* ---------- 顶部进度 ---------- */
+  const bar = document.getElementById('progress');
+  function onScroll() {
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0).toFixed(2) + '%';
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+
+  /* ---------- 备注 ---------- */
+  const noteBtn = document.getElementById('fab-note');
+  function toggleNotes() {
+    const on = document.body.classList.toggle('show-notes');
+    if (noteBtn) noteBtn.querySelector('.t').textContent = on ? '隐藏要点' : '讲授要点';
+  }
+
+  if (noteBtn) noteBtn.addEventListener('click', toggleNotes);
+
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'n' || e.key === 'N') toggleNotes();
+  });
+
+  /* ---------- 题目卡：点一下出答案 ---------- */
+  document.querySelectorAll('.figure.q').forEach(function (fig) {
+    function toggle() {
+      const open = fig.classList.toggle('open');
+      const img = fig.querySelector('.ans img');
+      if (open && img && !img.getAttribute('src')) img.setAttribute('src', img.getAttribute('data-src'));
+      const hint = fig.querySelector('.qhint');
+      if (hint) hint.textContent = open ? '收起答案' : '点一下看答案';
+    }
+    fig.addEventListener('click', toggle);
+    fig.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    });
+  });
+
+  /* ---------- 给验收脚本用 ---------- */
+  window.__deck = {
+    count: document.querySelectorAll('.page').length,
+    notes: toggleNotes,
+    labUrl: (document.getElementById('fab-lab') || {}).href || '',
+    state: function () {
+      return { notes: document.body.classList.contains('show-notes') };
+    }
+  };
+})();
+
+
+/* ---------- 公式渲染（KaTeX） ---------- */
+(function () {
+  if (typeof katex === 'undefined') return;
+  var list = document.querySelectorAll('.tex');
+  for (var i = 0; i < list.length; i++) {
+    var el = list[i];
+    var src = el.getAttribute('data-tex') || '';
+    if (!src) continue;
+    try {
+      katex.render(src, el, { throwOnError: true, displayMode: false, strict: false });
+    } catch (e) {
+      el.textContent = src;
+      el.classList.add('tex-raw');
+    }
+  }
+})();
+</script></body></html>

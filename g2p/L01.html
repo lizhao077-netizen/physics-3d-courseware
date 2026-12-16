@@ -1,0 +1,657 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>交流电 · 网页课件</title>
+<link rel="stylesheet" href="../lib/katex.min.css">
+<style>:root{
+  --bg:#f7f8fb; --panel:#ffffff; --ink:#16202f; --ink2:#33415a; --dim:#5f6f86;
+  --line:#e2e7f0; --line2:#cfd7e4;
+  --cyan:#0d9c84; --cyan-d:#0a7d6a; --soft-cyan:#e9f7f4;
+  --amber:#d07a1c; --amber-d:#a85f10; --soft-amber:#fdf3e6;
+  --blue:#2f6fd0; --soft-blue:#ecf2fc;
+  --red:#c9433c; --violet:#6b4ec9;
+  --shadow:0 10px 30px rgba(22,32,47,.07);
+  --shadow-lg:0 22px 60px rgba(22,32,47,.16);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);line-height:1.72;
+  font-family:"Microsoft YaHei","PingFang SC","Source Han Sans SC",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+img,svg,canvas{max-width:100%}
+
+/* ---------- 进度条 ---------- */
+#progress{position:fixed;left:0;top:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,var(--cyan),var(--blue));transition:width .12s linear}
+
+/* ---------- 页面 ---------- */
+.page{padding:72px 0 64px;position:relative}
+.page .wrap{max-width:1040px;margin:0 auto;padding:0 48px;position:relative}
+.page.fresh{border-top:1px solid var(--line)}
+
+.cover{padding:0;min-height:92vh;display:flex;align-items:center;
+  background:linear-gradient(160deg,#ffffff 0%,#f2f6fc 55%,#eaf3f8 100%)}
+.cover .wrap{padding-top:40px;padding-bottom:40px}
+.cover .eyebrow{font-size:15px;letter-spacing:4px;color:var(--cyan-d);font-weight:700}
+.cover h1{font-size:76px;line-height:1.12;margin:18px 0 18px;letter-spacing:2px;font-weight:800}
+.cover .lead{font-size:22px;color:var(--ink2);max-width:760px}
+.cover .rule{width:92px;height:5px;border-radius:3px;margin:26px 0 0;
+  background:linear-gradient(90deg,var(--cyan),var(--blue))}
+
+.divider .bignum{font-size:120px;font-weight:900;line-height:.92;color:#e9eef7;
+  letter-spacing:-2px;margin-bottom:-6px}
+.divider h2{font-size:46px;margin-bottom:12px}
+.divider .lead{font-size:20px;color:var(--dim);max-width:720px}
+
+/* ---------- 标题层级 ---------- */
+.tag{display:inline-block;font-size:13px;letter-spacing:3px;color:var(--cyan-d);
+  font-weight:700;margin-bottom:10px}
+h2{font-size:38px;line-height:1.28;font-weight:800;letter-spacing:.3px;margin-bottom:22px}
+h3{font-size:19px;font-weight:700;color:var(--ink);margin-bottom:8px}
+p{font-size:18px;color:var(--ink2);margin-bottom:14px}
+.lead{font-size:21px;color:var(--ink2)}
+.small{font-size:15.5px;color:var(--dim);line-height:1.85}
+.hl{color:var(--cyan-d);font-weight:700}
+.hl2{color:var(--amber-d);font-weight:700}
+.hl3{color:var(--blue);font-weight:700}
+.warn{color:var(--red);font-weight:700}
+b{font-weight:700;color:var(--ink)}
+
+/* ---------- 版式 ---------- */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.cols.w6{grid-template-columns:1.05fr .95fr}
+.cols.w3{grid-template-columns:repeat(3,1fr)}
+.cols>*{min-width:0}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.stack{display:flex;flex-direction:column;gap:14px}
+.mt{margin-top:20px}.mt2{margin-top:32px}
+.ctr{display:flex;align-items:center;justify-content:center}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;
+  padding:20px 22px;box-shadow:var(--shadow)}
+.card.cy{background:var(--soft-cyan);border-color:#c7e9e2}
+.card.am{background:var(--soft-amber);border-color:#f0dcc0}
+.card p,.card li{font-size:16px;line-height:1.72;color:var(--ink2);margin-bottom:0}
+.card p+p{margin-top:8px}
+
+.figure{background:var(--panel);border:1px solid var(--line);border-radius:18px;
+  padding:14px 16px 8px;box-shadow:var(--shadow)}
+.figure figcaption{font-size:14px;color:var(--dim);text-align:center;padding:8px 0 6px}
+
+/* ---------- 题目卡（点击出答案） ---------- */
+.figure.q{cursor:pointer;padding:0;overflow:hidden;transition:border-color .18s,box-shadow .18s}
+.figure.q:hover{border-color:var(--cyan);box-shadow:0 12px 30px rgba(13,156,132,.13)}
+.figure.q:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.figure.q .qimg{padding:14px 16px 4px}
+.figure.q .qimg img{width:100%;display:block}
+.figure.q .ans{display:none;border-top:1px dashed var(--line2);background:#fbfcfe;padding:12px 16px 14px}
+.figure.q .ans img{width:100%;display:block}
+
+/* 题目图：加载中占位（宽高已由属性占好，不会跳动） */
+.figure.q img.lazy-q{background:linear-gradient(100deg,#f1f4f9 25%,#e6edf6 45%,#f1f4f9 65%);
+  background-size:220% 100%;animation:qload 1.5s linear infinite;border-radius:6px}
+.figure.q img.lazy-q.ready{background:none;animation:none}
+@keyframes qload{0%{background-position:120% 0}100%{background-position:-40% 0}}
+
+.figure.q.open .ans{display:block}
+.figure.q .qhint{font-size:13.5px;font-weight:700;color:var(--cyan-d);text-align:right;
+  padding:4px 16px 12px}
+.figure.q .qhint::after{content:" ↓"}
+.figure.q.open .qhint::after{content:" ↑"}
+
+/* ---------- 列表 ---------- */
+ul.dot{list-style:none;display:flex;flex-direction:column;gap:11px}
+ul.dot>li{font-size:17.5px;line-height:1.7;color:var(--ink2);padding-left:24px;position:relative}
+ul.dot>li::before{content:"";position:absolute;left:2px;top:.66em;width:8px;height:8px;
+  border-radius:2px;background:var(--cyan);transform:rotate(45deg)}
+ul.num{list-style:none;counter-reset:n;display:flex;flex-direction:column;gap:13px}
+ul.num>li{counter-increment:n;position:relative;padding-left:50px;font-size:17.5px;
+  line-height:1.7;color:var(--ink2)}
+ul.num>li::before{content:counter(n);position:absolute;left:0;top:2px;width:30px;height:30px;
+  border-radius:9px;background:var(--soft-cyan);border:1px solid #bfe4dc;color:var(--cyan-d);
+  font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center}
+
+/* ---------- 公式 ---------- */
+.fml{font-family:"Cambria Math",Georgia,"Times New Roman",serif;font-size:30px;line-height:1.7;
+  text-align:center;color:var(--ink);background:var(--soft-cyan);border:1px solid #c7e9e2;
+  border-radius:14px;padding:14px 20px;margin:16px 0;overflow-x:auto}
+.fml i{font-style:italic;color:var(--cyan-d);padding:0 1px}
+.fml.big{font-size:38px;padding:18px 22px;background:var(--panel);border-color:#cfe9e4;
+  box-shadow:var(--shadow)}
+.fml.am{background:var(--soft-amber);border-color:#f0dcc0}
+.fml.am i{color:var(--amber-d)}
+.fml .op{color:var(--dim);padding:0 6px;font-style:normal}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.72em;line-height:1.18;margin:0 4px}
+.frac>span:first-child{border-bottom:1.5px solid rgba(22,32,47,.5);padding:0 6px 2px}
+
+/* ---------- 表格 ---------- */
+.tbl{width:100%;border-collapse:collapse;font-size:16.5px;background:var(--panel);
+  border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:10px}
+.tbl th{text-align:left;font-weight:700;color:var(--ink);padding:13px 14px;
+  background:#f1f4fa;border-bottom:1px solid var(--line);font-size:15.5px}
+.tbl td{padding:13px 14px;border-bottom:1px solid var(--line);color:var(--ink2);line-height:1.6}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .k{color:var(--amber-d);font-weight:700}
+.tbl.center td,.tbl.center th{text-align:center}
+
+/* ---------- 滚动出现 ---------- */
+.r{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.3,1)}
+.r.on{opacity:1;transform:none}
+
+/* ---------- 备注 ---------- */
+.note{display:none;margin-top:26px;padding:16px 18px;border-radius:12px;
+  background:#fffbe9;border:1px dashed #e8d9a8;font-size:15px;line-height:1.8;color:#6b5c2e}
+.note::before{content:"讲授要点";display:block;font-size:11.5px;letter-spacing:2px;
+  color:#a8873a;font-weight:700;margin-bottom:6px}
+body.show-notes .note{display:block}
+
+/* ---------- 浮动按钮 ---------- */
+#fabs{position:fixed;right:26px;bottom:26px;z-index:55;display:flex;flex-direction:column;
+  gap:10px;align-items:flex-end}
+a.fab{text-decoration:none}
+.fab{display:inline-flex;align-items:center;gap:9px;font-size:14.5px;font-weight:700;
+  color:#fff;background:linear-gradient(180deg,#12a88e,#0b8f79);border:none;border-radius:999px;
+  padding:12px 20px;cursor:pointer;box-shadow:0 10px 26px rgba(11,143,121,.32);
+  transition:transform .15s,box-shadow .15s;font-family:inherit}
+.fab:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(11,143,121,.4)}
+.fab.ghost{background:#fff;color:var(--ink2);border:1px solid var(--line2);
+  box-shadow:0 8px 22px rgba(22,32,47,.1);font-weight:600}
+.fab .dot{width:8px;height:8px;border-radius:50%;background:#fff;opacity:.9}
+.fab.ghost .dot{background:var(--line2)}
+
+/* ---------- 三维演示浮层 ---------- */
+
+/* ---------- 小按钮 ---------- */
+.ctl{display:inline-flex;align-items:center;gap:9px;font-family:inherit;font-size:15px;
+  color:var(--ink2);background:var(--panel);border:1px solid var(--line2);border-radius:10px;
+  padding:9px 16px;cursor:pointer;transition:.15s;margin-top:6px}
+.ctl:hover{border-color:var(--cyan);color:var(--cyan-d)}
+.ctl .dot{width:8px;height:8px;border-radius:50%;background:var(--cyan)}
+.ck{color:var(--cyan-d);font-weight:700}
+
+/* ---------- 打印 ---------- */
+@media print{
+  #fabs,#progress{display:none}
+  .page{page-break-after:always;padding:24px 0}
+  .r{opacity:1;transform:none}
+}
+
+@media (max-width:860px){
+  .page .wrap{padding:0 26px}
+  .cols,.cols.w6,.cols.w3{grid-template-columns:1fr}
+  .cover h1{font-size:48px}
+  h2{font-size:28px}
+  .fml{font-size:23px}
+  .fml.big{font-size:27px}
+  #fabs{right:14px;bottom:14px}
+}
+
+/* ---------- 表格（对比 / 步骤） ---------- */
+table{width:100%;border-collapse:separate;border-spacing:0 9px;margin:4px 0 2px}
+thead th{font-size:13.5px;color:var(--dim);font-weight:700;text-align:left;padding:2px 16px 0}
+tbody td{padding:14px 16px;background:var(--panel);font-size:19px;color:var(--ink2);
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);vertical-align:middle}
+tbody td:first-child{border-left:1px solid var(--line);border-radius:13px 0 0 13px;
+  font-weight:700;color:var(--cyan-d);white-space:nowrap}
+tbody td:last-child{border-right:1px solid var(--line);border-radius:0 13px 13px 0}
+tbody tr{box-shadow:var(--shadow)}
+
+/* ---------- 题目正文（文字 + 裁剪配图） ---------- */
+.figure.q .qtext{font-size:17.5px;line-height:1.85;color:var(--ink)}
+.figure.q .qline{margin:0 0 8px;text-align:justify}
+.figure.q .qline .qno{color:var(--cyan-d);margin-right:2px}
+.figure.q .qopt{display:inline-block;width:48%;vertical-align:top;margin:0 0 2px;font-size:17.5px}
+.figure.q .qfigs{margin:12px 0 10px;display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end}
+.figure.q .qfigs img{display:block;max-width:100%;height:auto}
+
+.figure.q .qfigs .cap{font-size:14px;color:var(--dim);text-align:center;margin-top:4px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.86em;line-height:1.15;margin:0 .18em}
+.fr>span:first-child{border-bottom:1px solid currentColor;padding:0 .18em}
+.fr>span:last-child{padding:0 .18em}
+.rt{border-top:1px solid currentColor;padding:0 1px;margin-right:-1px}
+
+/* ---------- 文字版答案 ---------- */
+.figure.q .atext{font-size:16.5px;line-height:1.9;color:var(--ink2)}
+.figure.q .atext .alab{color:var(--blue);font-weight:700;margin:0 0 8px}
+.figure.q .atext .alab b{color:var(--cyan-d)}
+.figure.q .atext .aexp{margin:0 0 6px;text-align:justify}
+.figure.q .atext .aexp:last-child{margin-bottom:0}
+
+/* ---------- 题目卡内边距（别贴着边框） ---------- */
+.figure.q .qtext{padding:22px clamp(18px,2.4vw,30px) 6px}
+.figure.q .qhint{padding-right:clamp(18px,2.4vw,30px)}
+.figure.q .atext{padding:4px 2px}
+
+/* ---------- 不同屏幕适配 ---------- */
+.page .wrap{padding:0 clamp(18px,4vw,52px)}
+h2{font-size:clamp(26px,3.1vw,38px)}
+.cover h1{font-size:clamp(36px,6.4vw,76px)}
+.cover .lead{font-size:clamp(17px,1.6vw,22px)}
+.figure.q .qtext{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .qopt{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .atext{font-size:clamp(15px,.4vw + 13px,17.5px)}
+
+.figure.q .qfigs{gap:clamp(10px,1.6vw,22px)}
+.fml{overflow-x:auto;overflow-y:hidden}
+table{display:table;width:100%}
+.tblwrap{overflow-x:auto}
+
+@media (max-width:760px){
+  .page{padding:48px 0 44px}
+  .figure.q .qopt{display:block;width:100%}
+  .figure.q .qfigs{justify-content:flex-start}
+  
+  tbody td{font-size:16px;padding:11px 12px}
+  thead th{padding:2px 12px 0}
+  .note{font-size:14px}
+}
+@media (max-width:480px){
+  .figure.q .qtext{padding:16px 14px 4px}
+  .figure.q .qhint{padding-right:14px}
+  
+}
+
+.m_img img{max-width:100%}
+.qtext img.qimg{max-width:100%;display:block;margin:10px 0}
+.tex-raw{font-family:ui-monospace,Consolas,monospace;font-size:.92em;color:#33415a;background:#f1f5fa;border-radius:4px;padding:0 3px}
+</style></head><body>
+<div id="progress"></div>
+<section class="page cover"><div class="wrap"><div class="tag">高中物理</div><h1>交流电</h1><div class="rule"></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>交流电</h2></div><p><img class="qimg" src="img/L01/p-01.jpg"></p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>抛砖引玉</h2></div><p>在19世纪90年代，发生了著名的交流电与直流电之战，使得两大电力巨头卷入了这场“电流大战”。托马斯爱迪生支持的直流电被尼古拉特斯拉支持的交流电所威胁。为了败坏交流电的名声，爱迪生采取了一些手段误导大众，他不惜用交流电来电死一头大象，以此来告诉世人交流电的致命性危险。</p>
+<p>然而，这个并没有影响到特斯拉想要推广更为廉价且高效的电能的梦想。最终，特斯拉的梦想实现了，交流电占据了主导地位，统治了一个世纪，不管是家庭还是办公室都是使用交流电。那么，为什么交流电在过去能够所向披靡呢？我们就学习与此相关的内容。</p>
+<p><img class="qimg" src="img/L01/p-02.jpg"></p>
+<p><img class="qimg" src="img/L01/p-03.jpg"></p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>本讲概述</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>学习目标</h2></div><p>1.建立正弦式交变电流模型，用右手定则和法拉第电磁感应定律推理得出正弦式交变电流方向和大小的规律的过程，体会建立模型与推理分析的思维方法。</p>
+<p>2.知道峰值和有效值的含义以及二者之间的关系，能结合交变电流的公式和图像识别周期、峰值。会用周期、峰值等物理量通过函数表达式和图像来描述交变电流。</p>
+<p>3.经历根据电流的热效应推导交变电流有效值的过程，体会“等效”的科学方法。</p>
+<p>4.了解我国家庭电路的频率和电压的有效值。知道家用电器的电压与电流的额定值是有效值。</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>知识结构</h2></div><p><img class="qimg" src="img/L01/p-04.jpg"></p>
+<p>①线圈由甲转到乙的过程中，AB边中电流向哪个方向流动？</p>
+<p><img class="qimg" src="img/L01/p-05.jpg"></p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>一、【必备知识】正弦交流电的两种理解</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>1. 核心知识</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>1. 交变电流</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>(1)定义</h2></div><p>大小和方向都随时间做周期性变化的电流，叫做交变电流</p>
+<p>(2) 交流发电机交变电流的产生</p>
+<p>下图为交流发电机的示意图.假定矩形线圈ABCD绕OO轴沿逆时针方向匀速转动，我们来考虑以下几个问题.</p>
+<p>②线圈由丙转到丁的过程中，AB边中电流向哪个方向流动？</p>
+<p>③当线圈转到什么位置时线圈中没有电流，转到什么位置时线圈中的电流最大？</p>
+<p>线圈垂直于磁感线时所在的平面（如上图中甲、丙），称为中性面。</p>
+<p>(3) 正弦式电流</p>
+<p>设矩形线圈的AB边长为 <span class="tex" data-tex="l l _ { 1 }"></span> ，BC边长为 <span class="tex" data-tex="l _ { 2 }"></span> ，转动的角速度为 <span class="tex" data-tex="\omega"></span></p>
+<p>当线圈经过中性面时开始计时，某时刻转到如图所示的位置</p>
+<p><img class="qimg" src="img/L01/p-06.jpg"></p>
+<p>边AB和CD切割磁感线，产生的电动势分别为:</p>
+<p>$<span class="tex" data-tex=" e_{AB} = B l_1 v_{AB} \sin \omega t "></span>$</p>
+<p>$<span class="tex" data-tex=" e_{CD} = B l_1 v_{CD} \sin \omega t "></span>$</p>
+<p>整个线圈的电动势:</p>
+<p>$<span class="tex" data-tex=" \begin{aligned} &amp;e = e_{AB} + e_{CD}\\ &amp;= B l_{1}(v_{AB} + v_{CD}) \sin \omega t\\ &amp;= B l_{1} \omega l_{2} \sin \omega t\\ &amp;= B S \omega \sin \omega t\\ &amp;= E_{\mathrm{m}} \sin \omega t\\ \end{aligned} "></span>$</p>
+<p>其中S是线圈的面积， <span class="tex" data-tex="E _ { \mathrm { m } } = B S \omega"></span> ，是个常数，叫做电动势的峰值.</p>
+<p>N匝线圈产生的电动势为 <span class="tex" data-tex="e = NBS\omega\sin\omega t"></span> (从中性面开始计时).</p>
+<p>电动势按正弦规律变化，当负载为电灯等纯电阻用电器时，电路中的电流随时间的变化规律为<span class="tex" data-tex="i = I _ { \mathrm { m } } \sin \omega t"></span> .这种按正弦规律变化的交变电流，叫做正弦式交变电流，简称正弦式电流.正弦式电流的波形如下.</p>
+<p><img class="qimg" src="img/L01/p-07.jpg"></p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>2.利用导体切割磁感线</h2></div><p>如图所示，设矩形线圈的AB边长为 <span class="tex" data-tex="l l _ { 1 }"></span> ，BC边长为 <span class="tex" data-tex="l _ { \mathbf { 2 } }"></span> ，转动的角速度为ω，当线圈经过中性面时开始计时.</p>
+<p>在t时刻，AB和CD边切割磁感线，产生的电动势均为 <span class="tex" data-tex="e = B l_{1} v \sin \omega t"></span> ，而 <span class="tex" data-tex="v = \omega \frac { l _ { 2 } } { 2 }"></span> ，则此时整个线圈中的电动势为 <span class="tex" data-tex="e = 2 B l _ { 1 } v \sin \omega t = B l _ { 1 } l _ { 2 } \omega \sin \omega t"></span> .或者写成 <span class="tex" data-tex="e = E_{\mathrm{m}} \sin \omega t"></span> ，其中 <span class="tex" data-tex="E _ { \mathrm { m } } = B S \omega"></span> ，S是线圈的面积， <span class="tex" data-tex="E _ { \mathfrak { m } }"></span>是个常数，叫做电动势的峰值.</p>
+<p><img class="qimg" src="img/L01/p-08.jpg"></p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>3.利用法拉第电磁感应定律</h2></div><p>从中性面时刻开始计时，通过线圈的磁通量为\<span class="tex" data-tex="\"></span> <span class="tex" data-tex="P h i = B S \cos o m e g a"></span> ，t\<span class="tex" data-tex="\"></span>，由法拉第电磁感应定律可知: <span class="tex" data-tex="E = n { \frac { \Delta \Phi } { \Delta t } }"></span> ，当 <span class="tex" data-tex="\Delta t \rightarrow 0"></span> 时，E为瞬时值e.当 <span class="tex" data-tex="\Delta t \rightarrow 0"></span> 时， <span class="tex" data-tex="\frac { \Delta \Phi } { \Delta t }"></span> 为数学中的导数，即 <span class="tex" data-tex="\sin e ="></span> <span class="tex" data-tex="\underset {} { u n d e r s e t { \Delta t } \to 0 } { \mathrm { l i m } }"></span> ，frac∆Φ∆t = -BSomega sinomega t\<span class="tex" data-tex="\"></span>.不考虑方向问题，则有 <span class="tex" data-tex="e = E_{\mathrm{m}} \sin \omega t"></span> ，其中， <span class="tex" data-tex="E _ { \mathrm { m } } = B S \omega"></span> ，与导体切割的观点结果相同</p>
+<p><img class="qimg" src="img/L01/p-09.jpg"></p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>2. 即学即练</h2></div><p>类型一:交流电的基础概念</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><h2>习题</h2></div><figure class="figure q r" data-q="01" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">1.</b> 如图所示的4种电流随时间变化图像中，属于交变电流的是（)</p><p class="qopt">A.
+
+<img class="qimg" src="img/L01/p-10.jpg"></p><p class="qopt">B.
+
+<img class="qimg" src="img/L01/p-11.jpg"></p><p class="qopt">C.
+
+<img class="qimg" src="img/L01/p-12.jpg"></p><p class="qopt">D.
+
+<img class="qimg" src="img/L01/p-13.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>CD</b></p><p class="aexp">交变电流的强弱和方向都随时间改变，正弦式交变电流是按正弦规律变化的交变电流图像中数值的正、负表示电流方向.A选项中电流数值总为正，表示电流方向不变，是直流；B选项中图像虽为正弦，但由于电流总是正值，表示电流方向不变，虽然电流大小随时间变化，但是也是直流；C、D选项中电流大小和方向都随时间做周期性变化，是交变电流.故C、D选项正确；</p><p class="aexp">故选CD.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="02" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">2.</b> 图中哪些情况线圈中产生了交变电流（)</p><p class="qopt">A.
+
+<img class="qimg" src="img/L01/p-15.jpg"></p><p class="qopt">B.
+
+<img class="qimg" src="img/L01/p-16.jpg"></p><p class="qopt">C. x
+
+<img class="qimg" src="img/L01/p-17.jpg">
+
+1</p><p class="qopt">D. x x )ω×
+
+<img class="qimg" src="img/L01/p-18.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BCD</b></p><p class="aexp">由交变电流的产生条件可知，轴必须垂直于磁感线，但对线圈的形状及转轴的位置没有特别要求.故选BCD.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="03" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">3.</b> 如图所示为演示交变电流的装置图，关于这个实验，正确的说法是()
+
+<img class="qimg" src="img/L01/p-19.jpg"></p><p class="qopt">A. 线圈每转动一周，电流方向改变一次</p><p class="qopt">B. 图示位置为中性面，线圈中无感应电流</p><p class="qopt">C. 图示位置，ab边的感应电流方向为由a → b</p><p class="qopt">D. 线圈平面与磁场方向平行时，磁通量变化率为零</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">A.一圈两次，故A错误；B.图示位置磁通量线圈与磁场平行，磁通量为零，不是中性面，故B错误C.由楞次定律判断图示位置，ab边的感应电流方向为a→b，C正确；</p><p class="aexp">D.线圈平面与磁场方向平行时，磁通量为零，磁通量变化率反而最大，故D错误故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="04" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">4.</b> 一矩形线圈，在匀强磁场中绕垂直于磁场方向并位于线圈平面内的固定轴转动，线圈中的感应电动势e随时间的变化规律如图所示，下列说法正确的是（）
+
+<img class="qimg" src="img/L01/p-20.jpg"></p><p class="qopt">A. <span class="tex" data-tex="t _ { 1 }"></span> 和 <span class="tex" data-tex="t _ { 3 }"></span> 时刻穿过线圈的磁通量为零</p><p class="qopt">B. <span class="tex" data-tex="t _ { 1 }"></span> 和 <span class="tex" data-tex="| t _ { 3 } |"></span> 时刻穿过线圈的磁通量变化率为零</p><p class="qopt">C. 图线反映了从线圈平面与磁场方向垂直的时刻开始计时的情况</p><p class="qopt">D. 每当感应电动势e变换方向时，穿过线圈的磁通量都最大</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BD</b></p><p class="aexp">本题解析略.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="05" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">5.</b> 如图所示，ACD是由均匀细导线制成的边长为d的等边三角形线框，它以AD为转轴，在磁感应强度为B的恒定的匀强磁场中以恒定的角速度由转动（俯视为逆时针旋转），磁场方向与AD垂直.已知三角形每条边的电阻都等于R，取图示线框平面转至与磁场平行的时刻为t=0，求任意时刻t线框中的电流并给出能够推广的结论？
+
+<img class="qimg" src="img/L01/p-21.jpg"></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>$\frac{\sqrt{3}B\omega</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="06" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">6.</b> 如图所示，虚线右侧有垂直于纸面向里的匀强磁场，磁感应强度大小为B，边长为L的单匝正方形线圈的中轴线位于磁场边界并与磁场垂直，线圈每边电阻为R，线圈绕中轴线以角速度ω匀速转动，从线圈平面与磁场垂直位置开始计时，经过时间，线圈中的感应电流的表达式是（)
+
+<img class="qimg" src="img/L01/p-22.jpg"></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="01" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">1.</b> <span class="tex" data-tex="\frac { B L ^ { 2 } \omega } { 2 R } \sin \omega t"></span> B. <span class="tex" data-tex="\frac { B L ^ { 2 } \omega } { 8 R } \sin \omega t"></span> C. <span class="tex" data-tex="\frac { B L ^ { 2 } \omega } { 2 R } \cos \omega t"></span> D. <span class="tex" data-tex="\frac { B L ^ { 2 } \omega } { 8 R } \cos \omega t"></span></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">A.如果正个空间都有磁场，时刻t线圈中感应电动势为: <span class="tex" data-tex="e = B S \omega \sin \omega t"></span> ，由于磁通量只有一半，故实际感应电动势为: <span class="tex" data-tex="e = \frac { 1 } { 2 } B S \omega \sin \omega t"></span>故时刻t线圈中电流的瞬时值 <span class="tex" data-tex="i i = \frac { e } { 4 R } = \frac { B L ^ { 2 } \omega } { 8 R } \sin \omega t"></span> 故ACD错误，B正确.故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="07" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">7.</b> 如图所示，直角三角形导线框OPQ放置在磁感应强度大小为B，方向垂直于OQ向右的匀强磁场中，且OP边的长度为l， <span class="tex" data-tex="\angle POQ = \theta"></span> .当导线框绕OQ边以角速度ω逆时针转动（从O向Q观察）时，下列说法正确的是（
+
+<img class="qimg" src="img/L01/p-23.jpg"></p><p class="qopt">A. 导线框OPQ内无感应电流</p><p class="qopt">B. 导线框OPQ内产生大小恒定，方向周期性变化的交变电流</p><p class="qopt">C. P点的电势始终大于O点的电势</p><p class="qopt">D. 如果截去导线PQ，则P、O两点的
+
+电势差的最大值为 <span class="tex" data-tex="\frac { 1 } { 2 } B l ^ { 2 } \omega \sin \theta \cos \theta"></span></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">A.导线框OPQ内，只有边长OP做切割磁感线运动，产生的感应电动势，根据法拉第电磁感应定律可求得感应电动势的大小为<span class="tex" data-tex="E = B l \cdot { \frac { l \sin \theta } { 2 } } \cdot \omega \cos \theta \sin \omega t = { \frac { 1 } { 2 } } B l ^ { 2 } \omega \sin \theta \cos \theta \sin \omega t"></span> ，故导线框OPQ内产生正弦式交变电流，故AB错误；C.由于导体框OPQ内产生正弦式交变电流，P点的电动势与O的点的电动势大小成周期性变化，故C错误；D.如果截取导线PQ，则没有感应电流，但PQ两点的电势差<span class="tex" data-tex="U = B L { \frac { l \sin \theta } { 2 } } \omega \cos \theta \sin \omega t = { \frac { 1 } { 2 } } B l ^ { 2 } \omega \sin \theta \cos \theta \sin \omega t ."></span> ，故最大值为 <span class="tex" data-tex="\frac { 1 } { 2 } B l ^ { 2 } \omega \sin \theta \cos \theta"></span> ，故D正确.故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="08" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">8.</b> 如图所示，在匀强磁场中匀速转动的矩形线圈的周期为T，转轴 <span class="tex" data-tex="O _ { 1 } O _ { 2 }"></span> 垂直于磁场方向.从线圈平面与磁场方向平行时开始计时，线圈转过 <span class="tex" data-tex="[ 6 0 ^ { \circ }"></span> 时的感应电流为1A.求闭合回路中电流的瞬时表达式
+
+<img class="qimg" src="img/L01/p-24.jpg"></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>$i</b></p><p class="aexp"><span class="tex" data-tex="I_{\mathrm{m}}=\frac{I}{\cos 60^{\circ}}=2\mathrm{A}"></span> 由垂直中性面开始，所以电流的瞬时表达式为<span class="tex" data-tex="I = I_{\mathrm{m}} \cos \omega t = 2 \cos \frac{2 \pi}{T} t"></span>故答案为: <span class="tex" data-tex="2 \cos { \frac { 2 \pi } { T } } t"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="09" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">9.</b> 边长为的正方形线框abcd的匝数为n，bc的中点和ad的中点的连线 <span class="tex" data-tex="O O ^ { \prime }"></span> 恰好位于匀强磁场的边界上，如图所示..磁场磁感应强度为B，线圈与外电阻R构成闭合回路，整个线圈的电阻为r，现在让线圈以 <span class="tex" data-tex="O O ^ { \prime }"></span> 连线为轴，以角速度ω匀速转动，从图示位置开始计时，求闭合回路中电流的瞬时表达式.
+
+<img class="qimg" src="img/L01/p-25.jpg"></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>$I</b></p><p class="aexp">沿OO'看，如图所示:</p><p class="aexp"><img class="qimg" src="img/L01/p-26.jpg"></p><p class="aexp"><span class="tex" data-tex="E = n B l v _ { 1 } = n B l v \sin \theta = n B l v \sin \omega t"></span> 1 <span class="tex" data-tex="v = \omega \cdot { \frac { l } { 2 } }"></span> 综合起来可得 <span class="tex" data-tex="E = \frac { 1 } { 2 } n B l ^ { 2 } \omega \sin \omega t"></span>由闭合电路欧姆定律可得 <span class="tex" data-tex="I = \frac { E } { R + r } = \frac { n B l ^ { 2 } \omega \sin \omega t } { 2 ( R + r ) }"></span>故答案为: <span class="tex" data-tex="I = \frac { E } { R + r } = \frac { n B l ^ { 2 } \omega \sin \omega t } { 2 ( R + r ) }"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="10" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">10.</b> 交流发电机在工作时的电动势为 <span class="tex" data-tex="\mathsf { e } { = } \mathsf { E } _ { \mathsf { m a x } } \mathsf { s i n } \omega \mathsf { t }"></span> ，若将其电枢的转速提高1倍，其他条件不变，则其电动势变为()</p><p class="qopt">A. <span class="tex" data-tex="\mathsf { E } _ { \mathsf { m a x } } \sin 2 \omega t"></span></p><p class="qopt">B. <span class="tex" data-tex="2 \mathsf { E } _ { \mathsf { m a x } } \mathsf { s i n } 2 \omega \mathsf { t }"></span></p><p class="qopt">C. <span class="tex" data-tex="\mathsf { E } _ { \mathsf { m a x } } \mathrm { s i n } \frac { \omega } { 2 }"></span></p><p class="qopt">D. <span class="tex" data-tex="2 \mathsf { E } _ { \mathsf { m a x } } \mathrm { s i n } \frac { \omega t } { 2 }"></span></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">感应电动势 <span class="tex" data-tex="\mathsf{e} = \mathsf{E}_{\mathsf{max}} \sin \omega t"></span> ，其中 <span class="tex" data-tex="\mathsf { E } _ { \mathsf { m a x } }"></span> 表示线圈在转动过程中产生的感应电动势的最大值，当线圈平面和磁场方向平行时感应电动势最大 <span class="tex" data-tex="\mathsf { E _ { m a x } { = } N B S \omega , \lambda { \backslash } o m e g a { = } 2 \pi n }"></span> ，n为转速，N为线圈匝数，S为线圈面积，当转速为2n时，角速度为2ω，感应电动势 <span class="tex" data-tex="\mathsf{e}=\mathsf{NBS}\cdot2\omega\sin2\omega\mathsf{t}=2\mathsf{E}_{\mathsf{m}}"></span> <span class="tex" data-tex="a x \sin 2 \omega t ."></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="11" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">11.</b> 某交变电压随时间的变化规律如图3-1-12所示，则此交变电流的频率为\_Hz.线圈转动的角速度是 rad/s.若将此电压加在10\mu F的电容器上，则电容器的耐压值不应小于\_\_\_V.
+
+<img class="qimg" src="img/L01/p-27.jpg">
+
+图3-1-12</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>50；100π；200</b></p><p class="aexp">由图象可知此正弦交变电压的峰值Um = 200V，周期T = 0.028，频率 <span class="tex" data-tex="f = \frac{1}{T} = 50Hz \quad ; \quad \omega = \frac{2\pi}{T} = \frac{2\pi}{0.02}rad/s = 100\pi rad/s."></span> 将该电压加在电容器上，电容器的耐压值应不小于200V.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="12" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">12.</b> 如图所示，竖直面内有一个闭合导线框ACDE（由细软导线制成）挂在两固定点A、D上，水平线段AD为半圆的直径，在导线框的E处有一个动滑轮，动滑轮下面挂一重物，使导线处于绷紧状态.在半圆形区域内，有磁感应强度大小为B、方向垂直纸面向里的有界匀强磁场.设导线框的电阻为r，圆的半径为R，在将导线上的C点以恒定角速度ω（相对圆心O)从A点沿圆弧移动的过程中，若不考虑导线中电流间的相互作用，则下列说法正确的是（)
+
+<img class="qimg" src="img/L01/p-28.jpg"></p><p class="qopt">A. 在C从A点沿圆弧移动到D点的过程中，导线框中感应电流的方向先顺时针，后逆时针</p><p class="qopt">B. 任意时刻线框中的磁通量为 <span class="tex" data-tex="\Phi = B R ^ { 2 } \sin \omega t"></span></p><p class="qopt">C. 当C沿圆弧移动到圆心O的正上方时，导线框中的感应电动势最大</p><p class="qopt">D. 线框电动势的瞬时表达式为 <span class="tex" data-tex="e = \omega B R ^ { 2 } \cos \omega t"></span></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BD</b></p><p class="aexp">式</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="13" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">13.</b> 如图所示，矩形线圈abcd的匝数为n=50匝，线圈ab的边长为 <span class="tex" data-tex="1 _ { 1 } { = } 0 . 2 \mathrm { ~ m }"></span> ，bc的边长为 <span class="tex" data-tex="1_{2}=0.25\ m"></span>在磁感应强度为 <span class="tex" data-tex="B   =   0 . 4"></span> T的匀强磁场中，绕垂直于磁感线且通过线圈中线的 <span class="tex" data-tex="\mathrm { O O ^ { \prime } }"></span> 轴匀速转动，转动的角速度 <span class="tex" data-tex="\omega = 100\sqrt{2}  rad/s"></span> ，若线圈自身电阻为 <span class="tex" data-tex="\scriptstyle { \mathsf { I } } { \mathsf { r } } = 1   \Omega"></span> ，负载电阻 <span class="tex" data-tex="R = 9 \Omega"></span> .试求:
+
+<img class="qimg" src="img/L01/p-29.jpg">
+
+(1）穿过线圈平面的最大磁通量 <span class="tex" data-tex="| \Phi _ { m }"></span>
+
+(2）线圈在题图所示位置(线圈平面与磁感线平行)时，感应电动势e的大小.</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）</b></p><p class="aexp">（1）穿过线圈平面的最大磁通量 <span class="tex" data-tex="\Phi_{m}=\mathrm{BS}=\mathrm{B}\mid_{1}\mid_{2}=0.4\times0.2\times0.25\mathrm{~Wb}=0.02\mathrm{~Wb}"></span></p><p class="aexp">(2）线圈在题图所示位置时电动势达到最大值，此时感应电动势的值为</p><p class="aexp">$<span class="tex" data-tex="
+\mathsf { e } { = } \mathsf { E } _ { \mathsf { I I I } } { = } \mathsf { n B S } \omega { = } \mathsf { n B I } _ { 1 } \mathsf { I } _ { 2 } \omega { = } 5 0 \times 0 . 4 \times 0 . 2 \times 0 . 2 5 \times 1 0 0   \sqrt { 2 } \mathsf { V } { = } 1 0 0   \sqrt { 2 } \mathsf { V }
+"></span>$</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="14" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">14.</b> 如图，甲是小型交流发电机的示意图，两磁极N、S间的磁场可视为水平方向的匀强磁场，为交流电流表.线圈绕垂直于磁场方向的水平轴 <span class="tex" data-tex="\mathrm { O O ^ { \prime } }"></span> 沿逆时针方向匀速转动，从图示位置开始计时，产生的交变电流随时间变化的图像如图乙所示，以下判断正确的是()
+
+<img class="qimg" src="img/L01/p-30.jpg">
+
+甲
+
+<img class="qimg" src="img/L01/p-31.jpg">
+
+乙</p><p class="qopt">A. 电流表的示数为10 A</p><p class="qopt">B. 线圈转动的角速度为50π rad/s</p><p class="qopt">C. 0.01 s时线圈平面与磁场方向平行</p><p class="qopt">D. 0.02 s时电阻R中电流的方向自右向左</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>AC</b></p><p class="aexp">无</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="15" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">15.</b> 图甲是小型交流发电机的示意图，在匀强磁场中，一矩形金属线圈绕与磁场方向垂直的轴匀速转动，产生的电动势随时间变化的正弦规律图象如图乙所示.发电机线圈内阻为10Ω，外接一只电阻为90Ω的灯泡，不计电路的其他电阻，则（）
+
+<img class="qimg" src="img/L01/p-32.jpg">
+
+图甲
+
+<img class="qimg" src="img/L01/p-33.jpg">
+
+图乙</p><p class="qopt">A. t = 0时刻线圈平面与中性面垂直</p><p class="qopt">B. 每秒钟内电流方向改变100次</p><p class="qopt">C. 灯泡两端的电压为22V</p><p class="qopt">D. 0～0.01s时间内通过灯泡的电荷量为0</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">A选项:由图象乙可知t=0时感应电动势为零，线圈平面处于中性面上，故A错误；B选项:由题图乙可知周期T=0.02s，线框每转一周，电流方向改变两次，每秒钟电流方向改变100次，故B正确；C 选项:由题图乙可知交流电电动势的最大值是 <span class="tex" data-tex="E _ { \mathrm { m } } = 3 1 . 1 \mathrm { V }"></span> ，有效值为: <span class="tex" data-tex="E = { \frac { E _ { \mathrm { m } } } { \sqrt { 2 } } } = 2 2 \mathrm { V }"></span> ,灯泡两端的电压为: <span class="tex" data-tex="U=\frac{90}{90+10}\times22V=19.8V"></span> ，故C错误；D选项:0～0.01s时间内通过灯泡的电流均为正方向，所以电荷量不为0，故D错误；故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="16" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">16.</b> 如图所示，图线a是线圈在匀强磁场中匀速转动时产生感应电动势的图像，当调整线圈转速后，所产生感应电动势的图像如图线b所示，以下关于这两个交变电流的说法中，正确的是（）
+
+<img class="qimg" src="img/L01/p-34.jpg"></p><p class="qopt">A. 在图中t = 0时刻穿过线圈的磁通量均为零</p><p class="qopt">B. 感应电动势a的瞬时值为 <span class="tex" data-tex="e = 10\sin 5\pi t( V )"></span></p><p class="qopt">C. 线圈先后两次的转速之比为3:2</p><p class="qopt">D. 感应电动势6的最大值为5V</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BC</b></p><p class="aexp">A选项:t=0时刻感应电动势最小，线圈恰好处在中性面位置，此时穿过线圈的磁通量最大，A错；B选项:从图线可以看出交流电a的最大值为10V <span class="tex" data-tex="\omega _ { a } = { \frac { 2 \pi } { T } } = 5 \pi"></span> 故瞬时值表达式<span class="tex" data-tex="e_{a}=10\sin 5\pi t(V)"></span> ，B正确；C选项:从图线还可以看出周期之比 <span class="tex" data-tex="T _ { a } : T _ { b } = 2 : 3"></span> ，故 <span class="tex" data-tex="\omega _ { 1 } : \omega _ { 2 } = 3 : 2"></span> ，所以转速之比<span class="tex" data-tex="n _ { a } : n _ { b } = 3 : 2"></span> ，C正确；D选项:最大值 <span class="tex" data-tex="E _ { a } : E _ { b } = n B S \omega _ { a } : n B S \omega _ { b } = 3 : 2"></span> ，得 <span class="tex" data-tex="E _ { b } = \frac { 2 0 } { 3 } \mathrm { V }"></span> ，D错.故选B、C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="17" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">17.</b> 如图所示，在匀强磁场中匀速转动的矩形线圈的周期为T，转轴 <span class="tex" data-tex="\mathrm { O _ { 1 } O _ { 2 } i }"></span> 垂直于磁场方向，线圈电阻为2 \Omega.从线圈平面与磁场方向平行时开始计时，线圈转过60°时的感应电流为1A.那么()
+
+<img class="qimg" src="img/L01/p-35.jpg"></p><p class="qopt">A. 线圈消耗的电功率为4 W</p><p class="qopt">B. 线圈中感应电流的有效值为2 A</p><p class="qopt">C. 任意时刻线圈中的感应电动势为 <span class="tex" data-tex="\mathrm{e}=4\cos\left(\frac{2\pi}{T}t\right)"></span></p><p class="qopt">D. 任意时刻穿过线圈的磁通量为 <span class="tex" data-tex="\phi = \frac { T } { \pi } \sin ( \frac { \frac { 1 } { 2 } \pi } { T } t )"></span></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>AC</b></p><p class="aexp">从线圈平面平行于磁感线开始计时，正弦交变电流的感应电动势的一般表达式为 <span class="tex" data-tex="1 \mathsf { e } { = } \mathsf { E } _ { \mathsf { I I I } } \mathsf { C } \mathsf { O }"></span> s\theta，且该式的成立与转轴的位置无关(转轴平行于磁感线的情况除外)，则感应电流i <span class="tex" data-tex="= { \frac { e } { R } } ="></span> <span class="tex" data-tex="\frac { E _ { m } } { R } \cos \theta"></span> ，由题给条件有:</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="18" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">18.</b> 图甲是小型交流发电机的示意图，两磁极N、S间的磁场可视为水平方向的匀强磁场，A为交流电流表.线圈绕垂直于磁场方向的水平轴OO'沿逆时针方向匀速转动，从图示位置开始计时，产生的交变电流随时间变化的图象如图乙所示，以下判断正确的是()
+
+<img class="qimg" src="img/L01/p-36.jpg">
+
+甲
+
+A. 电流表的示数为10 A C. 0.01 s时线圈平面与磁场方向平行
+
+<img class="qimg" src="img/L01/p-37.jpg">
+
+乙
+
+B. 线圈转动的角速度为50π rad/s D. 0.02 s时电阻R中电流的方向自右向左</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>AC</b></p><p class="aexp">由图乙可知，电流的有效值为10A，线圈转动的角速度 <span class="tex" data-tex="\omega=\frac{2\pi}{T}=100\pi\  rad/s"></span> ，选项A正确，B错误；t=0.01 s时产生的感应电流最大，故线圈平面与磁场方向平行，选项C正确；由右手定则可知0.02 s时电阻R中电流的方向自左向右，选项D错误</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="19" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">19.</b> 一台小型发电机产生的电动势随时间变化的正弦规律图象如图甲所示.已知发电机线圈内阻为5.0Ω，外接一只电阻为95.0Ω的灯泡，如图乙所示，则（）
+
+<img class="qimg" src="img/L01/p-38.jpg">
+
+甲
+
+<img class="qimg" src="img/L01/p-39.jpg">
+
+乙</p><p class="qopt">A. 电压表V的示数为220V</p><p class="qopt">B. 电路中的电流方向每秒钟改变50次</p><p class="qopt">C. 灯泡实际消耗的功率为484W</p><p class="qopt">D. 线圈内阻每秒钟产生的焦耳热为24.2J</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">由甲图知电压峰值为 <span class="tex" data-tex="1 2 2 0 { \sqrt { 2 } } \mathrm { V }"></span> ，周期0.02s，所以有效值为220V，角速度 <span class="tex" data-tex="\mathrm { f } \omega = { \frac { 2 \pi } { T } } = 1 0 0 \pi   \mathrm { r a d / s }"></span> A.电压表测的是路端电压 <span class="tex" data-tex="U = { \frac { E } { R + r } } R = 2 0 9 \mathrm { V }"></span> ，故A错误；B.交流电的频率为50Hz，每一周期电流改变两次，所以每秒改变100次，故B错误；C.灯泡实际消耗的功率 <span class="tex" data-tex="P = \frac{U^{2}}{R} = \frac{(209)^{2}}{95}  W  \neq 484  W"></span> .故C错误；D.发电机线圈内阻每秒钟产生的焦耳热为 <span class="tex" data-tex="Q = I^{2}rt = \frac{(220)^{2}}{95 + 5} \times 5 \times 1 J  = 24.2 J"></span> .故D正确故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="20" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">20.</b> 电阻为1Ω的矩形线圈，绕垂直于磁场方向的轴在匀强磁场中匀速转动，产生的电动势随时间变化的图象如图.现把此交流电加在电阻为9Ω的电热丝上，下列说法正确的是（)
+
+<img class="qimg" src="img/L01/p-40.jpg"></p><p class="qopt">A. 线圈转动的角速度为31.4rad/s</p><p class="qopt">B. 线圈的转速提高一倍，电流的最大值不会发生变化</p><p class="qopt">C. 电热丝两端电压的有效值为 <span class="tex" data-tex="1 0 0 \sqrt { 2 } \mathrm { V }"></span></p><p class="qopt">D. 电热丝的发热功率为1800W</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">A.由图象可知，周期 <span class="tex" data-tex="T = 0 . 0 2 \mathrm { s }"></span> ，所以 <span class="tex" data-tex="\omega = { \frac { 2 \pi } { T } } = 3 1 4 \mathrm { r a d / s }"></span> ，故A错误；B.电动势的最大值 <span class="tex" data-tex="E = B S \omega = 2 \pi B S n"></span> (n为转速)，转速提高一倍，电动势和电流的最大值都会增加，故B错误；C. 电热丝两端的电压 <span class="tex" data-tex="U=\frac{200}{\sqrt{2}}\times\frac{9}{1+9}=90\sqrt{2} V"></span> ，故C错误；D.电热丝的发热功率 <span class="tex" data-tex="\mathrm{i}P=\frac{90\sqrt{2}^{2}}{9}=1800\mathrm{W}"></span> ，故D正确.故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="21" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">21.</b> 如图所示，电阻为r的矩形线圈在匀强磁场中绕垂直于磁场的轴以角速度 <span class="tex" data-tex="\omega = 1 0 0 \pi \mathrm { r a d / s }"></span> 匀速转动.t = 0时刻线圈平面与磁场垂直，各电表均为理想交流电表，则()
+
+<img class="qimg" src="img/L01/p-41.jpg"></p><p class="qopt">A. t = 0时刻线圈中的感应电动势最大</p><p class="qopt">B. 1s内电路中的电流方向改变100次</p><p class="qopt">C. 滑片P下滑时，电压表的读数变大</p><p class="qopt">D. 开关K处于断开状态和闭合状态时，电流表的读数相同</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BC</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="22" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">22.</b> 如图为一交流电的i一t图象，周期为0.02s.0～0.01s内图像是一正弦函数， <span class="tex" data-tex="0 . 0 1 \mathrm { s } \sim 0 . 0 2 \mathrm { s }"></span> 内是另外一个正弦函数，以后依次重复，求交变电流的有效值
+
+<img class="qimg" src="img/L01/p-42.jpg"></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>${</b></p><p class="aexp">在每半个周期内为正弦交流电，相应的有效值分别为</p><p class="aexp">$<span class="tex" data-tex="
+I _ { 1 } = \frac { I _ { 1 \mathrm { m } } } { \sqrt { 2 } } = \frac { 5 } { \sqrt { 2 } } \mathrm { A } \; , \; I _ { 2 } = \frac { I _ { 2 \mathrm { m } } } { \sqrt { 2 } } = \frac { 1 5 } { \sqrt { 2 } } \mathrm { A } \; .
+"></span>$</p><p class="aexp">根据交流电有效值的定义有 <span class="tex" data-tex="I ^ { 2 } R T = I _ { 1 } ^ { 2 } R \cdot { \frac { T } { 2 } } + I _ { 2 } ^ { 2 } R \cdot { \frac { T } { 2 } }"></span> ，解得 <span class="tex" data-tex="s I = { \sqrt { \frac { I _ { 1 } ^ { 2 } + I _ { 2 } ^ { 2 } } { 2 } } } = { \frac { 5 } { 2 } } { \sqrt { 1 0 } } \mathrm { A } ."></span>故答案为 <span class="tex" data-tex="{ \frac { 5 } { 2 } } { \sqrt { 1 0 } } \mathbf { A }"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="23" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">23.</b> 一交变电流随时间变化的图象如下，电流的前半周期是一条正弦曲线，其最大值为 <span class="tex" data-tex="I _ { m }"></span> ；电流的后半周期是一恒定电流，其值也是 <span class="tex" data-tex="I _ { m }"></span> ，求此交变电流的有效值.
+
+<img class="qimg" src="img/L01/p-43.jpg"></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>$\frac</b></p><p class="aexp">根据有效值的定义有: <span class="tex" data-tex="\bigg ( \frac { I _ { m } } { \sqrt { 2 } } \bigg ) ^ { 2 } R \bigg ( \frac { T } { 2 } \bigg ) + { I _ { m } } ^ { 2 } R \bigg ( \frac { T } { 2 } \bigg ) = I ^ { 2 } R T"></span> ，解得 <span class="tex" data-tex="\mathbf { \mathit { : } } \mathbf { \mathit { I } } = \frac { \sqrt { 3 } } { 2 } \mathbf { \mathit { I } } _ { m }"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="25" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">25.</b> 如图所示，将一个均匀导线围成一个圆心角为90°的扇形导线框OMN，其中OM=R，线框总电阻为r，圆弧MN的圆心为O点，将导线框的O点置于直角坐标系的原点，其中第二和第四象限存在垂直纸面向里的匀强磁场，其磁感应强度大小为B，第三象限存在垂直纸面向外的匀强磁场，磁感应强度大小为2B.从t=0时刻开始，让导线框以O点为圆心，以恒定的角速度ω沿逆时针方向做匀速圆周运动，则线框中的电流有效值为(）</p><p class="qopt">A. <span class="tex" data-tex="\frac { B \omega R ^ { 2 } } { 2 r }"></span></p><p class="qopt">B. <span class="tex" data-tex="\frac { 3 B \omega R ^ { 2 } } { 2 r }"></span></p><p class="qopt">C. <span class="tex" data-tex="\frac { 2 B \omega R ^ { 2 } } { r }"></span></p><p class="qopt">D. <span class="tex" data-tex="\frac { \sqrt { \dot { 5 } } B \omega R ^ { 2 } } { 2 r }"></span>
+
+<img class="qimg" src="img/L01/p-44.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">设电流逆时针方向为正方向；</p><p class="aexp">在0 - t时间内，线框从图示位置开始(t = 0)转过 <span class="tex" data-tex="1 9 0 ^ { \circ }"></span> 的过程中，产生的感应电动势为:<span class="tex" data-tex="E _ { 1 } = \frac { 1 } { 2 } B \boldsymbol { \omega } \cdot \boldsymbol { R } ^ { 2 }"></span> ；由闭合电路欧姆定律得，回路电流为: <span class="tex" data-tex="I _ { 1 } = \frac { E _ { 1 } } { r } = \frac { B \omega R ^ { 2 } } { 2 r }"></span> .根据楞次定律判断可知，线框中感应电流方向沿逆时针</p><p class="aexp">在t-2时间内，线框进入第3象限的过程中，回路电流方向为顺时针.回路中产生的感应电动势为: <span class="tex" data-tex="E _ { 2 } = { \frac { 1 } { 2 } } B \omega \cdot R ^ { 2 } + { \frac { 1 } { 2 } } \times 2 B \omega \cdot R ^ { 2 } = { \frac { 3 } { 2 } } B \omega \cdot R ^ { 2 } = 3 E _ { 1 }"></span> ；感应电流为:<span class="tex" data-tex="I _ { 2 } = 3 I _ { 1 } = \frac { 3 B \omega R ^ { 2 } } { 2 r }"></span> I</p><p class="aexp">在2t-3t时间内，线框进入第3象限的过程中，回路电流方向为顺时针.回路中产生的感应电动势为: <span class="tex" data-tex="E _ { 3 } = { \frac { 1 } { 2 } } B \omega \cdot R ^ { 2 } + { \frac { 1 } { 2 } } \times 2 B \omega \cdot R ^ { 2 } = { \frac { 3 } { 2 } } B \omega \cdot R ^ { 2 } = 3 E _ { 1 }"></span> ；感应电流为:<span class="tex" data-tex="I _ { 3 } = 3 I _ { 1 } = \frac { \bar { 3 B } \omega R ^ { 2 } } { 2 r }"></span></p><p class="aexp">在3t一4t时间内，线框出第4象限的过程中，回路电流方向为顺时针.回路中产生的感应电动势为: <span class="tex" data-tex="E _ { 4 } = \frac { 1 } { 2 } B \boldsymbol { \omega } \cdot \boldsymbol { R } ^ { 2 }"></span> ；由闭合电路欧姆定律得，回路电流为: <span class="tex" data-tex="I _ { 4 } = \frac { E _ { 1 } } { r } = \frac { B \omega R ^ { 2 } } { 2 r }"></span> .根据楞次定律判断可知，线框中感应电流方向沿顺时针；由此得到电流强度随时间的变化关系如图所示</p><p class="aexp"><img class="qimg" src="img/L01/p-45.jpg"></p><p class="aexp">根据有效值的定义可得: <span class="tex" data-tex="I ^ { 2 } \boldsymbol { r } \cdot 4 \boldsymbol { t } = I _ { \mathrm { \scriptsize ~ 1 } } ^ { \mathrm { \scriptsize ~ 2 } } \boldsymbol { r } \boldsymbol { t } + I _ { \mathrm { \scriptsize ~ 2 } } ^ { \mathrm { \scriptsize ~ 2 } } \boldsymbol { r } \boldsymbol { t } + I _ { \mathrm { \scriptsize ~ 3 } } ^ { \mathrm { \scriptsize ~ 2 } } \boldsymbol { r } \boldsymbol { t } + I _ { \mathrm { \scriptsize ~ 4 } } ^ { \mathrm { \scriptsize ~ 2 } } \boldsymbol { r } \boldsymbol { t }"></span> ，解得电流有效值<span class="tex" data-tex="I = { \frac { \sqrt { 5 } B \omega R ^ { 2 } } { 2 r } }"></span> ，所以ABC错误、故D.</p><p class="aexp">故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="26" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">26.</b> 交流发电机在工作时的电动势为 <span class="tex" data-tex="e = E_{\mathrm{m}} \sin \omega t"></span> ，若将其线框的转速提高到原来的两倍，其他条件不变，则其电动势变为（)</p><p class="qopt">A. <span class="tex" data-tex="E _ { \mathrm { m } } \sin { \frac { \omega t } { 2 } }"></span></p><p class="qopt">B. <span class="tex" data-tex="2 E _ { \mathrm { m } } \sin { \frac { \omega t } { 2 } }"></span></p><p class="qopt">C. <span class="tex" data-tex="E _ { \mathrm { m } } \sin 2 \omega t"></span></p><p class="qopt">D. <span class="tex" data-tex="2 E _ { \mathrm { m } } \sin 2 \omega t"></span></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">略</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="27" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">27.</b> 小型交流发电机中，矩形金属线圈在匀强磁场中匀速运动，产生的感应电动势与时间呈正弦函数关系，如图所示，此线圈与一个R=10Ω的电阻构成闭合电路.不计电路的其他电阻，下列说法正确的是（)
+
+<img class="qimg" src="img/L01/p-46.jpg"></p><p class="qopt">A. 交变电流的周期为0.125s</p><p class="qopt">B. 交变电流的频率为8Hz</p><p class="qopt">C. 交变电流的有效值为 <span class="tex" data-tex="\sqrt { 2 } \mathbf { A }"></span></p><p class="qopt">D. 交变电流的最大值为0.2A</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">由图可知， <span class="tex" data-tex="T = 0 . 2 5 0 \mathrm { s }"></span> <span class="tex" data-tex="f = { \frac { 1 } { T } } = 4 \mathrm { H z }"></span> 故A、B错；电路中的有效电流<span class="tex" data-tex="I = \frac { E _ { \mathrm { m a x } } } { \sqrt { 2 } R } = \frac { \sqrt { 2 } } { 1 0 } \mathrm { A } ."></span> C错；交变电流的最大值为 <span class="tex" data-tex="I _ { \mathrm { m a x } } = \frac { 2 } { 1 0 } \mathrm { A } = 0 . 2 \mathrm { A }"></span> ，D正确故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+</div></section>
+<div id="fabs"><button class="fab ghost" id="fab-note"><span class="dot"></span><span class="t">讲授要点</span></button></div>
+<script src="../lib/katex.min.js"></script>
+<script>/* 课件：滚动阅读 + 三维演示开关 + 备注 */
+(function () {
+  'use strict';
+
+  /* ---------- 滚动出现 ---------- */
+  const io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) {
+        e.target.classList.add('on');
+        io.unobserve(e.target);
+      }
+    });
+  }, { rootMargin: '0px 0px -10% 0px', threshold: 0.05 });
+  document.querySelectorAll('.r').forEach(function (el) { io.observe(el); });
+
+  /* ---------- 题目图：按顺序一张一张加载（前面的先来） ---------- */
+  const qimgs = Array.prototype.slice.call(document.querySelectorAll('img.lazy-q'));
+  let busy = false;
+
+  function pickNext() {
+    const vh = window.innerHeight || 800;
+    // 视口附近优先，其余按文档顺序（从头往后）
+    const near = qimgs.find(function (im) {
+      if (im.dataset.loaded) return false;
+      const r = im.getBoundingClientRect();
+      return r.top < vh + 700 && r.bottom > -400;
+    });
+    if (near) return near;
+    return qimgs.find(function (im) { return !im.dataset.loaded; });
+  }
+
+  function pump() {
+    if (busy) return;
+    const im = pickNext();
+    if (!im) return;
+    busy = true;
+    im.dataset.loaded = '1';
+    im.addEventListener('load', function () {
+      busy = false;
+      im.classList.add('ready');
+      setTimeout(pump, 35);
+    }, { once: true });
+    im.addEventListener('error', function () {
+      busy = false;
+      setTimeout(pump, 500);
+    }, { once: true });
+    im.src = im.dataset.src;
+  }
+
+  let tick = 0;
+  window.addEventListener('scroll', function () {
+    if (++tick % 5) return;
+    if (!busy) pump();
+  }, { passive: true });
+
+  if (qimgs.length) {
+    if (document.readyState === 'complete') setTimeout(pump, 120);
+    else window.addEventListener('load', function () { setTimeout(pump, 120); });
+  }
+
+
+  /* ---------- 顶部进度 ---------- */
+  const bar = document.getElementById('progress');
+  function onScroll() {
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0).toFixed(2) + '%';
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+
+  /* ---------- 备注 ---------- */
+  const noteBtn = document.getElementById('fab-note');
+  function toggleNotes() {
+    const on = document.body.classList.toggle('show-notes');
+    if (noteBtn) noteBtn.querySelector('.t').textContent = on ? '隐藏要点' : '讲授要点';
+  }
+
+  if (noteBtn) noteBtn.addEventListener('click', toggleNotes);
+
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'n' || e.key === 'N') toggleNotes();
+  });
+
+  /* ---------- 题目卡：点一下出答案 ---------- */
+  document.querySelectorAll('.figure.q').forEach(function (fig) {
+    function toggle() {
+      const open = fig.classList.toggle('open');
+      const img = fig.querySelector('.ans img');
+      if (open && img && !img.getAttribute('src')) img.setAttribute('src', img.getAttribute('data-src'));
+      const hint = fig.querySelector('.qhint');
+      if (hint) hint.textContent = open ? '收起答案' : '点一下看答案';
+    }
+    fig.addEventListener('click', toggle);
+    fig.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    });
+  });
+
+  /* ---------- 给验收脚本用 ---------- */
+  window.__deck = {
+    count: document.querySelectorAll('.page').length,
+    notes: toggleNotes,
+    labUrl: (document.getElementById('fab-lab') || {}).href || '',
+    state: function () {
+      return { notes: document.body.classList.contains('show-notes') };
+    }
+  };
+})();
+
+
+/* ---------- 公式渲染（KaTeX） ---------- */
+(function () {
+  if (typeof katex === 'undefined') return;
+  var list = document.querySelectorAll('.tex');
+  for (var i = 0; i < list.length; i++) {
+    var el = list[i];
+    var src = el.getAttribute('data-tex') || '';
+    if (!src) continue;
+    try {
+      katex.render(src, el, { throwOnError: true, displayMode: false, strict: false });
+    } catch (e) {
+      el.textContent = src;
+      el.classList.add('tex-raw');
+    }
+  }
+})();
+</script></body></html>

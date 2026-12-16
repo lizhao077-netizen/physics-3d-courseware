@@ -1,0 +1,625 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>碰撞模型 · 网页课件</title>
+<link rel="stylesheet" href="../lib/katex.min.css">
+<style>:root{
+  --bg:#f7f8fb; --panel:#ffffff; --ink:#16202f; --ink2:#33415a; --dim:#5f6f86;
+  --line:#e2e7f0; --line2:#cfd7e4;
+  --cyan:#0d9c84; --cyan-d:#0a7d6a; --soft-cyan:#e9f7f4;
+  --amber:#d07a1c; --amber-d:#a85f10; --soft-amber:#fdf3e6;
+  --blue:#2f6fd0; --soft-blue:#ecf2fc;
+  --red:#c9433c; --violet:#6b4ec9;
+  --shadow:0 10px 30px rgba(22,32,47,.07);
+  --shadow-lg:0 22px 60px rgba(22,32,47,.16);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);line-height:1.72;
+  font-family:"Microsoft YaHei","PingFang SC","Source Han Sans SC",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+img,svg,canvas{max-width:100%}
+
+/* ---------- 进度条 ---------- */
+#progress{position:fixed;left:0;top:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,var(--cyan),var(--blue));transition:width .12s linear}
+
+/* ---------- 页面 ---------- */
+.page{padding:72px 0 64px;position:relative}
+.page .wrap{max-width:1040px;margin:0 auto;padding:0 48px;position:relative}
+.page.fresh{border-top:1px solid var(--line)}
+
+.cover{padding:0;min-height:92vh;display:flex;align-items:center;
+  background:linear-gradient(160deg,#ffffff 0%,#f2f6fc 55%,#eaf3f8 100%)}
+.cover .wrap{padding-top:40px;padding-bottom:40px}
+.cover .eyebrow{font-size:15px;letter-spacing:4px;color:var(--cyan-d);font-weight:700}
+.cover h1{font-size:76px;line-height:1.12;margin:18px 0 18px;letter-spacing:2px;font-weight:800}
+.cover .lead{font-size:22px;color:var(--ink2);max-width:760px}
+.cover .rule{width:92px;height:5px;border-radius:3px;margin:26px 0 0;
+  background:linear-gradient(90deg,var(--cyan),var(--blue))}
+
+.divider .bignum{font-size:120px;font-weight:900;line-height:.92;color:#e9eef7;
+  letter-spacing:-2px;margin-bottom:-6px}
+.divider h2{font-size:46px;margin-bottom:12px}
+.divider .lead{font-size:20px;color:var(--dim);max-width:720px}
+
+/* ---------- 标题层级 ---------- */
+.tag{display:inline-block;font-size:13px;letter-spacing:3px;color:var(--cyan-d);
+  font-weight:700;margin-bottom:10px}
+h2{font-size:38px;line-height:1.28;font-weight:800;letter-spacing:.3px;margin-bottom:22px}
+h3{font-size:19px;font-weight:700;color:var(--ink);margin-bottom:8px}
+p{font-size:18px;color:var(--ink2);margin-bottom:14px}
+.lead{font-size:21px;color:var(--ink2)}
+.small{font-size:15.5px;color:var(--dim);line-height:1.85}
+.hl{color:var(--cyan-d);font-weight:700}
+.hl2{color:var(--amber-d);font-weight:700}
+.hl3{color:var(--blue);font-weight:700}
+.warn{color:var(--red);font-weight:700}
+b{font-weight:700;color:var(--ink)}
+
+/* ---------- 版式 ---------- */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.cols.w6{grid-template-columns:1.05fr .95fr}
+.cols.w3{grid-template-columns:repeat(3,1fr)}
+.cols>*{min-width:0}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.stack{display:flex;flex-direction:column;gap:14px}
+.mt{margin-top:20px}.mt2{margin-top:32px}
+.ctr{display:flex;align-items:center;justify-content:center}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;
+  padding:20px 22px;box-shadow:var(--shadow)}
+.card.cy{background:var(--soft-cyan);border-color:#c7e9e2}
+.card.am{background:var(--soft-amber);border-color:#f0dcc0}
+.card p,.card li{font-size:16px;line-height:1.72;color:var(--ink2);margin-bottom:0}
+.card p+p{margin-top:8px}
+
+.figure{background:var(--panel);border:1px solid var(--line);border-radius:18px;
+  padding:14px 16px 8px;box-shadow:var(--shadow)}
+.figure figcaption{font-size:14px;color:var(--dim);text-align:center;padding:8px 0 6px}
+
+/* ---------- 题目卡（点击出答案） ---------- */
+.figure.q{cursor:pointer;padding:0;overflow:hidden;transition:border-color .18s,box-shadow .18s}
+.figure.q:hover{border-color:var(--cyan);box-shadow:0 12px 30px rgba(13,156,132,.13)}
+.figure.q:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.figure.q .qimg{padding:14px 16px 4px}
+.figure.q .qimg img{width:100%;display:block}
+.figure.q .ans{display:none;border-top:1px dashed var(--line2);background:#fbfcfe;padding:12px 16px 14px}
+.figure.q .ans img{width:100%;display:block}
+
+/* 题目图：加载中占位（宽高已由属性占好，不会跳动） */
+.figure.q img.lazy-q{background:linear-gradient(100deg,#f1f4f9 25%,#e6edf6 45%,#f1f4f9 65%);
+  background-size:220% 100%;animation:qload 1.5s linear infinite;border-radius:6px}
+.figure.q img.lazy-q.ready{background:none;animation:none}
+@keyframes qload{0%{background-position:120% 0}100%{background-position:-40% 0}}
+
+.figure.q.open .ans{display:block}
+.figure.q .qhint{font-size:13.5px;font-weight:700;color:var(--cyan-d);text-align:right;
+  padding:4px 16px 12px}
+.figure.q .qhint::after{content:" ↓"}
+.figure.q.open .qhint::after{content:" ↑"}
+
+/* ---------- 列表 ---------- */
+ul.dot{list-style:none;display:flex;flex-direction:column;gap:11px}
+ul.dot>li{font-size:17.5px;line-height:1.7;color:var(--ink2);padding-left:24px;position:relative}
+ul.dot>li::before{content:"";position:absolute;left:2px;top:.66em;width:8px;height:8px;
+  border-radius:2px;background:var(--cyan);transform:rotate(45deg)}
+ul.num{list-style:none;counter-reset:n;display:flex;flex-direction:column;gap:13px}
+ul.num>li{counter-increment:n;position:relative;padding-left:50px;font-size:17.5px;
+  line-height:1.7;color:var(--ink2)}
+ul.num>li::before{content:counter(n);position:absolute;left:0;top:2px;width:30px;height:30px;
+  border-radius:9px;background:var(--soft-cyan);border:1px solid #bfe4dc;color:var(--cyan-d);
+  font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center}
+
+/* ---------- 公式 ---------- */
+.fml{font-family:"Cambria Math",Georgia,"Times New Roman",serif;font-size:30px;line-height:1.7;
+  text-align:center;color:var(--ink);background:var(--soft-cyan);border:1px solid #c7e9e2;
+  border-radius:14px;padding:14px 20px;margin:16px 0;overflow-x:auto}
+.fml i{font-style:italic;color:var(--cyan-d);padding:0 1px}
+.fml.big{font-size:38px;padding:18px 22px;background:var(--panel);border-color:#cfe9e4;
+  box-shadow:var(--shadow)}
+.fml.am{background:var(--soft-amber);border-color:#f0dcc0}
+.fml.am i{color:var(--amber-d)}
+.fml .op{color:var(--dim);padding:0 6px;font-style:normal}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.72em;line-height:1.18;margin:0 4px}
+.frac>span:first-child{border-bottom:1.5px solid rgba(22,32,47,.5);padding:0 6px 2px}
+
+/* ---------- 表格 ---------- */
+.tbl{width:100%;border-collapse:collapse;font-size:16.5px;background:var(--panel);
+  border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:10px}
+.tbl th{text-align:left;font-weight:700;color:var(--ink);padding:13px 14px;
+  background:#f1f4fa;border-bottom:1px solid var(--line);font-size:15.5px}
+.tbl td{padding:13px 14px;border-bottom:1px solid var(--line);color:var(--ink2);line-height:1.6}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .k{color:var(--amber-d);font-weight:700}
+.tbl.center td,.tbl.center th{text-align:center}
+
+/* ---------- 滚动出现 ---------- */
+.r{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.3,1)}
+.r.on{opacity:1;transform:none}
+
+/* ---------- 备注 ---------- */
+.note{display:none;margin-top:26px;padding:16px 18px;border-radius:12px;
+  background:#fffbe9;border:1px dashed #e8d9a8;font-size:15px;line-height:1.8;color:#6b5c2e}
+.note::before{content:"讲授要点";display:block;font-size:11.5px;letter-spacing:2px;
+  color:#a8873a;font-weight:700;margin-bottom:6px}
+body.show-notes .note{display:block}
+
+/* ---------- 浮动按钮 ---------- */
+#fabs{position:fixed;right:26px;bottom:26px;z-index:55;display:flex;flex-direction:column;
+  gap:10px;align-items:flex-end}
+a.fab{text-decoration:none}
+.fab{display:inline-flex;align-items:center;gap:9px;font-size:14.5px;font-weight:700;
+  color:#fff;background:linear-gradient(180deg,#12a88e,#0b8f79);border:none;border-radius:999px;
+  padding:12px 20px;cursor:pointer;box-shadow:0 10px 26px rgba(11,143,121,.32);
+  transition:transform .15s,box-shadow .15s;font-family:inherit}
+.fab:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(11,143,121,.4)}
+.fab.ghost{background:#fff;color:var(--ink2);border:1px solid var(--line2);
+  box-shadow:0 8px 22px rgba(22,32,47,.1);font-weight:600}
+.fab .dot{width:8px;height:8px;border-radius:50%;background:#fff;opacity:.9}
+.fab.ghost .dot{background:var(--line2)}
+
+/* ---------- 三维演示浮层 ---------- */
+
+/* ---------- 小按钮 ---------- */
+.ctl{display:inline-flex;align-items:center;gap:9px;font-family:inherit;font-size:15px;
+  color:var(--ink2);background:var(--panel);border:1px solid var(--line2);border-radius:10px;
+  padding:9px 16px;cursor:pointer;transition:.15s;margin-top:6px}
+.ctl:hover{border-color:var(--cyan);color:var(--cyan-d)}
+.ctl .dot{width:8px;height:8px;border-radius:50%;background:var(--cyan)}
+.ck{color:var(--cyan-d);font-weight:700}
+
+/* ---------- 打印 ---------- */
+@media print{
+  #fabs,#progress{display:none}
+  .page{page-break-after:always;padding:24px 0}
+  .r{opacity:1;transform:none}
+}
+
+@media (max-width:860px){
+  .page .wrap{padding:0 26px}
+  .cols,.cols.w6,.cols.w3{grid-template-columns:1fr}
+  .cover h1{font-size:48px}
+  h2{font-size:28px}
+  .fml{font-size:23px}
+  .fml.big{font-size:27px}
+  #fabs{right:14px;bottom:14px}
+}
+
+/* ---------- 表格（对比 / 步骤） ---------- */
+table{width:100%;border-collapse:separate;border-spacing:0 9px;margin:4px 0 2px}
+thead th{font-size:13.5px;color:var(--dim);font-weight:700;text-align:left;padding:2px 16px 0}
+tbody td{padding:14px 16px;background:var(--panel);font-size:19px;color:var(--ink2);
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);vertical-align:middle}
+tbody td:first-child{border-left:1px solid var(--line);border-radius:13px 0 0 13px;
+  font-weight:700;color:var(--cyan-d);white-space:nowrap}
+tbody td:last-child{border-right:1px solid var(--line);border-radius:0 13px 13px 0}
+tbody tr{box-shadow:var(--shadow)}
+
+/* ---------- 题目正文（文字 + 裁剪配图） ---------- */
+.figure.q .qtext{font-size:17.5px;line-height:1.85;color:var(--ink)}
+.figure.q .qline{margin:0 0 8px;text-align:justify}
+.figure.q .qline .qno{color:var(--cyan-d);margin-right:2px}
+.figure.q .qopt{display:inline-block;width:48%;vertical-align:top;margin:0 0 2px;font-size:17.5px}
+.figure.q .qfigs{margin:12px 0 10px;display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end}
+.figure.q .qfigs img{display:block;max-width:100%;height:auto}
+
+.figure.q .qfigs .cap{font-size:14px;color:var(--dim);text-align:center;margin-top:4px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.86em;line-height:1.15;margin:0 .18em}
+.fr>span:first-child{border-bottom:1px solid currentColor;padding:0 .18em}
+.fr>span:last-child{padding:0 .18em}
+.rt{border-top:1px solid currentColor;padding:0 1px;margin-right:-1px}
+
+/* ---------- 文字版答案 ---------- */
+.figure.q .atext{font-size:16.5px;line-height:1.9;color:var(--ink2)}
+.figure.q .atext .alab{color:var(--blue);font-weight:700;margin:0 0 8px}
+.figure.q .atext .alab b{color:var(--cyan-d)}
+.figure.q .atext .aexp{margin:0 0 6px;text-align:justify}
+.figure.q .atext .aexp:last-child{margin-bottom:0}
+
+/* ---------- 题目卡内边距（别贴着边框） ---------- */
+.figure.q .qtext{padding:22px clamp(18px,2.4vw,30px) 6px}
+.figure.q .qhint{padding-right:clamp(18px,2.4vw,30px)}
+.figure.q .atext{padding:4px 2px}
+
+/* ---------- 不同屏幕适配 ---------- */
+.page .wrap{padding:0 clamp(18px,4vw,52px)}
+h2{font-size:clamp(26px,3.1vw,38px)}
+.cover h1{font-size:clamp(36px,6.4vw,76px)}
+.cover .lead{font-size:clamp(17px,1.6vw,22px)}
+.figure.q .qtext{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .qopt{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .atext{font-size:clamp(15px,.4vw + 13px,17.5px)}
+
+.figure.q .qfigs{gap:clamp(10px,1.6vw,22px)}
+.fml{overflow-x:auto;overflow-y:hidden}
+table{display:table;width:100%}
+.tblwrap{overflow-x:auto}
+
+@media (max-width:760px){
+  .page{padding:48px 0 44px}
+  .figure.q .qopt{display:block;width:100%}
+  .figure.q .qfigs{justify-content:flex-start}
+  
+  tbody td{font-size:16px;padding:11px 12px}
+  thead th{padding:2px 12px 0}
+  .note{font-size:14px}
+}
+@media (max-width:480px){
+  .figure.q .qtext{padding:16px 14px 4px}
+  .figure.q .qhint{padding-right:14px}
+  
+}
+
+.m_img img{max-width:100%}
+.qtext img.qimg{max-width:100%;display:block;margin:10px 0}
+.tex-raw{font-family:ui-monospace,Consolas,monospace;font-size:.92em;color:#33415a;background:#f1f5fa;border-radius:4px;padding:0 3px}
+</style></head><body>
+<div id="progress"></div>
+<section class="page cover"><div class="wrap"><div class="tag">高中物理</div><h1>碰撞模型</h1><div class="rule"></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>碰撞模型</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>一、碰撞合理性</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>1. 知识讲解</h2></div><p>碰撞是一种十分普遍的现象，例如冰壶比赛中，两只冰壶可能会发生碰撞；发生交通事故时，两辆汽车也可能会发生碰撞。在了解微观粒子的结构与性质的过程中，碰撞的研究也起着重要的作用。那么碰撞的过程有什么特点呢，下面我们一起来进行总结。</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>1. 碰撞的特点</h2></div><p>（1）碰撞过程是在瞬间发生的，作用时间极短。</p>
+<p>(2)由于碰撞过程是瞬时过程，因此可以忽略物体的位移，认为物体在碰撞前后，处在同一位置。</p>
+<p>(3）由于碰撞过程作用时间极短，因此平均作用力很大，有些碰撞尽管合外力不为零，但仍属于内力远远大于外力的情况，系统的总动量守恒</p>
+<p>(4）碰撞过程是一个没有能量输入的过程，因此，系统的总机械能不会增加。如果碰撞过程中，系统的机械能守恒，这样的碰撞称为弹性碰撞；如果碰撞的过程中，机械能有损失，这样的碰撞叫做非弹性碰撞（普通的碰撞）:其中机械能损失最大的情况，称为完全非弹性碰撞</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>2.碰撞合理性的判断</h2></div><p>物体在弹性碰撞和完全非弹性碰撞过程中的规律，我们在后续的模块中还要进行定量研究。这里我们首先要解决的问题是:并不是任意想象的碰撞过程都可以存在，也不是任意给定一组满足动量守恒的速度关系，就一定对应某种实际的碰撞过程。实际可能发生的碰撞过程，一定要满足下列判断标准:</p>
+<p>（1）系统的动量守恒，即: <span class="tex" data-tex="p _ { 1 } + p _ { 2 } = p _ { 1 } ^ { \prime } + p _ { 2 } ^ { \prime }"></span></p>
+<p>(2）系统的机械能（碰撞前后势能一般不变，因此主要是动能）不会增加，即: <span class="tex" data-tex="E _ { \mathrm { k 1 } } + E _ { \mathrm { k 2 } } \geq E ^ { \prime } { } _ { \mathrm { k 1 } } + E ^ { \prime } { } _ { \mathrm { k 2 } }"></span></p>
+<p>(3）碰撞物体的速度要符合实际情景（要点），例如:</p>
+<p>①碰前两物体同向运动，则后面物体的速度一定大于前面物体的速度，即 <span class="tex" data-tex="\boldsymbol{v}_{ 后 } &gt; \boldsymbol{v}_{ 前 }"></span> ，否则无法实现碰撞。</p>
+<p>②同向运动的两物体碰撞后，原来在前面的物体的速度一定增大；若碰后两物体仍同向运动，则前面物体的速度大于或等于后面物体的速度，即 <span class="tex" data-tex="\boldsymbol{v}&#x27;_{ 前 } \geq \boldsymbol{v}&#x27;_{ 后 }"></span> ，否则碰撞没有结束。</p>
+<p>③相向运动的两物体碰撞后，运动方向不可能都不改变，除非两物体碰撞后速度均为零。</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>2. 随堂巩固</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><h2>习题</h2></div><figure class="figure q r" data-q="01" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">1.</b> 如图所示，半径和动能都相等的两个小球相向而行.甲球质量m电大于乙球质量 <span class="tex" data-tex="m_{ 乙 }"></span> ，水平面是光滑的，两球做对心碰撞以后的运动情况可能是下述哪些情况（）m甲 m乙V甲</p><p class="qopt">A. 甲球速度为零，乙球速度不为零</p><p class="qopt">B. 两球速度都不为零</p><p class="qopt">C. 乙球速度为零，甲球速度不为零</p><p class="qopt">D. 两球都以各自原来的速率反向运动
+
+<img class="qimg" src="img/L22/p-01.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>AB</b></p><p class="aexp">首先根据两球动能相等 <span class="tex" data-tex="\frac{1}{2}m_{ 甲 }v_{ 甲 }^{2}=\frac{1}{2}m_{ 乙 }v_{ 乙 }^{2}"></span> 得出两球碰前动量大小之比为:<span class="tex" data-tex="\frac{p_{ 甲 }}{p_{ 乙 }} = \sqrt{\frac{m_{ 甲 }}{m_{ 乙 }}}"></span> ，因 <span class="tex" data-tex="m_{ 甲 } &gt; m_{ 乙 }"></span> ，则 <span class="tex" data-tex="p_{ 甲 } &gt; p_{ 乙 }"></span> ，则系统的总动量方向向右.根据动量守恒定律可以判断，碰后两球运动情况可能是A、B所述情况，而C、D情况是违背动量守恒的，故C、D情况是不可能的.故选AB.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="02" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">2.</b> 甲乙两球在水平光滑的轨道上同方向运动，已知他们的动量分别是 <span class="tex" data-tex=".5kg  \cdot  m/s  、  7kg  \cdot  m/s"></span> ，甲从后面追上乙并发生碰撞，碰后乙球的动量变为 <span class="tex" data-tex="1 9 \mathrm { k g } \cdot \mathrm { m } / \mathrm { s }"></span> ，则两球质量 <span class="tex" data-tex="\left[ mm  甲  \right."></span> 与 <span class="tex" data-tex="i m _ {  乙  }"></span> 间的关系可能是()</p><p class="qopt">A. <span class="tex" data-tex="m_{ 乙 } = 2m_{ 甲 }"></span></p><p class="qopt">B. <span class="tex" data-tex="m_{ 乙 } = 3m_{ 甲 }"></span></p><p class="qopt">C. <span class="tex" data-tex="m_{ 乙 } = 4m_{ 甲 }"></span></p><p class="qopt">D. <span class="tex" data-tex="m_{ 乙 } = 6m_{ 甲 }"></span></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>AB</b></p><p class="aexp">取碰撞前两球的速度方向为正方向，则碰撞前甲、乙两球的动量分别为 <span class="tex" data-tex="p_{ 甲 } = 5 \mathrm{kg \cdot m/s}"></span> <span class="tex" data-tex="p_{ 乙 } = 7\mathrm{kg \cdot m/s}"></span> 碰后乙的动量为 <span class="tex" data-tex="p_{乙}^{\prime} = 9\mathrm{kg \cdot m/s}"></span>根据动量守恒定律得: <span class="tex" data-tex="p_{ 甲 } + p_{ 乙 } = p_{ 甲 }^{\prime} + p_{ 乙 }^{\prime}"></span> 1解得: <span class="tex" data-tex="p_{ 甲 }^{\prime} = 3 kg  \cdot  m/s"></span>碰撞过程系统的总动能不增加，则有: <span class="tex" data-tex="\frac{p_{ 甲 }^{2}}{2m_{ 甲 }}+\frac{p_{ 乙 }^{2}}{2m_{ 乙 }}\geqslant\frac{p_{ 甲 }^{&#x27;2}}{2m_{ 甲 }}+\frac{p_{ 乙 }^{&#x27;2}}{2m_{ 乙 }}"></span>代入数据解得: <span class="tex" data-tex="\frac{m_{ 甲 }}{m_{ 乙 }} \leqslant 0.5"></span>碰撞后甲的速度不大于乙的速度，则有: <span class="tex" data-tex="\frac{p_{ 甲 }^{\prime}}{m_{ 甲 }} \leqslant \frac{p_{ 乙 }^{\prime}}{m_{ 乙 }}"></span>代入数据解得: <span class="tex" data-tex="\frac{m_{ 甲 }}{m_{ 乙 }} \geqslant \frac{1}{3}"></span> 1综上有 <span class="tex" data-tex="\frac{1}{3} \leqslant \frac{m_{ 甲 }}{m_{ 乙 }} \stackrel{ 二 }{\leqslant} 0.5"></span> ，即 <span class="tex" data-tex="2m_{ 甲 } \leqslant m_{ 乙 } \leqslant 3m_{ 甲 }"></span> 1</p><p class="aexp">所以只有 <span class="tex" data-tex="m_{乙}=2m_{甲}和m_{乙}=3m_{甲}"></span> 可能，故AB正确故选AB.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="03" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">3.</b> 如图所示，光滑水平面上有三个物块A、B和C它们具有相同的质量，且位于同一直线上.开始时三个物块均静止，先让A以一定速度与B碰撞，碰后它们粘在一起，然后又一起与C碰撞并粘在一起，则前后两次碰撞中损失的动能之比为
+
+<img class="qimg" src="img/L22/p-03.jpg"></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>3:1</b></p><p class="aexp">设每个物体的质量为m，A的初速度为v0.取向右方向为正方向.第一次碰撞过程中，系统的动量守恒，则有<span class="tex" data-tex="m v _ { 0 } - 2 m v _ { 1 } = 0"></span> ，得 <span class="tex" data-tex="\cdot v _ { 1 } = \frac { 1 } { 2 } v _ { 0 }"></span> 动能的损失为 <span class="tex" data-tex="\Delta E _ { \mathrm { k 1 } } = \frac { 1 } { 2 } m v _ { 0 } ^ { 2 } - \frac { 1 } { 2 } \cdot 2 m v _ { 1 } ^ { 2 } = \frac { 1 } { 4 } m v _ { 0 } ^ { 2 }"></span> I第二次碰撞过程中，系统的动量守恒，则有<span class="tex" data-tex="2 m v _ { 1 } - 3 m v _ { 2 } = 0"></span> ，得 <span class="tex" data-tex="v _ { 2 } = \frac { 1 } { 3 } v _ { 0 }"></span> 动能的损失为 <span class="tex" data-tex="\Delta E _ { \mathrm { k 2 } } = \frac { 1 } { 2 } \cdot 2 m v _ { 1 } ^ { 2 } - \frac { 1 } { 2 } \cdot 3 m v _ { 2 } ^ { 2 } = \frac { 1 } { 1 2 } m v _ { 0 } ^ { 2 }"></span> 做前后两次碰撞中损失的动能之比 <span class="tex" data-tex="\Delta E _ { \mathrm { k 1 } } : \Delta E _ { \mathrm { k 2 } } = 3 : 1"></span></p><p class="aexp">故答案为:3:1.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="04" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">4.</b> 如图所示，光滑水平直轨道上两滑块A、B用橡皮筋连接，A的质量为m，开始时橡皮筋松弛，B静止，给A向左的初速度v₀，一段时间后，B与A同向运动发生碰撞并黏在一起，碰撞后的共同速度是碰撞前瞬间A的速度的两倍，也是碰撞前瞬间B的速度的一半，求:
+
+<img class="qimg" src="img/L22/p-04.jpg">
+
+（1）B的质量
+
+（2）碰撞过程中A、B系统机械能的损失.</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）B的质量为</b></p><p class="aexp">（1）</p><p class="aexp">以初速度 <span class="tex" data-tex="i v _ { 0 }"></span> 的方向为正方向，设B的质量为mB，A、B碰后的共同速度为v，由题意知碰撞前瞬间A的速度为 <span class="tex" data-tex="\frac { v } { 2 }"></span> ，碰撞前瞬间B的速度为 <span class="tex" data-tex="\mathbf { 1 2 } v"></span> ，由动量守恒定律得，<span class="tex" data-tex="m \cdot \frac{v}{2} + 2m_{B}v = (m + m_{B})v"></span> 由①式得， <span class="tex" data-tex="m _ { B } = \frac { m } { 2 } \textcircled { 2 }"></span></p><p class="aexp">（2）从开始到碰后的全过程，以初速度 <span class="tex" data-tex="i v _ { 0 }"></span> 的方向为正方向，由动量守恒定律得<span class="tex" data-tex="m v_{0} = (m + m_{B}) v"></span> 设碰撞过程A、B系统机械能损失为 <span class="tex" data-tex="| \Delta E |"></span> ，则<span class="tex" data-tex="\Delta E = \frac { 1 } { 2 } m ( \frac { v } { 2 } ) ^ { 2 } + \frac { 1 } { 2 } m _ { B } ( 2 v ) ^ { 2 } - \frac { 1 } { 2 } ( m _ { B } + m ) v ^ { 2 }"></span> ，④联立 <span class="tex" data-tex="\textcircled{2} \textcircled{3} \textcircled{4}"></span> 式得， <span class="tex" data-tex="\Delta E = \frac { 1 } { 6 } m { v _ { 0 } } ^ { 2 }"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="05" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">5.</b> 如图所示的水平轨道中，AC段的中点B的正上方有一探测器，C处有一竖直挡板，物体 <span class="tex" data-tex="P _ { 1 }"></span> 沿轨道向右以速度 <span class="tex" data-tex="i v _ { 1 }"></span> 与静止在A点的物体 <span class="tex" data-tex="P _ { 2 }"></span> 碰撞，并接合成复合体 <span class="tex" data-tex="\mathcal { P }"></span> ，以此碰撞时刻为计时零点，探测器只在<span class="tex" data-tex="t_{1} = 2s  至  t_{2} = 4s"></span> 内工作.已知P1、 <span class="tex" data-tex="P _ { 2 }"></span> 的质量都为 <span class="tex" data-tex="\mathsf { I } m = \mathtt { I } \mathtt { k g }"></span> ，P与AC间的动摩擦因数为 <span class="tex" data-tex="\mu = 0 . 1"></span> AB段长L = 4m，g取 <span class="tex" data-tex="1 0 \mathrm { { m } / \mathrm { { s } ^ { 2 } } }"></span> ，P1、P2和P均视为质点，P与挡板的碰撞为弹性碰撞
+
+<img class="qimg" src="img/L22/p-05.jpg">
+
+（1)若 <span class="tex" data-tex="v_{1} = 6\mathrm{m/s}"></span> ，求 <span class="tex" data-tex="P _ { 1 }"></span> 、 <span class="tex" data-tex="P _ { 2 } ^ { \prime }"></span> 碰后瞬间的速度大小v和碰撞损失的动能 <span class="tex" data-tex="i \Delta E"></span>
+
+(2)若P与挡板碰后，能在探测器的工作时间内通过B点，求 <span class="tex" data-tex="v _ { 1 }"></span> 的取值范围和P向左经过A点时的最大动能E.</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）</b></p><p class="aexp">（1）P1、P2碰撞过程动量守恒，有 <span class="tex" data-tex="m v _ { 1 } = 2 m v"></span> I</p><p class="aexp">解得 <span class="tex" data-tex="{ \boldsymbol { \mathsf { t } } } { \boldsymbol { \mathsf { v } } } = { \frac { v _ { 1 } } { 2 } } = 3 { \boldsymbol { \mathsf { m } } } / { \boldsymbol { \mathsf { s } } }"></span>碰撞过程中损失的动能为 <span class="tex" data-tex="\Delta E = \frac { 1 } { 2 } m { v _ { 1 } } ^ { 2 } - \frac { 1 } { 2 } ( 2 m ) v ^ { 2 }"></span>解得 <span class="tex" data-tex="\Delta E = 9 \mathrm { J }"></span></p><p class="aexp">(2）由于P与挡板的碰撞为弹性碰撞.故P在AC间等效为匀减速运动，设P在AC段加速度大小为a，碰后经过B点的速度为，由牛顿第二定律和运动学规律，得 <span class="tex" data-tex="v _ { 2 }"></span> <span class="tex" data-tex="\mu ( 2 m ) g = 2 m a ,"></span> <span class="tex" data-tex="3 L = v t - { \frac { 1 } { 2 } } a t ^ { 2 } \; ,"></span> v2 = v − at ,解得 <span class="tex" data-tex="\cdot v _ { 1 } = 2 v = { \frac { 6 L + \mu g t ^ { 2 } } { t } }"></span></p><p class="aexp"><span class="tex" data-tex="v _ { 2 } = { \frac { 6 L - \mu g t ^ { 2 } } { 2 t } }"></span> 1</p><p class="aexp">由于 <span class="tex" data-tex="2 \mathrm { s } \leqslant t \leqslant 4 \mathrm { s }"></span> 所以解得 <span class="tex" data-tex="v _ { 1 }"></span> 的取值范围<span class="tex" data-tex="10\mathrm{m/s} \leqslant v_{1} \leqslant 14\mathrm{m/s}"></span> <span class="tex" data-tex="v _ { 2 }"></span> 的取值范围 <span class="tex" data-tex="1 \mathrm { m } / \mathrm { s } \leqslant v _ { 2 } \leqslant 5 \mathrm { m } / \mathrm { s }"></span>所以当 <span class="tex" data-tex="v _ { 2 } = 5 \mathrm { m / s }"></span> 时，P向左经过A点时有最大速度<span class="tex" data-tex="v _ { 3 } = \sqrt { v _ { 2 } ^ { 2 } - 2 \mu g L }"></span>则P向左经过A点时有最大动能 <span class="tex" data-tex="E = { \frac { 1 } { 2 } } ( 2 m ) v _ { 3 } ^ { 2 } = 1 7 \mathrm { J }"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="06" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">6.</b> 如图，三个质量相同的滑块A、B、C，间隔相等地静置于同一水平轨道上.现给滑块A向右的初速度 <span class="tex" data-tex="\bar { v } _ { 0 }"></span> ，一段时间后A与B发生碰撞，碰后A、B分别以 <span class="tex" data-tex="\left[ \frac{1}{8} v_{0}  、 \frac{3}{4} v_{0} \right."></span> 的速度向右运动，B再与C发生碰撞，碰后B、C粘在一起向右运动.滑块A、B与轨道间的动摩擦因数为同一恒定值.两次碰撞时间均极短.求B、C碰后瞬间共同速度的大小.
+
+<img class="qimg" src="img/L22/p-06.jpg"></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>$\frac</b></p><p class="aexp">设滑块质量为m，A与B碰撞前A的速度为 <span class="tex" data-tex="v _ { A }"></span> ，由题知，碰后A的速度 <span class="tex" data-tex="v _ { A } ^ { &#x27; } = \frac { 1 } { 8 } v _ { 0 }"></span> B的速度 <span class="tex" data-tex="v _ { B } = \frac { 3 } { 4 } v _ { 0 } ."></span> ，由动量守恒定律得<span class="tex" data-tex="m v _ { A } = m v _ { A } ^ { &#x27; } + m v _ { B }"></span> ①</p><p class="aexp">设碰撞前A克服轨道阻力所做的功为 <span class="tex" data-tex="W _ { A }"></span> ，由功能关系得<span class="tex" data-tex="W _ { A } = \frac { 1 } { 2 } m v _ { 0 } ^ { 2 } - \frac { 1 } { 2 } m v _ { A } ^ { 2 }"></span> ②</p><p class="aexp">设B与C碰撞前的速度为 <span class="tex" data-tex="v _ { B } ^ { &#x27; }"></span> ，B克服轨道阻力所做的功为 <span class="tex" data-tex="W _ { B }"></span> ，由功能关系得<span class="tex" data-tex="W _ { B } = \frac { 1 } { 2 } m v _ { B } ^ { 2 } - \frac { 1 } { 2 } m { v _ { B } ^ { &#x27; } } ^ { 2 }"></span> ③</p><p class="aexp">由题意可知<span class="tex" data-tex="W _ { A } = W _ { B }"></span></p><p class="aexp">设B、C碰后瞬间共同速度的大小为v，由动量守恒定律得<span class="tex" data-tex="m v _ { B } ^ { &#x27; } = 2 m v"></span> ⑤联立 <span class="tex" data-tex="\textcircled{i} \textcircled{2} \textcircled{3} \textcircled{4} \textcircled{5}"></span> 式，代入数据得<span class="tex" data-tex="v = { \frac { \sqrt { 2 1 } } { 1 6 } } v _ { 0 }"></span> 6</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="07" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">7.</b> 如图所示，质量 <span class="tex" data-tex="m _ { 1 } = 0 . 3 \mathrm { k g }"></span> 的小车静止在光滑的水平面上，车长 <span class="tex" data-tex="L = 1 . 5 \mathrm { m }"></span> ，现有质量 <span class="tex" data-tex="m _ { 2 } = 0 . 2 \mathrm { k g }"></span>可视为质点的物块，以水平向右的速度 <span class="tex" data-tex="v _ { 0 } = 2 \mathrm { m } / \mathrm { s } ."></span> 从左端滑上小车，最后在车面上某处与小车保持相对静止.物块与车面间的动摩擦因数 <span class="tex" data-tex="\mu = 0 . 5"></span> ，取 <span class="tex" data-tex="g = 1 0   \mathrm { m / s ^ { 2 } }"></span> .求
+
+<img class="qimg" src="img/L22/p-07.jpg">
+
+(1）物块在车面上滑行的时间t.
+
+(2）要使物块不从小车右端滑出，物块滑上小车左端的速度 <span class="tex" data-tex="{ { v } _ { 0 } } ^ { \prime }"></span> 不超过多少</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）0.24s（2）</b></p><p class="aexp">（1）方法一:设物块与小车的共同速度为v，以水平向右为正方向，根据动量守恒定律有 <span class="tex" data-tex="m _ { 2 } v _ { 0 } = ( m _ { 1 } + m _ { 2 } ) v"></span></p><p class="aexp">设物块与车面间的滑动摩擦力为 <span class="tex" data-tex="F"></span> ，对物块应用动量定理有一 <span class="tex" data-tex="F t = m _ { 2 } v - m _ { 2 } v _ { 0 }"></span> ，其中<span class="tex" data-tex="F = \mu m _ { 2 } g"></span> ，解得 <span class="tex" data-tex="t = \frac { m _ { 1 } v } { \mu ( m _ { 1 } + m _ { 2 } ) g }"></span> ，代入数据得 <span class="tex" data-tex="t = 0 . 2 4 \mathrm { s }"></span></p><p class="aexp">方法二:由题意知动量守恒，设物块与小车的共同速度为v，以水平向右为正方向，根据动量守恒定律有 <span class="tex" data-tex="m _ { 2 } v _ { 0 } = ( m _ { 1 } + m _ { 2 } ) v"></span> ,①</p><p class="aexp">设物块与车面间的滑动摩擦力为 <span class="tex" data-tex="F"></span> ，对物块应用动量定理有</p><p class="aexp"><span class="tex" data-tex="- F t = m _ { 2 } v - m _ { 2 } v _ { 0 }"></span> ,②</p><p class="aexp">其中 <span class="tex" data-tex="F = \mu m_{2}g"></span></p><p class="aexp">解得 <span class="tex" data-tex="t = \frac { m _ { 1 } v _ { 0 } } { \mu ( m _ { 1 } + m _ { 2 } ) g }"></span> I</p><p class="aexp">代入数据得t = 0.24s.④</p><p class="aexp">（2）方法一:要使物块恰好不从车厢滑出，须物块到车面右端时与小车有共同的速度 <span class="tex" data-tex="[ v ^ { \prime } ]"></span> ，则<span class="tex" data-tex="m _ { 2 } v _ { 0 } { } ^ { \prime } = ( m _ { 1 } + m ) _ { 2 } v ^ { \prime }"></span> ；由功能关系有 <span class="tex" data-tex="\frac{1}{2}m_{2}v_{0}^{\prime 2}=\frac{1}{2}(m_{1}+m_{2})v^{\prime 2}+\mu m_{2}gL"></span> ，代入数据解得 <span class="tex" data-tex="\mathbf { : } \mathbf { \tilde { s } } \mathbf { m } / \mathbf { s }"></span>方法二:要使物块恰好不从车厢滑出，须物块到车面最右端时与小车有共同的速度 <span class="tex" data-tex="v^{\prime}  设小"></span>车的位移为 <span class="tex" data-tex="| s _ { 1 } |"></span> ，物块的位移为 <span class="tex" data-tex="| s _ { 2 } |"></span> ，物块原来的速度为 <span class="tex" data-tex="v _ { 0 } ^ { \prime }"></span>对小车有: <span class="tex" data-tex="{ v ^ { \prime } } ^ { 2 } - 0 = 2 a _ { 1 } s _ { 1 }"></span> ④对物块有: <span class="tex" data-tex="{ v ^ { \prime } } ^ { 2 } - { v _ { 0 } } ^ { \prime } { } ^ { 2 } = 2 a _ { 2 } s _ { 2 }"></span> ⑤</p><p class="aexp"><span class="tex" data-tex="s _ { 2 } - s _ { 1 } = L"></span> ，⑥</p><p class="aexp">①②④⑤⑥联立解得 <span class="tex" data-tex="v_{0}&#x27; = 5\mathrm{m/s}"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="08" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">8.</b> 如图所示，水平光滑地面上停放着一辆质量为M的小车，小车左端靠在竖直墙壁上，其左侧半径为R的四分之一圆弧轨道AB是光滑的，轨道最低点B与水平轨道BC相切，整个轨道处于同一竖直平面内.将质量为m的物块（可视为质点）从A点无初速释放，物块沿轨道滑行至轨道末端C处恰好没有滑出.重力加速度为g，空气阻力可忽略不计.关于物块从A位置运动至C位置的过程，下列说法中正确的是()
+
+<img class="qimg" src="img/L22/p-08.jpg"></p><p class="qopt">A. 在这个过程中，小车和物块构成的系统水平方向动量守恒</p><p class="qopt">B. 在这个过程中，物块克服摩擦力所做的功为mgR</p><p class="qopt">C. 在这个过程中，摩擦力对小车所做的功为mgR</p><p class="qopt">D. 在这个过程中，由于摩擦生成的热量为 <span class="tex" data-tex="\frac { m M g R } { M + m }"></span></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">A、在物块从A位置运动到B位置过程中，小车和物块构成的系统在水平方向受到的合力不为零，系统在水平方向动量不守恒，故A错误；B、物块从A滑到B的过程中，小车静止不动对物块，由动能定理得: <span class="tex" data-tex="m g R = { \frac { 1 } { 2 } } m v ^ { 2 } - 0 ."></span> 解得，物块到达B点时的速度: <span class="tex" data-tex="v = { \sqrt { 2 g R } }"></span> ，在物块从B运动到C过程中，物块做减速运动，小车做加速运动，最终两者速度相等，在此过程中，系统在水平方向动量守恒，由动量守恒定律可得 <span class="tex" data-tex="m v = ( M + m ) v ^ { &#x27; } , v ^ { &#x27; } = \frac { m \sqrt { 2 g R } } { M + m }"></span> ，以物块为研究对象，由动能定理可得 <span class="tex" data-tex="- W _ { \mathrm { f } } = { \frac { 1 } { 2 } } m v ^ { &#x27; 2 } - { \frac { 1 } { 2 } } m v ^ { 2 }"></span> 解得: <span class="tex" data-tex="W _ { \mathrm { f } } = m g R - { \frac { m ^ { 3 } g R } { \left( M + m \right) ^ { 2 } } }"></span> ，故B错误C、对小车由动能定理得: <span class="tex" data-tex="W_{\mathrm{f} \mathrm{ 年 }}=\frac{1}{2} M v^{&#x27;^{2}}=\frac{M m^{2} g R}{\left(M+m\right)^{2}}"></span> D、物块与小车组成的系统，在整个过程中，由能量守恒定律得: <span class="tex" data-tex="mgR = Q + \frac{1}{2}(M + m)v^{&#x27;2}"></span> 解得: <span class="tex" data-tex="Q = { \frac { m M g R } { M + m } }"></span> ，D项正确.</p><p class="aexp">故答案为D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="09" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">9.</b> 质量为M、内壁间距为L的箱子静止于光滑的水平面上，箱子中间有一质量为m的小物块，小物块与箱子底板间的动摩擦因数为μ.初始时小物块停在箱子正中间，如图所示.现给小物块一水平向右的初速度v，小物块与箱壁碰撞N次后恰又回到箱子正中间，并与箱子保持相对静止.设碰撞都是弹性的，则整个过程中，系统损失的动能为()
+
+<img class="qimg" src="img/L22/p-09.jpg"></p><p class="qopt">A. <span class="tex" data-tex="\frac { 1 } { 2 } m v ^ { 2 }"></span></p><p class="qopt">B. <span class="tex" data-tex="\frac { 1 } { 2 } M v ^ { 2 }"></span></p><p class="qopt">C. <span class="tex" data-tex="\frac { 1 } { 2 } N \mu m g L"></span> I</p><p class="qopt">D. <span class="tex" data-tex="N \mu m g L"></span></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">由于箱子M放在光滑的水平面上，则由箱子和小物块组成的整体动量始终是守恒的，直到箱子和小物块的速度相同时，小物块不再相对滑动，有 <span class="tex" data-tex="m v = \left( \begin{array} { l } { m + M } \end{array} \right) v _ { 1 }"></span> 1根据能量守恒得:系统损失的动能为 <span class="tex" data-tex="\Delta E _ { \mathrm { k } } = \frac { 1 } { 2 } m v ^ { 2 } - \frac { 1 } { 2 } ( M + m ) { v _ { 1 } } ^ { 2 }"></span>根据功能关系得知，系统产生的内能等于系统克服摩擦力做的功，则有 <span class="tex" data-tex="Q = N \mu m g L"></span> ，故D正确，ABC错误.故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="10" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">10.</b> 如图所示，方盒A静止在光滑的水平面上，盒内有一小滑块B，盒的质量是滑块的2倍，滑块与盒内水平面间的动摩擦因数为 <span class="tex" data-tex="| \mu"></span> .若滑块以速度v开始向左运动，与盒的左、右壁发生无机械能损失的碰撞，滑块在盒中来回运动多次，最终相对于盒静止，则此时盒的速度大小为，滑块相对于盒运动的路程为
+
+<img class="qimg" src="img/L22/p-10.jpg"></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>$\frac</b></p><p class="aexp">设滑块质量为m，则盒子的质量为2m；对整个过程，由动量守恒定律可得: <span class="tex" data-tex="mv = 3mv_{共}"></span> ，解得<span class="tex" data-tex="v_{ 共 } = \frac{v}{3}"></span> •1</p><p class="aexp">由能量关系可知 <span class="tex" data-tex="\mu m g x = { \frac { 1 } { 2 } } m v ^ { 2 } - { \frac { 1 } { 2 } } \cdot 3 m \cdot \left( { \frac { v } { 3 } } \right) ^ { 2 }"></span> ，解得: <span class="tex" data-tex="x = { \frac { v ^ { 2 } } { 3 \mu g } }"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="11" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">11.</b> 如图1-6-11所示，水平光滑地面上停放着一辆小车，左侧靠在竖直墙壁上，小车的四分之一圆弧轨道AB是光滑的，在最低点B与水平轨道BC相切，BC的长度是圆弧半径的10倍，整个轨道处于同一竖直平面内.可视为质点的物块从A点正上方某处无初速下落，恰好落入小车圆弧轨道滑动然后沿水平轨道滑行至轨道末端C处恰好没有滑出.已知物块到达圆弧轨道最低点B时对轨道的压力是物块重力的9倍，小车的质量是物块的3倍，不考虑空气阻力和物块落入圆弧轨道时的能量损失求:
+
+<img class="qimg" src="img/L22/p-11.jpg">
+
+图1-6-11
+
+(1）物块开始下落的位置距水平轨道BC的竖直高度是圆弧半径的几倍；
+
+(2）物块与水平轨道BC间的动摩擦因数 <span class="tex" data-tex="\langle \mu"></span></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）物块开始下落的位置距水平轨道BC的竖直高度是圆弧半径的4倍（2）</b></p><p class="aexp">（1）设物块的质量为m，其开始下落处的位置距BC的竖直高度为h，到达B点时的速度为v，小车的圆弧轨道半径为R.由机械能守恒定律，有 <span class="tex" data-tex="l m g h = { \frac { 1 } { 2 } } m v ^ { 2 }"></span> . 根据牛顿第二定律，有 <span class="tex" data-tex="7 9 m g - m g = m { \frac { v ^ { 2 } } { R } }"></span> .解得 <span class="tex" data-tex="h = 4 R"></span> . 即物块开始下落的位置距水平轨道BC的竖直高度是圆弧半径的4倍</p><p class="aexp">（2）设物块与BC间的滑动摩擦力的大小为 <span class="tex" data-tex="F"></span> ，物块滑到C点时与小车的共同速度为 <span class="tex" data-tex="| v ^ { \prime } |"></span> ，物块在小车上由B运动到C的过程中小车对地面的位移大小为s.依题意，小车的质量为3m，BC长度为10R.依题意有 <span class="tex" data-tex="F = \mu m g"></span> 由动量守恒定律，有 <span class="tex" data-tex="mv = (m + 3m)v"></span> .对物块、小车分别应用动能定理，有 <span class="tex" data-tex="- F ( 1 0 R + s ) = { \frac { 1 } { 2 } } m v ^ { \prime 2 } - { \frac { 1 } { 2 } } m v ^ { 2 } . F s = { \frac { 1 } { 2 } } \times 3 m v ^ { \prime 2 } - 0 ."></span>解得 <span class="tex" data-tex="\mathbf { : } \mu = 0 . 3"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="12" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">12.</b> 如图所示，质量为5kg的木板B静止于光滑水平面上，物块A质量为5kg，停在B的左端.质量为1kg的小球用长为0.45m的轻绳悬挂在固定点O上，将轻绳拉直至水平位置后，由静止释放小球，小球在最低点与A发生碰撞后反弹，反弹所能达到的最大高度为0.2m，物块与小球可视为质点，不计空气阻力.已知A、B间的动摩擦因数为0.1，为使A、B达到共同速度前A不滑离木板，重力加速度<span class="tex" data-tex="g = 10  m/s ^2"></span> ，求:
+
+<img class="qimg" src="img/L22/p-12.jpg">
+
+(1）碰撞后瞬间物块A的速度大小为多少
+
+(2)木板B至少多长.
+
+(3）从小球释放到A、B达到共同速度的过程中，小球及A、B组成的系统损失的机械能</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）1m/s</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="13" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">13.</b> 如图，在水平地面上有两物块甲和乙，它们的质量分别为2m、m，甲与地面间无摩擦，乙与地面间动摩擦因数为μ.现让甲物体以速度v₀向着静止的乙运动并发生正碰，试求:
+
+<img class="qimg" src="img/L22/p-13.jpg">
+
+(1）若甲与乙第一次碰撞过程中系统的动能最小，求出此动能最小值
+
+(2）若甲在乙刚停下来时恰好与乙发生第二次碰撞，①第一次碰撞后乙物块的速度；②第一次碰撞中系统损失了多少机械能</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="14" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">14.</b> 如图所示，质量 <span class="tex" data-tex="m = 0.1  kg"></span> 小球A系在细线的一端，另一端固定在O点，O点到水平面的距离<span class="tex" data-tex="h = \frac { 4 } { 2 5 } \mathtt { m } ."></span> .质量 <span class="tex" data-tex="M = 0 . 5 \mathrm { k g l }"></span> 的物块B置于粗糙的水平面上且位于O点正下方，物块与水平面间动摩擦因数 <span class="tex" data-tex="\mu = 0 . 5"></span> .现拉动小球使细线绷直与竖直方向夹角为 <span class="tex" data-tex="1 6 0 ^ { \circ }"></span> ，小球由静止开始释放，运动到最低点时与物块发生正碰，且碰撞时间极短，碰后物块在地面上滑行的最大距离 <span class="tex" data-tex="s = 0.025 m"></span> .已知小球与物块均可视为质点，不计空气阻力，细线在绷紧瞬间，沿细线方向的分速度为零，重力加速度g取<span class="tex" data-tex="1 0 \mathrm { { m } / \mathrm { { s } ^ { 2 } } }"></span> ，求:
+
+<img class="qimg" src="img/L22/p-14.jpg">
+
+（1）碰撞过程物块获得冲量的大小.
+
+(2）碰撞后小球反弹上升的最大高度</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）</b></p><p class="aexp">A向右运动与C发生碰撞的过程中系统的动量守恒、机械能守恒，选取向右为正方向，设开始时A的速度为v₀，第一次与C碰撞后C的速度为vc1，A的速度为 <span class="tex" data-tex="v _ { A 1 }"></span> .由动量守恒定律、机械能守恒定律得:<span class="tex" data-tex="m v _ { 0 } = m v _ { A 1 } + M v _ { C 1 } \textcircled { 1 }"></span> <span class="tex" data-tex="\frac { 1 } { 2 } m v _ { 0 } ^ { 2 } = \frac { 1 } { 2 } m v _ { A 1 } ^ { 2 } + \frac { 1 } { 2 } M v _ { C 1 } ^ { 2 } \textcircled { 2 }"></span>联立①②得: <span class="tex" data-tex="v _ { A 1 } = \frac { \bar { m } - M } { m + M } v _ { 0 } \textcircled { 3 }"></span> <span class="tex" data-tex="v _ { C 1 } = \frac { 2 m } { m + M } v _ { 0 } \textcircled { 4 }"></span>可知，只有 <span class="tex" data-tex="| m  m \geqslant { \Big ( } { \sqrt { 5 } } - 2 { \Big ) } M"></span> #</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="22" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">22.</b> 如图所示，光滑的水平面上静止着半径相同的三个小球A、B、C，其中小球A、C的质量分别为<span class="tex" data-tex="m_{A}=m_{\mathrm{、}}m_{C}=4m"></span> .现使A以初速v0沿B、C的连线方向向B运动，求B球的质量M为何值时，才能使C球碰撞后的速度最大.(已知A、B、C之间的碰撞均为弹性碰撞）
+
+<img class="qimg" src="img/L22/p-24.jpg"></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>$M</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="23" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">23.</b> 对于两物体碰撞前后速度在同一直线上，且无机械能损失的碰撞过程，可以简化为如下模型:A、B两物体位于光滑水平面上，仅限于沿同一直线运动.当它们之间的距离大于等于某一定值d时，相互作用力为零；当它们之间的距离小于d时，存在大小恒为F的斥力.设A物体质量 <span class="tex" data-tex="m _ { 1 } = 1 . 0 \mathrm { k g }"></span> ，开始时静止在直线上某点；B物体质量 <span class="tex" data-tex="m _ { 2 } = 3 . 0 \mathrm { k g }"></span> ，以速度 <span class="tex" data-tex="{ \mathfrak { i } } v _ { 0 } ."></span> 从远处沿该直线向A运动，如图所示若 <span class="tex" data-tex="d = 0.10 m"></span> ，斥力对 <span class="tex" data-tex="AB 产"></span> 生加速度分别为 <span class="tex" data-tex="0.6\mathrm{m/s^{2}}, 0.20\mathrm{m/s^{2}}"></span> <span class="tex" data-tex="v_{0}=0.20\mathrm{m/s}"></span> ，求:
+
+<img class="qimg" src="img/L22/p-25.jpg">
+
+（1）两物体相距最近时速度分别为多少？
+
+(2）A、B间的最小距离.</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）0.15m/s</b></p><p class="aexp">（1）略.</p><p class="aexp">（2）略.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="24" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">24.</b> 如图所示，水平地面上静止放置一辆小车A，质量 <span class="tex" data-tex="m _ { A } = 4 \mathrm { k g }"></span> ，上表面光滑，小车与地面间的摩擦力极小，可以忽略不计，可视为质点的物块B置于A的最右端，B的质量 <span class="tex" data-tex="m _ { B } = 2 \mathrm { k g }"></span> ，现对A施加一个水平向右的恒力 <span class="tex" data-tex="F = 1 0 \mathrm { N }"></span> ，A运动一段时间后，小车左端固定的挡板与B发生碰撞，碰撞时间极短，碰后A、B粘合在一起，共同在F的作用下继续运动，碰撞后经时间 <span class="tex" data-tex="\mathbf { \mathit { \mathbf { \mathit { t } } } } = \mathbf { 0 . 6 s }"></span> ，二者的速度达到<span class="tex" data-tex="v _ { t } = 2 \mathrm { m / s }"></span> ，求
+
+<img class="qimg" src="img/L22/p-26.jpg">
+
+(1）A开始运动时加速度a的大小.
+
+(2）A、B碰撞后瞬间的共同速度v的大小.
+
+(3）A的上表面长度l.</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）A开始运动时加速度a的大小为</b></p><p class="aexp">（1）以A为研究对象，由牛顿第二定律得: <span class="tex" data-tex="F = m _ { A } a"></span> ，代入数据得: <span class="tex" data-tex="a = 2 . 5 \mathrm { m / s ^ { 2 } }"></span></p><p class="aexp">（2）A、B碰撞后共同运动过程中，选向右的方向为正，由动量定理得:</p><p class="aexp"><span class="tex" data-tex="F t = ( m _ { A } + m _ { B } ) v _ { t } - ( m _ { A } + m _ { B } ) v"></span> ，代入数据解得: <span class="tex" data-tex="v = 1 \mathrm { m / s }"></span></p><p class="aexp">(3）A、B碰撞过程动量守恒，以A的初速度方向为正方向，由动量守恒定律得:</p><p class="aexp"><span class="tex" data-tex="m _ { A } v _ { A } = ( m _ { A } + m _ { B } ) v"></span> A从开始运动到与B发生碰撞前，由动能定理得:</p><p class="aexp"><span class="tex" data-tex="F l = \frac { 1 } { 2 } m _ { A } { v _ { A } } ^ { 2 } - 0 ."></span> 联立并代入数据得: <span class="tex" data-tex="l = 0 . 4 5 \mathrm { m }"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="25" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">25.</b> 如图所示，一条带有圆轨道的长轨道水平固定，圆轨道竖直，底端分别与两侧的直轨道相切，半径<span class="tex" data-tex="R = 0 . 5 \mathrm { m }"></span> .物块 <span class="tex" data-tex="v_{0}=6m/s"></span> 的速度滑入圆轨道，滑过最高点Q，再沿圆轨道滑出后，与直轨道上P处静止的物块B碰撞，碰后粘在一起运动，P点左侧轨道光滑，右侧轨道呈粗糙段、光滑段交替排列，每段长度都为 <span class="tex" data-tex="L = 0 . 1 \mathrm { m }"></span> .物块与各粗糙段间的动摩擦因数都为 <span class="tex" data-tex="| \mu = 0 . 1"></span> ，A、B的质量均为<span class="tex" data-tex="m = 1 \mathbf { k g }"></span> (重力加速度取 <span class="tex" data-tex="g = 10  m/s ^2"></span> ；A、B视为质点，碰撞时间极短)
+
+<img class="qimg" src="img/L22/p-27.jpg">
+
+(1）求A滑过Q点时的速度大小v和受到的弹力大小 <span class="tex" data-tex=". F"></span>
+
+(2）若碰后AB最终停止在第k个粗糙段上，求k的数值
+
+（3）求碰后AB滑至第n个 <span class="tex" data-tex="( n 
+   设小物块打在E点时速度的水平、竖直分量分别为 "></span>| v _ { x } |<span class="tex" data-tex=" "></span>v _ { y }<span class="tex" data-tex=" ，速度跟竖直方向的夹角为α，
+   则：
+   "></span>v _ { x } = v _ { 2 } ,<span class="tex" data-tex="
+   "></span>v _ { y } = g t ~ ,<span class="tex" data-tex="
+   又 "></span>\tan \alpha = { \frac { v _ { x } } { v _ { y } } } = { \sqrt { 3 } }<span class="tex" data-tex="
+   联立解得 "></span>\alpha = 6 0 ^ { \circ }<span class="tex" data-tex="
+   再由几何关系可得 "></span>\theta = \alpha = 6 0 ^ { \circ }$
+   故倾斜挡板与水平面的夹角θ为60°
+
+【标注】【知识点】动能定理的基本应用</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="27" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">27.</b> 如图所示，物块A和B通过一根轻质不可伸长的细绳连接，跨放在质量不计的光滑定滑轮两侧，质量分別为 <span class="tex" data-tex="m_{A}=2\mathrm{kg},\ m_{B}=1\mathrm{kg}"></span> .初始时A静止于水平地面上，B悬于空中.先将B竖直向上再举高 <span class="tex" data-tex="\mathrm { j } h = 1 . 8 \mathrm { m }"></span> (未触及滑轮）然后由静止释放.一段时间后细绳绷直，A、B以大小相等的速度一起运动，之后B恰好可以和地面接触 <span class="tex" data-tex="g 取 10 m/s ^2"></span>
+
+<img class="qimg" src="img/L22/p-29.jpg">
+
+(1)B从释放到细绳绷直时的运动时间t.
+
+(2)A的最大速度v的大小.
+
+(3）初始时B离地面的高度H.</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1)t</b></p><p class="aexp">（1）B从释放到细绳绷直前做自由落体运动，有</p><p class="aexp">$<span class="tex" data-tex="
+h = { \frac { 1 } { 2 } } g t ^ { 2 } \textcircled { 1 }
+"></span>$</p><p class="aexp">代入数据解得</p><p class="aexp">$<span class="tex" data-tex="
+t = 0 . 6 \mathrm { s } \textcircled { 2 }
+"></span>$</p><p class="aexp">（2）设细绳绷直前瞬间B速度大小为vB，有</p><p class="aexp">$<span class="tex" data-tex="
+v _ { B } = g t \textcircled { 3 }
+"></span>$</p><p class="aexp">细绳绷直瞬间，细绳张力远大于A、B的重力，A、B相互作用，由动量守恒定律得<span class="tex" data-tex="m_{B}v_{B}=(m_{A}+m_{B})v"></span>之后A做匀减速运动，所以细绳绷直后瞬间的速度v即为最大速度，联立 <span class="tex" data-tex="\textcircled{2} \textcircled{3} \textcircled{4}"></span> 式，代入数据解得<span class="tex" data-tex="v = 2 \mathrm{m/s} \textcircled{5}"></span></p><p class="aexp">（3）细绳绷直后，A、B一起运动，B恰好可以和地面接触，说明此时A、B的速度为零，这过程中A、B组成的系统机械能守恒，有<span class="tex" data-tex="\frac{1}{2}(m_{A}+m_{B})v^{2}+m_{B}gH=m_{A}gH"></span>代入数据解得<span class="tex" data-tex="H = 0 . 6 \mathrm { m }"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="28" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">28.</b> 如图所示，质量为 <span class="tex" data-tex="m _ { B } = 1 \mathrm { k g }"></span> 的物块B通过轻弹簧和质量为 <span class="tex" data-tex="m _ { C } = 1 \mathrm { k g l }"></span> 的物块C相连并竖直放置在水平地面上，系统处于静止状态，弹簧的压缩量为 <span class="tex" data-tex="x _ { 0 } = 0 . 1 \mathrm { m }"></span> ，另一质量为 <span class="tex" data-tex="m _ { A } = 1 \mathbf { k } \mathbf { g }"></span> 的物块A从距平衡位置也为 <span class="tex" data-tex="| \mathbf { \boldsymbol { x } } _ { 0 } |"></span> 处由静止释放，A、B相碰后立即粘合为一个整体，并以相同的速度向下运动.已知三个物块均可视为质点，弹簧始终处在弹性限度内，重力加速度 <span class="tex" data-tex="g = 10  m/s ^2"></span> ，空气阻力可忽略不计求:
+
+<img class="qimg" src="img/L22/p-30.jpg">
+
+（1）A、B相碰后的瞬间，整体共同速度v的大小.
+
+（2）A、B相碰后，整体以 <span class="tex" data-tex="a = 5 \mathrm { m } / \mathrm { s } ^ { 2 }"></span> 的加速度向下加速运动时，地面对物块C的支持力 <span class="tex" data-tex="F _ { N }"></span>
+
+(3）若要A、B碰后物块C能够离开地面，物块A由静止释放位置距物块B的高度最小值h多大</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）</b></p><p class="aexp">（1）对A应用动能定理得， <span class="tex" data-tex="m _ { A } g 2 x _ { 0 } = \frac { 1 } { 2 } m _ { A } v _ { 0 } ^ { 2 } - 0 \textcircled { 1 }"></span> A与B碰撞粘合动量守恒，规定A的方向为正方向，有: <span class="tex" data-tex="m_{A}v_{0}=(m_{A}+m_{B})v"></span>由①②代入数据解得 <span class="tex" data-tex="v = 1  m/s"></span></p><p class="aexp">（2）对A、B整体分析，根据牛顿第二定律得， <span class="tex" data-tex="m_{A}+m_{B}g-F_{弹}=(m_{A}+m_{B})a"></span> 4对C受力分析得， <span class="tex" data-tex="F_{N}=m_{C}g+F_{弹}"></span>由④⑤代入数据解得 <span class="tex" data-tex="F _ { N } = 2 0 \mathrm { N }"></span> ，方向竖直向上</p><p class="aexp">（3)根据动能定理得 <span class="tex" data-tex="m _ { A } g h = \frac { 1 } { 2 } m _ { A } v _ { 1 } ^ { 2 } - 0 \textcircled { 6 }"></span> <span class="tex" data-tex="m_{A}v_{1} = (m_{A} + m_{B})v_{共}"></span>碰后C恰好能离开地面弹簧伸长量也为 <span class="tex" data-tex="| \mathbf { \boldsymbol { x } } _ { 0 } |"></span> ，初状态弹簧弹性势能等于末状态弹性势能根据能量守恒有 <span class="tex" data-tex="\frac{1}{2}(m_{A}+m_{B})v_{共}^{2}=(m_{A}+m_{B})g\cdot 2x_{0}"></span> 1代入数据解得 <span class="tex" data-tex="h = 0.8 m"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="29" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">29.</b> 如图所示是放置在竖直平面内游戏滑轨的模拟装置，滑轨由四部分粗细均匀的金属杆组成:水平光滑直轨道AB，半径分别为 <span class="tex" data-tex="R _ { 1 }"></span> 和 <span class="tex" data-tex="R _ { 2 }"></span> 的光滑圆弧轨道，其中 <span class="tex" data-tex="R _ { 2 } = 5 . 0 \mathrm { m }"></span> ，倾斜直轨道CD表面粗糙，动摩擦因数为 <span class="tex" data-tex="| \mu = 0 . 2 5"></span> ，AB、CD与两圆弧轨道相切.现有甲、乙两个质量均为m=2kg的小球穿在滑轨上，甲球静止在B点，乙球从AB的中点 <span class="tex" data-tex="E  处以  v_0 = 10\sqrt{2}  m/"></span> s的初速度水平向左运动，两球在整个过程中的碰撞均无能量损失.已知 <span class="tex" data-tex="\mathbb { I } \theta = \mathbb { 3 } 7 ^ { \circ }"></span> <span class="tex" data-tex="g = 1 0 \mathrm { m / s ^ { 2 } }"></span> <span class="tex" data-tex="\left( \sin 37^{\circ} = 0.6 , \cos 37^{\circ} = 0.8 \right)"></span>)求:
+
+<img class="qimg" src="img/L22/p-31.jpg">
+
+(1)甲球第一次通过 <span class="tex" data-tex="O _ { 2 }"></span> 的最低点F处时对轨道的压力
+
+(2）两球在克服摩擦力做功过程中所通过的总路程x</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）180N</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+</div></section>
+<div id="fabs"><button class="fab ghost" id="fab-note"><span class="dot"></span><span class="t">讲授要点</span></button></div>
+<script src="../lib/katex.min.js"></script>
+<script>/* 课件：滚动阅读 + 三维演示开关 + 备注 */
+(function () {
+  'use strict';
+
+  /* ---------- 滚动出现 ---------- */
+  const io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) {
+        e.target.classList.add('on');
+        io.unobserve(e.target);
+      }
+    });
+  }, { rootMargin: '0px 0px -10% 0px', threshold: 0.05 });
+  document.querySelectorAll('.r').forEach(function (el) { io.observe(el); });
+
+  /* ---------- 题目图：按顺序一张一张加载（前面的先来） ---------- */
+  const qimgs = Array.prototype.slice.call(document.querySelectorAll('img.lazy-q'));
+  let busy = false;
+
+  function pickNext() {
+    const vh = window.innerHeight || 800;
+    // 视口附近优先，其余按文档顺序（从头往后）
+    const near = qimgs.find(function (im) {
+      if (im.dataset.loaded) return false;
+      const r = im.getBoundingClientRect();
+      return r.top < vh + 700 && r.bottom > -400;
+    });
+    if (near) return near;
+    return qimgs.find(function (im) { return !im.dataset.loaded; });
+  }
+
+  function pump() {
+    if (busy) return;
+    const im = pickNext();
+    if (!im) return;
+    busy = true;
+    im.dataset.loaded = '1';
+    im.addEventListener('load', function () {
+      busy = false;
+      im.classList.add('ready');
+      setTimeout(pump, 35);
+    }, { once: true });
+    im.addEventListener('error', function () {
+      busy = false;
+      setTimeout(pump, 500);
+    }, { once: true });
+    im.src = im.dataset.src;
+  }
+
+  let tick = 0;
+  window.addEventListener('scroll', function () {
+    if (++tick % 5) return;
+    if (!busy) pump();
+  }, { passive: true });
+
+  if (qimgs.length) {
+    if (document.readyState === 'complete') setTimeout(pump, 120);
+    else window.addEventListener('load', function () { setTimeout(pump, 120); });
+  }
+
+
+  /* ---------- 顶部进度 ---------- */
+  const bar = document.getElementById('progress');
+  function onScroll() {
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0).toFixed(2) + '%';
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+
+  /* ---------- 备注 ---------- */
+  const noteBtn = document.getElementById('fab-note');
+  function toggleNotes() {
+    const on = document.body.classList.toggle('show-notes');
+    if (noteBtn) noteBtn.querySelector('.t').textContent = on ? '隐藏要点' : '讲授要点';
+  }
+
+  if (noteBtn) noteBtn.addEventListener('click', toggleNotes);
+
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'n' || e.key === 'N') toggleNotes();
+  });
+
+  /* ---------- 题目卡：点一下出答案 ---------- */
+  document.querySelectorAll('.figure.q').forEach(function (fig) {
+    function toggle() {
+      const open = fig.classList.toggle('open');
+      const img = fig.querySelector('.ans img');
+      if (open && img && !img.getAttribute('src')) img.setAttribute('src', img.getAttribute('data-src'));
+      const hint = fig.querySelector('.qhint');
+      if (hint) hint.textContent = open ? '收起答案' : '点一下看答案';
+    }
+    fig.addEventListener('click', toggle);
+    fig.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    });
+  });
+
+  /* ---------- 给验收脚本用 ---------- */
+  window.__deck = {
+    count: document.querySelectorAll('.page').length,
+    notes: toggleNotes,
+    labUrl: (document.getElementById('fab-lab') || {}).href || '',
+    state: function () {
+      return { notes: document.body.classList.contains('show-notes') };
+    }
+  };
+})();
+
+
+/* ---------- 公式渲染（KaTeX） ---------- */
+(function () {
+  if (typeof katex === 'undefined') return;
+  var list = document.querySelectorAll('.tex');
+  for (var i = 0; i < list.length; i++) {
+    var el = list[i];
+    var src = el.getAttribute('data-tex') || '';
+    if (!src) continue;
+    try {
+      katex.render(src, el, { throwOnError: true, displayMode: false, strict: false });
+    } catch (e) {
+      el.textContent = src;
+      el.classList.add('tex-raw');
+    }
+  }
+})();
+</script></body></html>

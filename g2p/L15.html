@@ -1,0 +1,626 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>气体 · 网页课件</title>
+<link rel="stylesheet" href="../lib/katex.min.css">
+<style>:root{
+  --bg:#f7f8fb; --panel:#ffffff; --ink:#16202f; --ink2:#33415a; --dim:#5f6f86;
+  --line:#e2e7f0; --line2:#cfd7e4;
+  --cyan:#0d9c84; --cyan-d:#0a7d6a; --soft-cyan:#e9f7f4;
+  --amber:#d07a1c; --amber-d:#a85f10; --soft-amber:#fdf3e6;
+  --blue:#2f6fd0; --soft-blue:#ecf2fc;
+  --red:#c9433c; --violet:#6b4ec9;
+  --shadow:0 10px 30px rgba(22,32,47,.07);
+  --shadow-lg:0 22px 60px rgba(22,32,47,.16);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);line-height:1.72;
+  font-family:"Microsoft YaHei","PingFang SC","Source Han Sans SC",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+img,svg,canvas{max-width:100%}
+
+/* ---------- 进度条 ---------- */
+#progress{position:fixed;left:0;top:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,var(--cyan),var(--blue));transition:width .12s linear}
+
+/* ---------- 页面 ---------- */
+.page{padding:72px 0 64px;position:relative}
+.page .wrap{max-width:1040px;margin:0 auto;padding:0 48px;position:relative}
+.page.fresh{border-top:1px solid var(--line)}
+
+.cover{padding:0;min-height:92vh;display:flex;align-items:center;
+  background:linear-gradient(160deg,#ffffff 0%,#f2f6fc 55%,#eaf3f8 100%)}
+.cover .wrap{padding-top:40px;padding-bottom:40px}
+.cover .eyebrow{font-size:15px;letter-spacing:4px;color:var(--cyan-d);font-weight:700}
+.cover h1{font-size:76px;line-height:1.12;margin:18px 0 18px;letter-spacing:2px;font-weight:800}
+.cover .lead{font-size:22px;color:var(--ink2);max-width:760px}
+.cover .rule{width:92px;height:5px;border-radius:3px;margin:26px 0 0;
+  background:linear-gradient(90deg,var(--cyan),var(--blue))}
+
+.divider .bignum{font-size:120px;font-weight:900;line-height:.92;color:#e9eef7;
+  letter-spacing:-2px;margin-bottom:-6px}
+.divider h2{font-size:46px;margin-bottom:12px}
+.divider .lead{font-size:20px;color:var(--dim);max-width:720px}
+
+/* ---------- 标题层级 ---------- */
+.tag{display:inline-block;font-size:13px;letter-spacing:3px;color:var(--cyan-d);
+  font-weight:700;margin-bottom:10px}
+h2{font-size:38px;line-height:1.28;font-weight:800;letter-spacing:.3px;margin-bottom:22px}
+h3{font-size:19px;font-weight:700;color:var(--ink);margin-bottom:8px}
+p{font-size:18px;color:var(--ink2);margin-bottom:14px}
+.lead{font-size:21px;color:var(--ink2)}
+.small{font-size:15.5px;color:var(--dim);line-height:1.85}
+.hl{color:var(--cyan-d);font-weight:700}
+.hl2{color:var(--amber-d);font-weight:700}
+.hl3{color:var(--blue);font-weight:700}
+.warn{color:var(--red);font-weight:700}
+b{font-weight:700;color:var(--ink)}
+
+/* ---------- 版式 ---------- */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.cols.w6{grid-template-columns:1.05fr .95fr}
+.cols.w3{grid-template-columns:repeat(3,1fr)}
+.cols>*{min-width:0}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.stack{display:flex;flex-direction:column;gap:14px}
+.mt{margin-top:20px}.mt2{margin-top:32px}
+.ctr{display:flex;align-items:center;justify-content:center}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;
+  padding:20px 22px;box-shadow:var(--shadow)}
+.card.cy{background:var(--soft-cyan);border-color:#c7e9e2}
+.card.am{background:var(--soft-amber);border-color:#f0dcc0}
+.card p,.card li{font-size:16px;line-height:1.72;color:var(--ink2);margin-bottom:0}
+.card p+p{margin-top:8px}
+
+.figure{background:var(--panel);border:1px solid var(--line);border-radius:18px;
+  padding:14px 16px 8px;box-shadow:var(--shadow)}
+.figure figcaption{font-size:14px;color:var(--dim);text-align:center;padding:8px 0 6px}
+
+/* ---------- 题目卡（点击出答案） ---------- */
+.figure.q{cursor:pointer;padding:0;overflow:hidden;transition:border-color .18s,box-shadow .18s}
+.figure.q:hover{border-color:var(--cyan);box-shadow:0 12px 30px rgba(13,156,132,.13)}
+.figure.q:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.figure.q .qimg{padding:14px 16px 4px}
+.figure.q .qimg img{width:100%;display:block}
+.figure.q .ans{display:none;border-top:1px dashed var(--line2);background:#fbfcfe;padding:12px 16px 14px}
+.figure.q .ans img{width:100%;display:block}
+
+/* 题目图：加载中占位（宽高已由属性占好，不会跳动） */
+.figure.q img.lazy-q{background:linear-gradient(100deg,#f1f4f9 25%,#e6edf6 45%,#f1f4f9 65%);
+  background-size:220% 100%;animation:qload 1.5s linear infinite;border-radius:6px}
+.figure.q img.lazy-q.ready{background:none;animation:none}
+@keyframes qload{0%{background-position:120% 0}100%{background-position:-40% 0}}
+
+.figure.q.open .ans{display:block}
+.figure.q .qhint{font-size:13.5px;font-weight:700;color:var(--cyan-d);text-align:right;
+  padding:4px 16px 12px}
+.figure.q .qhint::after{content:" ↓"}
+.figure.q.open .qhint::after{content:" ↑"}
+
+/* ---------- 列表 ---------- */
+ul.dot{list-style:none;display:flex;flex-direction:column;gap:11px}
+ul.dot>li{font-size:17.5px;line-height:1.7;color:var(--ink2);padding-left:24px;position:relative}
+ul.dot>li::before{content:"";position:absolute;left:2px;top:.66em;width:8px;height:8px;
+  border-radius:2px;background:var(--cyan);transform:rotate(45deg)}
+ul.num{list-style:none;counter-reset:n;display:flex;flex-direction:column;gap:13px}
+ul.num>li{counter-increment:n;position:relative;padding-left:50px;font-size:17.5px;
+  line-height:1.7;color:var(--ink2)}
+ul.num>li::before{content:counter(n);position:absolute;left:0;top:2px;width:30px;height:30px;
+  border-radius:9px;background:var(--soft-cyan);border:1px solid #bfe4dc;color:var(--cyan-d);
+  font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center}
+
+/* ---------- 公式 ---------- */
+.fml{font-family:"Cambria Math",Georgia,"Times New Roman",serif;font-size:30px;line-height:1.7;
+  text-align:center;color:var(--ink);background:var(--soft-cyan);border:1px solid #c7e9e2;
+  border-radius:14px;padding:14px 20px;margin:16px 0;overflow-x:auto}
+.fml i{font-style:italic;color:var(--cyan-d);padding:0 1px}
+.fml.big{font-size:38px;padding:18px 22px;background:var(--panel);border-color:#cfe9e4;
+  box-shadow:var(--shadow)}
+.fml.am{background:var(--soft-amber);border-color:#f0dcc0}
+.fml.am i{color:var(--amber-d)}
+.fml .op{color:var(--dim);padding:0 6px;font-style:normal}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.72em;line-height:1.18;margin:0 4px}
+.frac>span:first-child{border-bottom:1.5px solid rgba(22,32,47,.5);padding:0 6px 2px}
+
+/* ---------- 表格 ---------- */
+.tbl{width:100%;border-collapse:collapse;font-size:16.5px;background:var(--panel);
+  border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:10px}
+.tbl th{text-align:left;font-weight:700;color:var(--ink);padding:13px 14px;
+  background:#f1f4fa;border-bottom:1px solid var(--line);font-size:15.5px}
+.tbl td{padding:13px 14px;border-bottom:1px solid var(--line);color:var(--ink2);line-height:1.6}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .k{color:var(--amber-d);font-weight:700}
+.tbl.center td,.tbl.center th{text-align:center}
+
+/* ---------- 滚动出现 ---------- */
+.r{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.3,1)}
+.r.on{opacity:1;transform:none}
+
+/* ---------- 备注 ---------- */
+.note{display:none;margin-top:26px;padding:16px 18px;border-radius:12px;
+  background:#fffbe9;border:1px dashed #e8d9a8;font-size:15px;line-height:1.8;color:#6b5c2e}
+.note::before{content:"讲授要点";display:block;font-size:11.5px;letter-spacing:2px;
+  color:#a8873a;font-weight:700;margin-bottom:6px}
+body.show-notes .note{display:block}
+
+/* ---------- 浮动按钮 ---------- */
+#fabs{position:fixed;right:26px;bottom:26px;z-index:55;display:flex;flex-direction:column;
+  gap:10px;align-items:flex-end}
+a.fab{text-decoration:none}
+.fab{display:inline-flex;align-items:center;gap:9px;font-size:14.5px;font-weight:700;
+  color:#fff;background:linear-gradient(180deg,#12a88e,#0b8f79);border:none;border-radius:999px;
+  padding:12px 20px;cursor:pointer;box-shadow:0 10px 26px rgba(11,143,121,.32);
+  transition:transform .15s,box-shadow .15s;font-family:inherit}
+.fab:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(11,143,121,.4)}
+.fab.ghost{background:#fff;color:var(--ink2);border:1px solid var(--line2);
+  box-shadow:0 8px 22px rgba(22,32,47,.1);font-weight:600}
+.fab .dot{width:8px;height:8px;border-radius:50%;background:#fff;opacity:.9}
+.fab.ghost .dot{background:var(--line2)}
+
+/* ---------- 三维演示浮层 ---------- */
+
+/* ---------- 小按钮 ---------- */
+.ctl{display:inline-flex;align-items:center;gap:9px;font-family:inherit;font-size:15px;
+  color:var(--ink2);background:var(--panel);border:1px solid var(--line2);border-radius:10px;
+  padding:9px 16px;cursor:pointer;transition:.15s;margin-top:6px}
+.ctl:hover{border-color:var(--cyan);color:var(--cyan-d)}
+.ctl .dot{width:8px;height:8px;border-radius:50%;background:var(--cyan)}
+.ck{color:var(--cyan-d);font-weight:700}
+
+/* ---------- 打印 ---------- */
+@media print{
+  #fabs,#progress{display:none}
+  .page{page-break-after:always;padding:24px 0}
+  .r{opacity:1;transform:none}
+}
+
+@media (max-width:860px){
+  .page .wrap{padding:0 26px}
+  .cols,.cols.w6,.cols.w3{grid-template-columns:1fr}
+  .cover h1{font-size:48px}
+  h2{font-size:28px}
+  .fml{font-size:23px}
+  .fml.big{font-size:27px}
+  #fabs{right:14px;bottom:14px}
+}
+
+/* ---------- 表格（对比 / 步骤） ---------- */
+table{width:100%;border-collapse:separate;border-spacing:0 9px;margin:4px 0 2px}
+thead th{font-size:13.5px;color:var(--dim);font-weight:700;text-align:left;padding:2px 16px 0}
+tbody td{padding:14px 16px;background:var(--panel);font-size:19px;color:var(--ink2);
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);vertical-align:middle}
+tbody td:first-child{border-left:1px solid var(--line);border-radius:13px 0 0 13px;
+  font-weight:700;color:var(--cyan-d);white-space:nowrap}
+tbody td:last-child{border-right:1px solid var(--line);border-radius:0 13px 13px 0}
+tbody tr{box-shadow:var(--shadow)}
+
+/* ---------- 题目正文（文字 + 裁剪配图） ---------- */
+.figure.q .qtext{font-size:17.5px;line-height:1.85;color:var(--ink)}
+.figure.q .qline{margin:0 0 8px;text-align:justify}
+.figure.q .qline .qno{color:var(--cyan-d);margin-right:2px}
+.figure.q .qopt{display:inline-block;width:48%;vertical-align:top;margin:0 0 2px;font-size:17.5px}
+.figure.q .qfigs{margin:12px 0 10px;display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end}
+.figure.q .qfigs img{display:block;max-width:100%;height:auto}
+
+.figure.q .qfigs .cap{font-size:14px;color:var(--dim);text-align:center;margin-top:4px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.86em;line-height:1.15;margin:0 .18em}
+.fr>span:first-child{border-bottom:1px solid currentColor;padding:0 .18em}
+.fr>span:last-child{padding:0 .18em}
+.rt{border-top:1px solid currentColor;padding:0 1px;margin-right:-1px}
+
+/* ---------- 文字版答案 ---------- */
+.figure.q .atext{font-size:16.5px;line-height:1.9;color:var(--ink2)}
+.figure.q .atext .alab{color:var(--blue);font-weight:700;margin:0 0 8px}
+.figure.q .atext .alab b{color:var(--cyan-d)}
+.figure.q .atext .aexp{margin:0 0 6px;text-align:justify}
+.figure.q .atext .aexp:last-child{margin-bottom:0}
+
+/* ---------- 题目卡内边距（别贴着边框） ---------- */
+.figure.q .qtext{padding:22px clamp(18px,2.4vw,30px) 6px}
+.figure.q .qhint{padding-right:clamp(18px,2.4vw,30px)}
+.figure.q .atext{padding:4px 2px}
+
+/* ---------- 不同屏幕适配 ---------- */
+.page .wrap{padding:0 clamp(18px,4vw,52px)}
+h2{font-size:clamp(26px,3.1vw,38px)}
+.cover h1{font-size:clamp(36px,6.4vw,76px)}
+.cover .lead{font-size:clamp(17px,1.6vw,22px)}
+.figure.q .qtext{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .qopt{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .atext{font-size:clamp(15px,.4vw + 13px,17.5px)}
+
+.figure.q .qfigs{gap:clamp(10px,1.6vw,22px)}
+.fml{overflow-x:auto;overflow-y:hidden}
+table{display:table;width:100%}
+.tblwrap{overflow-x:auto}
+
+@media (max-width:760px){
+  .page{padding:48px 0 44px}
+  .figure.q .qopt{display:block;width:100%}
+  .figure.q .qfigs{justify-content:flex-start}
+  
+  tbody td{font-size:16px;padding:11px 12px}
+  thead th{padding:2px 12px 0}
+  .note{font-size:14px}
+}
+@media (max-width:480px){
+  .figure.q .qtext{padding:16px 14px 4px}
+  .figure.q .qhint{padding-right:14px}
+  
+}
+
+.m_img img{max-width:100%}
+.qtext img.qimg{max-width:100%;display:block;margin:10px 0}
+.tex-raw{font-family:ui-monospace,Consolas,monospace;font-size:.92em;color:#33415a;background:#f1f5fa;border-radius:4px;padding:0 3px}
+</style></head><body>
+<div id="progress"></div>
+<section class="page cover"><div class="wrap"><div class="tag">高中物理</div><h1>气体</h1><div class="rule"></div></section><section class="page fresh"><div class="wrap"><p><img class="qimg" src="img/L15/p-01.jpg"></p>
+<p><img class="qimg" src="img/L15/p-02.jpg"></p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>气体</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>抛砖引玉</h2></div><p>要推论宏观物质的表现，就必须采用统计方法，由对个体原子（分子）物理参量的适当统计平均，来得出支配宏观行为的规律。</p>
+<p>彭罗斯</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>本讲概述</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><h2>习题</h2></div><figure class="figure q r" data-q="01" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">1.</b> 理解气体压强的围观解释，了解影响气体压强的外部因素</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="02" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">2.</b> 掌握气体等温变化、等压变化、等容变化的特点及相关图像理解</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="03" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">3.</b> 能熟练使用理想气体状态方程
+
+## 知识结构
+
+气体压强微观解释
+
+气体
+
+气体的等温变化、等容、等压变化
+
+理想气体状态方程
+
+## 一、气体压强的微观解释
+
+## 1. 核心知识
+
+<img class="qimg" src="img/L15/p-03.jpg">
+
+分子高速、频繁撞击容器内壁
+
+气体压强是大量气体分子作用在器壁的单位面积上的平均作用力，这就好
+
+像密集的雨点打在雨伞上一样，雨点虽然是一滴一滴地打在伞上，但是因为大量密集雨点会撞击雨伞，所以会使伞受到持续的作用力.同样，分子虽然是一个一个地打在伞上.但是因为大量密集的分子会高速频繁的撞击器壁，所以就会使器壁产生持续的作用力
+
+## 1. 决定气体压强的因素
+
+气体压强由气体分子的数密度（即单位体积内气体分子的数目）和平均动能共同决定
+
+## 2.气体压强的两种解释
+
+## (1) 微观解释
+
+如果气体分子的数密度大，在单位时间内，与单位面积器壁碰撞的分子数就多；如果气体的温度高，气体分子的平均动能就大，每个气体分子与器壁的碰撞（可视为弹性碰撞）冲力就大，从另一方面讲，气体分子的平均速率大，在单位时间里撞击器壁的次数就多，累计冲力就大
+
+## (2) 宏观解释
+
+气体的体积增大，分子的数密度变小.在此情况下，如温度不变，气体压强减小；如温度降低，气体压强进一步减小；如温度升高，则气体压强可能不变，可能变化，由气体的体积变化和温度变化两个因素哪一个起主导地位来定
+
+因密闭容器的气体分子的数密度一般很小，由气体自身重力产生的压强极小，可忽略不计，故气体压强由气体分子碰撞器壁产生，大小由气体分子的数密度和温度决定，与地球的引力无关，气体对上下左右器壁的压强大小都是相等的。
+
+## 3.气体压强定量计算的基本原则
+
+我们可以利用气体分子动理论的观点来计算压强的问题，在计算的过程中注意以下两个原则:
+
+(1)气体分子都以相同的平均速率撞击器壁；
+
+(2)气体分子沿各个方向运动的机会是均等的（即全部分子中有1/6的分子向着上、下、前、后、左、右这六个方向运动).
+
+## 2. 即学即练</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="01" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">1.</b> 一定质量的理想气体，当温度保持不变时，压缩气体，气体的压强会变大.这是因为气体分子的（）</p><p class="qopt">A. 密集程度增加</p><p class="qopt">B. 密集程度减小</p><p class="qopt">C. 平均动能增大</p><p class="qopt">D. 平均动能减小</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p><p class="aexp">AB.当温度保持不变时，压缩气体，气体的压强会变大.体积减小，所以气体密度增大，即气体分子的密集程度增加，故A正确，B错误；CD.温度保持不变时，所以分子平均动能不变，故CD错误故选A.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="02" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">2.</b> 关于一定质量的某种气体，下列叙述正确的是(）</p><p class="qopt">A. 气体的体积减小，气体分子在单位时间内对单位面积器壁的碰撞次数一定增多</p><p class="qopt">B. 气体的温度升高，气体分子在单位时间内对单位面积器壁的碰撞次数一定增多</p><p class="qopt">C. 气体的压强增大，单位体积内气体的分子数目一定增多</p><p class="qopt">D. 气体的压强增大，气体分子在单位时间内对单位面积器壁的碰撞冲量一定增大</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">A选项:气体分子在单位时间内对单位面积器壁的碰撞次数，是由单位体积内的分子数和分子的平均速率共同决定的，气体体积减小，单位体积内的分子数增大，但分子的平均速率如何变化却不知道，所以气体分子在单位时间内对单位面积器壁的碰撞次数不一定增多，故A错误B选项:温度升高可知分子的平均速率增大，但单位体积内的分子数如何变化未知，所以气体分子在单位时间内对单位面积器壁的碰撞次数不一定增多，故B错误；C选项:气体的压强与单位体积内气体分子数、每一次碰撞的平均碰撞力都有关，气体的压强增大，单位体积内气体分子数不一定增多，故C错误；D选项:</p><p class="aexp">压强是单位面积上的力，根据I= Ft，单位时间单位面积上的冲量等于 <span class="tex" data-tex="\cdot { \frac { I } { t S } } = { \frac { F t } { t S } } = p"></span> 即压强增大，故D正确.故选D.</p><p class="aexp">标注】</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="03" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">3.</b> 下面关于气体压强的说法正确的是() ①气体对器壁产生的压强是由于大量气体分子频繁碰撞器壁而产生的②气体对器壁产生的压强等于作用在器壁单位面积上的平均作用力③从微观角度看，气体压强的大小跟气体分子的平均动能和分子密集程度有关④从宏观角度看，气体压强的大小跟气体的温度和体积有关</p><p class="qopt">A. 只有①③对</p><p class="qopt">B. 只有②④对</p><p class="qopt">C. 只有①②③对</p><p class="qopt">D. ①②③④都对</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">①②气体压强是由于气体分子无规则的热运动，大量的分子频繁地碰撞器壁而产生的，大小等于气体分子作用在单位面积上的平均作用力，故①②正确；③从微观角度看，气体分子的平均动能越大，单位体积分子数越多，压强越大，故③正确；④从宏观角度看，根据理想气体定律 <span class="tex" data-tex="p V = n R T \bar { \mathrm { r } }"></span> 可知，气体压强的大小与气体的量（n)、气体的温度（T）成正比，与气体的体积（v）成反比，故④正确.故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="04" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">4.</b> 如图所示，在左端封闭的U形管中，用水银封住了A、B两段空气柱，外界大气压强为76cmHg，则<span class="tex" data-tex="P _ { A } ="></span> I <span class="tex" data-tex="P _ { B } ="></span>
+
+<img class="qimg" src="img/L15/p-04.jpg"></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>75cmHg；81cmHg</b></p><p class="aexp">1:对于A部分气体，气体的压强为 <span class="tex" data-tex="P_{A}=P_{b}-h_{2}=81\mathrm{cmHg-6cmHg=75cmHg}"></span></p><p class="aexp">2:对于B部分气体，气体的压强为</p><p class="aexp">$<span class="tex" data-tex="
+P _ { B } = P _ { 0 } + h _ { 1 } = 7 6 \mathrm { c m H g } + 5 \mathrm { c m H g } = 8 1 \mathrm { c m H g } .
+"></span>$</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="05" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">5.</b> 一定质量的理想气体，在温度不变的条件下，体积膨胀为原来的10倍.则（）</p><p class="qopt">A. 气体的分子数增加到10倍</p><p class="qopt">B. 气体密度减小为原来的 <span class="tex" data-tex="\frac { 1 } { 1 0 }"></span></p><p class="qopt">C. 气体分子平均速率减小为原来的 <span class="tex" data-tex="\frac { 1 } { 1 0 }"></span></p><p class="qopt">D. 气体的压强减小为原来的 <span class="tex" data-tex="\frac { 1 } { 1 0 }"></span></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BD</b></p><p class="aexp">一定质量的理想气体，体积膨胀过程中分子数不变；气体体积增大，则密度减小；温度不变，平均速度不变；在温度不变的情况下， <span class="tex" data-tex="p _ { 1 } V _ { 1 } = p _ { 2 } V _ { 2 }"></span> ，可知压强减小为原来的 <span class="tex" data-tex="\frac { 1 } { 1 0 }"></span>故选BD.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="06" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">6.</b> 如图所示，汽缸开口向下竖直放置，汽缸的总长度为 <span class="tex" data-tex="L = 0 . 8 \mathrm { m }"></span> ，开始时，厚度不计的活塞处于 <span class="tex" data-tex="\frac { L } { 2 }"></span>处，现将汽缸缓慢转动（转动过程中汽缸不漏气），直到开口向上竖直放置，稳定时活塞离汽缸底部的距离为 <span class="tex" data-tex="\frac { L } { 4 }"></span> ，已知汽缸的横截面积 <span class="tex" data-tex="S = 1 0 \mathrm { c m } ^ { 2 }"></span> ，环境温度为 <span class="tex" data-tex="T _ { 0 } = 2 9 0 \mathrm { K }"></span> 保持不变，大气压强<span class="tex" data-tex="p _ { 0 } = 1 . 0 2 \times 1 0 ^ { 5 } \mathrm { P a }"></span> ，重力加速度g取 <span class="tex" data-tex="1 0 \mathrm { { m } / \mathrm { { s } ^ { 2 } } }"></span>
+
+<img class="qimg" src="img/L15/p-09.jpg">
+
+<img class="qimg" src="img/L15/p-10.jpg">
+
+（1）求活塞的质量.
+
+(2）缓慢加热汽缸内的气体至活塞离汽缸底部的距离为 <span class="tex" data-tex="\frac { L } { 2 }"></span> ，求此时气体的温度及此过程中气体对外做的功.</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）活塞质量为3.4kg</b></p><p class="aexp">（1）对活塞受力分析，根据平衡得:</p><p class="aexp">初状态气体压强 <span class="tex" data-tex="p _ { 1 } = p _ { 0 } - \frac { m g } { S }"></span> ，①末态气体压强: <span class="tex" data-tex="p _ { 2 } = p _ { 0 } + \frac { m g } { S }"></span> ，②由玻意耳定律得:<span class="tex" data-tex="p _ { 1 } \cdot { \frac { L } { 2 } } S = p _ { 2 } \cdot { \frac { L } { 4 } } S"></span> ①②③联立代入数据解得: <span class="tex" data-tex="m = 3 . 4 \mathrm { k g }"></span>活塞质量为3.4kg.</p><p class="aexp">(2）缓慢加热汽缸内的气体至活塞离汽缸底部的距离为 <span class="tex" data-tex="\frac { L } { 2 }"></span> 此过程气体压强不变，由盖一吕萨克定律得:<span class="tex" data-tex="\frac { \displaystyle \frac { L S } { 4 } } { \displaystyle T _ { 0 } } = \frac { \displaystyle \frac { L S } { 2 } } { \displaystyle T _ { \infty } }"></span>解得: <span class="tex" data-tex="T = 2 T _ { 0 } = 5 8 0 \mathrm { K }"></span>此过程气体对外做功为:<span class="tex" data-tex="W = p _ { 2 } \Delta V = \left( p _ { 0 } + { \frac { m g } { S } } \right) \left( { \frac { L S } { 2 } } - { \frac { L S } { 4 } } \right) = 2 7 . 2 \mathrm { J } ."></span>缓慢加热汽缸内的气体，至活塞离汽缸底部的距离为 <span class="tex" data-tex="\frac { L } { 2 }"></span> 此时气体的温度为580K，此过程中气体对外做的功27.2J.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="07" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">7.</b> 如图所示，现有甲乙两试管，上方均有一定质量的气体，现在缓慢地竖直方向移动试管，假设此过程中气体温度不变，且试管的下端始终浸在水银中则(）
+
+<img class="qimg" src="img/L15/p-11.jpg">
+
+甲
+
+<img class="qimg" src="img/L15/p-12.jpg">
+
+乙</p><p class="qopt">A. 若将甲试管向上提起一小段距离，则试管内气体压强增大</p><p class="qopt">B. 若将甲试管向上提起一小段距离，则试管内气体体积增大</p><p class="qopt">C. 若将乙试管向下插入一小段距离，则试管内气体压强增大</p><p class="qopt">D. 若将乙试管向下插入一小段距离，则试管内气体体积增大</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BC</b></p><p class="aexp">甲试管向上提起中，假设气体体积不变， <span class="tex" data-tex="P = P _ { 0 } - P _ { h } , P _ { h }"></span> 增大，气体压强P减小，由玻意耳定律，气体体积增大；乙试管向上提起中，假设气体体积不变， <span class="tex" data-tex="P = P _ { 0 } + P _ { h } , P _ { h }"></span> 增大，气体压强P增大，由玻意耳定律，气体体积减小.</p><p class="aexp">故选BC.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="08" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">8.</b> 如图所示，玻璃管A和B同样粗细，A的上端封闭，两管下端用橡皮管连通，两管中水银柱高度差为h，若将B管慢慢地提起，则（）A B h V</p><p class="qopt">A. A管内空气柱将变长</p><p class="qopt">B. A管内空气柱将变短</p><p class="qopt">C. 两管内水银柱高度差将增大</p><p class="qopt">D. 两管内水银柱高度差将减小
+
+<img class="qimg" src="img/L15/p-13.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BC</b></p><p class="aexp">对于封闭气体，将B管慢慢地提起，可以认为气体温度不变，当气体的压强增大时，体积减小，所以气柱将变短，而 <span class="tex" data-tex="p _ { A } = p _ { 0 } + p _ { h }"></span> ，所以高度差增大故选BC.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="09" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">9.</b> 如图所示，活塞质量为m，缸套质量为M，通过弹簧吊在天花板上，汽缸内封住一定质量的理想气体，缸套与活塞无摩擦，活塞截面积为S，大气压强始终为p₀，缸套和活塞都是由导热材料做成，则当环境温度升高重新达到平衡后()
+
+<img class="qimg" src="img/L15/p-14.jpg"></p><p class="qopt">A. 封闭气体的压强增大</p><p class="qopt">B. 弹簧长度不变</p><p class="qopt">C. 气体膨胀缸套下移</p><p class="qopt">D. 气体对外界做功，内能增加</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BCD</b></p><p class="aexp">A选项:环境温度升高过程，气缸受重力、大气支持力，封闭气体的压力，根据平衡可得: <span class="tex" data-tex="p S + M g = p _ { 0 } S"></span> ，由于S、M、P都不变，故P不变，即整个过程中气体做等压变化，故A错误；</p><p class="aexp">B选项:对活塞和气缸整体受力分析，知弹簧弹力等于活塞和气缸整体的重力，由于整体的重力不变，弹簧的弹力不变，故B正确；</p><p class="aexp">C选项:温度升高时，根据盖吕萨克定律可知，体积变大，气缸下移，故C正确；</p><p class="aexp">D选项:气体温度升高，内能增大，体积增大，对外做功，故D正确.</p><p class="aexp">故选BCD.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="10" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">10.</b> 如图所示，气缸内封闭一定质量的理想气体，不计活塞与缸壁间的摩擦力，当外界的大气压缓慢增大时，考虑密闭气体和外界的热传递而使气体的温度保持不变，下列发生改变的物理量有（）
+
+<img class="qimg" src="img/L15/p-15.jpg">
+
+T</p><p class="qopt">A. 弹簧的弹力</p><p class="qopt">B. 密闭气体的压强</p><p class="qopt">C. 密闭气体的体积</p><p class="qopt">D. 密闭气体的内能</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BC</b></p><p class="aexp">A选项:以气缸和活塞组成的系统为研究对象，系统处于平衡状态，因此弹力弹力等于系统重力，由于重力不变，因此弹簧弹力不变，故A错误；B选项，C选项:以气缸为研究对象有，设大气压强为 <span class="tex" data-tex="P _ { 0 }"></span> ，有: <span class="tex" data-tex="P_{0}S = mg + PS"></span> . 因此当大气压强增大时，气体压强增大，气体等温变化，由 <span class="tex" data-tex="P _ { 1 } V _ { 1 } = P _ { 2 } V _ { 2 }"></span> 可知体积减小，故B正确，故C正确；D选项:一定质量的理想气体内能由温度决定，因此温度不变，被封闭气体内能不变，故D错误故选BC.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="11" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">11.</b> 如图，一定质量的理想气体被质量可忽略的活塞封闭在可导热的气缸内，活塞距底部的高度为<span class="tex" data-tex="h = 0 . 1 \mathrm { m }"></span> ，可沿气缸无摩擦地滑动.取箱沙子缓慢地到在活塞的上表面上，沙子倒完时，活塞下降了 <span class="tex" data-tex="\Delta h = 0.02 m"></span> ，在此过程中外界太气压和温度始终保持不变.已知大气压 <span class="tex" data-tex="p _ { 0 } = 1 . 0 \times 1 0 ^ { 5 } \mathrm { P a }"></span> ，活塞横截面积为 <span class="tex" data-tex="S = 4 . 0 \times 1 0 ^ { - 3 } \mathrm { m } ^ { 2 }"></span> ， <span class="tex" data-tex="g  取  10  N/kg"></span> .求:
+
+<img class="qimg" src="img/L15/p-16.jpg">
+
+（1）这箱沙子的质量.
+
+(2)若环境温度 <span class="tex" data-tex="t _ { 0 } = 2 7 ^ { \circ } \mathrm { C }"></span> ，加热气缸使活塞回到原来的h高度，则对气缸内的气体需加热到多少摄氏度.</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）</b></p><p class="aexp">（1）设倒入的沙子质量为m，沙子缓缓倒入，气体做等温变化，有<span class="tex" data-tex="p _ { 0 } h S = \left( p _ { 0 } + \frac { m g } { S } \right) ( h - \Delta h ) S \; ."></span>代入数据，可得 <span class="tex" data-tex="m = 1 0 \mathrm { k g }"></span></p><p class="aexp">（2）需对体加热到t°C，气体等压变化，有<span class="tex" data-tex="\frac { ( h - \Delta h ) S } { 2 7 3 + t _ { 0 } } = \frac { h S } { 2 7 3 + t } ,"></span>代入数据，可得 <span class="tex" data-tex="\mathbf { \mathit { t } } = 1 0 2 ^ { \circ } \mathbf { C }"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="12" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">12.</b> 民间常用“拔火罐”来治疗某些疾病，方法是将点燃的纸片放入一个小罐内，当纸片燃烧完时，迅速将火罐开口端紧压在皮肤上，火罐就会紧紧地被“吸”在皮肤上，其原因是，当火罐内的气体（)</p><p class="qopt">A. 温度不变时，体积减小，压强增大</p><p class="qopt">B. 质量不变时，压强增大，体积减小</p><p class="qopt">C. 压强不变时，温度降低，体积减小</p><p class="qopt">D. 体积不变时，温度降低，压强减小</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">把罐扣在皮肤上，罐内空气的体积等于火罐的容积，体积不变，气体经过热传递，温度不断降低，气体发生等容变化，由查理定律可知，气体压强减小，火罐内气体压强小于外界大气压，大气压就将罐紧紧地压在皮肤上故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="13" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">13.</b> 在冬季，剩有半瓶热水的老式暖水瓶经过一个夜晚后，第二天拔瓶口的软木塞时觉得很紧，不易拔出来.其中主要原因是（)
+
+<img class="qimg" src="img/L15/p-17.jpg"></p><p class="qopt">A. 软木塞受潮膨胀</p><p class="qopt">B. 瓶口因温度降低而收缩变小</p><p class="qopt">C. 白天气温升高，大气压强变大</p><p class="qopt">D. 瓶内气体因温度降低而压强减小</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">一开始暖瓶塞受力平衡如图:<span class="tex" data-tex="p _ { 1 } S"></span> G <span class="tex" data-tex="p _ { \mathrm { 0 } } S"></span></p><p class="aexp">由于暖水瓶内气体的体积不变，经过一晚的时间，瓶内的温度会降低，即气体的温度降低，根据查理定律得: <span class="tex" data-tex="\frac { p _ { 1 } } { T _ { 1 } } = \frac { p _ { 2 } } { T _ { 2 } }"></span> ，由于 <span class="tex" data-tex="\mathcal { T } _ { 1 } &gt; \mathcal { T } _ { 2 }"></span> ，所以 <span class="tex" data-tex="{ \langle p _ { 1 } &gt; p _ { 2 } }"></span>即暖瓶内的压强由原来的 <span class="tex" data-tex="l p _ { 1 }"></span> 减小为现在的 <span class="tex" data-tex="p _ { 2 }"></span> ，气体向外的压力减小，外界大气压不变，所以拔出瓶塞更费力，故ABC错误，D正确；故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="14" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">14.</b> 如图所示，A、B两容器容积相等，用粗细均匀的细玻璃管相连，两容器内装有不同气体，细管中央有一段水银柱，在两边气体作用下保持平衡时，A中气体的温度为 <span class="tex" data-tex="\mathbf { 0 } ^ { \circ } \mathbf { C }"></span> ，B中气体温度为 <span class="tex" data-tex="| 2 0 ^ { \circ } \mathbf { C }"></span> ，如果将它们的温度都降低 <span class="tex" data-tex="1 0 ^ { \circ } \mathbf { C }"></span> ，那么水银柱将（）
+
+<img class="qimg" src="img/L15/p-19.jpg"></p><p class="qopt">A. 向A移动</p><p class="qopt">B. 向B移动</p><p class="qopt">C. 不动</p><p class="qopt">D. 不能确定</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p><p class="aexp">假定两个容器的体积不变，即 <span class="tex" data-tex="V _ { 1 }"></span> ，V2不变，所装气体温度分别为273k和293k，当温度降低 <span class="tex" data-tex="i \Delta T"></span> 时，左边的压强由 <span class="tex" data-tex="p _ { 1 }"></span> 降至 <span class="tex" data-tex="{ \mathfrak { i } } p _ { 1 } ^ { \prime }"></span> <span class="tex" data-tex="\Delta p _ { 1 } = p _ { 1 } - p ^ { \prime } { } _ { 1 }"></span> ，右边的压强由 <span class="tex" data-tex="p _ { 2 }"></span> 降至 <span class="tex" data-tex="{ \bf \Phi } _ { \bf \Phi } ^ { \prime } { \bf \Phi } _ { \bf 2 }"></span> <span class="tex" data-tex="\Delta p _ { 2 } = p _ { 2 } - p ^ { \prime } { } _ { 2 }"></span>由查理定律得:<span class="tex" data-tex="\Delta p _ { 1 } = \frac { p _ { 1 } } { 2 7 3 } \Delta T \; , \; \Delta p _ { 2 } = \frac { p _ { 2 } } { 2 9 3 } \Delta T"></span>因为 <span class="tex" data-tex="p _ { 2 } = p _ { 1 }"></span> ，所以 <span class="tex" data-tex="\Delta p _ { 1 } &gt; \Delta p _ { 2 }"></span>即水银柱应向A移动.故选A.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="15" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">15.</b> 如图所示，粗细均匀的U形管左端封闭，右端连一球形容器，两侧水银面的高度差为h，当外界温度降低时，球形容器内气体体积将（）
+
+<img class="qimg" src="img/L15/p-20.jpg"></p><p class="qopt">A. 增大</p><p class="qopt">B. 不变</p><p class="qopt">C. 减小</p><p class="qopt">D. 可能增大，也可能减小</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">设U形管左端气体为A部分，球形容器内的气体为B部分.初始状态 <span class="tex" data-tex="\bar { \mathbf { \mathit { p } } } _ { A } + \bar { \mathbf { \mathit { h } } } = \mathbf { \mathit { p } } _ { B }"></span> ；当温度降低时，若让两部分气体各做等容变化，看两部分气体减小的压强 <span class="tex" data-tex="\Delta p"></span> 的情况</p><p class="aexp">A部分气体， <span class="tex" data-tex="\frac{p_{A}}{T_{0}}=\frac{p_{A}^{\prime}}{T^{\prime}}=\frac{p_{A}-p_{A}^{\prime}}{T_{0}-T^{\prime}}=\frac{\Delta p_{A}}{\Delta T}"></span> ①</p><p class="aexp">B部分气体， <span class="tex" data-tex="\frac{p_{B}}{T_{0}}=\frac{p_{B}}{T^{\prime}}=\frac{p_{B}-p_{B}}{T_{0}-T}=\frac{\Delta p_{B}}{\Delta T}\textcircled{2}"></span></p><p class="aexp">①÷②，可得 <span class="tex" data-tex="\frac { \Delta p _ { A } } { \Delta p _ { B } } = \frac { p _ { A } } { p _ { B } }"></span> ，因为 <span class="tex" data-tex="p _ { A } 
+【答案】（1）600K
+    （2）1kg
+【解析】（1）活塞上升过程为等压变化，则先后体积分别为：
+    V1 = LS ,
+   "></span>V _ { 2 } = 2 L S \; ,<span class="tex" data-tex="
+    根据盖吕萨克定律列式有：
+    "></span>{ \frac { V _ { 1 } } { T _ { 1 } } } = { \frac { V _ { 2 } } { T _ { 2 } } } ~ ,<span class="tex" data-tex="
+    解得：T2 = 600K .
+    故答案为：600K.
+（2）活塞碰到重物后到绳的拉力为零是等容过程，设重物质量为M，则可知前后压强为：
+   "></span>p _ { 2 } S = p _ { 0 } S + m g ,<span class="tex" data-tex="
+   "></span>p _ { 3 } S = p _ { 0 } S + ( m + M ) g ,<span class="tex" data-tex="
+    根据查理定律可得：
+    "></span>{ \frac { p _ { 2 } } { T _ { 2 } } } = { \frac { p _ { 3 } } { T _ { 3 } } } ~ ,$
+    解得：M = 1kg .
+    故答案为：1kg.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="18" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">18.</b> 如图所示，薄壁光滑导热良好的气缸放在光滑水平面上，当环境温度为 <span class="tex" data-tex="1 0 ^ { \circ } \mathrm { C } \theta"></span> 付，用横截面积为<span class="tex" data-tex="1 . 0 \times 1 0 ^ { - 2 } \mathrm { m } ^ { 2 }"></span> 的活塞封闭体积为 <span class="tex" data-tex="1 2 . 0 \times 1 0 ^ { - 3 } \mathrm { m } ^ { 3 }"></span> 的理想气体，活塞另一端固定在墙上.外界大气压强为 <span class="tex" data-tex="1 1 . 0 \times 1 0 ^ { 5 } \mathrm { P a }"></span>
+
+<img class="qimg" src="img/L15/p-23.jpg">
+
+(1)当环境温度为 <span class="tex" data-tex="3 7 ^ { \circ }"></span> C时，气缸自由移动了多少距离
+
+(2）如果环境温度保持在 <span class="tex" data-tex="3 7 ^ { \circ } \mathbf { C }"></span> ，对气缸作用水平力，使缸内气体体积缓慢地恢复到原来数值，这时气缸受到的水平作用力多大</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）</b></p><p class="aexp">（1）气体等压变化有: <span class="tex" data-tex="{ \frac { V } { T _ { 1 } } } = { \frac { V _ { 2 } } { T _ { 2 } } }"></span> 1</p><p class="aexp">解得 <span class="tex" data-tex="V_{2}=\frac{T_{2}}{T_{1}}V_{1}=\frac{310}{283}\times2\times10^{-3} m ^{3}=2.2\times10^{-3} m ^{3}"></span></p><p class="aexp">气缸移动的距离为 <span class="tex" data-tex="D = \frac{V_{2} - V_{1}}{S} = \frac{0.2 \times 10^{-3}}{1.0 \times 10^{-2}}  m  = 2 \times 10^{-3}  m"></span></p><p class="aexp">( 2)状态1 → 3气体等容变化 <span class="tex" data-tex="\frac { P _ { 1 } } { T _ { 1 } } = \frac { P _ { 3 } } { T _ { 3 } }"></span></p><p class="aexp">解得 <span class="tex" data-tex="P_{3}=\frac{T_{3}P_{1}}{T_{1}}=\frac{310\times1.0\times10^{5}}{283}\mathrm{Pa}=1.1\times10^{5}\mathrm{Pa}"></span></p><p class="aexp">根据平衡条件，有 <span class="tex" data-tex="P _ { 3 } S = P _ { 0 } S + F"></span> 1</p><p class="aexp">故: <span class="tex" data-tex="F = (P_{3} - P_{0})S = 1 \times 10^{4} \times 10^{-2}  N  = 100  N"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="19" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">19.</b> 如图所示是一定质量的理想气体从状态A经B至C的 <span class="tex" data-tex="p - { \frac { 1 } { V } }"></span> 图线，则在此过程中()
+
+<img class="qimg" src="img/L15/p-24.jpg"></p><p class="qopt">A. 气体的内能改变</p><p class="qopt">B. 气体的体积增大</p><p class="qopt">C. 气体向外界放热</p><p class="qopt">D. 气体对外界做功</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">由图知图线斜率k=pV，而斜率不变，说明pV不变，根据气态方程 <span class="tex" data-tex="{ \frac { p V } { T } } = \epsilon"></span> 分析得知，该气体的温度不变，内能不变，因气体的体积减小，外界对气体做功，根据热力第一定律得知，气体向外界放热，故C正确，ABD错误；故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="20" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">20.</b> 如图所示，一定量的理想气体由状态A经过过程①到达状态B，再由状态B经过过程②到达状态C其中过程①图线与横轴平行，过程②图线与纵轴平行.对于这个变化过程，下列说法中正确的是（）
+
+<img class="qimg" src="img/L15/p-25.jpg"></p><p class="qopt">A. 从状态A到状态B的过程，气体放出热量</p><p class="qopt">B. 从状态A到状态B的过程，气体分子热运动的平均动能在减小</p><p class="qopt">C. 从状态B到状态C的过程，气体分子对容器壁撞击的频繁程度增加</p><p class="qopt">D. 从状态B到状态C的过程，气体吸收热量</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">A选项，B选项:从A→B的过程中，气体体积V不变， <span class="tex" data-tex="\frac { p V } { T } = n R \; , \; T"></span> ↑，p↑.温度升高，分子的平均动能变大；由于理想气体的内能只与温度有关，所以气体内能增加，气体吸收热量，故A、B错误；C选项，D选项:从B→ C的过程中，气体的温度T不变， <span class="tex" data-tex="{ \frac { p V } { T } } = n R \; , \; V \downarrow \; , \; p"></span> ↑.体积减小说明外界对气体做功，由于内能不变，所以气体放出热量；温度不变，气体分子的平均动能不变，压强增大，所以气体分子对容器壁撞击的频繁程度增加，故C正确，D错误故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="21" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">21.</b> 如图所示，一定量的理想气体从状态A开始，经历两个过程，先后到达状态B和C.有关A、B和C三个状态温度 <span class="tex" data-tex="T _ { A } , T _ { B }"></span> 和 <span class="tex" data-tex="T _ { C }"></span> 的关系，正确的是()
+
+<img class="qimg" src="img/L15/p-26.jpg"></p><p class="qopt">A. <span class="tex" data-tex="T _ { A } = T _ { B }"></span> 1</p><p class="qopt">B. <span class="tex" data-tex="T _ { A }  T _ { C }"></span> <span class="tex" data-tex="T _ { B }  T _ { C }"></span>对于A点， <span class="tex" data-tex="p_{A} = 2p_{0} , V_{A} = 0.6V_{0}"></span> 1 <span class="tex" data-tex="\frac{p_{A}V_{A}}{T_{A}}=\frac{2p_{0}\times0.6V_{0}}{T_{A}}=\frac{1.2p_{0}V_{0}}{T_{A}}"></span> J对于C点， <span class="tex" data-tex="p_{C}=0.6p_{0}\ , V_{C}=2V_{0}"></span> 1 <span class="tex" data-tex="\therefore \frac{p_{C}V_{C}}{T_{C_{-}}}=\frac{0.6p_{0}\times 2V_{0}}{T_{C}}=\frac{1.2p_{0}V_{0}}{T_{C}}"></span>又 <span class="tex" data-tex="\because \frac{\overline{p_{A}}V_{A}}{T_{A}}=\frac{p_{C}\overline{V_{C}}}{T_{C}}"></span>即 <span class="tex" data-tex="\frac { 1 . 2 _ { p _ { 0 } V _ { 0 } } ^ { T _ { A } } } { T _ { A } } = \frac { 1 . 2 _ { p _ { 0 } V _ { 0 } } ^ { T _ { C } } } { T _ { C } }"></span> <span class="tex" data-tex="\therefore T _ { A } = T _ { C }"></span>综上所述: <span class="tex" data-tex="T _ { A } = T _ { C }  T _ { 2 }"></span> D. 由图可知 <span class="tex" data-tex="T _ { 1 }  T _ { B } &gt; T _ { C }"></span></p><p class="qopt">C. <span class="tex" data-tex="T _ { B } &gt; T _ { A } = T _ { C }"></span></p><p class="qopt">D. <span class="tex" data-tex="T _ { B }  T _ { A } = T _ { C }"></span>故选C.【标注】【知识点】理想气体状态变化图像</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="30" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">30.</b> 如图所示为一定质量的理想气体由状态A变到状态B，再变到状态C的过程.关于此过程，说法正确的（）
+
+<img class="qimg" src="img/L15/p-50.jpg"></p><p class="qopt">A. 状态A变化到状态B，是等压变化</p><p class="qopt">B. 状态A变化到状态B，是等容变化</p><p class="qopt">C. 状态B变化到状态C，是等温变化</p><p class="qopt">D. 状态B变化到状态C，是等容变化</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">AB.由图可知状态A变化到状态B是一条过原点的直线，根据理想气体状态方程<span class="tex" data-tex="p V / T = C"></span> ，斜率 <span class="tex" data-tex="k = P / T"></span> ，可知V不变，是等容变化，故A错误，B正确；CD.由图可知，状态B变化到状态C，是等压变化，故CD错误</p><p class="aexp">故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+</div></section>
+<div id="fabs"><button class="fab ghost" id="fab-note"><span class="dot"></span><span class="t">讲授要点</span></button></div>
+<script src="../lib/katex.min.js"></script>
+<script>/* 课件：滚动阅读 + 三维演示开关 + 备注 */
+(function () {
+  'use strict';
+
+  /* ---------- 滚动出现 ---------- */
+  const io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) {
+        e.target.classList.add('on');
+        io.unobserve(e.target);
+      }
+    });
+  }, { rootMargin: '0px 0px -10% 0px', threshold: 0.05 });
+  document.querySelectorAll('.r').forEach(function (el) { io.observe(el); });
+
+  /* ---------- 题目图：按顺序一张一张加载（前面的先来） ---------- */
+  const qimgs = Array.prototype.slice.call(document.querySelectorAll('img.lazy-q'));
+  let busy = false;
+
+  function pickNext() {
+    const vh = window.innerHeight || 800;
+    // 视口附近优先，其余按文档顺序（从头往后）
+    const near = qimgs.find(function (im) {
+      if (im.dataset.loaded) return false;
+      const r = im.getBoundingClientRect();
+      return r.top < vh + 700 && r.bottom > -400;
+    });
+    if (near) return near;
+    return qimgs.find(function (im) { return !im.dataset.loaded; });
+  }
+
+  function pump() {
+    if (busy) return;
+    const im = pickNext();
+    if (!im) return;
+    busy = true;
+    im.dataset.loaded = '1';
+    im.addEventListener('load', function () {
+      busy = false;
+      im.classList.add('ready');
+      setTimeout(pump, 35);
+    }, { once: true });
+    im.addEventListener('error', function () {
+      busy = false;
+      setTimeout(pump, 500);
+    }, { once: true });
+    im.src = im.dataset.src;
+  }
+
+  let tick = 0;
+  window.addEventListener('scroll', function () {
+    if (++tick % 5) return;
+    if (!busy) pump();
+  }, { passive: true });
+
+  if (qimgs.length) {
+    if (document.readyState === 'complete') setTimeout(pump, 120);
+    else window.addEventListener('load', function () { setTimeout(pump, 120); });
+  }
+
+
+  /* ---------- 顶部进度 ---------- */
+  const bar = document.getElementById('progress');
+  function onScroll() {
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0).toFixed(2) + '%';
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+
+  /* ---------- 备注 ---------- */
+  const noteBtn = document.getElementById('fab-note');
+  function toggleNotes() {
+    const on = document.body.classList.toggle('show-notes');
+    if (noteBtn) noteBtn.querySelector('.t').textContent = on ? '隐藏要点' : '讲授要点';
+  }
+
+  if (noteBtn) noteBtn.addEventListener('click', toggleNotes);
+
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'n' || e.key === 'N') toggleNotes();
+  });
+
+  /* ---------- 题目卡：点一下出答案 ---------- */
+  document.querySelectorAll('.figure.q').forEach(function (fig) {
+    function toggle() {
+      const open = fig.classList.toggle('open');
+      const img = fig.querySelector('.ans img');
+      if (open && img && !img.getAttribute('src')) img.setAttribute('src', img.getAttribute('data-src'));
+      const hint = fig.querySelector('.qhint');
+      if (hint) hint.textContent = open ? '收起答案' : '点一下看答案';
+    }
+    fig.addEventListener('click', toggle);
+    fig.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    });
+  });
+
+  /* ---------- 给验收脚本用 ---------- */
+  window.__deck = {
+    count: document.querySelectorAll('.page').length,
+    notes: toggleNotes,
+    labUrl: (document.getElementById('fab-lab') || {}).href || '',
+    state: function () {
+      return { notes: document.body.classList.contains('show-notes') };
+    }
+  };
+})();
+
+
+/* ---------- 公式渲染（KaTeX） ---------- */
+(function () {
+  if (typeof katex === 'undefined') return;
+  var list = document.querySelectorAll('.tex');
+  for (var i = 0; i < list.length; i++) {
+    var el = list[i];
+    var src = el.getAttribute('data-tex') || '';
+    if (!src) continue;
+    try {
+      katex.render(src, el, { throwOnError: true, displayMode: false, strict: false });
+    } catch (e) {
+      el.textContent = src;
+      el.classList.add('tex-raw');
+    }
+  }
+})();
+</script></body></html>

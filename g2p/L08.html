@@ -1,0 +1,701 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>原子核反应 · 网页课件</title>
+<link rel="stylesheet" href="../lib/katex.min.css">
+<style>:root{
+  --bg:#f7f8fb; --panel:#ffffff; --ink:#16202f; --ink2:#33415a; --dim:#5f6f86;
+  --line:#e2e7f0; --line2:#cfd7e4;
+  --cyan:#0d9c84; --cyan-d:#0a7d6a; --soft-cyan:#e9f7f4;
+  --amber:#d07a1c; --amber-d:#a85f10; --soft-amber:#fdf3e6;
+  --blue:#2f6fd0; --soft-blue:#ecf2fc;
+  --red:#c9433c; --violet:#6b4ec9;
+  --shadow:0 10px 30px rgba(22,32,47,.07);
+  --shadow-lg:0 22px 60px rgba(22,32,47,.16);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);line-height:1.72;
+  font-family:"Microsoft YaHei","PingFang SC","Source Han Sans SC",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+img,svg,canvas{max-width:100%}
+
+/* ---------- 进度条 ---------- */
+#progress{position:fixed;left:0;top:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,var(--cyan),var(--blue));transition:width .12s linear}
+
+/* ---------- 页面 ---------- */
+.page{padding:72px 0 64px;position:relative}
+.page .wrap{max-width:1040px;margin:0 auto;padding:0 48px;position:relative}
+.page.fresh{border-top:1px solid var(--line)}
+
+.cover{padding:0;min-height:92vh;display:flex;align-items:center;
+  background:linear-gradient(160deg,#ffffff 0%,#f2f6fc 55%,#eaf3f8 100%)}
+.cover .wrap{padding-top:40px;padding-bottom:40px}
+.cover .eyebrow{font-size:15px;letter-spacing:4px;color:var(--cyan-d);font-weight:700}
+.cover h1{font-size:76px;line-height:1.12;margin:18px 0 18px;letter-spacing:2px;font-weight:800}
+.cover .lead{font-size:22px;color:var(--ink2);max-width:760px}
+.cover .rule{width:92px;height:5px;border-radius:3px;margin:26px 0 0;
+  background:linear-gradient(90deg,var(--cyan),var(--blue))}
+
+.divider .bignum{font-size:120px;font-weight:900;line-height:.92;color:#e9eef7;
+  letter-spacing:-2px;margin-bottom:-6px}
+.divider h2{font-size:46px;margin-bottom:12px}
+.divider .lead{font-size:20px;color:var(--dim);max-width:720px}
+
+/* ---------- 标题层级 ---------- */
+.tag{display:inline-block;font-size:13px;letter-spacing:3px;color:var(--cyan-d);
+  font-weight:700;margin-bottom:10px}
+h2{font-size:38px;line-height:1.28;font-weight:800;letter-spacing:.3px;margin-bottom:22px}
+h3{font-size:19px;font-weight:700;color:var(--ink);margin-bottom:8px}
+p{font-size:18px;color:var(--ink2);margin-bottom:14px}
+.lead{font-size:21px;color:var(--ink2)}
+.small{font-size:15.5px;color:var(--dim);line-height:1.85}
+.hl{color:var(--cyan-d);font-weight:700}
+.hl2{color:var(--amber-d);font-weight:700}
+.hl3{color:var(--blue);font-weight:700}
+.warn{color:var(--red);font-weight:700}
+b{font-weight:700;color:var(--ink)}
+
+/* ---------- 版式 ---------- */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.cols.w6{grid-template-columns:1.05fr .95fr}
+.cols.w3{grid-template-columns:repeat(3,1fr)}
+.cols>*{min-width:0}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.stack{display:flex;flex-direction:column;gap:14px}
+.mt{margin-top:20px}.mt2{margin-top:32px}
+.ctr{display:flex;align-items:center;justify-content:center}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;
+  padding:20px 22px;box-shadow:var(--shadow)}
+.card.cy{background:var(--soft-cyan);border-color:#c7e9e2}
+.card.am{background:var(--soft-amber);border-color:#f0dcc0}
+.card p,.card li{font-size:16px;line-height:1.72;color:var(--ink2);margin-bottom:0}
+.card p+p{margin-top:8px}
+
+.figure{background:var(--panel);border:1px solid var(--line);border-radius:18px;
+  padding:14px 16px 8px;box-shadow:var(--shadow)}
+.figure figcaption{font-size:14px;color:var(--dim);text-align:center;padding:8px 0 6px}
+
+/* ---------- 题目卡（点击出答案） ---------- */
+.figure.q{cursor:pointer;padding:0;overflow:hidden;transition:border-color .18s,box-shadow .18s}
+.figure.q:hover{border-color:var(--cyan);box-shadow:0 12px 30px rgba(13,156,132,.13)}
+.figure.q:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.figure.q .qimg{padding:14px 16px 4px}
+.figure.q .qimg img{width:100%;display:block}
+.figure.q .ans{display:none;border-top:1px dashed var(--line2);background:#fbfcfe;padding:12px 16px 14px}
+.figure.q .ans img{width:100%;display:block}
+
+/* 题目图：加载中占位（宽高已由属性占好，不会跳动） */
+.figure.q img.lazy-q{background:linear-gradient(100deg,#f1f4f9 25%,#e6edf6 45%,#f1f4f9 65%);
+  background-size:220% 100%;animation:qload 1.5s linear infinite;border-radius:6px}
+.figure.q img.lazy-q.ready{background:none;animation:none}
+@keyframes qload{0%{background-position:120% 0}100%{background-position:-40% 0}}
+
+.figure.q.open .ans{display:block}
+.figure.q .qhint{font-size:13.5px;font-weight:700;color:var(--cyan-d);text-align:right;
+  padding:4px 16px 12px}
+.figure.q .qhint::after{content:" ↓"}
+.figure.q.open .qhint::after{content:" ↑"}
+
+/* ---------- 列表 ---------- */
+ul.dot{list-style:none;display:flex;flex-direction:column;gap:11px}
+ul.dot>li{font-size:17.5px;line-height:1.7;color:var(--ink2);padding-left:24px;position:relative}
+ul.dot>li::before{content:"";position:absolute;left:2px;top:.66em;width:8px;height:8px;
+  border-radius:2px;background:var(--cyan);transform:rotate(45deg)}
+ul.num{list-style:none;counter-reset:n;display:flex;flex-direction:column;gap:13px}
+ul.num>li{counter-increment:n;position:relative;padding-left:50px;font-size:17.5px;
+  line-height:1.7;color:var(--ink2)}
+ul.num>li::before{content:counter(n);position:absolute;left:0;top:2px;width:30px;height:30px;
+  border-radius:9px;background:var(--soft-cyan);border:1px solid #bfe4dc;color:var(--cyan-d);
+  font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center}
+
+/* ---------- 公式 ---------- */
+.fml{font-family:"Cambria Math",Georgia,"Times New Roman",serif;font-size:30px;line-height:1.7;
+  text-align:center;color:var(--ink);background:var(--soft-cyan);border:1px solid #c7e9e2;
+  border-radius:14px;padding:14px 20px;margin:16px 0;overflow-x:auto}
+.fml i{font-style:italic;color:var(--cyan-d);padding:0 1px}
+.fml.big{font-size:38px;padding:18px 22px;background:var(--panel);border-color:#cfe9e4;
+  box-shadow:var(--shadow)}
+.fml.am{background:var(--soft-amber);border-color:#f0dcc0}
+.fml.am i{color:var(--amber-d)}
+.fml .op{color:var(--dim);padding:0 6px;font-style:normal}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.72em;line-height:1.18;margin:0 4px}
+.frac>span:first-child{border-bottom:1.5px solid rgba(22,32,47,.5);padding:0 6px 2px}
+
+/* ---------- 表格 ---------- */
+.tbl{width:100%;border-collapse:collapse;font-size:16.5px;background:var(--panel);
+  border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:10px}
+.tbl th{text-align:left;font-weight:700;color:var(--ink);padding:13px 14px;
+  background:#f1f4fa;border-bottom:1px solid var(--line);font-size:15.5px}
+.tbl td{padding:13px 14px;border-bottom:1px solid var(--line);color:var(--ink2);line-height:1.6}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .k{color:var(--amber-d);font-weight:700}
+.tbl.center td,.tbl.center th{text-align:center}
+
+/* ---------- 滚动出现 ---------- */
+.r{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.3,1)}
+.r.on{opacity:1;transform:none}
+
+/* ---------- 备注 ---------- */
+.note{display:none;margin-top:26px;padding:16px 18px;border-radius:12px;
+  background:#fffbe9;border:1px dashed #e8d9a8;font-size:15px;line-height:1.8;color:#6b5c2e}
+.note::before{content:"讲授要点";display:block;font-size:11.5px;letter-spacing:2px;
+  color:#a8873a;font-weight:700;margin-bottom:6px}
+body.show-notes .note{display:block}
+
+/* ---------- 浮动按钮 ---------- */
+#fabs{position:fixed;right:26px;bottom:26px;z-index:55;display:flex;flex-direction:column;
+  gap:10px;align-items:flex-end}
+a.fab{text-decoration:none}
+.fab{display:inline-flex;align-items:center;gap:9px;font-size:14.5px;font-weight:700;
+  color:#fff;background:linear-gradient(180deg,#12a88e,#0b8f79);border:none;border-radius:999px;
+  padding:12px 20px;cursor:pointer;box-shadow:0 10px 26px rgba(11,143,121,.32);
+  transition:transform .15s,box-shadow .15s;font-family:inherit}
+.fab:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(11,143,121,.4)}
+.fab.ghost{background:#fff;color:var(--ink2);border:1px solid var(--line2);
+  box-shadow:0 8px 22px rgba(22,32,47,.1);font-weight:600}
+.fab .dot{width:8px;height:8px;border-radius:50%;background:#fff;opacity:.9}
+.fab.ghost .dot{background:var(--line2)}
+
+/* ---------- 三维演示浮层 ---------- */
+
+/* ---------- 小按钮 ---------- */
+.ctl{display:inline-flex;align-items:center;gap:9px;font-family:inherit;font-size:15px;
+  color:var(--ink2);background:var(--panel);border:1px solid var(--line2);border-radius:10px;
+  padding:9px 16px;cursor:pointer;transition:.15s;margin-top:6px}
+.ctl:hover{border-color:var(--cyan);color:var(--cyan-d)}
+.ctl .dot{width:8px;height:8px;border-radius:50%;background:var(--cyan)}
+.ck{color:var(--cyan-d);font-weight:700}
+
+/* ---------- 打印 ---------- */
+@media print{
+  #fabs,#progress{display:none}
+  .page{page-break-after:always;padding:24px 0}
+  .r{opacity:1;transform:none}
+}
+
+@media (max-width:860px){
+  .page .wrap{padding:0 26px}
+  .cols,.cols.w6,.cols.w3{grid-template-columns:1fr}
+  .cover h1{font-size:48px}
+  h2{font-size:28px}
+  .fml{font-size:23px}
+  .fml.big{font-size:27px}
+  #fabs{right:14px;bottom:14px}
+}
+
+/* ---------- 表格（对比 / 步骤） ---------- */
+table{width:100%;border-collapse:separate;border-spacing:0 9px;margin:4px 0 2px}
+thead th{font-size:13.5px;color:var(--dim);font-weight:700;text-align:left;padding:2px 16px 0}
+tbody td{padding:14px 16px;background:var(--panel);font-size:19px;color:var(--ink2);
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);vertical-align:middle}
+tbody td:first-child{border-left:1px solid var(--line);border-radius:13px 0 0 13px;
+  font-weight:700;color:var(--cyan-d);white-space:nowrap}
+tbody td:last-child{border-right:1px solid var(--line);border-radius:0 13px 13px 0}
+tbody tr{box-shadow:var(--shadow)}
+
+/* ---------- 题目正文（文字 + 裁剪配图） ---------- */
+.figure.q .qtext{font-size:17.5px;line-height:1.85;color:var(--ink)}
+.figure.q .qline{margin:0 0 8px;text-align:justify}
+.figure.q .qline .qno{color:var(--cyan-d);margin-right:2px}
+.figure.q .qopt{display:inline-block;width:48%;vertical-align:top;margin:0 0 2px;font-size:17.5px}
+.figure.q .qfigs{margin:12px 0 10px;display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end}
+.figure.q .qfigs img{display:block;max-width:100%;height:auto}
+
+.figure.q .qfigs .cap{font-size:14px;color:var(--dim);text-align:center;margin-top:4px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.86em;line-height:1.15;margin:0 .18em}
+.fr>span:first-child{border-bottom:1px solid currentColor;padding:0 .18em}
+.fr>span:last-child{padding:0 .18em}
+.rt{border-top:1px solid currentColor;padding:0 1px;margin-right:-1px}
+
+/* ---------- 文字版答案 ---------- */
+.figure.q .atext{font-size:16.5px;line-height:1.9;color:var(--ink2)}
+.figure.q .atext .alab{color:var(--blue);font-weight:700;margin:0 0 8px}
+.figure.q .atext .alab b{color:var(--cyan-d)}
+.figure.q .atext .aexp{margin:0 0 6px;text-align:justify}
+.figure.q .atext .aexp:last-child{margin-bottom:0}
+
+/* ---------- 题目卡内边距（别贴着边框） ---------- */
+.figure.q .qtext{padding:22px clamp(18px,2.4vw,30px) 6px}
+.figure.q .qhint{padding-right:clamp(18px,2.4vw,30px)}
+.figure.q .atext{padding:4px 2px}
+
+/* ---------- 不同屏幕适配 ---------- */
+.page .wrap{padding:0 clamp(18px,4vw,52px)}
+h2{font-size:clamp(26px,3.1vw,38px)}
+.cover h1{font-size:clamp(36px,6.4vw,76px)}
+.cover .lead{font-size:clamp(17px,1.6vw,22px)}
+.figure.q .qtext{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .qopt{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .atext{font-size:clamp(15px,.4vw + 13px,17.5px)}
+
+.figure.q .qfigs{gap:clamp(10px,1.6vw,22px)}
+.fml{overflow-x:auto;overflow-y:hidden}
+table{display:table;width:100%}
+.tblwrap{overflow-x:auto}
+
+@media (max-width:760px){
+  .page{padding:48px 0 44px}
+  .figure.q .qopt{display:block;width:100%}
+  .figure.q .qfigs{justify-content:flex-start}
+  
+  tbody td{font-size:16px;padding:11px 12px}
+  thead th{padding:2px 12px 0}
+  .note{font-size:14px}
+}
+@media (max-width:480px){
+  .figure.q .qtext{padding:16px 14px 4px}
+  .figure.q .qhint{padding-right:14px}
+  
+}
+
+.m_img img{max-width:100%}
+.qtext img.qimg{max-width:100%;display:block;margin:10px 0}
+.tex-raw{font-family:ui-monospace,Consolas,monospace;font-size:.92em;color:#33415a;background:#f1f5fa;border-radius:4px;padding:0 3px}
+</style></head><body>
+<div id="progress"></div>
+<section class="page cover"><div class="wrap"><div class="tag">高中物理</div><h1>原子核反应</h1><div class="rule"></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>原子核反应</h2></div><p><img class="qimg" src="img/L08/p-01.jpg"></p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>抛砖引玉</h2></div><p>随着核能的出现，我们这一代人为世界带来了人类发现火以来最革命性的力量</p>
+<p>爱因斯坦</p>
+<p><img class="qimg" src="img/L08/p-02.jpg"></p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>本讲概述</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>学习目标</h2></div><p>1.认识基本的射线，了解天然放射现象的基本规律</p>
+<p>2.认识不同的核反应过程，能分析和书写基本的核反应方程</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><h2>习题</h2></div><figure class="figure q r" data-q="03" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">3.</b> 理解核反应过程中的能量变化问题
+
+知识结构
+
+原子核
+
+原子核
+
+天然放射现象
+
+核反应综合问题
+
+## 一、 【必备知识】原子核
+
+## 1. 核心知识
+
+<img class="qimg" src="img/L08/p-03.jpg">
+
+## 2. 即学即练</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="01" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">1.</b> 以下事实可作为“原子核具有复杂结构”的依据是（)</p><p class="qopt">A. 粒子散射实验</p><p class="qopt">B. 天然放射现象</p><p class="qopt">C. 电子的发现</p><p class="qopt">D. 氢原子发光</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">A选项:瑟福α粒子散射实验提出了原子的核式结构模型，与原子核具有复杂结构无关故A错误；B选项:天然放射现象证明原子核可再分，原子核具有复杂结构，故B正确；C选项:电子的发现证明原子可分，原子具有复杂结构，故C错误；D选项:波尔理论解释氢原子发光是核外电子的能级跃迁，与原子核无关，故D错误；故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="02" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">2.</b> 人们对物质的组成结构一直都在进行着研究.19世纪末，许多人认为光子、电子，质子和中子是组成物质的不可再分的最基本的粒子，并把它们叫作“基本粒子”.然而，随着科学的进一步发展，逐渐发现了数以百计的不同种类的新粒子，它们并不能看作由质子、中子，电子组成的；科学家们又发现质子，中子等本身也有自己的复杂的结构.从20世纪后半期起，就将“基本”二字去掉，统称为粒子.现在已经发现的粒子达400多种.它们大体可被分为强子、轻子，规范玻色子和希格斯玻色子几种类别.许多实验事实表明，强子是有内部结构的（如图所示）.质子和中子都是强子1964年，美国科学家盖尔曼等人提出了夸克模型，认为强子由更基本的成分组成，这种成分叫作夸克.1974年，丁肇中领导的小组发现了一种新的粒子.这种粒子有两个奇怪的性质:质量大，大约是质子质量的3.3倍；寿命长，比一般介子的寿命长5000倍.这个发现证实了人们对存在第四种夸克粲夸克的预测.夸克模型经过几十年的发展，已经被多数物理学家接受.夸克有6种，它们是上夸克、下夸克、奇异夸克，粲夸克、底夸克，顶夸克，它们带的电荷分别为元电荷的 <span class="tex" data-tex="+ \frac { 2 } { 3 }"></span> 或 <span class="tex" data-tex="- \frac { 1 } { 3 }"></span> .每种夸克都有对应的反夸克.质子、中子的大小，只有原子的十万分之一.而轻子和夸克的尺寸更小，还不到质子，中子的万分之一.结合上述材料，下列说法正确的是（）
+
+<img class="qimg" src="img/L08/p-04.jpg"></p><p class="qopt">A. 电子电荷依然是电荷的最小单元</p><p class="qopt">B. 每种粒子的电性都是相同的</p><p class="qopt">C. 质子是由夸克组成的粒子</p><p class="qopt">D. 夸克的尺寸数量级大约是1 <span class="tex" data-tex="\mathtt { L } 0 ^ { - 1 5 } \mathtt { m }"></span></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">AB选项:由于6种夸克带的电荷分别为元电荷的 <span class="tex" data-tex="1 + \frac { 2 } { 3 }"></span> 或 <span class="tex" data-tex="- \frac { 1 } { 3 }"></span> 可知电子不是电荷的最小单位，夸克的电性有正有负，不都是相同的，故AB错误；</p><p class="aexp">C选项:质子和中子都是强子，强子由更基本的成分夸克组成，故C正确；</p><p class="aexp">D选项:原子的尺寸为 <span class="tex" data-tex="1 0 ^ { - 1 0 } \mathrm { { \underline { { m } } } }"></span> ，质子的尺寸只有原子的十万分之一，即1 <span class="tex" data-tex="1 0 ^ { - 1 5 } \mathrm { { \tt m } }"></span> ，而夸克的尺寸更小，不到质子的万分之一，即 <span class="tex" data-tex="1 0 ^ { - 1 9 } \mathrm { { m } }"></span> ，故D错误；</p><p class="aexp">故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="01" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">1.</b> 定义
+
+放射性元素的原子核有半数发生衰变所需的时间，叫做这种元素的半衰期
+
+注意:放射性元素的半衰期是对大量原子核的行为而言的，对单个的少量原子是无意义的</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="02" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">2.</b> 公式
+
+$<span class="tex" data-tex="
+N = N \bigg ( \frac { 1 } { 2 } \bigg ) ^ { t / \tau } \; ; \; m = m \bigg ( \frac { 1 } { 2 } \bigg ) ^ { t / \tau } .
+"></span>$
+
+式中N、m分别表示衰变前的放射性元素的原子数和质量，N、m分别表示衰变后尚未发生衰变的放射性元素的原子数和质量，t表示衰变时间，τ表示半衰期</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="03" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">3.</b> 图象
+
+以未衰变的质量与初始质量之比为纵坐标，以经历的时间为横坐标，衰变过程的图象如图所示，图中τ表示放射性元素的半衰期.
+
+<img class="qimg" src="img/L08/p-05.jpg">
+
+## 2. 即学即练
+
+## 类型一:三种射线的特点</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="03" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">3.</b> 一置于铅盒中的放射源发射的α、β和γ射线，由铅盒的小孔射出，在小孔外放一铝箔，铝箔右侧的空间有一匀强电场.射线进入电场后，变为a、6两束，射线a沿原来方向行进，射线b发生了偏转如图所示，则图中的（)
+
+放射源 带电极板 射线a照相底片铅盒铝箔 带电极板 射线b</p><p class="qopt">A. 射线a为α射线，射线b为β射线</p><p class="qopt">B. 射线a为β射线，射线b为α射线</p><p class="qopt">C. 射线a为γ射线，射线b为α射线</p><p class="qopt">D. 射线a为γ射线，射线b为β射线
+
+<img class="qimg" src="img/L08/p-06.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">放射线α、β、γ经过铝箔之后，α射线被拦截，只剩下β、γ射线，而β射线带电荷，在电场中会发生偏转，故b为β射线，a为γ射线.故D正确，故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="04" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">4.</b> 关于α、β、γ三种射线，下列说法正确的是（ )</p><p class="qopt">A. α射线是一种波长很短的电磁波</p><p class="qopt">B. γ射线是一种波长很短的电磁波</p><p class="qopt">C. β射线的电离能力最强</p><p class="qopt">D. γ射线的电离能力最强</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">解:A、α射线电离本领最大，贯穿本领最小，但不属于电磁波，故A错误；B、γ射线是原子核在发生α衰变和β衰变时产生的能量以γ光子的形式释放，是高频电磁波，波长很短，故B正确；C、射线是具有放射性的元素的原子核中的一个中子转化成一个质子同时释放出一个高速电子即β粒子，但电离能力没有α射线强，故C错误；D、γ射线不带电，没有电离能力，故D错误。故选:B。</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="05" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">5.</b> 如图所示为研究某未知元素放射性的实验装置，实验开始时在薄铝片和荧光屏之间有图示方向的匀强电场E，通过显微镜可以观察到，在荧光屏的某一位置上每分钟闪烁的亮点数.若撤去电场后继续观察，发现每分钟闪烁的亮点数没有变化；如果再将薄铝片移开，观察到每分钟闪烁的亮点数大大增加，由此可以判断，放射源发出的射线可能为()
+
+放射源 薄铝片 荧光屏 显微镜</p><p class="qopt">A. β射线和γ射线</p><p class="qopt">B. α射线和β射线</p><p class="qopt">C. β射线和X射线</p><p class="qopt">D. α射线和γ射线
+
+<img class="qimg" src="img/L08/p-07.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">三种射线中α射线和β射线带电，进入电场后会发生偏转，而γ射线不带电，不受电场力，电场对它没有影响，在电场中不偏转.由题，将电场撤去，从显微镜内观察到荧光屏上每分钟闪烁亮点数没有变化，可知射线中含有γ射线.再将薄铝片移开，则从显微镜筒内观察到的每分钟闪烁亮点数大为增加，根据α射线的特性:穿透本领最弱，一张纸就能挡住，分析得知射线中含有α射线.故放射源所发出的射线可能为α射线和γ射线，故D正确.故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="06" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">6.</b> 已知氢222的半衰期3.8天，下列说法正确的是(）</p><p class="qopt">A. 若有4g的氢222，经过7.6天后衰减掉1g</p><p class="qopt">B. 若有4个的氢222，经过7.6天后只剩下1个</p><p class="qopt">C. 当压强增大时，它的半衰期将变长</p><p class="qopt">D. 当氢222与其他元素形成化合物时，它的半衰期仍然是3.8天</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">经半衰期的公式，故D正确故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="07" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">7.</b> 目前，在居室装修中经常用到花岗岩、大理石等材料，这些岩石都不同程度的含有放射性元素，如有些含有铀、针的花岗岩会释放出放射性气体氢，氢会发生放射性衰变，放出α、β、γ射线.已知氢的半衰期为3.8天，则下列说法正确的是()</p><p class="qopt">A. 发生α衰变时，生成的核和原来的核相比，核子数少4</p><p class="qopt">B. 发生β衰变时，释放出电子，说明原子核内有电子存在</p><p class="qopt">C. γ射线一般伴随着α和β射线产生，其中γ射线的穿透能力是最强的，电离能力也最强</p><p class="qopt">D. 若只有4个氢核，经过7.6天一定只剩下一个氢核</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p><p class="aexp">A选项:发生α衰变时，生成的核和原来的核相比，电荷数少2，核子数少4，则中子数少2，故A正确；B选项:β衰变释放的电子是原子核中的中子转变为质子和电子时产生的，原子核内没有电子存在，故B错误；</p><p class="aexp">C选项:γ射线一般伴随着α和β射线产生，其中γ射线的穿透能力最强，电离能力最弱，故C错误；D选项:半衰期具有统计规律，对大量的原子核适用，故D错误；故选A.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="08" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">8.</b> 地球的年龄到底有多大，科学家利用天然放射性元素的衰变规律，通过对目前发现最古老的岩石中铀和铅含量来推算.测得该岩石中现含有的铀是岩石形成初期时（岩石形成初期时不含铅）的一半，铀238衰变后形成铅206，铀238的相对含量随时间变化规律如图所示，图中N为铀238的原子数，N为铀和铅的总原子数.由此可以判断出（）
+
+铀原子数相对值1.00 (N/N0) 0.75 0.50 0.25 0 45 90 135 180亿年</p><p class="qopt">A. 铀238的半衰期为90亿年</p><p class="qopt">B. 地球的年龄大致为45亿年</p><p class="qopt">C. 被测定的岩石样品在90亿年时铀、铅原子数之比约为1:3</p><p class="qopt">D. 被测定的岩石样品在90亿年时铀、铅原子数之比约为1:4
+
+<img class="qimg" src="img/L08/p-08.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BC</b></p><p class="aexp">AB.由于测定出该岩石中含有的铀是岩石形成初期时的一半，由图像可知对应的时间是45亿年，即地球年龄大约为45亿年，半衰期为45亿年，故A错误，B正确；CD.由图像知，90亿年对应的 <span class="tex" data-tex="\frac { N } { N _ { 0 } } = \frac { 1 } { 4 }"></span> ，设铅原子的数目为 <span class="tex" data-tex="N ^ { \prime }"></span> ，则: <span class="tex" data-tex="\frac { N } { N + N ^ { \prime } } = \frac { 1 } { 4 }"></span> ，所以<span class="tex" data-tex="\frac { N } { N ^ { \prime } } = \frac { 1 } { 3 }"></span> ，即90亿年时铀、铅原子数之比为1:3，故D错误，C正确.故选BC.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="09" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">9.</b> 某校学生在进行社会综合实践活动时，收集并列出了一些放射性同位素的半衰期和可供利用的射线(见下表)，并总结出它们的几种用途.
+
+| 同位素 | 放射线 | 半衰期 |
+| --- | --- | --- |
+| 钋210 | α | 138天 |
+| 锶90 | <span class="tex" data-tex="\beta"></span> | 28天 |
+| 钴60 | <span class="tex" data-tex="\gamma"></span> | 5年 |
+| 镅241 | <span class="tex" data-tex="\beta"></span> | 433天 |
+| 锝99 | γ | 6小时 |
+| 氢222 | α | 3.8天 |
+
+根据上表，请你判断下面结论正确的是（）</p><p class="qopt">A. 塑料公司生产聚乙烯薄膜，方法是让较厚的聚乙烯膜通过轧辊后变薄，利用α射线来测定通过轧辊后的薄膜厚度是否均匀</p><p class="qopt">B. 钴60的半衰期为5年，若取4个钻60原子核，经10年后就一定剩下一个钴60原子核</p><p class="qopt">C. 把放射性元素针210掺杂到其他稳定元素中，放射性元素的半衰期会改变</p><p class="qopt">D. 锝99可以作示踪原子，用来诊断人体内的器官是否正常，方法是给被检查者注射或口服附有放射性同位素的元素的某些物质，当这些物质的一部分到达要检查的器官时，可根据放射性同位素的射线情况分析器官正常与否</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">A选项:因为α射线不能穿透薄膜，无法测量薄膜的厚度，故A错误；B选项:钴60的半衰期为5年是指钴60原子核因衰变而减小到它原来数目的一半所需要的时间故B错误；C选项:把放射性元素针210掺杂到其他稳定元素中，放射性元素的半衰期不发生变化，故C正确；D选项:检查时，要在人体外探测到体内辐射出来的射线，而又不能让放射性物质长期留在体内，所以应选取99作为放射源，故D正确；故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="10" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">10.</b> 某放射性元素经过11.4天有 <span class="tex" data-tex="\frac { 7 } { 8 }"></span> 的原子核发生了衰变，该元素的半衰期为()</p><p class="qopt">A. 11.4天</p><p class="qopt">B. 7.6天</p><p class="qopt">C. 5.7天</p><p class="qopt">D. 3.8天</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">由 <span class="tex" data-tex="m_{ 余 } = m_{ 原 } \left( \frac{1}{2} \right)^{\frac{t}{\tau}}"></span> 得 <span class="tex" data-tex="m_{ 余 A}=m_{\substack{ 原 A \\ \langle \overline{m},\overline{n} \rangle }}\left(\frac{1}{2}\right)^{\frac{t}{T_{1}}}"></span> 1 <span class="tex" data-tex="m_{ 余 B}=m_{ 原 B}\bigg(\frac{1}{2}\bigg)^{\frac{t}{T_{2}}}"></span> ；又因为<span class="tex" data-tex="m_{ 余 A}=m_{ 余 B}"></span> 所以解得 <span class="tex" data-tex="\frac{m_{ 原 A}}{m_{ 原 B}}=\left(\frac{1}{2}\right)^{\left(T_{2}-T_{1}\right)^{2}}"></span></p><p class="aexp">故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="11" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">11.</b> 已知A、B两种放射性元素的半衰期分别为 <span class="tex" data-tex="\mathbf { \mathit { 1 } } T _ { 1 }"></span> 和 <span class="tex" data-tex="| T _ { 2 } |"></span> <span class="tex" data-tex="t = T _ { 1 } \cdot T _ { 2 }"></span> 时间后测得这两种放射性元素的质量相等，那么它们原来的质量之比 <span class="tex" data-tex="\langle m _ { A } : m _ { B } ="></span></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>$2</b></p><p class="aexp">放射性元素的原子核在α衰变或 <span class="tex" data-tex="i \beta"></span> 衰变生成新原子核时，往往以γ光子的形式释放能量即伴随γ辐射；根据半衰期的定义，经过 <span class="tex" data-tex="t = T _ { 1 }"></span> <span class="tex" data-tex="T _ { 2 }"></span> 时间后剩下的放射性元素的质量相同，则<span class="tex" data-tex="\frac { m _ { A } } { 2 ^ { \frac { 1 } { T _ { 1 } } } } = \frac { m _ { B } } { 2 ^ { \frac { 1 } { T _ { 2 } } } }"></span> ，故 <span class="tex" data-tex="m _ { A } : m _ { B } = 2 ^ { T _ { 2 } } : 2 ^ { T _ { 1 } }"></span>故答案为: <span class="tex" data-tex="2 ^ { T _ { 2 } } : 2 ^ { T _ { 1 } }"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="12" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">12.</b> 日本东海海域9.0级大地震所引起的福岛核电站泄露事故，让全世界都陷入了恐慌.下面有关核辐射的相关知识，说法不正确的是（）</p><p class="qopt">A. 核泄漏中放射性物质都是天然放射性元素</p><p class="qopt">B. 放射性辐射对人类都是有害的</p><p class="qopt">C. <span class="tex" data-tex="\alpha \beta \gamma"></span> 三种射线中只有γ射线是不带电的</p><p class="qopt">D. 可以通过改变放射性物质的外部环境来改变放射性衰变的快慢</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="13" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">13.</b> <span class="tex" data-tex="\mathbf { 1 4 } ,"></span> C发生放射性衰变成为 <span class="tex" data-tex="\vert ^ { 1 4 } \mathbf { N }"></span> ，半衰期约为5700年.已知植物存活期间，其体内 <span class="tex" data-tex="^ { 1 4 } \mathrm { C }  与  ^ { 1 2 } ("></span> C的比例不变；生命活动结束后，14C的比例持续减少.现通过测量得知，某古木样品中¹4C的比例正好是现代植物所制样品的二分之一.下列说法正确的是（）</p><p class="qopt">A. 该古木的年代距今约5700年</p><p class="qopt">B. <span class="tex" data-tex="^{12} C  、 ^{13} C  、 ^{14} C ,"></span> 具有相同的中子数</p><p class="qopt">C. <span class="tex" data-tex="^ { 1 4 } \mathbf { C }"></span> 衰变为¹4N的过程中放出β射线</p><p class="qopt">D. 增加样品测量环境的压强将加速 <span class="tex" data-tex="\textstyle { \cdot } { \frac { 1 4 } { \ell } } _ { ( }"></span> C的衰变</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>AC</b></p><p class="aexp">方法一:A.因古木样品中¹4C的比例正好是现代植物所制样品的二分之一，则可知经过的时间为一个半衰期，即该古木的年代距今约为5700年，故A正确；B. <span class="tex" data-tex="^{12} C  、 ^{13} C  、 ^{14} C"></span> 具有相同的质子数，由于质量数不同，故中子数不同，故B错误；C. 根据核反应方程可知，14C衰变为¹4N的过程中放出电子，即放出β射线，故C正确；D.外界环境不影响放射性元素的半衰期，故D错误.</p><p class="aexp">故选AC.</p><p class="aexp">方法二:A.设原来¹⁴C的质量为 <span class="tex" data-tex="M _ { 0 }"></span> ，衰变后剩余质量为M，则有: <span class="tex" data-tex="M = M _ { 0 } \left( \frac { 1 } { 2 } \right) ^ { n }"></span> ，其中n为发生半衰期的次数，由题意可知剩余质量为原来的 <span class="tex" data-tex="\frac { 1 } { 2 }"></span> ，故 <span class="tex" data-tex="\mathbf { \mathit { n } } = \mathbf { 1 }"></span> ，所以死亡时间为:5700年，故A正确；B. <span class="tex" data-tex="^{12} C  、 ^{13} C  、 ^{14} C"></span> 具有相同的质子数和不同的中子数，故B错误；C.14C衰变为¹4N的过程中质量数没有变化而核电荷数增加1，所以是其中的一个中子变成了一个质子和一个电子，所以放出β射线，故C正确；D.放射元素的半衰期与物理环境以及化学环境无关，故D错误故选AC.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="14" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">14.</b> 关于天然放射性，下列说法正确的()</p><p class="qopt">A. 所有元素都有可能发生衰变</p><p class="qopt">B. 放射性元素与别的元素形成化合物时仍具有放射性</p><p class="qopt">C. α、β和γ三种射线中，γ射线的穿透能力最强</p><p class="qopt">D. 一个原子核在一次衰变中可同时放出α、β和γ三种射线</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BC</b></p><p class="aexp">A.有些原子核不稳定，可以自发地衰变，但不是所有元素都可能发生衰变，故A错误；B，放射性元素的放射性与核外电子无关，故放射性元素与别的元素形成化合物时仍具有放射性，故B正确；C.α、β和γ三种射线，γ射线的穿透力最强，电离能力最弱，故C正确；D.一个原子核在一次衰变中只能放出α、β和γ三种射线中的一种，故D错误故选BC.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="15" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">15.</b> 一静止的铀核放出一个α粒子衰变成针核，衰变方程为 <span class="tex" data-tex="\mathrm { _ { 9 2 } ^ { 2 3 8 } U \rightarrow _ { 9 0 } ^ { 2 3 4 } T h + _ { 2 } ^ { 4 } H e }"></span> .下列说法正确的是（)</p><p class="qopt">A. 衰变后针核的动能等于α粒子的动能</p><p class="qopt">B. 衰变后针核的动量大小等于α粒子的动量大小</p><p class="qopt">C. 铀核的半衰期等于其放出一个α粒子所经历的时间</p><p class="qopt">D. 衰变后α粒子与针核的质量之和等于衰变前铀核的质量</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">AB、一静止的铀核放出一个α粒子衰变成针核，根据系统动量守恒定律知，衰变后针核和α粒子动量之和为零，可知衰变后针核的动量大小等于α粒子的动量大小，根据 <span class="tex" data-tex="E _ { \mathrm { k } } = { \frac { p ^ { 2 } } { 2 m } }"></span> 知，由于针核和α粒子质量不同，则动能不同，故A错误，B正确；C、半衰期是原子核有半数发生衰变所需的时间，故C错误；D、衰变的过程中有质量亏损，即衰变后α粒子与针核的质量之和小于衰变前铀核的质量，故D错误.故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="16" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">16.</b> 在匀强磁场中，某个处于静止状态的放射性原子核 <span class="tex" data-tex="i _ { Z } ^ { A }"></span> X发生α衰变，从X核中放出一个α粒子.已知α粒子的速度方向垂直于磁感线，并测得α粒子的运动轨迹半径为R，则反冲核的运动半径是()</p><p class="qopt">A. <span class="tex" data-tex="\frac { A - 4 } { 4 } R"></span></p><p class="qopt">B. <span class="tex" data-tex="\frac { A - 4 } { 2 ( Z - 2 ) } R"></span></p><p class="qopt">C. <span class="tex" data-tex="\frac { 2 } { Z - 2 } R"></span></p><p class="qopt">D. <span class="tex" data-tex="{ \frac { 4 } { A - 4 } } R"></span></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">由 <span class="tex" data-tex="r = { \frac { m v } { q B } } = { \frac { p } { q B } }"></span> (p为动量)可知 <span class="tex" data-tex="r _ { \alpha } = \frac { m v } { q _ { \alpha } B } = \frac { p _ { \alpha } } { q _ { \alpha } B } \; , \; r = \frac { p } { q B }"></span> ，由于初动量之和为零，根据反冲的知识可知， <span class="tex" data-tex="p = p _ { \alpha }"></span> ，所以 <span class="tex" data-tex="\frac { r } { r _ { \alpha } } = \frac { q _ { \alpha } \overline { { { B } } } } { q B } = \frac { q _ { \alpha } } { q } ."></span> ，结合 <span class="tex" data-tex="\begin{array} { r } { \cdot q = z - 2 \mathrm { ~ , ~ } q _ { \alpha } = 2 } \end{array}"></span> ，所以代入得 <span class="tex" data-tex="{ \bf \nabla } ^ { \mathrm { t } } r = \frac { q _ { \alpha } } { q } r _ { \alpha } = \frac { 2 } { z - 2 } R ,"></span> ，故C正确.故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="17" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">17.</b> 一个静止的14N俘获一个速度 <span class="tex" data-tex="v = 2 . 3 \times 1 0 ^ { 7 } \mathrm { m } /"></span> s的中子 <span class="tex" data-tex="( \frac { 1 } { 0 } \mathtt { m } )"></span> 后生成X、Y两个新核，两新核的速度方向相同，X核的质量数 <span class="tex" data-tex="A _ { \mathrm { X } } = 1 1"></span> ，速度 <span class="tex" data-tex="v _ { \mathrm { X } } = 1 . 0 \times 1 0 ^ { 6 } \mathrm { m / s }"></span> .两核在同一磁场中做匀速圆周运动时，其半径之比 <span class="tex" data-tex="\frac { r _ { \mathrm { X } } } { r _ { \mathrm { Y } } } = \frac { 1 1 } { 3 0 }"></span> .试回答以下问题:Y核是什么？速度是多大？写出核反应方程.</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>Y核是</b></p><p class="aexp">由 <span class="tex" data-tex="\mathrm { _ { 7 } ^ { 1 4 } N { + } _ { 0 } ^ { 1 } n \rightarrow ^ { 1 1 } X { + } Y }"></span> 得， <span class="tex" data-tex="m _ { \mathrm { X } } + m _ { \mathrm { Y } } = 1 5 \rightarrow m _ { \mathrm { Y } } = 4"></span> ; 由 <span class="tex" data-tex="r = { \frac { m v } { q B } }"></span> 得， <span class="tex" data-tex="r _ { \mathrm { X } } = { \frac { m _ { \mathrm { X } } v _ { \mathrm { X } } } { q _ { \mathrm { X } } B } }"></span> <span class="tex" data-tex="r_{\mathrm{Y}} = \frac{m_{\mathrm{Y}}v_{\mathrm{Y}}}{q_{\mathrm{Y}}B} , \frac{r_{\mathrm{X}}}{r_{\mathrm{Y}}} = \frac{m_{\mathrm{X}}v_{\mathrm{X}}q_{\mathrm{Y}}}{q_{\mathrm{X}}m_{\mathrm{Y}}v_{\mathrm{Y}}} \Leftrightarrow \frac{11}{30} = \frac{11v_{\mathrm{X}}q_{\mathrm{Y}}}{4q_{\mathrm{X}}v_{\mathrm{Y}}}"></span> ，联立 <span class="tex" data-tex="\begin{cases}7 = q_{\mathrm{X}} + \dot{q}_{\mathrm{Y}} \\mv = m_{\mathrm{X}}v_{\mathrm{X}} + m_{\mathrm{Y}}v_{\mathrm{Y}} \\\frac{11}{30} = \frac{11v_{\mathrm{X}}q_{\mathrm{Y}}}{4q_{\mathrm{X}}v_{\mathrm{Y}}}\end{cases}"></span> ，解得<span class="tex" data-tex="\begin{cases}q_{\mathrm{X}} = 5 \\q_{\mathrm{Y}} = 2 \\v_{\mathrm{Y}} = 3 \times 10^{6} \mathrm{m/s}\end{cases}"></span> ，所以Y为α粒子. <span class="tex" data-tex="\mathrm { _ { 7 } ^ { 1 4 } N { + } _ { 0 } ^ { 1 } n \rightarrow _ { 5 } ^ { 1 1 } B { + } _ { 2 } ^ { 4 } H e }"></span>故答案为:Y核是 <span class="tex" data-tex="\mathrm { { } _ { c 2 } ^ { t } H e }"></span> 该核反应方程为 <span class="tex" data-tex="{ 1 4 \mathrm { N } + 1 \mathrm { n } \rightarrow 1 1 \mathrm { B } + 2 \mathrm { H e } , v _ { \mathrm { Y } } = 3 . 0 \times 1 0 ^ { 6 } \mathrm { m / s } }"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="18" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">18.</b> 如图，放射性元素镭衰变过程中释放出α、β、γ三种射线，分别进入匀强电场和匀强磁场中，下列说法正确的是()(填选项前的字母)
+
+<img class="qimg" src="img/L08/p-10.jpg">
+
+<img class="qimg" src="img/L08/p-11.jpg"></p><p class="qopt">A. ①表示γ射线，③表示α射线</p><p class="qopt">B. ②表示β射线，③表示α射线</p><p class="qopt">C. ④表示α射线，⑤表示γ射线</p><p class="qopt">D. ⑤表示β射线，⑥表示α射线</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">方法一:α射线带正电，谢线带负电，γ射线不带电.在匀强电场中，α射线与β射线分别在电场力的作用下发生偏转，α射线偏向负极板，线偏向正极板，γ射线不受电场力，不发生偏转；在磁场中，由左手定则可以判断α射线向左偏，谢线向右偏，γ射线不受洛伦兹力，不发生偏转.故选C.方法二:α射线实质为氦核，带正电，β射线为电子流，带负电，γ射线为高频电磁波，根据电荷所受电场力特点可知:①为射线，②为γ射线，③为α射线，α射线是高速氦流，一个α粒子带两个正电荷.根据左手定则，α射线受到的洛伦兹力向左，故④是α射线. β射线是高速电子流，带负电荷.根据左手定则，β射线受到的洛伦兹力向右，故⑥是射线γ射线是γ光子，是中性的，故在磁场中不受磁场的作用力，轨迹不会发生偏转.故⑤是γ射线故C正确，ABD错误.故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="19" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">19.</b> 实验观察到，静止在匀强磁场中A点的原子核发生衰变，衰变产生的物质恰在纸面内做匀速圆周运动，运动方向和轨迹示意如图.则（）
+
+<img class="qimg" src="img/L08/p-12.jpg"></p><p class="qopt">A. 发生的是α衰变，轨迹1是α粒子的</p><p class="qopt">B. 发生的是α衰变，磁场方向垂直纸面向里</p><p class="qopt">C. 发生的是β衰变，轨迹1是电子的</p><p class="qopt">D. 发生的是β衰变，磁场方向垂直纸面向外</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>AB</b></p><p class="aexp">原子核发生衰败时，根据动量守恒可知两粒子的动量大小相等，方向相反.根据左手定则可知，若是发生α衰变，则α粒子与新核都带正电，电子粒子动量的方向相反，所以洛伦兹力的方向相反，是外切圆；若发生β衰变，β粒子是电子，带负电，电子粒子动量的方向相反，所以洛伦兹力的方向相同，是内切圆，故原子核发生的是α衰变.由半径公式 <span class="tex" data-tex="= { \frac { m v } { q B } }"></span> 可知，电量越大，半径越小，所以半径大的轨迹是α粒子，由左手定则可判断磁场垂直线面向里，故AB正确，CD错误.</p><p class="aexp">故选:AB.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="20" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">20.</b> 在匀强磁场中有一个原来静止的 <span class="tex" data-tex="^ { 1 4 } _ { 6 } \mathrm { C } ,"></span> 原子核，发生了某种衰变，已知放射出的粒子速度方向及反冲核的速度方向均与磁场方向垂直，它们在磁场中运动的轨迹是两个相内切的圆，两圆的直径之比为7:1，如图所示.由此可知衰变生成的新核和反应放出的粒子分别是（) ××××× B X ×× X X X ×x× ×××××</p><p class="qopt">A. <span class="tex" data-tex="^ { 1 4 } _ { 5 } \mathrm { B }  、  ^ { 0 } _ { - 1 } \mathrm { e }"></span></p><p class="qopt">B. <span class="tex" data-tex="^ { 1 0 } _ { 4 } \mathrm { B e } , ^ { 4 } _ { 2 } \mathrm { H e }"></span></p><p class="qopt">C. <span class="tex" data-tex="_ { 7 } ^ { 1 4 } \mathrm { N }  、  _ { - 1 } ^ { 0 } \mathrm { e }"></span></p><p class="qopt">D. <span class="tex" data-tex="_ { 5 } ^ { 1 2 } \mathbf { B } ."></span> 2H
+
+<img class="qimg" src="img/L08/p-13.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">原子核的衰变过程满足动量守恒，粒子与反冲核的速度方向相反，根据左手定则判断得知，粒子与反冲核的电性相反，则知粒子带负电，所以该衰变是β衰变，此粒子是β粒子，符号为<span class="tex" data-tex="^ { 0 } _ { - 1 ^ { \mathbf { e } } }"></span> .可得两带电粒子动量大小相等，方向相反，就动量大小而言有 <span class="tex" data-tex="m _ { 1 } v _ { 1 } = m _ { 2 } v _ { 2 }"></span> ，由带电粒子在匀强磁场中做圆周运动的半径公式可得 <span class="tex" data-tex="r = { \frac { m v } { q B } }"></span> ，可见r与q成反比.由题意，大圆与小圆的直径之比为7:1，半径之比为7:1，则可得粒子与反冲核的电荷量之比为1:7.所以反冲核的电荷量为7e，电荷数是7，故C正确故选C.标注】</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="21" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">21.</b> 在匀强磁场中有一个静止的氢原子核 <span class="tex" data-tex="( \tt _ { 8 6 } ^ { 2 2 2 } R m )"></span> ，由于衰变它放出一个粒子，此粒子的径迹与反冲核的径迹是两个相互外切的圆，大圆与小圆的直径之比为42:1，如图所示，那么氢核的衰变方程应是下列方程中的哪一个()</p><p class="qopt">A. <span class="tex" data-tex="{ \tt R e } ^ { 2 2 2 } \mathrm { R n } \rightarrow _ { 8 7 } ^ { 2 2 2 } \mathrm { F r } + _ { - 1 } ^ { 0 } e"></span></p><p class="qopt">B. <span class="tex" data-tex="_ { 8 6 } ^ { 2 2 2 } \mathrm { R n } \rightarrow _ { 8 4 } ^ { 2 1 8 } \mathrm { P o } + _ { 2 } ^ { 4 } \mathrm { H e }"></span></p><p class="qopt">C. <span class="tex" data-tex="\mathrm { _ { 8 6 } ^ { 2 2 2 } R n \rightarrow _ { 8 5 } ^ { 2 2 2 } A t + _ { - 1 } ^ { 0 } e }"></span></p><p class="qopt">D. <span class="tex" data-tex="\mathrm { _ { 8 6 } ^ { 2 2 2 } R n \rightarrow _ { 8 5 } ^ { 2 2 2 } A t + _ { 1 } ^ { 2 } }"></span> H
+
+<img class="qimg" src="img/L08/p-14.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">原子核的衰变过程满足动量守恒，可得两带电粒子动量大小相等，方向相反，就动量大小而言有: <span class="tex" data-tex="m_{1}v_{1} = m_{2}v_{2}"></span>由带电粒子在匀强磁场中圆击运动的半径公式可得 <span class="tex" data-tex="r = { \frac { m v } { q B } }"></span>所以， <span class="tex" data-tex="\frac { d _ { 1 } } { d _ { 2 } } = \frac { r _ { 1 } } { r _ { 2 } } = \frac { q _ { 2 } } { q _ { 1 } } = \frac { 4 2 } { 1 }"></span>审视ABCD四个选项，满足42:1关系的只有B.故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="23" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">23.</b> <span class="tex" data-tex="^ { 2 3 5 \cdot } _ { 9 2 }"></span> U经过m次α衰变和n次β衰变 <span class="tex" data-tex="\xi _ { 8 2 } ^ { 2 0 7 } \mathrm { P b }"></span> ，则（）</p><p class="qopt">A. <span class="tex" data-tex="m = 7 , n = 3"></span></p><p class="qopt">B. <span class="tex" data-tex="m = 7 ,   n = 4"></span></p><p class="qopt">C. <span class="tex" data-tex="m = 1 4 ,   n = 9"></span></p><p class="qopt">D. <span class="tex" data-tex="m = 1 4 , n = 1 8"></span></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">原子核每发生一次α衰变，质量数减少4，电荷数减少2；每发生一次β衰变，质量数不变，电荷数增加1，比较两种原子核，质量减少28，即发生了α衰变次数: <span class="tex" data-tex="m = { \frac { 2 8 } { 4 } } = 7"></span> ；电荷数应减少14，而电荷数减少10，说明发生 <span class="tex" data-tex="\overline{ 了 \beta}"></span> 衰变次数: <span class="tex" data-tex="n = m \times 2 - ( 9 2 - 8 2 ) = 4"></span> ，所以B正确.故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="24" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">24.</b> 以下是物理学史上3个著名的核反应方程:<span class="tex" data-tex="\pmb { x } + \mathrm { { } _ { 3 } ^ { 7 } L i } \rightarrow \pmb { 2 } y"></span> <span class="tex" data-tex="y + { } _ { 7 } ^ { 1 4 } \mathrm { N } \rightarrow x + { } _ { 8 } ^ { 1 7 } \mathrm { O }"></span> <span class="tex" data-tex="y + \mathrm { _ 4 ^ { 9 } B e } \rightarrow z + \mathrm { _ 6 ^ { 1 2 } C }"></span>
+
+x，y和z是三种不同的粒子，其中可判断（）</p><p class="qopt">A. x是α粒子，z是中子</p><p class="qopt">B. x是质子，z是中子</p><p class="qopt">C. y是α粒子，z是电子</p><p class="qopt">D. x是质子，z是电子</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">由 <span class="tex" data-tex="x = \frac{7}{3}  Li  \rightarrow 2y  可"></span> 知，x的电荷数和质量数均为奇数，所以x为质子，再根据核反应的质量数和电荷数守恒可推知y为α粒子，z为中子故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="25" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">25.</b> 下列释放核能的反应方程，表述正确的（)</p><p class="qopt">A. <span class="tex" data-tex="\mathrm { _ { 1 } ^ { 3 } H + _ { 1 } ^ { 2 } H \rightarrow _ { 2 } ^ { 4 } H e + _ { 0 } ^ { 1 } n }"></span> 是核聚变反应</p><p class="qopt">B. <span class="tex" data-tex="\mathrm { _ 1 ^ { 3 } H + _ { 1 } ^ { 2 } H \rightarrow _ { 2 } ^ { 4 } H e + _ { 0 } ^ { 1 } n }"></span> 是β衰变</p><p class="qopt">C. <span class="tex" data-tex="\mathrm { _ { 9 2 } ^ { 2 3 5 } U + _ { 0 } ^ { 1 } n \rightarrow _ { 5 6 } ^ { 1 4 4 } B a + _ { 3 6 } ^ { 8 9 } K r + _ { 0 } ^ { 3 1 } r }"></span> 是核裂变</p><p class="qopt">D. <span class="tex" data-tex="\mathrm { _ { 9 2 } ^ { 2 3 5 } U + _ { 0 } ^ { 1 } n \rightarrow _ { 5 4 } ^ { 1 4 0 } X e + _ { 3 8 } ^ { 9 4 } S r + _ { 0 } ^ { 2 } n }"></span> 是α衰变反应</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>AC</b></p><p class="aexp">A. <span class="tex" data-tex="\mathrm { _ { 1 } ^ { 3 } H + _ { 1 } ^ { 2 } H \rightarrow _ { 2 } ^ { 4 } H e + _ { 0 } ^ { 1 } n }"></span> 是核聚变反应，故A正确；</p><p class="aexp">B. <span class="tex" data-tex="\mathrm { _ { 1 } ^ { 3 } H + _ { 1 } ^ { 2 } H \rightarrow _ { 2 } ^ { 4 } H e + _ { 0 } ^ { 1 } n } ,"></span> 是核聚变反应，故B错误；C <span class="tex" data-tex="\mathrm { _ { 9 2 } ^ { 2 3 5 } U + _ { 0 } ^ { 1 } n \rightarrow _ { 5 6 } ^ { 1 4 4 } B a + _ { 3 6 } ^ { 8 9 } K r + _ { 0 } ^ { 1 } n }"></span> 是核裂变反应，故C正确D. <span class="tex" data-tex="\mathrm { _ { 9 2 } ^ { 2 3 5 } U + _ { 0 } ^ { 1 } n \rightarrow _ { 5 4 } ^ { 1 4 0 } X e + _ { 3 8 } ^ { 9 4 } S r + _ { 0 } ^ { 2 } n }"></span> 是核裂变反应，故D错误故选AC.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="26" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">26.</b> 氦原子核由两个质子与两个中子组成，这两个质子之间存在着万有引力、库仑力和核力，这3种力从大到小的排列顺序是()</p><p class="qopt">A. 核力、万有引力、库仑力</p><p class="qopt">B. 万有引力、库仑力、核力</p><p class="qopt">C. 库仑力、核力、万有引力</p><p class="qopt">D. 核力、库仑力、万有引力</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">核力是强相互作用力，它能将核子束缚在原子核内.万有引力最弱，研究核子间相互作用时万有引力可以忽略.故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="27" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">27.</b> 在核反应方程 <span class="tex" data-tex="\mathrm { _ { 9 2 } ^ { 2 3 5 } U + _ { 0 } ^ { 1 } n \rightarrow _ { 5 6 } ^ { 1 4 1 } B a + _ { 3 6 } ^ { 9 2 } K r + 3 X ^ { \prime \prime } }"></span> 中，以下说法正确的是（)</p><p class="qopt">A. X是质子，反应过程中质量有亏损</p><p class="qopt">B. X是中子，反应过程中质量有亏损</p><p class="qopt">C. X是电子，反应过程中没有质量亏损</p><p class="qopt">D. X是氦核，反应过程中没有质量亏损</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">根据电荷数和质量数守恒有: <span class="tex" data-tex="9 2 = 5 6 + 3 6 + 3 \mathbf { X }"></span> 所以X=0，即X为中子，反应过程中质量有亏损.故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="29" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">29.</b> 一个核²H质量为m1，一个核2He质量为m2，他们结合成一个质量为 <span class="tex" data-tex="| m _ { 3 }"></span> 的氦核.核反应方程如下:<span class="tex" data-tex="\mathrm { _ { 1 } ^ { 2 } H + _ { 2 } ^ { 3 } H e \rightarrow _ { 2 } ^ { 4 } H e + X }"></span> .在这一核反应过程中释放的能量为 <span class="tex" data-tex="| \Delta E |"></span> .已知光速为c.则以下判断正确的是（）</p><p class="qopt">A. X是质子</p><p class="qopt">B. X是中子</p><p class="qopt">C. X的质量为 <span class="tex" data-tex="m _ { 1 } + m _ { 2 } - m _ { 3 }"></span></p><p class="qopt">D. X的质量为 <span class="tex" data-tex="m _ { 1 } + m _ { 2 } - m _ { 3 } - \frac { \Delta E } { c ^ { 2 } }"></span></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>AD</b></p><p class="aexp">AB.由电荷数守恒，x的质子数为1，由质量数守恒知，x质量数为1，故x为质子，A对，B错；CD.设x的质量为m，反应中质量亏损 <span class="tex" data-tex="\Delta m = m _ { 1 } + m _ { 2 } - m _ { 3 } - m"></span> ，释放的核能<span class="tex" data-tex="\Delta E = \Delta m c ^ { 2 } = ( m _ { 1 } + m _ { 2 } - m _ { 3 } - m ) c ^ { 2 }"></span> ，则x质量为 <span class="tex" data-tex="\left| m _ { 1 } + m _ { 2 } - m _ { 3 } - { \frac { \Delta E } { c ^ { 2 } } } \right|"></span> ，C错，D对.故选AD.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="30" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">30.</b> 关于原子核的结合能，下列说法正确的是()</p><p class="qopt">A. 原子核的结合能等于使其完全分解成自由核子所需的最小能量</p><p class="qopt">B. 一重原子核衰变成α粒子和另一原子核，衰变产物的结合能之和一定大于原来重核的结合能</p><p class="qopt">C. 铯原子核 <span class="tex" data-tex="( \mathbf { \nabla _ { 5 5 } ^ { 1 3 3 } C s } )"></span> 的结合能小于铅原子核 <span class="tex" data-tex="(   _ { 8 2 } ^ { 2 0 8 } \mathrm { P b }   )"></span> 的结合能</p><p class="qopt">D. 比结合能越大，原子核越不稳定E. 自由核子组成原子核时，其质量亏损所对应的能量大于该原子核的结合能</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>ABC</b></p><p class="aexp">A.原子核的结合能等于使其完全分解成自由核子所需的最小能量，故A正确；B.一重原子核衰变成α粒子和另一原子核，要释放能量，衰变产物的结合能之和一定大于原来重核的结合能，故B正确；C.铯原子核与原子核都是中等质量的原子核，铯原子核 <span class="tex" data-tex="( \mathbf { \nabla _ { 5 5 } ^ { 1 3 3 } C s } )"></span> 的比结合能比铅原子核（<span class="tex" data-tex="^ { 2 0 8 } _ { 8 2 } \mathrm { P b } )"></span> 的比结合能略大，而铅原子核中的核子数比铯原子核的核子数多一半，所以铯原子核（<span class="tex" data-tex="_ \mathrm { \bf 5 5 } ^ { 1 3 3 } \mathrm { C s } \mathrm { ~ ) ~ }"></span> 的结合能一定小于铅原子核 <span class="tex" data-tex="( \mathrm { \scriptsize \tt ~ 2 0 8 P b } )"></span> 的结合能，故C正确；D.比结合能越大，原子核越稳定，故D错误；E.自由核子组成原子核时，其质量亏损所对应的能量等于该原子核的结合能，故E错误故选ABC.</p><p class="aexp">##</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="31" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">31.</b> 在磁感应强度为B的匀强磁场中，一个静止的放射性原子核发生了一次α衰变，生成了一个质量为M的新核，同时放出质量为m、电量为的α粒子，α粒子在与磁场垂直的平面内做圆周运动，其轨道半径为R，反应中释放的核能全部转化为生成的新核和a粒子的动能，下列说法不正确的是（）</p><p class="qopt">A. 生成的新核和α粒子的动能之比为m:M</p><p class="qopt">B. 生成的新核的比结合能大于衰变前原子核的比结合能</p><p class="qopt">C. 生成的α粒子的动能为 <span class="tex" data-tex="\frac { q ^ { 2 } B ^ { 2 } R ^ { 2 } } { 2 m }"></span></p><p class="qopt">D. 衰变过程中的质量亏损为 <span class="tex" data-tex="\frac { 2 m } { q ^ { 2 } B ^ { 2 } R ^ { 2 } ( M + m ) } \over { 2 m ^ { 2 } c ^ { 2 } }"></span></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">A选项:静止的原子核辐射衰变，衰变产生的新核与α粒子组成的系统的动量守恒，以α粒子的方向为正方向，则: <span class="tex" data-tex="m v + M v ^ { \prime } = 0"></span>所以生成的新核和α粒子的动能之比为: <span class="tex" data-tex="\frac { E _ { M } } { E _ { m } } = \frac { \displaystyle \frac { 1 } { 2 } m v ^ { \prime 2 } } { \displaystyle \frac { 1 } { 2 } m v ^ { 2 } } = \frac { m } { M } ."></span> ，故A正确；</p><p class="aexp">B选项:衰变的过程中释放能量，可知生成的新核的比结合能大于衰变前原子核的比结合能，故B正确；</p><p class="aexp">C 选项:α粒子在磁场中受到的洛伦兹力提供向心力，则: <span class="tex" data-tex="q v B = { \frac { m v ^ { 2 } } { R } }"></span></p><p class="aexp">则粒子的动能: <span class="tex" data-tex="E _ { m } = { \frac { 1 } { 2 } } m v ^ { 2 } = { \frac { q ^ { 2 } B ^ { 2 } R ^ { 2 } } { 2 m } }"></span> ，故C正确；</p><p class="aexp">D 选项:结合AC可得新核的动能 <span class="tex" data-tex="E _ { M } = { \frac { m } { M } } \cdot E _ { m } = { \frac { q ^ { 2 } B ^ { 2 } R ^ { 2 } } { 2 M } }"></span>根据质能方程可知，亏损的质量 <span class="tex" data-tex="\Delta m = \frac{E_{m}^{M} + E_{M}}{c^{2}} = \frac{q^{2}B^{2}R^{2}(M + m)}{2Mmc^{2}}"></span> ，故D错误故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="32" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">32.</b> 用放射源针（Po）发射的α粒子打在铍核 <span class="tex" data-tex="(   _ { 4 } ^ { 9 } \mathrm { { \bf B e }   ) }"></span> 上，产生一种新的粒子和另一生成物，这些新粒子组成的粒子流有以下特点:
+
+（1）在任意方向的磁场中都不偏转；
+
+(2)让它与含氢物质中的静止氢核相碰撞，可把氢核击出，被击出氢核的能量为 <span class="tex" data-tex="E _ { \mathrm { H } } = 4 . 7 \mathrm { M e V }"></span>让它与含氮物质中的静止氮核相碰撞，也可把氮核击出，被击出的氮核的能量为 <span class="tex" data-tex="E _ { \mathrm { N } } = 1 . 2 \mathrm { M e V }"></span> ，碰撞可视为对心完全弹性碰撞，且已知氢核与氮核的质量比为1:14.
+
+试根据以上数据求出新粒子质量与氢核质量之比，对此新粒子是什么粒子做出判断，并写出α粒子轰击铍核 <span class="tex" data-tex="(   _ { 4 } ^ { 9 } \mathrm { { \bf B e }   ) }"></span> 的核反应方程式</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>未知粒子为中子，α粒子轰击铍核</b></p><p class="aexp">设mu，mN分别代表氢核与氮核的质量，vH，vN分别表示氢核和氮核被未知粒子碰撞后的速度，m表示未知粒子的质量，v表示未知粒子碰前的速度，1，v₂分别表示未知粒子与氢、氮核碰撞后的速度，弹性碰撞中，系统的动量与机械能守恒，所以有:</p><p class="aexp">$<span class="tex" data-tex="
+\begin{array} { r } { \left\{ \begin{matrix} { m v = m v _ { 1 } + m _ { \mathrm { H } } v _ { \mathrm { H } } } \\ { \frac { 1 } { 2 } m v ^ { 2 } = \frac { 1 } { 2 } m { v _ { 1 } } ^ { 2 } + m _ { \mathrm { H } } { v _ { \mathrm { H } } } ^ { 2 } } \\ { 2 m v _ { \mathrm { H } } } \end{matrix} \right. , \left\{ \begin{matrix} { m v = m v _ { 2 } + m _ { \mathrm { N } } v _ { \mathrm { N } } } \\ { \frac { 1 } { 2 } m v ^ { 2 } = \frac { 1 } { 2 } m { v _ { 2 } } ^ { 2 } + m _ { \mathrm { N } } { v _ { \mathrm { N } } } ^ { 2 } } \\ { 2 m v _ { \mathrm { N } } } \end{matrix} \right. , } \end{array}
+"></span>$</p><p class="aexp">解得: <span class="tex" data-tex="v_{\mathrm{H}} = \frac{2mv}{(m + m_{\mathrm{H}})}, v_{\mathrm{N}} = \frac{2mv}{(m + m_{\mathrm{N}})}"></span> 1</p><p class="aexp">$<span class="tex" data-tex="
+E _ { \mathrm { H } } = \frac { 1 } { 2 } m _ { \mathrm { H } } v _ { \mathrm { H } } ^ { 2 } , E _ { \mathrm { N } } = \frac { 1 } { 2 } m _ { \mathrm { N } } v _ { \mathrm { N } } ^ { 2 }
+"></span>$</p><p class="aexp"><span class="tex" data-tex="\frac{E_{\mathrm{H}}}{E_{\mathrm{N}}}=\frac{m_{\mathrm{H}}(m+m_{\mathrm{N}})^{2}}{m_{\mathrm{N}}(m+m_{\mathrm{H}})^{2}} \Rightarrow \frac{m}{m_{\mathrm{H}}}=1.03"></span> ，且该种粒子在任意方向的磁场中都不偏转，所以可知</p><p class="aexp">核反应方程式为: <span class="tex" data-tex="^ 9 _ { 4 } \mathrm { B e } + ^ { 4 } _ { 2 } \mathrm { H e } \rightarrow ^ { 1 2 } _ { 6 } \mathrm { C } + ^ { 1 } _ { 0 } \mathrm { n }"></span></p><p class="aexp">故答案为: <span class="tex" data-tex="^ { 9 } _ { 4 } \mathrm { B e } + ^ { 4 } _ { 2 } \mathrm { H e } \rightarrow ^ { 1 2 } _ { 6 } \mathrm { C } + ^ { 1 } _ { 0 } \mathrm { n }"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="33" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">33.</b> 如图，一个原子核X经图中所示的一系列α、β衰变后，生成稳定的原子核Y，在此过程中（）
+
+<img class="qimg" src="img/L08/p-15.jpg"></p><p class="qopt">A. 共发生了8次α衰变</p><p class="qopt">B. 共发生了8次β衰变</p><p class="qopt">C. 原子核共放出了6个电子</p><p class="qopt">D. 原子核共减少了12个质子</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>AC</b></p><p class="aexp">AB:原子核238X经过m次α衰变，n次β衰变，变成了206Y；整个过程可以写成 <span class="tex" data-tex="\mathrm { \hat { L } _ { 9 2 } ^ { 2 3 8 } X \rightarrow m _ { 2 } ^ { 4 } H e + n _ { - 1 } ^ { 0 } e + _ { 8 2 } ^ { 2 0 6 } Y }"></span> 238 = 4m + 206 ，92 = 2m − n + 82 ,联立解得m= 8，n= 6，即发生了8次α衰变，6次β衰变，故A正确，B错误C:每次β衰变都放出电子，故原子核共放出6个电子，故C正确；D:对比38X和206Y可知原子核共减少了10个质子，故D错误；故选AC.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="34" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">34.</b> 如图所示，在垂直纸面向里的磁感应强度大小为B的匀强磁场中，一个静止于P点的放射性元素氢的原子核2Rn发生了一次α衰变，变为针（Po).放射出的α粒子(He)和生成的新核针（Po）均在与磁场方向垂直的平面内做匀速圆周运动.已知α粒子的质量为m，电荷量为q，做圆周运动的半径为R.
+
+<span class="tex" data-tex="\begin{array} { l } { \times \quad \times \quad \times \quad \times \quad \times \quad \times \quad \times } \\ { \times \quad \times \quad \times \quad \times \quad \times \quad \times \quad \times \quad \times } \\ { \times \quad \times \quad \times \quad \times \quad \times \quad \times \quad \times } \\ { \times \quad \times \quad \times \quad \times \quad \times \quad \times \quad \times \quad \times } \\ { \times \quad \times \quad \times \quad \times \quad \bullet \quad P } \\ { \times \quad \times \quad \times \quad \times \quad \times \quad \times \quad \times } \\ { \times \quad \times \quad \times \quad \times \quad \times \quad \times \quad \times \quad \times } \\ { \times \quad \times \quad \times \quad \times \quad \times \quad \times \quad \times \quad \times } \\ \end{array}"></span>
+
+(1)写出需 <span class="tex" data-tex="\mathrm { f _ { 8 6 } ^ { 2 2 2 } R n }"></span> 发生α衰变的核反应方程，并定性画出新核针（Po）和α粒子的运动轨迹
+
+(2）新核针（Po）和α粒子的圆周运动均可等效成一个环形电流，求α粒子做圆周运动的周期T和环形电流大小I.
+
+(3）设该衰变过程释放的核能都转化为α粒子和新核针（Po）的动能，新核针（Po）的质量为M，求衰变过程的质量亏损 <span class="tex" data-tex="| \Delta m"></span></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）</b></p><p class="aexp">（1） <span class="tex" data-tex="^ { 2 2 2 } _ { 8 6 }"></span> Rn发生α衰变的核反应方程为 <span class="tex" data-tex="\mathrm { _ { 8 6 } ^ { 2 2 2 } R n \rightarrow _ { 2 } ^ { 4 } H e + _ { 8 4 } ^ { 2 1 8 } P o }"></span> 新核针（Po）和α粒子的运动轨迹如下图所示</p><p class="aexp"><img class="qimg" src="img/L08/p-17.jpg"></p><p class="aexp">（2）根据牛顿第二定律 <span class="tex" data-tex="i q v B = m { \frac { v ^ { 2 } } { R } }"></span> ，解得 <span class="tex" data-tex="R = { \frac { m v } { B q } }"></span></p><p class="aexp">α粒子做圆周运动的周期 <span class="tex" data-tex="T = \frac { 2 \pi R } { v } = \frac { 2 \pi m } { B q }"></span></p><p class="aexp">环形电流大小 <span class="tex" data-tex="\lambda I = { \frac { q } { T } } = { \frac { B q ^ { 2 } } { 2 \pi m } }"></span></p><p class="aexp">（3）由 <span class="tex" data-tex="q v B = m { \frac { v ^ { 2 } } { R } }"></span> ，得 <span class="tex" data-tex="\mathbf { \nabla \cdot } \pmb { v } = \frac { q B R } { m }"></span> 1设衰变后新核Y的速度大小为 <span class="tex" data-tex="| v ^ { \prime } |"></span> ，系统动量守恒 <span class="tex" data-tex="i M v ^ { \prime } - m v = 0 ,   v ^ { \prime } = \frac { m v } { M } = \frac { q B R } { M }"></span> I</p><p class="aexp"><span class="tex" data-tex="由  \Delta mc^2 = \frac{1}{2}M{v^{\prime}}^2 + \frac{1}{2}m{v^2} ,"></span></p><p class="aexp"><span class="tex" data-tex="\Delta m = \frac{(\bar{M} + m)(q\bar{BR})^2}{2m\bar{M}c^2}"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="35" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">35.</b> 2021年5月28日，中科院合肥物质科学研究院有“人造太阳”之称的全超导托卡马克核聚变实验装置（EAST）创造了新的世界纪录，成功实现了可重复的1.2亿摄氏度101秒和1.6亿摄氏度20秒等离子体运行，将1亿摄氏度20秒的原纪录延长了5倍，人类向人工核聚变发电又迈进了一步，设质子 <span class="tex" data-tex="^ 1 _ { 1 } \mathrm { H }"></span> 质量为 <span class="tex" data-tex="m _ { H }"></span> ，中子 <span class="tex" data-tex="\frac { 1 } { 0 } \mathtt { m }"></span> 质量为 <span class="tex" data-tex="m _ { n }"></span> ，氦核 <span class="tex" data-tex="\frac { 2 } { 4 } \mathrm { H e }"></span> 质量为 <span class="tex" data-tex="m_{ 氪 }"></span> ，氘核质量 <span class="tex" data-tex="m_{ 氘 }"></span> ，氚核质量 <span class="tex" data-tex="m_{ 氚 }"></span> ，真空中光速为c，不考虑原子核外电子的变化，完成下列问题:
+
+(1)轻核聚变的反应方式是 <span class="tex" data-tex="{ } _ { 1 } ^ { 2 } \mathrm { H }"></span> 与 <span class="tex" data-tex="^ 3 _ { 1 } \mathrm { H }"></span> 结合生成 <span class="tex" data-tex="\mathrm { { ^ 4 _ { 2 } H e } }"></span> 并放出一个粒子，请写出这一反应的核反应方程并说出这个粒子是什么粒子
+
+（2）试由题中各种粒子的质量求氦核的核子平均结合能 <span class="tex" data-tex="\overline { { E } }"></span>
+
+（3）设想有一天人类实现了工业化的人工核聚变发电，全部核反应都是第（1）问方程所表示的反应，且反应的全部质量亏损对应的能量都用于发电，试估算一个功率为P的核聚变发电站每天(一天总时间记为 <span class="tex" data-tex="| T _ { 0 } ^ { - } |"></span> )需要消耗的 <span class="tex" data-tex="] _ { 1 } ^ { 3 } ]"></span> H的质量</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）中子</b></p><p class="aexp">（1）根据核反应过程中质量数守恒，核电荷数守恒，可知核反应方程为:</p><p class="aexp"><span class="tex" data-tex="_ { 1 } ^ { 2 } \mathrm { H } + _ { 1 } ^ { 3 } \mathrm { H } \rightarrow _ { 2 } ^ { 4 } \mathrm { H e } + _ { 0 } ^ { 1 } \mathrm { n } ;"></span></p><p class="aexp">可知放出的粒子为中子.</p><p class="aexp">（2）氦核是由两个中子和两个质子组成的，结合过程亏损的能量即结合能E，</p><p class="aexp">$<span class="tex" data-tex="
+E = \left( 2m_{H} + 2m_{n} - m_{氮} \right) c^{2} ,
+"></span>$</p><p class="aexp">氦核的核子平均结合能 <span class="tex" data-tex="\bar{E} = \frac{E}{4} = \frac{\left( 2m_{H} + 2m_{n} - m_{ 氮 } \right)c^{2}}{4}"></span></p><p class="aexp">(3)一次核反应释放的核能 <span class="tex" data-tex="E_{0} = \left( m_{ 氘 } + m_{ 氘 } - m_{n} - m_{ 氦 } \right) c^{2}"></span> 1</p><p class="aexp">每天释放的核能 <span class="tex" data-tex="P T _ { 0 }"></span> ，设发生了N次反应，</p><p class="aexp">$<span class="tex" data-tex="
+P T _ { 0 } = N E _ { 0 } ,
+"></span>$</p><p class="aexp">$<span class="tex" data-tex="
+^{4}N=\frac{PT_{0}}{\left(m_{ 氘 }+m_{ 氘 }-m_{n}-m_{ 氘 }\right)c^{2}}\ ,
+"></span>$</p><p class="aexp">n=则每天消耗的H的质量为 <span class="tex" data-tex="\frac{1.2m_{ 氚 }}{\left (m_{ 氚 } + m_{ 氚 } - m_{n} - m_{ 氦 }\right )c^{2}}"></span></p><p class="aexp">## 四、课堂展示</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="36" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">36.</b> 在人类认识原子与原子核结构的过程中，符合物理学史的是()</p><p class="qopt">A. 查德威克通过研究阴极射线发现了电子</p><p class="qopt">B. 汤姆生首先提出了原子的核式结构学说</p><p class="qopt">C. 居里夫人首先发现了天然放射现象</p><p class="qopt">D. 卢瑟福通过原子核的人工转变发现了质子
+
+解析】汤姆孙通过阴极射线发现了电子；卢瑟福首先提出原子核式结构；天然放射现象是1896年贝克勒尔发现的.故选D.</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="37" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">37.</b> 已知氢222的半衰期为3.8天.那么4g的放射性物质氢222经过7.6天，还剩下没有发生衰变的质量为（）</p><p class="qopt">A. 2g</p><p class="qopt">B. 1g</p><p class="qopt">C. 0.5g</p><p class="qopt">D. 0g</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">根据公式 <span class="tex" data-tex="\mathrm{f}m_{\mathrm{ 剩 }}=m\times\left(\frac{1}{2}\right)^{\frac{t}{T}}=4\times\left(\frac{1}{2}\right)^{\frac{7.6}{3.8}}=1\mathrm{g}"></span>故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="38" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">38.</b> 太阳内部持续不断地发生着4个质子 <span class="tex" data-tex="( \mathbf { \nabla } _ { 1 } ^ { 1 } \mathbf { H } \mathbf { \nabla } )"></span> 聚变为1个氦核 <span class="tex" data-tex="(   _ { 2 } ^ { 4 } \mathrm { { \bf H e }   ) }"></span> 的热核反应，核反应方程是<span class="tex" data-tex="4 _ { 1 } ^ { 1 } \mathrm { H } \rightarrow { } _ { 2 } ^ { 4 } \mathrm { H e } + 2 \mathrm { X }"></span> ，这个核反应释放出大量核能.已知质子、氦核、X的质量分别为 <span class="tex" data-tex="m_{1} 、 m_{2} 、 m_{3}"></span>，真空中的光速为c.下列说法中正确的是()</p><p class="qopt">A. 方程中的X表示中子 <span class="tex" data-tex="\big ( \frac { 1 } { 0 } \mathbb { n } \big )"></span></p><p class="qopt">B. 方程中的X表示电子 <span class="tex" data-tex="\big ( \mathbf { \nabla } _ { - 1 } ^ { 0 } \mathbf { e }   \big )"></span></p><p class="qopt">C. 这个核反应中质量亏损 <span class="tex" data-tex="\Delta m = 4 m _ { 1 } - m _ { 2 }"></span></p><p class="qopt">D. 这个核反应中释放的核能 <span class="tex" data-tex="\Delta E = ( 4 m _ { 1 } - m _ { 2 } - 2 m _ { 3 } ) c ^ { 2 }"></span></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">AB.方程式中的X表示 <span class="tex" data-tex="\mathbf { \xi } _ { 1 } ^ { 0 } \mathbf { X }"></span> ，AB错；C. 核反应中质量亏损 <span class="tex" data-tex="\Delta m = 4 m _ { 1 } - m _ { 2 } - 2 m _ { 3 }"></span> ，C错；D.核反应中释放的核能 <span class="tex" data-tex="\Delta E = ( 4 m _ { 1 } - m _ { 2 } - 2 m _ { 3 } ) c ^ { 2 }"></span> ，D对故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+</div></section>
+<div id="fabs"><button class="fab ghost" id="fab-note"><span class="dot"></span><span class="t">讲授要点</span></button></div>
+<script src="../lib/katex.min.js"></script>
+<script>/* 课件：滚动阅读 + 三维演示开关 + 备注 */
+(function () {
+  'use strict';
+
+  /* ---------- 滚动出现 ---------- */
+  const io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) {
+        e.target.classList.add('on');
+        io.unobserve(e.target);
+      }
+    });
+  }, { rootMargin: '0px 0px -10% 0px', threshold: 0.05 });
+  document.querySelectorAll('.r').forEach(function (el) { io.observe(el); });
+
+  /* ---------- 题目图：按顺序一张一张加载（前面的先来） ---------- */
+  const qimgs = Array.prototype.slice.call(document.querySelectorAll('img.lazy-q'));
+  let busy = false;
+
+  function pickNext() {
+    const vh = window.innerHeight || 800;
+    // 视口附近优先，其余按文档顺序（从头往后）
+    const near = qimgs.find(function (im) {
+      if (im.dataset.loaded) return false;
+      const r = im.getBoundingClientRect();
+      return r.top < vh + 700 && r.bottom > -400;
+    });
+    if (near) return near;
+    return qimgs.find(function (im) { return !im.dataset.loaded; });
+  }
+
+  function pump() {
+    if (busy) return;
+    const im = pickNext();
+    if (!im) return;
+    busy = true;
+    im.dataset.loaded = '1';
+    im.addEventListener('load', function () {
+      busy = false;
+      im.classList.add('ready');
+      setTimeout(pump, 35);
+    }, { once: true });
+    im.addEventListener('error', function () {
+      busy = false;
+      setTimeout(pump, 500);
+    }, { once: true });
+    im.src = im.dataset.src;
+  }
+
+  let tick = 0;
+  window.addEventListener('scroll', function () {
+    if (++tick % 5) return;
+    if (!busy) pump();
+  }, { passive: true });
+
+  if (qimgs.length) {
+    if (document.readyState === 'complete') setTimeout(pump, 120);
+    else window.addEventListener('load', function () { setTimeout(pump, 120); });
+  }
+
+
+  /* ---------- 顶部进度 ---------- */
+  const bar = document.getElementById('progress');
+  function onScroll() {
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0).toFixed(2) + '%';
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+
+  /* ---------- 备注 ---------- */
+  const noteBtn = document.getElementById('fab-note');
+  function toggleNotes() {
+    const on = document.body.classList.toggle('show-notes');
+    if (noteBtn) noteBtn.querySelector('.t').textContent = on ? '隐藏要点' : '讲授要点';
+  }
+
+  if (noteBtn) noteBtn.addEventListener('click', toggleNotes);
+
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'n' || e.key === 'N') toggleNotes();
+  });
+
+  /* ---------- 题目卡：点一下出答案 ---------- */
+  document.querySelectorAll('.figure.q').forEach(function (fig) {
+    function toggle() {
+      const open = fig.classList.toggle('open');
+      const img = fig.querySelector('.ans img');
+      if (open && img && !img.getAttribute('src')) img.setAttribute('src', img.getAttribute('data-src'));
+      const hint = fig.querySelector('.qhint');
+      if (hint) hint.textContent = open ? '收起答案' : '点一下看答案';
+    }
+    fig.addEventListener('click', toggle);
+    fig.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    });
+  });
+
+  /* ---------- 给验收脚本用 ---------- */
+  window.__deck = {
+    count: document.querySelectorAll('.page').length,
+    notes: toggleNotes,
+    labUrl: (document.getElementById('fab-lab') || {}).href || '',
+    state: function () {
+      return { notes: document.body.classList.contains('show-notes') };
+    }
+  };
+})();
+
+
+/* ---------- 公式渲染（KaTeX） ---------- */
+(function () {
+  if (typeof katex === 'undefined') return;
+  var list = document.querySelectorAll('.tex');
+  for (var i = 0; i < list.length; i++) {
+    var el = list[i];
+    var src = el.getAttribute('data-tex') || '';
+    if (!src) continue;
+    try {
+      katex.render(src, el, { throwOnError: true, displayMode: false, strict: false });
+    } catch (e) {
+      el.textContent = src;
+      el.classList.add('tex-raw');
+    }
+  }
+})();
+</script></body></html>

@@ -1,0 +1,861 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>电磁波理论和波动光学 · 网页课件</title>
+<link rel="stylesheet" href="../lib/katex.min.css">
+<style>:root{
+  --bg:#f7f8fb; --panel:#ffffff; --ink:#16202f; --ink2:#33415a; --dim:#5f6f86;
+  --line:#e2e7f0; --line2:#cfd7e4;
+  --cyan:#0d9c84; --cyan-d:#0a7d6a; --soft-cyan:#e9f7f4;
+  --amber:#d07a1c; --amber-d:#a85f10; --soft-amber:#fdf3e6;
+  --blue:#2f6fd0; --soft-blue:#ecf2fc;
+  --red:#c9433c; --violet:#6b4ec9;
+  --shadow:0 10px 30px rgba(22,32,47,.07);
+  --shadow-lg:0 22px 60px rgba(22,32,47,.16);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);line-height:1.72;
+  font-family:"Microsoft YaHei","PingFang SC","Source Han Sans SC",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+img,svg,canvas{max-width:100%}
+
+/* ---------- 进度条 ---------- */
+#progress{position:fixed;left:0;top:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,var(--cyan),var(--blue));transition:width .12s linear}
+
+/* ---------- 页面 ---------- */
+.page{padding:72px 0 64px;position:relative}
+.page .wrap{max-width:1040px;margin:0 auto;padding:0 48px;position:relative}
+.page.fresh{border-top:1px solid var(--line)}
+
+.cover{padding:0;min-height:92vh;display:flex;align-items:center;
+  background:linear-gradient(160deg,#ffffff 0%,#f2f6fc 55%,#eaf3f8 100%)}
+.cover .wrap{padding-top:40px;padding-bottom:40px}
+.cover .eyebrow{font-size:15px;letter-spacing:4px;color:var(--cyan-d);font-weight:700}
+.cover h1{font-size:76px;line-height:1.12;margin:18px 0 18px;letter-spacing:2px;font-weight:800}
+.cover .lead{font-size:22px;color:var(--ink2);max-width:760px}
+.cover .rule{width:92px;height:5px;border-radius:3px;margin:26px 0 0;
+  background:linear-gradient(90deg,var(--cyan),var(--blue))}
+
+.divider .bignum{font-size:120px;font-weight:900;line-height:.92;color:#e9eef7;
+  letter-spacing:-2px;margin-bottom:-6px}
+.divider h2{font-size:46px;margin-bottom:12px}
+.divider .lead{font-size:20px;color:var(--dim);max-width:720px}
+
+/* ---------- 标题层级 ---------- */
+.tag{display:inline-block;font-size:13px;letter-spacing:3px;color:var(--cyan-d);
+  font-weight:700;margin-bottom:10px}
+h2{font-size:38px;line-height:1.28;font-weight:800;letter-spacing:.3px;margin-bottom:22px}
+h3{font-size:19px;font-weight:700;color:var(--ink);margin-bottom:8px}
+p{font-size:18px;color:var(--ink2);margin-bottom:14px}
+.lead{font-size:21px;color:var(--ink2)}
+.small{font-size:15.5px;color:var(--dim);line-height:1.85}
+.hl{color:var(--cyan-d);font-weight:700}
+.hl2{color:var(--amber-d);font-weight:700}
+.hl3{color:var(--blue);font-weight:700}
+.warn{color:var(--red);font-weight:700}
+b{font-weight:700;color:var(--ink)}
+
+/* ---------- 版式 ---------- */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.cols.w6{grid-template-columns:1.05fr .95fr}
+.cols.w3{grid-template-columns:repeat(3,1fr)}
+.cols>*{min-width:0}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.stack{display:flex;flex-direction:column;gap:14px}
+.mt{margin-top:20px}.mt2{margin-top:32px}
+.ctr{display:flex;align-items:center;justify-content:center}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;
+  padding:20px 22px;box-shadow:var(--shadow)}
+.card.cy{background:var(--soft-cyan);border-color:#c7e9e2}
+.card.am{background:var(--soft-amber);border-color:#f0dcc0}
+.card p,.card li{font-size:16px;line-height:1.72;color:var(--ink2);margin-bottom:0}
+.card p+p{margin-top:8px}
+
+.figure{background:var(--panel);border:1px solid var(--line);border-radius:18px;
+  padding:14px 16px 8px;box-shadow:var(--shadow)}
+.figure figcaption{font-size:14px;color:var(--dim);text-align:center;padding:8px 0 6px}
+
+/* ---------- 题目卡（点击出答案） ---------- */
+.figure.q{cursor:pointer;padding:0;overflow:hidden;transition:border-color .18s,box-shadow .18s}
+.figure.q:hover{border-color:var(--cyan);box-shadow:0 12px 30px rgba(13,156,132,.13)}
+.figure.q:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.figure.q .qimg{padding:14px 16px 4px}
+.figure.q .qimg img{width:100%;display:block}
+.figure.q .ans{display:none;border-top:1px dashed var(--line2);background:#fbfcfe;padding:12px 16px 14px}
+.figure.q .ans img{width:100%;display:block}
+
+/* 题目图：加载中占位（宽高已由属性占好，不会跳动） */
+.figure.q img.lazy-q{background:linear-gradient(100deg,#f1f4f9 25%,#e6edf6 45%,#f1f4f9 65%);
+  background-size:220% 100%;animation:qload 1.5s linear infinite;border-radius:6px}
+.figure.q img.lazy-q.ready{background:none;animation:none}
+@keyframes qload{0%{background-position:120% 0}100%{background-position:-40% 0}}
+
+.figure.q.open .ans{display:block}
+.figure.q .qhint{font-size:13.5px;font-weight:700;color:var(--cyan-d);text-align:right;
+  padding:4px 16px 12px}
+.figure.q .qhint::after{content:" ↓"}
+.figure.q.open .qhint::after{content:" ↑"}
+
+/* ---------- 列表 ---------- */
+ul.dot{list-style:none;display:flex;flex-direction:column;gap:11px}
+ul.dot>li{font-size:17.5px;line-height:1.7;color:var(--ink2);padding-left:24px;position:relative}
+ul.dot>li::before{content:"";position:absolute;left:2px;top:.66em;width:8px;height:8px;
+  border-radius:2px;background:var(--cyan);transform:rotate(45deg)}
+ul.num{list-style:none;counter-reset:n;display:flex;flex-direction:column;gap:13px}
+ul.num>li{counter-increment:n;position:relative;padding-left:50px;font-size:17.5px;
+  line-height:1.7;color:var(--ink2)}
+ul.num>li::before{content:counter(n);position:absolute;left:0;top:2px;width:30px;height:30px;
+  border-radius:9px;background:var(--soft-cyan);border:1px solid #bfe4dc;color:var(--cyan-d);
+  font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center}
+
+/* ---------- 公式 ---------- */
+.fml{font-family:"Cambria Math",Georgia,"Times New Roman",serif;font-size:30px;line-height:1.7;
+  text-align:center;color:var(--ink);background:var(--soft-cyan);border:1px solid #c7e9e2;
+  border-radius:14px;padding:14px 20px;margin:16px 0;overflow-x:auto}
+.fml i{font-style:italic;color:var(--cyan-d);padding:0 1px}
+.fml.big{font-size:38px;padding:18px 22px;background:var(--panel);border-color:#cfe9e4;
+  box-shadow:var(--shadow)}
+.fml.am{background:var(--soft-amber);border-color:#f0dcc0}
+.fml.am i{color:var(--amber-d)}
+.fml .op{color:var(--dim);padding:0 6px;font-style:normal}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.72em;line-height:1.18;margin:0 4px}
+.frac>span:first-child{border-bottom:1.5px solid rgba(22,32,47,.5);padding:0 6px 2px}
+
+/* ---------- 表格 ---------- */
+.tbl{width:100%;border-collapse:collapse;font-size:16.5px;background:var(--panel);
+  border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:10px}
+.tbl th{text-align:left;font-weight:700;color:var(--ink);padding:13px 14px;
+  background:#f1f4fa;border-bottom:1px solid var(--line);font-size:15.5px}
+.tbl td{padding:13px 14px;border-bottom:1px solid var(--line);color:var(--ink2);line-height:1.6}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .k{color:var(--amber-d);font-weight:700}
+.tbl.center td,.tbl.center th{text-align:center}
+
+/* ---------- 滚动出现 ---------- */
+.r{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.3,1)}
+.r.on{opacity:1;transform:none}
+
+/* ---------- 备注 ---------- */
+.note{display:none;margin-top:26px;padding:16px 18px;border-radius:12px;
+  background:#fffbe9;border:1px dashed #e8d9a8;font-size:15px;line-height:1.8;color:#6b5c2e}
+.note::before{content:"讲授要点";display:block;font-size:11.5px;letter-spacing:2px;
+  color:#a8873a;font-weight:700;margin-bottom:6px}
+body.show-notes .note{display:block}
+
+/* ---------- 浮动按钮 ---------- */
+#fabs{position:fixed;right:26px;bottom:26px;z-index:55;display:flex;flex-direction:column;
+  gap:10px;align-items:flex-end}
+a.fab{text-decoration:none}
+.fab{display:inline-flex;align-items:center;gap:9px;font-size:14.5px;font-weight:700;
+  color:#fff;background:linear-gradient(180deg,#12a88e,#0b8f79);border:none;border-radius:999px;
+  padding:12px 20px;cursor:pointer;box-shadow:0 10px 26px rgba(11,143,121,.32);
+  transition:transform .15s,box-shadow .15s;font-family:inherit}
+.fab:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(11,143,121,.4)}
+.fab.ghost{background:#fff;color:var(--ink2);border:1px solid var(--line2);
+  box-shadow:0 8px 22px rgba(22,32,47,.1);font-weight:600}
+.fab .dot{width:8px;height:8px;border-radius:50%;background:#fff;opacity:.9}
+.fab.ghost .dot{background:var(--line2)}
+
+/* ---------- 三维演示浮层 ---------- */
+
+/* ---------- 小按钮 ---------- */
+.ctl{display:inline-flex;align-items:center;gap:9px;font-family:inherit;font-size:15px;
+  color:var(--ink2);background:var(--panel);border:1px solid var(--line2);border-radius:10px;
+  padding:9px 16px;cursor:pointer;transition:.15s;margin-top:6px}
+.ctl:hover{border-color:var(--cyan);color:var(--cyan-d)}
+.ctl .dot{width:8px;height:8px;border-radius:50%;background:var(--cyan)}
+.ck{color:var(--cyan-d);font-weight:700}
+
+/* ---------- 打印 ---------- */
+@media print{
+  #fabs,#progress{display:none}
+  .page{page-break-after:always;padding:24px 0}
+  .r{opacity:1;transform:none}
+}
+
+@media (max-width:860px){
+  .page .wrap{padding:0 26px}
+  .cols,.cols.w6,.cols.w3{grid-template-columns:1fr}
+  .cover h1{font-size:48px}
+  h2{font-size:28px}
+  .fml{font-size:23px}
+  .fml.big{font-size:27px}
+  #fabs{right:14px;bottom:14px}
+}
+
+/* ---------- 表格（对比 / 步骤） ---------- */
+table{width:100%;border-collapse:separate;border-spacing:0 9px;margin:4px 0 2px}
+thead th{font-size:13.5px;color:var(--dim);font-weight:700;text-align:left;padding:2px 16px 0}
+tbody td{padding:14px 16px;background:var(--panel);font-size:19px;color:var(--ink2);
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);vertical-align:middle}
+tbody td:first-child{border-left:1px solid var(--line);border-radius:13px 0 0 13px;
+  font-weight:700;color:var(--cyan-d);white-space:nowrap}
+tbody td:last-child{border-right:1px solid var(--line);border-radius:0 13px 13px 0}
+tbody tr{box-shadow:var(--shadow)}
+
+/* ---------- 题目正文（文字 + 裁剪配图） ---------- */
+.figure.q .qtext{font-size:17.5px;line-height:1.85;color:var(--ink)}
+.figure.q .qline{margin:0 0 8px;text-align:justify}
+.figure.q .qline .qno{color:var(--cyan-d);margin-right:2px}
+.figure.q .qopt{display:inline-block;width:48%;vertical-align:top;margin:0 0 2px;font-size:17.5px}
+.figure.q .qfigs{margin:12px 0 10px;display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end}
+.figure.q .qfigs img{display:block;max-width:100%;height:auto}
+
+.figure.q .qfigs .cap{font-size:14px;color:var(--dim);text-align:center;margin-top:4px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.86em;line-height:1.15;margin:0 .18em}
+.fr>span:first-child{border-bottom:1px solid currentColor;padding:0 .18em}
+.fr>span:last-child{padding:0 .18em}
+.rt{border-top:1px solid currentColor;padding:0 1px;margin-right:-1px}
+
+/* ---------- 文字版答案 ---------- */
+.figure.q .atext{font-size:16.5px;line-height:1.9;color:var(--ink2)}
+.figure.q .atext .alab{color:var(--blue);font-weight:700;margin:0 0 8px}
+.figure.q .atext .alab b{color:var(--cyan-d)}
+.figure.q .atext .aexp{margin:0 0 6px;text-align:justify}
+.figure.q .atext .aexp:last-child{margin-bottom:0}
+
+/* ---------- 题目卡内边距（别贴着边框） ---------- */
+.figure.q .qtext{padding:22px clamp(18px,2.4vw,30px) 6px}
+.figure.q .qhint{padding-right:clamp(18px,2.4vw,30px)}
+.figure.q .atext{padding:4px 2px}
+
+/* ---------- 不同屏幕适配 ---------- */
+.page .wrap{padding:0 clamp(18px,4vw,52px)}
+h2{font-size:clamp(26px,3.1vw,38px)}
+.cover h1{font-size:clamp(36px,6.4vw,76px)}
+.cover .lead{font-size:clamp(17px,1.6vw,22px)}
+.figure.q .qtext{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .qopt{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .atext{font-size:clamp(15px,.4vw + 13px,17.5px)}
+
+.figure.q .qfigs{gap:clamp(10px,1.6vw,22px)}
+.fml{overflow-x:auto;overflow-y:hidden}
+table{display:table;width:100%}
+.tblwrap{overflow-x:auto}
+
+@media (max-width:760px){
+  .page{padding:48px 0 44px}
+  .figure.q .qopt{display:block;width:100%}
+  .figure.q .qfigs{justify-content:flex-start}
+  
+  tbody td{font-size:16px;padding:11px 12px}
+  thead th{padding:2px 12px 0}
+  .note{font-size:14px}
+}
+@media (max-width:480px){
+  .figure.q .qtext{padding:16px 14px 4px}
+  .figure.q .qhint{padding-right:14px}
+  
+}
+
+.m_img img{max-width:100%}
+.qtext img.qimg{max-width:100%;display:block;margin:10px 0}
+.tex-raw{font-family:ui-monospace,Consolas,monospace;font-size:.92em;color:#33415a;background:#f1f5fa;border-radius:4px;padding:0 3px}
+</style></head><body>
+<div id="progress"></div>
+<section class="page cover"><div class="wrap"><div class="tag">高中物理</div><h1>电磁波理论和波动光学</h1><div class="rule"></div></section><section class="page fresh"><div class="wrap"><p># 电磁波理论和波动光学</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>一、 【必备知识】光的电磁理论</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>1. 核心知识</h2></div><p>前面的课程中，我们讨论了很多光的现象，那么光的本质是什么呢？关于这个问题，历史上曾经存在不同的观点。19世纪60年代，麦克斯韦预言了电磁波的存在，并认为光也是一种电磁波。此后，赫兹在实验中证实了这种假说。</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>1. 麦克斯韦的电磁场观点</h2></div><p>麦克斯韦系统的总结了人类直至19世纪中叶对电磁规律的研究成果，其中有库仑、安培、奥斯特、法拉第和亨利等人的奠基之功，也有他本人的创造性工作。在此基础上，最终建立了经典电磁场理论。</p>
+<p><img class="qimg" src="img/L21/p-01.jpg"></p>
+<p><img class="qimg" src="img/L21/p-02.jpg"></p>
+<p>(1）变化的磁场能够在周围空间产生电场，变化的电场能够在周围空间产生磁场。</p>
+<p>(2)均匀变化的磁场，产生稳定的电场，均匀变化的电场，产生稳定的磁场。这里的“均匀变化”指在相等时间内磁感应强度（或电场强度）的变化量相等，或者说磁感应强度（或电场强度）对时间变化率一定。</p>
+<p>(3)不均匀变化的磁场产生变化的电场，不均匀变化的电场产生变化的磁场。</p>
+<p>(4）振荡的（即周期性变化的）磁场产生同频率的振荡电场，振荡的电场产生同频率的振荡磁场。</p>
+<p>(5)麦克斯韦推断:如果在空间某区域中有周期性变化的电场，那么它就在空间引起周期性变化的磁场，这个变化的磁场又引起新的变化的电场……于是，变化的电场和磁场交替产生，由近及远的向周</p>
+<p>围传播，空间可能存在电磁波。</p>
+<p>1886年，赫兹通过实验证实了电磁波的存在</p>
+<p><img class="qimg" src="img/L21/p-03.jpg"></p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><h2>习题</h2></div><figure class="figure q r" data-q="02" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">2.</b> 电磁波的特点:
+
+(1) 电磁波是横波
+
+(2)电磁波在真空中也能传播，与机械波不同
+
+(3)电磁波具有反射、折射、干涉、衍射等波的一切特性
+
+(4) 波速公式 <span class="tex" data-tex="\mathcal { v }   =   \mathcal { \hat { L } } \mathcal { f }"></span> (电磁波在真空中速度为 <span class="tex" data-tex="c = 3 \times 10^{\mathrm{s}}    m/s"></span> ，f由波源决定，而ν、λ在不同的介质中不同。
+
+## 3. 光是一种电磁波
+
+(1)光具有波的特性，在同一介质中光速ν、波长λ和频率ν之间满足: <span class="tex" data-tex="\nu   =   \lambda \nu"></span> 。(请注意分清ν和这两个易混的字母)
+
+(2)在可见光中，各色光频率的大小关系是: <span class="tex" data-tex="\nu_{\mathrm{ex}} v_{\mathrm{放}}&gt;v_{\mathrm{滴}}&gt;v_{\mathrm{放}}&gt;v_{\mathrm{滴}}&gt;v_{\mathrm{滴}}&gt;v_{\mathrm{滴}}"></span>
+
+## 5. 电磁波谱
+
+电磁波的频率范围很广。按电磁波的波长或频率大小的顺序把他们排列成谱，叫做电磁波谱。
+
+<img class="qimg" src="img/L21/p-04.jpg">
+
+电磁波在现代生活中有广泛的应用，如雷达、移动电话等，有兴趣的同学可以上网查阅资料，了解相关原理以及电磁波的其它应用。
+
+波段 | 波长/m | 产生机理 | 来源 | 主要用途 | 
+无线电波 | 长、中、短波 |  <span class="tex" data-tex="3 \times 1 0 ^ { 4 } \sim 1 0"></span>  | 自由电子振荡 | 振荡电路 | 超远程无线电通讯、导航、广播、电报 | 
+微波 |  <span class="tex" data-tex="1 0   \sim   1 0 ^ { - 3 }"></span>  | 电视、雷达、导航、微波炉 | 
+红外线 |  <span class="tex" data-tex="1 0 ^ { - 2 } \sim 1 0 ^ { - 6 }"></span>  | 外层电子受激发 | 一切物体 | ①热作用:烤箱，红外体温计②红外摄影:远距离和高空摄影③红外遥感:探测地热、火情、预告台风 | 
+可见光 |  <span class="tex" data-tex="1 0 ^ { - 6 } \sim 1 0 ^ { - 7 }"></span>  <span class="tex" data-tex="( 760 \sim 400  nm  )"></span>  | 光源 | 照明、光合作用 | 
+紫外线 |  <span class="tex" data-tex="1 0 ^ { - 7 } \sim 1 0 ^ { - 8 }"></span>  | 切高温物体 | ①化学作用②荧光作用③杀菌作用④生理作用 | 
+X射线 |  <span class="tex" data-tex="1 0 ^ { - 8 } \sim 1 0 ^ { - 1 2 }"></span>  | 内层电子受激发 | 高速电流射到金属上 | ①穿透本领:透视、检查砂眼、裂纹②对生命物质有较强作用 | 
+γ射线 |  $原子核受激发 | 放射性物质 | ①破坏生命物质，摧毁病变细胞②穿透能力较强 | 
+
+
+## 2. 即将即练</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="01" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">1.</b> 按照麦克斯韦的电磁场理论，以下说法中正确的是()</p><p class="qopt">A. 恒定的电场周围产生恒定的磁场，恒定的磁场周围产生恒定的电场</p><p class="qopt">B. 变化的电场周围产生磁场，变化的磁场周围产生电场</p><p class="qopt">C. 均匀变化的电场周围产生均匀变化的磁场，均匀变化的磁场周围产生均匀变化的电场</p><p class="qopt">D. 均匀变化的电场周围产生稳定的磁场，均匀变化的磁场周围产生稳定的电场</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BD</b></p><p class="aexp">A.恒定的电（磁）场周围不产生磁（电）场，A错误；B.变化的电（磁)场周围产生磁（电)场，B正确；CD.均匀变化的电（磁）场周围产生稳定的磁（电）场，C错误，D正确故选BD.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="02" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">2.</b> 某长直导线中分别通以如图所示的电流，则下面说法中正确的是()
+
+②
+
+①
+
+<img class="qimg" src="img/L21/p-05.jpg">
+
+<img class="qimg" src="img/L21/p-06.jpg">
+
+<img class="qimg" src="img/L21/p-07.jpg">
+
+③
+
+<img class="qimg" src="img/L21/p-08.jpg">
+
+④</p><p class="qopt">A. 图①所示电流周围产生匀强磁场</p><p class="qopt">B. 图②所示电流周围的磁场是稳定的</p><p class="qopt">C. 图③所示电流周围各点的磁场方向在0 <span class="tex" data-tex="\sim t _ { 1 }"></span> 时间内与 <span class="tex" data-tex="t _ { 1 } \sim t _ { 2 }"></span> 时间内的方向是相反的</p><p class="qopt">D. 图④所示电流周围的磁场先变强再变弱，磁场中各点的磁感强度方向不变</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BD</b></p><p class="aexp">由安培定则可得.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="03" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">3.</b> 关于电磁波，下列说法正确的是()</p><p class="qopt">A. 电磁波在真空中传播时，它的电场与磁场相互垂直且与传播方向垂直</p><p class="qopt">B. 变化的磁场一定产生变化的电场</p><p class="qopt">C. 把传送信号“加”到载波上的过程叫调谐</p><p class="qopt">D. 高速运动的电磁波源发出的电磁波，传播速度可以大于真空中的光速</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="04" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">4.</b> 关于电磁波，下列说法正确的是()</p><p class="qopt">A. 电磁波在真空和介质中的传播速度相同</p><p class="qopt">B. 周期性变化的电场和磁场可以相互激发，形成电磁波</p><p class="qopt">C. 电磁波谱中的无线电波与可见光相比，更容易产生显著的衍射现象</p><p class="qopt">D. 电磁振荡可以产生电磁波，若波源的电磁振荡停止，其发射到空间的电磁波随即消失E. 反射电磁波是为了用它传递某种信号，载有信号的电磁波可以在真空中传播也可以通过光缆传输</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BCE</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="05" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">5.</b> 如图电路中，L是电阻不计的电感器，C是电容器，闭合电键S，待电路达到稳定状态后，再打开电键S，LC电路将产生电磁振荡.如果规定电感L中的电流方向从a到b为正，打开电键的时刻为t=0，那么下图中能正确的表示电感中的电流i随时间t变化规律的是(）</p><p class="qopt">A.
+
+<img class="qimg" src="img/L21/p-09.jpg"></p><p class="qopt">B.
+
+<img class="qimg" src="img/L21/p-10.jpg">
+
+<img class="qimg" src="img/L21/p-11.jpg"></p><p class="qopt">C.
+
+<img class="qimg" src="img/L21/p-12.jpg"></p><p class="qopt">D.
+
+<img class="qimg" src="img/L21/p-13.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">在没有断开开关时，电流是从a流向b，当断开开关瞬间时，电流要减小，而线圈的感应电动势，阻碍电流减少，则电流方向不变，大小在慢慢减小，当电容器充电完毕时，电流为零接着电容器放电，电流方向与之前相反，大小在不断增大故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="06" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">6.</b> LC回路中电容两端的电压u随时刻变化的关系如图所示，则()
+
+<img class="qimg" src="img/L21/p-14.jpg"></p><p class="qopt">A. 在时刻 <span class="tex" data-tex="| t _ { 1 }"></span> ，电路中的电流最大</p><p class="qopt">B. 在时刻 <span class="tex" data-tex="t _ { 2 }"></span> ，电路的磁场能最大</p><p class="qopt">C. 从时刻 <span class="tex" data-tex="t _ { 2 }"></span> 至 <span class="tex" data-tex="t _ { 3 }"></span> ，电路的电场能不断增大</p><p class="qopt">D. 从时刻 <span class="tex" data-tex="| t _ { 3 }"></span> 至 <span class="tex" data-tex="t _ { 4 }"></span> ，电容的带电量不断增大</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BC</b></p><p class="aexp">本题考查对LC振荡电路中各物理量振荡规律的理解.由前面所述可知， <span class="tex" data-tex="t _ { 1 }"></span> 时刻电容器两端电压最高时，电路中振荡电流为零， <span class="tex" data-tex="t _ { 2 }"></span> 时刻电容器两端电压为零，电路中振荡电流最大、磁场能最大，A项错误，B项正确;在 <span class="tex" data-tex="t _ { 2 }"></span> 至 <span class="tex" data-tex="t _ { 3 }"></span> 过程中，从题图可知，电容器两极板间电压增大，必有电场能增加，C项正确；而在 <span class="tex" data-tex="t _ { 3 }"></span> 至 <span class="tex" data-tex="t _ { 4 }"></span> 的过程中，电容器两极板间电压减小，所带电荷量同时减少，D项错误故答案为BC.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="07" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">7.</b> 如图所示，振荡电路中线圈自感系数为L，电容器的电容为 <span class="tex" data-tex="| C |"></span> ，当电容器刚开始放电时计时，则（)
+
+<img class="qimg" src="img/L21/p-15.jpg"></p><p class="qopt">A. 振荡电路第一次改变电流方向所需时间为π√LC</p><p class="qopt">B. 电容器第一次放电结束所需时间为 <span class="tex" data-tex="\scriptstyle { \vert \pi { \sqrt { L C } } }"></span></p><p class="qopt">C. 磁场第一次达到最强所需时间为 <span class="tex" data-tex="\frac { \pi } { 2 } \sqrt { L C }"></span></p><p class="qopt">D. 电容器第一次所带电量为零所需时间为 <span class="tex" data-tex="\frac { \pi } { 2 } \sqrt { L C }"></span></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>ACD</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="08" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">8.</b> 室外天线放大器能将室外接收到的微弱电视信号放大，使得电视机更清晰，放大器放置在室外的天线附近，为它供电的是电源盒放置在室内，连接电源盒与放大器的两条电线兼有两种功能:即是天线放大器的50Hz低频电源线，同时又将几百兆赫兹高频电视信号送入室内，供电视机使用，这就是说，低频电流和高频电流共用一个通道，室内电源盒的内部电路如图示，关于电容器C和电感线圈L的作用，下面说法正确的是（）
+
+<img class="qimg" src="img/L21/p-16.jpg"></p><p class="qopt">A. 高频电视信号经过电容器C输送给电视机</p><p class="qopt">B. 电容器C对高频电视信号没有阻碍作用</p><p class="qopt">C. 电感线圈L的作用是阻碍高频电视信号进入变压器</p><p class="qopt">D. 电感线圈L对50Hz低频电流没有阻碍作用</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>AC</b></p><p class="aexp">A选项:高频电视信号是交流号，电容器有通高频，阻低频的特点，故A正确；</p><p class="aexp">B 选项:电容器C对高频电视信号的阻碍作用较小，但有阻碍，故B错误；</p><p class="aexp">C选项:电感线圈L的作用是通低频，阻高频，故能够阻碍高频电视信号进入变压器，故C正确；</p><p class="aexp">D选项:电感线圈L对50Hz低频阻碍作用较小，故D错误.</p><p class="aexp">故选AC.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="09" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">9.</b> 做双缝干涉实验时，要增大屏上相邻亮条纹之间的距离，可以采取的措施是()</p><p class="qopt">A. 减小双缝到屏的距离</p><p class="qopt">B. 增大光的频率</p><p class="qopt">C. 增大双缝之间的距离</p><p class="qopt">D. 增大光的波长</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">屏上相邻亮条纹之间的距离 <span class="tex" data-tex="\Delta x = \frac { l } { d } \lambda"></span> ，要增大 <span class="tex" data-tex="\Delta x"></span> ，可增大光的波长（减小光的频率），或增大双缝到屏的距离，或减小双缝之间的距离，故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="10" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">10.</b> 平行光照射在双缝上，在缝后屏上得到干涉条纹，下列说法中正确的是()</p><p class="qopt">A. 双缝间距减小时，条纹间距也减小</p><p class="qopt">B. 入射光波长变短，光强不变时，条纹间距不变</p><p class="qopt">C. 干涉条纹间距随入射光频率而变化</p><p class="qopt">D. 在水里做双缝干涉实验时，条纹间距比在空气里小</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>CD</b></p><p class="aexp">由 <span class="tex" data-tex="\Delta x = \frac { L } { d } \lambda"></span> 式中L为缝到屏的距离，d为两缝间的距离，又因 <span class="tex" data-tex="v = \lambda \cdot f \; , \; n = \frac { c } { v }"></span> <span class="tex" data-tex="\Delta x = { \frac { L } { d } } \cdot { \frac { c } { f \cdot n } }"></span> 在双缝干涉实验中，若λ、L不变，双缝间距d减小，条纹间距变大，故A错误；</p><p class="aexp">若L、d不变，λ变小条纹间距变小，故B错误；</p><p class="aexp">在L、d不变，条纹间距随入射光频率而变，故C正确；</p><p class="aexp">在 <span class="tex" data-tex="i \Delta x = { \frac { L \cdot c } { d \cdot f \cdot n } }"></span> 式中，若L、d、f不变， <span class="tex" data-tex="\Delta x ."></span> 与n有关，故D正确</p><p class="aexp">故选CD.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="11" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">11.</b> 双缝干涉实验装置如图
+
+<img class="qimg" src="img/L21/p-17.jpg">
+
+（1)实验中需调整 达到共轴.双缝的作用是
+
+（2）滤光片的作用是 ，单缝的作用是
+
+(3）若在遮光筒中充满折射率为n的液体，则屏上干涉条纹的间距与真空时干涉条纹间距的比值为</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）光源；单缝；双缝；光屏；遮光筒；形成线状相干光源</b></p><p class="aexp">（1）略</p><p class="aexp">（2）略</p><p class="aexp">（3）略</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="12" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">12.</b> 用波长为510nm的绿光经双缝干涉装置在屏上得到干涉条纹，测得相邻两亮纹的间距为0.55mm若将该装置放入水中，并改用红光做实验，测得相邻两亮纹的间距仍为0.55mm.已知水的折射率<span class="tex" data-tex="n = { \frac { 4 } { 3 } }"></span> ，求此红光的频率</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>$4</b></p><p class="aexp">暂无</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="13" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">13.</b> 用双缝干涉测光的波长，实验装置如图甲所示.已知单缝与双缝间的距离 <span class="tex" data-tex="L _ { 1 } = 1 0 0 \mathrm { m m }"></span> ，双缝与屏的距离 <span class="tex" data-tex="L_{2}=700\mathrm{mm}"></span> ，双缝间距 <span class="tex" data-tex="d = 0.25  mm"></span> .用测量头来测量亮纹中心的距离，测量头由分划板、目镜、手轮等构成.转动手轮，使分划板左右移动，让分划板的中心刻线对准亮纹的中心（如图乙所示），记下此时手轮上的读数，转动测量头，使分划板中心刻线对准另一条亮纹的中心，记下此时手轮上的读数:
+
+<img class="qimg" src="img/L21/p-18.jpg">
+
+<img class="qimg" src="img/L21/p-19.jpg">
+
+图丁
+
+(1）分划板的中心刻线分别对准第1条和第4条亮纹的中心时，手轮上的读数如图丙所示，则对准第1条时读数 <span class="tex" data-tex="x_{1} = \underline{\hspace{1cm}}  mm ,"></span> 对准第4条时读数x2 = mm.
+
+（2)写出计算波长λ的表达式，λ =\_（用符号表示），λ =\_nm.
+
+(3）双逢干涉实验装置如图丁所示，双缝间的距离为d，双缝到像屏的距离为L，调整实验装置使得像屏上可以见到清晰的干涉条纹，关于干涉条纹的情况，下列叙述正确的是</p><p class="qopt">A. 若将像屏向左平移一小段距离，屏上的干涉条纹将变得不清晰</p><p class="qopt">B. 若将像屏向右平移一小段距离，屏上仍有清晰的干涉条纹</p><p class="qopt">C. 若将双缝间距离d减小，像屏上的两个相邻明条纹间的距离变小</p><p class="qopt">D. 若将双缝间距离d减小，像屏上的两个相邻暗条纹间的距离增大</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）2.191；7.869（2）</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="14" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">14.</b> 现有毛玻璃屏A、双缝B、白光光源C、单缝D、透红光的滤光片E等光学元件，要把它们放在图甲所示的光具座上组装成双缝干涉装置，用以测量红光的波长:
+
+<img class="qimg" src="img/L21/p-20.jpg">
+
+甲
+
+（1）本实验的步骤有:
+
+①调节单缝与双缝的间距为5～10cm，并使单缝与双缝相互平行；
+
+②按合理顺序在光具座上放置各光学元件，并使各元件的中心位于遮光筒的轴线上
+
+③取下遮光筒右侧的元件，打开光源，调节光源高度，使光束能直接沿遮光筒轴线把屏照亮；
+
+④用米尺测出双缝到屏的距离；用测量头（读数方法同螺旋测微器）测量数条亮纹间的距离；
+
+⑤将测得的数据代入公式求出红光的波长；
+
+以上步骤合理的顺序是 （只填步骤代号）.
+
+(2）将测量头的分划板中心刻线与某条亮纹中心对齐，将该亮纹定为第1条亮纹，此时手轮上的示数如图乙所示；然后同方向转动测量头，使分划板的中心刻线与第5条亮纹中心对齐，此时手轮上的示数如图丙所示，则图乙中手轮上的示数是 mm；图丙中手轮上的示数是\_\_mm.
+
+<img class="qimg" src="img/L21/p-21.jpg">
+
+乙
+
+<img class="qimg" src="img/L21/p-22.jpg">
+
+丙
+
+(3）已知双缝到屏的距离为0.500m，使用的双缝间距为 <span class="tex" data-tex="1 2 . 8 \times 1 0 ^ { - 4 }   \mathrm { m }"></span> ，由此可求得所测红光波长为λ=m（结果保留三位有效数字）.</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）③②①④⑤</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="15" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">15.</b> 现有毛玻璃屏A、双缝B、白光光源C、单缝D和透红光的滤光片E等光学元件，要把它们放在图1所示的光具座上组装成双缝干涉装置，用以测量红光的波长:
+
+<img class="qimg" src="img/L21/p-23.jpg">
+
+图1
+
+(1）将白光光源C放在光具座最左端，依次放置其他光学元件，由左至右，表示各光学元件的字母排列顺序应为C、
+
+（2）本实验的步骤有:
+
+①取下遮光筒左侧的元件，调节光源高度，使光束能直接沿遮光筒轴线把屏照亮；
+
+②按合理顺序在光具座上放置各光学元件，并使各元件的中心位于遮光筒的轴线上；
+
+③用米尺测量双缝到屏的距离；
+
+④用测量头（其读数方法同螺旋测微器）测量数条亮纹间的距离；
+
+在操作步骤②时还应注意 和
+
+(3）将测量头的分划板中心刻线与某条亮纹中心对齐，将该亮纹定为第1条亮纹，此时手轮上的示数如图2所示.然后同方向转动测量头，使分划板中心刻线与第6条亮纹中心对齐，记下此时图3中手轮上的示数\_\_mm，求得相邻亮纹的间距△x为 \_mm.
+
+<img class="qimg" src="img/L21/p-24.jpg">
+
+<img class="qimg" src="img/L21/p-25.jpg">
+
+图2
+
+图3
+
+(4)已知双缝间距d为 <span class="tex" data-tex="1 2 . 0 \times 1 0 ^ { 4 } \mathrm { m }"></span> ，测得双缝到屏的距离1为0.700m，由计算式λ=\_，求得所测红光波长为 nm.</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）CEDBA</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="16" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">16.</b> 图中给出了“用双缝干涉测量光的波长”实验示意图，双缝 <span class="tex" data-tex="S _ { 1 }"></span> 和 <span class="tex" data-tex="S _ { 2 }"></span> 间距为0.80mm，双缝到屏的距离为0.80m，波长为500nm的单色平行光垂直入射到双缝 <span class="tex" data-tex="S _ { 1 }"></span> 和 <span class="tex" data-tex="S _ { 2 }"></span> 上，在屏上形成干涉条纹.中心轴线 <span class="tex" data-tex="[ O O ^ { \prime } ]"></span> 上方第一条亮纹中心位置在 <span class="tex" data-tex="P _ { 1 }"></span> 处，第三条亮纹中心位置在 <span class="tex" data-tex="P _ { 2 }"></span> 处，现有1号、2号虫子分别从 <span class="tex" data-tex="S _ { 1 }"></span>和 <span class="tex" data-tex="S _ { 2 }"></span> 出发以相同速度沿垂直屏的方向飞行，1号虫子到达屏后，在屏上沿直线爬行到 <span class="tex" data-tex="P _ { 1 }"></span> ，2号虫子到达屏后，在屏上沿直线爬行到 <span class="tex" data-tex="P _ { 2 }"></span> .假设两只虫子爬行速率均为 <span class="tex" data-tex="1 0 ^ { - 3 } \mathrm { m / s }"></span> ，下列说法正确的是()
+
+<img class="qimg" src="img/L21/p-26.jpg"></p><p class="qopt">A. 1号虫子运动路程比2号短</p><p class="qopt">B. 两只虫子运动的时间差为0.2s</p><p class="qopt">C. 两只虫子运动的时间差为1.0s</p><p class="qopt">D. 已知条件不够，两只虫子运动时间差无法计算</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>AB</b></p><p class="aexp">由题意，结合干涉条纹的宽度公式: <span class="tex" data-tex="\Delta x = { \frac { L } { d } }"></span> ·λ可知，该光的干涉条纹的宽度:<span class="tex" data-tex="\Delta x = \frac{0.80}{0.80 \times 10^{-3}} \times 500 \times 10^{-9}  m  = 5 \times 10^{-4}  m"></span> 1第1条亮纹中心位置在 <span class="tex" data-tex="P _ { 1 }"></span> 处，所以: <span class="tex" data-tex="\overline { { O P _ { 1 } } } = \Delta x = 5 \times 1 0 ^ { - 4 } \mathrm { m }"></span>第3条亮纹中心位置在 <span class="tex" data-tex="P _ { 2 } ,"></span> 处，所以: <span class="tex" data-tex="\overline{OP_{2}} = 3\Delta x = 1.5 \times 10^{-3}  m"></span>所以1号虫子的路程为: <span class="tex" data-tex="s _ { 1 } = L + \overline { { O P _ { 1 } } } + \frac { d } { 2 }"></span> 1 2号虫子的路程为: <span class="tex" data-tex="s _ { 2 } = L + \overline { { O P _ { 2 } } } - \frac { d } { 2 }"></span>则: <span class="tex" data-tex="s_{2}-s_{1}=\overline{OP_{2}}-\overline{OP_{1}}-d=1.5\times10^{-3}\mathrm{m}-5\times10^{-4}\mathrm{m}-0.80\times10^{-3}\mathrm{m}=0.2\times10^{-3}\mathrm{m}"></span>，故A正确；BCD.两只虫子运动的时间差 <span class="tex" data-tex="t \Delta t = \frac{s_{2} - s_{1}}{v} = \frac{0.2 \times 10^{-3}}{1 \times 10^{-3}}  s  = 0.2  s"></span> 故B正确，CD错误.故选AB.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="17" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">17.</b> 1801年，托马斯.杨用双缝干涉实验研究了光波的性质.1834年，洛埃利用单面镜同样得到了杨氏双缝干涉的结果（称洛埃镜实验）
+
+<img class="qimg" src="img/L21/p-27.jpg">
+
+(1）洛埃镜实验的基本装置如图所示，S为单色光源，M为一平面镜.试用平面镜成像作图法画出 <span class="tex" data-tex="s"></span>经平面镜反射后的光与直接发出的光在光屏上相交的区域
+
+(2）设光源S到平面镜的垂直距离和光屏的垂直距离分别为a和L，光的波长为λ，在光屏上形成干涉条纹，写出相邻两条亮纹（或暗纹）间距离△x的表达式</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）</b></p><p class="aexp">（1）根据平面镜成像特点（对称性），先作出S在镜中的像 <span class="tex" data-tex="{ } ^ { 1 } S ^ { \prime }"></span> ，画出边缘光线，范围如下图所示.</p><p class="aexp">(2）根据杨氏双缝干涉实验中干涉条纹宽度与双缝间距、缝屏距离、光波波长之间的关系式<span class="tex" data-tex="\Delta x = \frac { L } { d } \lambda"></span> ，因为 <span class="tex" data-tex="d = 2 a"></span> ，所以 <span class="tex" data-tex="\Delta x = { \frac { L } { 2 a } } \lambda ."></span></p><p class="aexp"><img class="qimg" src="img/L21/p-29.jpg"></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="01" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">1.</b> 干涉图样中产生明纹和暗纹的条件
+
+明: <span class="tex" data-tex="\Delta l = k \lambda_{ 六炅 }"></span> <span class="tex" data-tex="k = 0 , \pm 1 , \pm 2 \cdots"></span>
+
+暗纹: <span class="tex" data-tex="\Delta l = \left( \bar{k} + \frac{1}{2} \right) \lambda_{ 外界 } \quad \bar{k} = 0, \pm 1, \pm 2 \cdots"></span>
+
+## 补充说明
+
+光程:光程是一个折合量，可理解为一定时间内光线在真空中传播的距离。在数值上，光程s等于介质折射率n乘以光在介质中传播的路程1，即 <span class="tex" data-tex="\varsigma = c t = c { \frac { l } { v } } = n l ~ \circ"></span> 当n=1，即光在真空中传播时，光程为其几何路径的长度s=1。利用光程的概念，可以将若干不同折射率的过程统一联系起来。据此:
+
+明: <span class="tex" data-tex="\Delta \boldsymbol { \zeta } = \hbar \hat { \boldsymbol { \lambda } } _ { \mathrm { { \tiny { \small { \mathrm { \small { \small { \mathrm { \small { \small { \mathrm { \small { \small } } } } } } } } } } } } }"></span> k=0,±1, ±2明、暗纹条件可写成:暗纹: <span class="tex" data-tex="\Delta \varepsilon = \left( \bar{k} + \frac{1}{2} \right) \lambda_{\bar{\lambda} \bar{\lambda}} \quad \bar{k} = 0, \pm 1, \pm 2 \cdots"></span>
+
+## 2. 薄膜干涉及其应用
+
+## (1)薄膜干涉的成因
+
+如图所示，当肥皂膜竖直放置时，由于重力作用，膜上薄下厚。光照射在肥皂膜上，分别从膜的前表面和后表面反射的两列光波能产生干涉。从薄膜后表面反射的光的路程比从薄膜前表面反射的光的路程多2倍膜厚，由于从上到下薄膜厚度不同，因此可以看到明暗相间的条纹。
+
+<img class="qimg" src="img/L21/p-30.jpg">
+
+## (2)薄膜干涉的图样
+
+单色光入射:形成明暗相间的条纹
+
+白光入射:形成彩色条纹.例如在自然光下观察水面上的油膜、肥皂泡等。
+
+## (3)薄膜干涉的应用
+
+①干涉法检查平面平整度:如图所示，被检查平面与标准样板之间形成了一个楔形空气薄膜，用单色光照射，入射光从空气膜的上、下表面反射出两列光波形成干涉条纹。若被检查平面平整，则空气膜厚度相同的点位于同一直线上，干涉条纹平行。若被检查平面不平整，那里的空气膜产生的干涉条纹就会发生弯曲。因此，被检平面的情况可以从干涉条纹弯曲方向和程度中了解。
+
+<img class="qimg" src="img/L21/p-31.jpg">
+
+<img class="qimg" src="img/L21/p-32.jpg">
+
+甲
+
+<img class="qimg" src="img/L21/p-33.jpg">
+
+乙
+
+②增透膜与增反膜:
+
+常见光学镜头呈淡紫色，这是因为镜片上涂了增透膜（MgE)。膜的厚度经过特别设计，人眼对绿光最敏感，各色光射到镜头上时，从膜前、后表面反射的绿色光相消，使绿色透射光的强度增强，以此提高成像质量。由于反射光中缺乏绿色成分，所以光学镜头看起来呈淡紫色。
+
+为了减小高纬地区紫外线对眼睛的伤害，眼镜上也涂了一层膜。它使膜前后表面反射的紫外线加强，从而减弱了透过眼镜的紫外线强度。
+
+## 2. 即将即练
+
+<img class="qimg" src="img/L21/p-34.jpg">
+
+## 薄膜干涉的实验现象</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="18" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">18.</b> 如图所示为一显示薄膜干涉现象的实验装置，P是附有肥皂膜的铁丝圈，S是一点燃的酒精灯，往火焰上洒些盐后，在肥皂膜上观察到的干涉图像应是下图中的()
+
+A.
+
+<img class="qimg" src="img/L21/p-35.jpg">
+
+B.
+
+<img class="qimg" src="img/L21/p-36.jpg">
+
+C.
+
+<img class="qimg" src="img/L21/p-37.jpg">
+
+<img class="qimg" src="img/L21/p-38.jpg"></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">往火焰上洒些盐后，酒精灯放出黄色的光线，当黄色的光线照射到肥皂膜上时从肥皂膜的前后两个表面分别反射两列光，这两列光的频率相同，故为相于光源，当光程差为波长的整数倍时呈现亮条纹，当光程差为半个波长的奇数倍时呈现暗条纹，由于重力的作用使下侧的肥皂膜厚度比较大，而上侧的比较薄，相同的高度肥皂膜的厚度相同，故出现水平的明暗相间的干涉条纹.故D正确，ABC错误故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="20" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">20.</b> 如图甲是用干涉法检查某块厚玻璃的上表面是否平整的装置，结果得到图乙所示的干涉图样（图乙是图甲的俯视图)，下列说法正确的是(）
+
+<img class="qimg" src="img/L21/p-41.jpg">
+
+甲
+
+<img class="qimg" src="img/L21/p-42.jpg">
+
+乙</p><p class="qopt">A. 产生干涉的两列光波分别是由标准板的上表面和被检验板的下表面反射的</p><p class="qopt">B. 产生干涉的两列光波分别是由标准板的下表面和被检验板的上表面反射的</p><p class="qopt">C. 被检查的玻璃表面有凸起</p><p class="qopt">D. 被检查的玻璃表面有凹陷</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BD</b></p><p class="aexp">空气尖劈薄膜干涉</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="21" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">21.</b> 劈尖干涉是一种薄膜干涉，其装置如图甲所示.将一块平板玻璃放置在另一平板玻璃之上，在一端夹入两张纸片，从而在两玻璃表面之间形成一个劈形空气薄膜.当光垂直入射后，从上往下看到的于涉条纹如图乙所示，于涉条纹有如下特点:（1）任意一条明条纹或暗条纹所在位置下面的薄膜厚度相等；（2）任意相邻明条纹或暗条纹所对应的薄膜厚度差恒定.现若在图甲装置中抽去一张纸
+
+片，则当光垂直入射到新的劈形空气薄膜后，从上往下观察到的干涉条纹将（填“变窄” “变宽”或“不变”）.
+
+<img class="qimg" src="img/L21/p-43.jpg">
+
+甲（侧视图）
+
+<img class="qimg" src="img/L21/p-44.jpg">
+
+乙</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>变宽</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="22" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">22.</b> 凸透镜的弯曲表面是个球面，球面的半径叫做这个曲面的曲率半径.把一个凸透镜压在一块平面玻璃上，让单色光从上方射入，从上往下看凸透镜，可以看到亮暗相间的圆环状条纹，如图所示.这个现象是牛顿首先发现的，这些环状条纹叫做牛顿环，它是两个玻璃表面之间的空气膜引起的薄膜干涉造成的.从凸透镜中心向外，依次叫第1，2,3.…..级条纹.同一级亮（或暗）条纹对应的空气膜厚度相同，并且两个相邻的亮（或暗）条纹对应的空气膜厚度差相同.理论和实验均表明:光从折射率小的介质射向折射率大的介质时，反射光与入射光相比，有一个相位为π突变（相当于反射光比入射光多走了半个波长).因而，某一级亮条纹对应的空气膜厚度应该满足:2d=(2k+1)λ/2，其中k=0,1,2……….根据以上信息，结合光的干涉规律，判断下列说法中，正确的是()
+
+<img class="qimg" src="img/L21/p-45.jpg"></p><p class="qopt">A. 凸透镜中心点应该是亮点</p><p class="qopt">B. 从凸透镜中心向外，圆环半径均匀增大</p><p class="qopt">C. 如果换一个表面曲率半径更大的凸透镜，观察到的同一级条纹半径变大</p><p class="qopt">D. 如果改用波长更短的单色光照射，观察到的同一级条纹半径变大</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">凸透镜中心点处的光对应的路程差为零，不是半波长的奇数倍，故不应该是亮点，故A错误；因圆面是曲线而不是直线，则路程差不是均匀增加的，故从凸透镜中心向外，圆环半径不是均匀增大，而表现为越来越密集，故B错误；</p><p class="aexp">换一个表面曲率半径更大的凸透镜，出现亮条纹的这一厚度偏移中心，知观察到的同一級圆环的半径变大，故C正确；用波长更短的光照射，则出现亮条纹的这一厚度需向靠近中心，则圆环的半径变小，故D错误故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="24" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">24.</b> 关于自然光和偏振光，以下说法正确的是()</p><p class="qopt">A. 自然光包含着在垂直于传播方向上沿一切方向振动的光，但是沿各个方向振动的光波的强度可以不相同</p><p class="qopt">B. 偏振光是在垂直于光的传播方向上，只沿着某一特定方向振动的光</p><p class="qopt">C. 自然光透过一个偏振片后就成为偏振光，偏振光经过一个偏振片后又还原为自然光</p><p class="qopt">D. 太阳、电灯等普通光源发出的光都是自然光</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BD</b></p><p class="aexp">光源发出的光，沿着各个方向振动的光的强度都相同，叫做自然光，沿某个特定方向振动的光叫做偏振光.故选BD.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="25" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">25.</b> 如图，人眼隔着偏振片A和B看一只电灯泡S，一点透射光都看不到，那么，以下说法中哪些正确（)
+
+<img class="qimg" src="img/L21/p-48.jpg"></p><p class="qopt">A. 使AB同时转过90°，仍然看不到透射光</p><p class="qopt">B. 单使A转过90°，看到的光先变亮，再变暗</p><p class="qopt">C. 单使B转过90°，看到的光逐渐变亮</p><p class="qopt">D. 单使灯泡钨丝转过90°，看到的光逐渐变亮</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>AC</b></p><p class="aexp">偏振片的作用是只允许一个振动方向的光通过，如果两个偏振片的透振方向互相垂直，则没有光能同时通过两块偏振片，所以选项A、C正确，选项B错误；灯泡钨丝发光时，不同时刻、不同地点发出的光的振动方向不一定相同，所以转动灯泡是不起作用的.选项D错误.故选AC.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="26" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">26.</b> 如图所示，白炽灯的右侧依次平行放置偏振片P和Q，A点位于P、Q之间，B点位于Q右侧.旋转偏振片P，A、B两点光的强度变化情况是（）白炽灯光 P Q A B•</p><p class="qopt">A. A、B均不变</p><p class="qopt">B. A、B均有变化</p><p class="qopt">C. A不变，B有变化</p><p class="qopt">D. A有变化，B不变
+
+<img class="qimg" src="img/L21/p-49.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">因白炽灯发出的光为自然光，偏振片P和Q都只允许某个特定方向振动的光通过，不管偏振片P旋转到任何位置都有光线通过，而且强度不变，所以A点的光的强度不变当自然光通过偏振片P后变为偏振光，旋转偏振片P，当偏振片P和Q透振方向相同时，B点最亮，当偏振片P和Q方向垂直时，B点最暗所以B点光的强度会发生变化故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="27" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">27.</b> 对衍射现象的定性分析，不正确的是()</p><p class="qopt">A. 光的衍射是光在传播过程中绕过障碍物进入阴影区域的现象</p><p class="qopt">B. 衍射花纹图样是光波互相叠加的结果</p><p class="qopt">C. 光的衍射现象为光的波动说提供了有力的证据</p><p class="qopt">D. 光的衍射现象完全否定了光的直线传播理论</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="28" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">28.</b> 我国成功研发的反隐身先进米波雷达堪称隐身飞机的克星，它标志着我国雷达研究又一创新的里程碑，米波雷达发射无线电波的波长在1～10m范围内，则对该无线电波的判断正确的是（）
+
+<img class="qimg" src="img/L21/p-50.jpg"></p><p class="qopt">A. 米波的频率比厘米波频率高</p><p class="qopt">B. 同光波一样会发生反射现象</p><p class="qopt">C. 和机械波一样须靠介质传播</p><p class="qopt">D. 不可能产生干涉和衍射现象</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">略.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="29" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">29.</b> 下列关于光的现象，说法正确的有()</p><p class="qopt">A. 通过游标卡尺测量爪的狭缝观察日光灯周围有彩纹，是由于光的折射</p><p class="qopt">B. 雨后彩虹是阳光通过水雾形成的衍射现象</p><p class="qopt">C. 激光全息照相利用了激光相干性好的特点</p><p class="qopt">D. 拍摄玻璃櫥窗里的物体时，在镜头前装偏振滤光片可以减弱玻璃表面反射光的影响</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>CD</b></p><p class="aexp">A.通过一个细长的狭缝观察日光灯可看到彩色条纹，这是由光通过狭缝时发生明显的衍射造成的，属于衍射现象，故A错误；B.雨后彩虹是阳光通过水雾形成的折射现象，故B错误；C.全息照相利用了激光的频率单一，具有相干性好的特点，故C正确；D.反射光是偏振光，拍摄玻璃櫥窗内的物品时，或拍摄水面上的物品时，往往在镜头前加装偏振片以减弱玻璃表面反射光进入照相机镜头，故D正确.故选CD.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="30" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">30.</b> 下面四种光现象中，与光的干涉有关的是()</p><p class="qopt">A. 用光导纤维传播电磁波信号</p><p class="qopt">B. 一束白光通过三棱镜形成彩色光带</p><p class="qopt">C. 肥皂膜表面呈现彩色条纹</p><p class="qopt">D. 用平行光照射不透光的小圆盘，在圆盘的影的中心形成泊松亮斑</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">略</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="31" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">31.</b> 在杨氏双缝干涉实验中，如果()</p><p class="qopt">A. 用白光作为光源，屏上将呈现黑白相间的条纹</p><p class="qopt">B. 用红光作为光源，屏上将呈现红黑相间的条纹</p><p class="qopt">C. 用红光照射一条狭缝，用紫光照射另一条狭缝，屏上将呈现彩色条纹</p><p class="qopt">D. 用紫光作为光源，遮住其中一条狭缝，屏上将呈现间距不等的条纹</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BD</b></p><p class="aexp">A.由于白光是复合光，故当光程差为紫光波长的整数倍的位置表现为紫色亮条纹，当光程差为红光波长的整数倍位置表现红色亮条纹，故屏上呈现明暗相间的彩色条纹，故A错误；B.用红光作为光源，当光程差为红光波长的整数倍是时表现红色亮条纹，当光程差为红光半个波长的奇数倍时，呈现暗条纹，故B正确；</p><p class="aexp">C.两狭缝用不同的光照射，由于两列光的频率不同，所以是非相干光，故不会发生干涉现象，故C错误；</p><p class="aexp">D.用紫光作为光源，遮住其中一条狭缝，不能发生干涉现象而会发生单缝衍射现象，屏上出现中间宽，两侧窄，间距越来越大的衍射条纹，故D正确.</p><p class="aexp">故选BD.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="01" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">1.</b> 几何光学的红紫光问题结论回顾复习:紫光的折射率、频率大，其余均为红光大，包括波长、波速、临界角等。</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="02" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">2.</b> 波动光学中的结论:
+
+不同色光干涉实验的条纹宽度: <span class="tex" data-tex="\Delta x = \frac{\lambda L}{d} \Rightarrow \Delta x_{农} &gt; \Delta x_{桨}"></span>
+
+不同色光衍射现象的中央亮条纹宽度:随着 <span class="tex" data-tex="\Delta x"></span> 逐渐变大，衍射现象逐渐明显，故红光的衍射现象更明显，等同于中央亮条纹宽度更大。
+
+## 2. 即将即练
+
+## 波动光学的红紫光问题
+
+<img class="qimg" src="img/L21/p-51.jpg"></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="33" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">33.</b> <span class="tex" data-tex="\triangle O M N"></span> 为玻璃等腰三棱镜的横截面:a、6两束可见单色光从空气垂直射入棱镜底面MN，在棱镜侧面OM、ON上反射和折射的情况如图所示，由此可知（）
+
+<img class="qimg" src="img/L21/p-52.jpg"></p><p class="qopt">A. 棱镜内a光的传播速度比b光的小</p><p class="qopt">B. 棱镜内a光的传播速度比b光的大</p><p class="qopt">C. a光的频率比b光的高</p><p class="qopt">D. a光的波长比b光的长</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BD</b></p><p class="aexp">A、B.由光路图看出，光线b在NO面上发生了全反射，而光线a在MO面上没有发生全反射，而入射角相同，则知b光的临界角小于a光的临界角，由sin <span class="tex" data-tex="c = { \frac { 1 } { n } }"></span> 分析得知，玻璃对a光的折射率小于6的折射率小，由 <span class="tex" data-tex="v = { \frac { c } { n } }"></span> 得知棱镜内a光的传播速度比b光大，故A错误，B正确；C、D.由于玻璃对a光的折射率小于6的折射率小，则a光的频率比b光的低，a光的波长比b光的长.故C错误，D正确故选BD.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="34" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">34.</b> 如图所示，上、下表面平行的玻璃砖置于空气中，一束复色光斜射到上表面，穿过玻璃后从下表面射出，分成a、6两束平行单色光.下列说法中正确的是（）
+
+<img class="qimg" src="img/L21/p-53.jpg"></p><p class="qopt">A. 玻璃对a光的折射率小于对b光的折射率</p><p class="qopt">B. 在玻璃中a光的全反射临界角小于光的全反射临界角</p><p class="qopt">C. 在玻璃中a光的传播速度大于b光的传播速度</p><p class="qopt">D. 用同一双缝干涉装置进行实验可看到a光干涉条纹的间距比b光的宽</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">略</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="36" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">36.</b> 如图所示为半圆形的玻璃砖，C为AB的中点，OO'为过C点的AB面的垂线.a、6两束不同频率的单色可见细光束垂直AB边从空气射入玻璃砖，且两束光在AB面上入射点到C点的距离相等，两束光折射后相交于图中的P点，以下判断正确的是（）
+
+<img class="qimg" src="img/L21/p-55.jpg"></p><p class="qopt">A. 在半圆形的玻璃砖中，a光的传播速度大于6光的传播速度</p><p class="qopt">B. a光的频率大于b光的频率</p><p class="qopt">C. 两钟色光分别通过同一双缝干涉装置形成的干涉条纹，相邻明条纹的间距a光的较大</p><p class="qopt">D. 若a、6两束光从同一介质射入真空过程中，a光发生全反射的临界角大于6光发生全反射的临界角E. b光比a光更容易发生衍射现象</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>ACD</b></p><p class="aexp">A.由折射光路可知，b光的折射率大于a光，则根据 <span class="tex" data-tex="n = { \frac { c } { v } }"></span> 可知，在半圆形的玻璃砖中，a光的传播速度大于b光的传播速度，故A正确；B.a光的频率小于b光的频率，故B错误；C.则根据 <span class="tex" data-tex="\Delta x = { \frac { L } { a } } \lambda"></span> ，则两种色光分别通过同一双缝干涉装置形成的干涉条纹，相邻明条纹的间距a光的较大，故C正确；D.根据sin <span class="tex" data-tex="C = { \frac { 1 } { n } }"></span> 可知，若a、6两束光从同一介质射入真空过程中，a光发生全反射的临界角大于6光发生全反射的临界角，故D正确；E.因a光的波长大于b光，故a光比b光更容易发生衍射现象，故E错误故选ACD.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="37" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">37.</b> 如图所示，a、6和c都是厚度均匀的平玻璃板，a和b、6和c之间的夹角都为α.一细光束由红光和蓝光组成，以入射角θ从O点射入a板，且射出c板后的两束单色光通过空气射在地面上P、Q两点，由此可知（）
+
+<img class="qimg" src="img/L21/p-56.jpg"></p><p class="qopt">A. 若射到P、Q两点的光分别通过同一双缝发生干涉现象，则射到P点的光形成干涉条纹的间距小，这束光为蓝光</p><p class="qopt">B. 若用射到P点的光进行单缝衍射实验，则衍射图样的中央条纹的宽度更大</p><p class="qopt">C. 射到P点的光在玻璃中的传播速度较大，波长较长</p><p class="qopt">D. 若稍微增大入射角θ，光从6板上表面射入到其下表面时，该界面上有可能发生全反射</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="38" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">38.</b> 如图甲所示，在平静的水面下有一个点光源S，它发出的是两种不同颜色的a光和b光，在水面上形成了一个被照亮的圆形区域.该区域的中间为由ab两种单色光所构成的复色光的圆形区域，周边为环状区域，且为a光的颜色（见图乙）.则以下说法中正确的是（）
+
+<img class="qimg" src="img/L21/p-57.jpg">
+
+甲
+
+<img class="qimg" src="img/L21/p-58.jpg">
+
+乙</p><p class="qopt">A. a光的频率比b光大</p><p class="qopt">B. 水对a光的折射率比b光大</p><p class="qopt">C. a光在水中的传播速度比b光大</p><p class="qopt">D. 在同一装置的杨氏双缝干涉实验中，a光的干涉条纹比b光窄</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+</div></section>
+<div id="fabs"><button class="fab ghost" id="fab-note"><span class="dot"></span><span class="t">讲授要点</span></button></div>
+<script src="../lib/katex.min.js"></script>
+<script>/* 课件：滚动阅读 + 三维演示开关 + 备注 */
+(function () {
+  'use strict';
+
+  /* ---------- 滚动出现 ---------- */
+  const io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) {
+        e.target.classList.add('on');
+        io.unobserve(e.target);
+      }
+    });
+  }, { rootMargin: '0px 0px -10% 0px', threshold: 0.05 });
+  document.querySelectorAll('.r').forEach(function (el) { io.observe(el); });
+
+  /* ---------- 题目图：按顺序一张一张加载（前面的先来） ---------- */
+  const qimgs = Array.prototype.slice.call(document.querySelectorAll('img.lazy-q'));
+  let busy = false;
+
+  function pickNext() {
+    const vh = window.innerHeight || 800;
+    // 视口附近优先，其余按文档顺序（从头往后）
+    const near = qimgs.find(function (im) {
+      if (im.dataset.loaded) return false;
+      const r = im.getBoundingClientRect();
+      return r.top < vh + 700 && r.bottom > -400;
+    });
+    if (near) return near;
+    return qimgs.find(function (im) { return !im.dataset.loaded; });
+  }
+
+  function pump() {
+    if (busy) return;
+    const im = pickNext();
+    if (!im) return;
+    busy = true;
+    im.dataset.loaded = '1';
+    im.addEventListener('load', function () {
+      busy = false;
+      im.classList.add('ready');
+      setTimeout(pump, 35);
+    }, { once: true });
+    im.addEventListener('error', function () {
+      busy = false;
+      setTimeout(pump, 500);
+    }, { once: true });
+    im.src = im.dataset.src;
+  }
+
+  let tick = 0;
+  window.addEventListener('scroll', function () {
+    if (++tick % 5) return;
+    if (!busy) pump();
+  }, { passive: true });
+
+  if (qimgs.length) {
+    if (document.readyState === 'complete') setTimeout(pump, 120);
+    else window.addEventListener('load', function () { setTimeout(pump, 120); });
+  }
+
+
+  /* ---------- 顶部进度 ---------- */
+  const bar = document.getElementById('progress');
+  function onScroll() {
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0).toFixed(2) + '%';
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+
+  /* ---------- 备注 ---------- */
+  const noteBtn = document.getElementById('fab-note');
+  function toggleNotes() {
+    const on = document.body.classList.toggle('show-notes');
+    if (noteBtn) noteBtn.querySelector('.t').textContent = on ? '隐藏要点' : '讲授要点';
+  }
+
+  if (noteBtn) noteBtn.addEventListener('click', toggleNotes);
+
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'n' || e.key === 'N') toggleNotes();
+  });
+
+  /* ---------- 题目卡：点一下出答案 ---------- */
+  document.querySelectorAll('.figure.q').forEach(function (fig) {
+    function toggle() {
+      const open = fig.classList.toggle('open');
+      const img = fig.querySelector('.ans img');
+      if (open && img && !img.getAttribute('src')) img.setAttribute('src', img.getAttribute('data-src'));
+      const hint = fig.querySelector('.qhint');
+      if (hint) hint.textContent = open ? '收起答案' : '点一下看答案';
+    }
+    fig.addEventListener('click', toggle);
+    fig.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    });
+  });
+
+  /* ---------- 给验收脚本用 ---------- */
+  window.__deck = {
+    count: document.querySelectorAll('.page').length,
+    notes: toggleNotes,
+    labUrl: (document.getElementById('fab-lab') || {}).href || '',
+    state: function () {
+      return { notes: document.body.classList.contains('show-notes') };
+    }
+  };
+})();
+
+
+/* ---------- 公式渲染（KaTeX） ---------- */
+(function () {
+  if (typeof katex === 'undefined') return;
+  var list = document.querySelectorAll('.tex');
+  for (var i = 0; i < list.length; i++) {
+    var el = list[i];
+    var src = el.getAttribute('data-tex') || '';
+    if (!src) continue;
+    try {
+      katex.render(src, el, { throwOnError: true, displayMode: false, strict: false });
+    } catch (e) {
+      el.textContent = src;
+      el.classList.add('tex-raw');
+    }
+  }
+})();
+</script></body></html>

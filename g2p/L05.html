@@ -1,0 +1,640 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动量守恒定律 · 网页课件</title>
+<link rel="stylesheet" href="../lib/katex.min.css">
+<style>:root{
+  --bg:#f7f8fb; --panel:#ffffff; --ink:#16202f; --ink2:#33415a; --dim:#5f6f86;
+  --line:#e2e7f0; --line2:#cfd7e4;
+  --cyan:#0d9c84; --cyan-d:#0a7d6a; --soft-cyan:#e9f7f4;
+  --amber:#d07a1c; --amber-d:#a85f10; --soft-amber:#fdf3e6;
+  --blue:#2f6fd0; --soft-blue:#ecf2fc;
+  --red:#c9433c; --violet:#6b4ec9;
+  --shadow:0 10px 30px rgba(22,32,47,.07);
+  --shadow-lg:0 22px 60px rgba(22,32,47,.16);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);line-height:1.72;
+  font-family:"Microsoft YaHei","PingFang SC","Source Han Sans SC",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+img,svg,canvas{max-width:100%}
+
+/* ---------- 进度条 ---------- */
+#progress{position:fixed;left:0;top:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,var(--cyan),var(--blue));transition:width .12s linear}
+
+/* ---------- 页面 ---------- */
+.page{padding:72px 0 64px;position:relative}
+.page .wrap{max-width:1040px;margin:0 auto;padding:0 48px;position:relative}
+.page.fresh{border-top:1px solid var(--line)}
+
+.cover{padding:0;min-height:92vh;display:flex;align-items:center;
+  background:linear-gradient(160deg,#ffffff 0%,#f2f6fc 55%,#eaf3f8 100%)}
+.cover .wrap{padding-top:40px;padding-bottom:40px}
+.cover .eyebrow{font-size:15px;letter-spacing:4px;color:var(--cyan-d);font-weight:700}
+.cover h1{font-size:76px;line-height:1.12;margin:18px 0 18px;letter-spacing:2px;font-weight:800}
+.cover .lead{font-size:22px;color:var(--ink2);max-width:760px}
+.cover .rule{width:92px;height:5px;border-radius:3px;margin:26px 0 0;
+  background:linear-gradient(90deg,var(--cyan),var(--blue))}
+
+.divider .bignum{font-size:120px;font-weight:900;line-height:.92;color:#e9eef7;
+  letter-spacing:-2px;margin-bottom:-6px}
+.divider h2{font-size:46px;margin-bottom:12px}
+.divider .lead{font-size:20px;color:var(--dim);max-width:720px}
+
+/* ---------- 标题层级 ---------- */
+.tag{display:inline-block;font-size:13px;letter-spacing:3px;color:var(--cyan-d);
+  font-weight:700;margin-bottom:10px}
+h2{font-size:38px;line-height:1.28;font-weight:800;letter-spacing:.3px;margin-bottom:22px}
+h3{font-size:19px;font-weight:700;color:var(--ink);margin-bottom:8px}
+p{font-size:18px;color:var(--ink2);margin-bottom:14px}
+.lead{font-size:21px;color:var(--ink2)}
+.small{font-size:15.5px;color:var(--dim);line-height:1.85}
+.hl{color:var(--cyan-d);font-weight:700}
+.hl2{color:var(--amber-d);font-weight:700}
+.hl3{color:var(--blue);font-weight:700}
+.warn{color:var(--red);font-weight:700}
+b{font-weight:700;color:var(--ink)}
+
+/* ---------- 版式 ---------- */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.cols.w6{grid-template-columns:1.05fr .95fr}
+.cols.w3{grid-template-columns:repeat(3,1fr)}
+.cols>*{min-width:0}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.stack{display:flex;flex-direction:column;gap:14px}
+.mt{margin-top:20px}.mt2{margin-top:32px}
+.ctr{display:flex;align-items:center;justify-content:center}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;
+  padding:20px 22px;box-shadow:var(--shadow)}
+.card.cy{background:var(--soft-cyan);border-color:#c7e9e2}
+.card.am{background:var(--soft-amber);border-color:#f0dcc0}
+.card p,.card li{font-size:16px;line-height:1.72;color:var(--ink2);margin-bottom:0}
+.card p+p{margin-top:8px}
+
+.figure{background:var(--panel);border:1px solid var(--line);border-radius:18px;
+  padding:14px 16px 8px;box-shadow:var(--shadow)}
+.figure figcaption{font-size:14px;color:var(--dim);text-align:center;padding:8px 0 6px}
+
+/* ---------- 题目卡（点击出答案） ---------- */
+.figure.q{cursor:pointer;padding:0;overflow:hidden;transition:border-color .18s,box-shadow .18s}
+.figure.q:hover{border-color:var(--cyan);box-shadow:0 12px 30px rgba(13,156,132,.13)}
+.figure.q:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.figure.q .qimg{padding:14px 16px 4px}
+.figure.q .qimg img{width:100%;display:block}
+.figure.q .ans{display:none;border-top:1px dashed var(--line2);background:#fbfcfe;padding:12px 16px 14px}
+.figure.q .ans img{width:100%;display:block}
+
+/* 题目图：加载中占位（宽高已由属性占好，不会跳动） */
+.figure.q img.lazy-q{background:linear-gradient(100deg,#f1f4f9 25%,#e6edf6 45%,#f1f4f9 65%);
+  background-size:220% 100%;animation:qload 1.5s linear infinite;border-radius:6px}
+.figure.q img.lazy-q.ready{background:none;animation:none}
+@keyframes qload{0%{background-position:120% 0}100%{background-position:-40% 0}}
+
+.figure.q.open .ans{display:block}
+.figure.q .qhint{font-size:13.5px;font-weight:700;color:var(--cyan-d);text-align:right;
+  padding:4px 16px 12px}
+.figure.q .qhint::after{content:" ↓"}
+.figure.q.open .qhint::after{content:" ↑"}
+
+/* ---------- 列表 ---------- */
+ul.dot{list-style:none;display:flex;flex-direction:column;gap:11px}
+ul.dot>li{font-size:17.5px;line-height:1.7;color:var(--ink2);padding-left:24px;position:relative}
+ul.dot>li::before{content:"";position:absolute;left:2px;top:.66em;width:8px;height:8px;
+  border-radius:2px;background:var(--cyan);transform:rotate(45deg)}
+ul.num{list-style:none;counter-reset:n;display:flex;flex-direction:column;gap:13px}
+ul.num>li{counter-increment:n;position:relative;padding-left:50px;font-size:17.5px;
+  line-height:1.7;color:var(--ink2)}
+ul.num>li::before{content:counter(n);position:absolute;left:0;top:2px;width:30px;height:30px;
+  border-radius:9px;background:var(--soft-cyan);border:1px solid #bfe4dc;color:var(--cyan-d);
+  font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center}
+
+/* ---------- 公式 ---------- */
+.fml{font-family:"Cambria Math",Georgia,"Times New Roman",serif;font-size:30px;line-height:1.7;
+  text-align:center;color:var(--ink);background:var(--soft-cyan);border:1px solid #c7e9e2;
+  border-radius:14px;padding:14px 20px;margin:16px 0;overflow-x:auto}
+.fml i{font-style:italic;color:var(--cyan-d);padding:0 1px}
+.fml.big{font-size:38px;padding:18px 22px;background:var(--panel);border-color:#cfe9e4;
+  box-shadow:var(--shadow)}
+.fml.am{background:var(--soft-amber);border-color:#f0dcc0}
+.fml.am i{color:var(--amber-d)}
+.fml .op{color:var(--dim);padding:0 6px;font-style:normal}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.72em;line-height:1.18;margin:0 4px}
+.frac>span:first-child{border-bottom:1.5px solid rgba(22,32,47,.5);padding:0 6px 2px}
+
+/* ---------- 表格 ---------- */
+.tbl{width:100%;border-collapse:collapse;font-size:16.5px;background:var(--panel);
+  border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:10px}
+.tbl th{text-align:left;font-weight:700;color:var(--ink);padding:13px 14px;
+  background:#f1f4fa;border-bottom:1px solid var(--line);font-size:15.5px}
+.tbl td{padding:13px 14px;border-bottom:1px solid var(--line);color:var(--ink2);line-height:1.6}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .k{color:var(--amber-d);font-weight:700}
+.tbl.center td,.tbl.center th{text-align:center}
+
+/* ---------- 滚动出现 ---------- */
+.r{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.3,1)}
+.r.on{opacity:1;transform:none}
+
+/* ---------- 备注 ---------- */
+.note{display:none;margin-top:26px;padding:16px 18px;border-radius:12px;
+  background:#fffbe9;border:1px dashed #e8d9a8;font-size:15px;line-height:1.8;color:#6b5c2e}
+.note::before{content:"讲授要点";display:block;font-size:11.5px;letter-spacing:2px;
+  color:#a8873a;font-weight:700;margin-bottom:6px}
+body.show-notes .note{display:block}
+
+/* ---------- 浮动按钮 ---------- */
+#fabs{position:fixed;right:26px;bottom:26px;z-index:55;display:flex;flex-direction:column;
+  gap:10px;align-items:flex-end}
+a.fab{text-decoration:none}
+.fab{display:inline-flex;align-items:center;gap:9px;font-size:14.5px;font-weight:700;
+  color:#fff;background:linear-gradient(180deg,#12a88e,#0b8f79);border:none;border-radius:999px;
+  padding:12px 20px;cursor:pointer;box-shadow:0 10px 26px rgba(11,143,121,.32);
+  transition:transform .15s,box-shadow .15s;font-family:inherit}
+.fab:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(11,143,121,.4)}
+.fab.ghost{background:#fff;color:var(--ink2);border:1px solid var(--line2);
+  box-shadow:0 8px 22px rgba(22,32,47,.1);font-weight:600}
+.fab .dot{width:8px;height:8px;border-radius:50%;background:#fff;opacity:.9}
+.fab.ghost .dot{background:var(--line2)}
+
+/* ---------- 三维演示浮层 ---------- */
+
+/* ---------- 小按钮 ---------- */
+.ctl{display:inline-flex;align-items:center;gap:9px;font-family:inherit;font-size:15px;
+  color:var(--ink2);background:var(--panel);border:1px solid var(--line2);border-radius:10px;
+  padding:9px 16px;cursor:pointer;transition:.15s;margin-top:6px}
+.ctl:hover{border-color:var(--cyan);color:var(--cyan-d)}
+.ctl .dot{width:8px;height:8px;border-radius:50%;background:var(--cyan)}
+.ck{color:var(--cyan-d);font-weight:700}
+
+/* ---------- 打印 ---------- */
+@media print{
+  #fabs,#progress{display:none}
+  .page{page-break-after:always;padding:24px 0}
+  .r{opacity:1;transform:none}
+}
+
+@media (max-width:860px){
+  .page .wrap{padding:0 26px}
+  .cols,.cols.w6,.cols.w3{grid-template-columns:1fr}
+  .cover h1{font-size:48px}
+  h2{font-size:28px}
+  .fml{font-size:23px}
+  .fml.big{font-size:27px}
+  #fabs{right:14px;bottom:14px}
+}
+
+/* ---------- 表格（对比 / 步骤） ---------- */
+table{width:100%;border-collapse:separate;border-spacing:0 9px;margin:4px 0 2px}
+thead th{font-size:13.5px;color:var(--dim);font-weight:700;text-align:left;padding:2px 16px 0}
+tbody td{padding:14px 16px;background:var(--panel);font-size:19px;color:var(--ink2);
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);vertical-align:middle}
+tbody td:first-child{border-left:1px solid var(--line);border-radius:13px 0 0 13px;
+  font-weight:700;color:var(--cyan-d);white-space:nowrap}
+tbody td:last-child{border-right:1px solid var(--line);border-radius:0 13px 13px 0}
+tbody tr{box-shadow:var(--shadow)}
+
+/* ---------- 题目正文（文字 + 裁剪配图） ---------- */
+.figure.q .qtext{font-size:17.5px;line-height:1.85;color:var(--ink)}
+.figure.q .qline{margin:0 0 8px;text-align:justify}
+.figure.q .qline .qno{color:var(--cyan-d);margin-right:2px}
+.figure.q .qopt{display:inline-block;width:48%;vertical-align:top;margin:0 0 2px;font-size:17.5px}
+.figure.q .qfigs{margin:12px 0 10px;display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end}
+.figure.q .qfigs img{display:block;max-width:100%;height:auto}
+
+.figure.q .qfigs .cap{font-size:14px;color:var(--dim);text-align:center;margin-top:4px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.86em;line-height:1.15;margin:0 .18em}
+.fr>span:first-child{border-bottom:1px solid currentColor;padding:0 .18em}
+.fr>span:last-child{padding:0 .18em}
+.rt{border-top:1px solid currentColor;padding:0 1px;margin-right:-1px}
+
+/* ---------- 文字版答案 ---------- */
+.figure.q .atext{font-size:16.5px;line-height:1.9;color:var(--ink2)}
+.figure.q .atext .alab{color:var(--blue);font-weight:700;margin:0 0 8px}
+.figure.q .atext .alab b{color:var(--cyan-d)}
+.figure.q .atext .aexp{margin:0 0 6px;text-align:justify}
+.figure.q .atext .aexp:last-child{margin-bottom:0}
+
+/* ---------- 题目卡内边距（别贴着边框） ---------- */
+.figure.q .qtext{padding:22px clamp(18px,2.4vw,30px) 6px}
+.figure.q .qhint{padding-right:clamp(18px,2.4vw,30px)}
+.figure.q .atext{padding:4px 2px}
+
+/* ---------- 不同屏幕适配 ---------- */
+.page .wrap{padding:0 clamp(18px,4vw,52px)}
+h2{font-size:clamp(26px,3.1vw,38px)}
+.cover h1{font-size:clamp(36px,6.4vw,76px)}
+.cover .lead{font-size:clamp(17px,1.6vw,22px)}
+.figure.q .qtext{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .qopt{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .atext{font-size:clamp(15px,.4vw + 13px,17.5px)}
+
+.figure.q .qfigs{gap:clamp(10px,1.6vw,22px)}
+.fml{overflow-x:auto;overflow-y:hidden}
+table{display:table;width:100%}
+.tblwrap{overflow-x:auto}
+
+@media (max-width:760px){
+  .page{padding:48px 0 44px}
+  .figure.q .qopt{display:block;width:100%}
+  .figure.q .qfigs{justify-content:flex-start}
+  
+  tbody td{font-size:16px;padding:11px 12px}
+  thead th{padding:2px 12px 0}
+  .note{font-size:14px}
+}
+@media (max-width:480px){
+  .figure.q .qtext{padding:16px 14px 4px}
+  .figure.q .qhint{padding-right:14px}
+  
+}
+
+.m_img img{max-width:100%}
+.qtext img.qimg{max-width:100%;display:block;margin:10px 0}
+.tex-raw{font-family:ui-monospace,Consolas,monospace;font-size:.92em;color:#33415a;background:#f1f5fa;border-radius:4px;padding:0 3px}
+</style></head><body>
+<div id="progress"></div>
+<section class="page cover"><div class="wrap"><div class="tag">高中物理</div><h1>动量守恒定律</h1><div class="rule"></div></section><section class="page fresh"><div class="wrap"><p># 动量守恒定律</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>一、动量守恒条件与列式</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>1. 知识讲解</h2></div><p>在前面的课程中，我们学习过动量定理的内容: <span class="tex" data-tex="I = F t = m v_{末} - m v_{初}"></span> 。当物体所受的合外力为零时，有: <span class="tex" data-tex="mv_{ 末 } - mv_{ 初 } = 0"></span> ，即 <span class="tex" data-tex="m v_{ 末 } = m v_{ 初 }"></span> ，物体的动量保持不变。这个结果是很好理解的，应用牛顿第一定律就可以解释。</p>
+<p>上面的讨论是对单个物体而言的，那么对于多个物体情况又如何呢？在讨论这个问题之前，我们先对两个基本概念做个简单的说明。如果研究对象不是单个物体，而是两个（或多个）物体，那么这两个（或多个）物体就组成了一个力学系统，系统内两个（或多个）物体的相互作用力称为内力，系统以外的物体对系统的作用力称为外力。</p>
+<p>下面我们结合一个具体的情境讨论:系统所受合外力为零时，系统的总动量如何变化。</p>
+<p>如图所示，质量分别是 <span class="tex" data-tex="m _ { 1 }"></span> 和 <span class="tex" data-tex="m _ { 2 }"></span> 的两个小球1和2，在光滑水平面上沿同一方向做匀速直线运动，速度分别是 <span class="tex" data-tex="\pmb { v _ { 1 } }"></span> 和 <span class="tex" data-tex="\mathbf { \boldsymbol { v } _ { 2 } }"></span> ，且 <span class="tex" data-tex="v _ { 2 } &gt; v _ { 1 }"></span> ，经过一段时间后， <span class="tex" data-tex="m _ { 2 }"></span> 追上 <span class="tex" data-tex="\overline { { \int m _ { 1 } } }"></span> ，两球发生碰撞，碰撞后的速度分别是 <span class="tex" data-tex="\pmb { v ^ { \prime } 1 }"></span> 和<span class="tex" data-tex="\pmb { v } ^ { \prime } \pmb { z }"></span> o</p>
+<p><img class="qimg" src="img/L05/p-01.jpg"></p>
+<p>设碰撞过程中，小球2对小球1的作用力是 <span class="tex" data-tex="F _ { 1 }"></span> ，小球1对小球2的作用力是 <span class="tex" data-tex="F _ { 2 }"></span> ，由牛顿第三定律可知:<span class="tex" data-tex="F _ { 1 }"></span> 与 <span class="tex" data-tex="F _ { 2 } ^ { \prime }"></span> 大小相等，方向相反，即 <span class="tex" data-tex="F _ { 1 } = - F _ { 2 }"></span> 0</p>
+<p>对小球1应用动量定理可得: <span class="tex" data-tex="F _ { 1 } t = m _ { 1 } v ^ { \prime } { } _ { 1 } - m _ { 1 } v _ { 1 }"></span> ，对小球2应用动量定理可得: <span class="tex" data-tex="F _ { 2 } t = m _ { 2 } v _ { 2 } - m _ { 2 } v _ { 2 }"></span>联立上面三个式子可解得: <span class="tex" data-tex="m _ { 1 } v ^ { \prime } { } _ { 1 } - m _ { 1 } v _ { 1 } = - ( m _ { 2 } v ^ { \prime } { } _ { 2 } - m _ { 2 } v _ { 2 } )"></span> ，整理得: <span class="tex" data-tex="m _ { 1 } v _ { 1 } + m _ { 2 } v _ { 2 } = m _ { 1 } v _ { 1 } ^ { \prime } + m _ { 2 } v _ { 2 } ^ { \prime }"></span> ，即<span class="tex" data-tex="p _ { 1 } + p _ { 2 } = p _ { 1 } ^ { \prime } + p _ { 2 } ^ { \prime }"></span> 。我们发现两个球碰撞前后，系统的总动量是不变的，也可以说系统的动量是守恒的。</p>
+<p>上述过程中，我们通过一个特殊的情境得出了动量守恒的结论，历史上，通过众多物理学家在实验上和理论上的分析、探索与争论，总结出了一个普适的物理定律，即动量守恒定律。</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><h2>习题</h2></div><figure class="figure q r" data-q="01" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">1.</b> 动量守恒定律
+
+（1）内容:如果一个系统不受外力或者所受外力的矢量和为零，那么这个系统的总动量保持不变。
+
+（2）表达式:
+
+① <span class="tex" data-tex="{ \pmb p } ^ { \prime } = { \pmb p }   ."></span> ，其中 <span class="tex" data-tex="l _ { \pmb { p } ^ { \prime } \pmb { p } }"></span> 分别表示系统的末动量、初动量。
+
+② <span class="tex" data-tex="m _ { 1 } v _ { 1 } + m _ { 2 } v _ { 2 } = m _ { 1 } v _ { 1 } ^ { \prime } + m _ { 2 } v _ { 2 } ^ { \prime }"></span> 0
+
+③ <span class="tex" data-tex="\Delta \pmb { p } _ { 1 } = - \Delta \pmb { p } _ { 2 }"></span> ，其中 <span class="tex" data-tex="\Delta p _ { 1 }  、  \Delta p _ { 2 }"></span> 分别表示系统两物体动量的变化量。
+
+（3）几点说明:
+
+1）动量守恒指得是总动量在相互作用的过程中时刻守恒，而不是只有始末状态才守恒，因此实际使用时，可以任选两个状态来列方程，只要保证每个状态下各物体的速度是对应此时刻的瞬时速度即可。
+
+②系统的动量守恒，不等于单体的动量守恒。因此，在运用动量守恒定律时，一定要明确是哪些物体构成的系统。
+
+③动量守恒定律的表达式是矢量式，对于同一直线上的动量守恒问题可以先规定正方向，再进行计算。
+
+④动量与参考系的选择有关。在应用动量守恒定律时，应该注意各物体的速度必须是相对同一参考系的速度，一般以地面为参考系。
+
+⑤动量守恒定律不但适用于宏观低速运动（和光速相比）的物体，而且还适用于微观高速运动的粒子。它与牛顿运动定律相比，适用范围要广泛得多，而且动量守恒定律不考虑物体间的作用细节，在解决问题上比牛顿运动定律更简捷。
+
+## 2. 动量守恒的条件
+
+虽然动量守恒定律要求系统不受外力或所受外力的矢量和为零，但是在下列四种情况下，我们都可以使用动量守恒定律解决问题:
+
+（1）系统不受外力或系统所受合外力为零
+
+（2）系统所受合外力不为零，但在系统各部分相互作用的瞬时过程中，系统内力远远大于外力，外力相对来说可以忽略不计，这时系统动量近似守恒。例如碰撞、反冲、爆炸过程等。
+
+（3）系统总的来看不满足动量守恒的条件，但在某一方向上不受外力或该方向上外力之和为零，则系统在某一方向上的动量守恒。
+
+## 3. 动量守恒定律与机械能守恒定律的比较
+
+动量守恒和机械能守恒是高中物理中两个重要的守恒定律，下面我们对这两个守恒定律进行一个简单的对比，帮助大家加深理解。
+
+（1）相同点:两个守恒定律都是动态过程中的守恒，即系统在物理过程中的任意时刻、任意阶段总动量或总机械能都不变。因此，在解决问题时，不必关注中间过程的细节，只要检查是否符合守恒条件，抓住所研究的初、末状态，直接应用就可以了。
+
+（2）不同点:
+
+①守恒条件:机械能是否守恒，取决于是否有“重力和系统内弹簧弹力”以外的力做功，因此，在判断机械能是否守恒时，要着重分析受力及各力做功的情况（包括内力和外力）；动量是否守恒，取决于系统所受合外力（或某一方向合外力）是否为零（或内力远大于外力），因此，在判断动量守恒时，要着重分析物体所受的外力。
+
+②矢量性:动量守恒是矢量式，可以在某一方向上使用动量守恒；机械能守恒是标量式，不能在某一方向上使用。
+
+## 2. 随堂巩固
+
+## 类型一:动量守恒的判断与列式</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="01" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">1.</b> 下列情况中系统动量守恒的是() ①小车停在光滑水平面上，人在车上走动时，对人与车组成的系统②子弹水平射入放在光滑水平面上的木块中，对子弹与木块组成的系统③子弹射入紧靠墙角的木块中，对子弹与木块组成的系统④气球下用轻绳吊一重物一起加速上升时，绳子突然断开后的一小段时间内，对气球与重物组成的系统</p><p class="qopt">A. 只有①</p><p class="qopt">B. ①和②</p><p class="qopt">C. ①和③</p><p class="qopt">D. ①和③④</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">①小车停在光滑水平面上，车上的人在车上走动时，对人与车成的系统，受到的含外力为零，系统动量守恒，故①正确；②子弹射入放在光暗水平面上的木块中，对子弹与术块组成的系统，系统所受外力之和为零，系统动量守恒，故②正确；③子弹射紧靠墙角的木块中，对子弹与木块组成的系统受墙角的作用力，系统所多外力之和不为零，系统动量不守恒，破③错误；④气球下用轻绳吊一重物一起加速上升时，绳子突然断开后的一小段时间内，对气球与重物组成的系统，所受的含外力不为零，系统动量不守恒，故④错误；综上可以知道故B正确，ACD错误故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="02" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">2.</b> 如图所示，A、B两物体的质量比 <span class="tex" data-tex="m _ { A } : m _ { B } = 3 : 2"></span> ，它们原来静止在平板车C上，A、B间有一根被压缩了的弹簧，A、B与平板车上表面间动摩擦因数相同，地面光滑.当弹簧突然释放后，则有（
+
+)
+
+<img class="qimg" src="img/L05/p-02.jpg"></p><p class="qopt">A. A、B系统动量守恒</p><p class="qopt">B. A、B、C系统动量守恒</p><p class="qopt">C. 小车向左运动</p><p class="qopt">D. 小车向右运动</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BC</b></p><p class="aexp">A的质量大于B的质量，A、B与C之间的动摩擦因数相同，A受到的向右的动摩擦力更大，则C受到向左的摩擦力更大，C受到的合力向左，C向左运动，A、B系统受到的合外力不为零，动量不守恒；A、B、C系统中，摩擦力是内力，系统受到的合外力为零，动量守恒故选BC.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="03" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">3.</b> 如图所示，光滑水平面上停着一辆小车，小车的固定支架左端用不计质量的细线系一个小铁球.开始将小铁球提起到图示位置，然后无初速释放.在小铁球来回摆动的过程中，下列说法中正确的是（）
+
+<img class="qimg" src="img/L05/p-03.jpg"></p><p class="qopt">A. 小车和小球系统动量守恒</p><p class="qopt">B. 小车和小球系统机械能守恒</p><p class="qopt">C. 小球相对于地面向右摆动过程，小车一直相对于地面向左运动</p><p class="qopt">D. 小球摆到右方最高点时刻，由于惯性，小车仍在向左运动</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BC</b></p><p class="aexp">小车和小球组成的系统在水平方向动量守恒，所以A错误；系统机械能守恒，所以B正确；小球在水平方向初动量为零，所以小球有水平方向向右速度时，小车有向左的速度，所以C正确；</p><p class="aexp">小车和小球组成的系统在水平方向动量守恒，小球摆到右方最高点时刻小球速度为零，则小车速度也为零，所以D错误.故选BC.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="04" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">4.</b> 如图所示，具有一定质量的小球A固定在细线的一端，另一端悬挂在小车支架的O点，用手将小球拉至细线水平，此时小车静止于光滑水平面上.放手让小球摆下与B处固定的油泥撞击后粘在一起，则小车此后将()
+
+<img class="qimg" src="img/L05/p-04.jpg"></p><p class="qopt">A. 向右运动</p><p class="qopt">B. 向左运动</p><p class="qopt">C. 静止不动</p><p class="qopt">D. 左右不停地运动</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="05" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">5.</b> 有敞口车厢的小车在光滑平直路面上以速度v₀做匀速运动.突然下雨了，雨水竖直向下落入车厢后，立刻与车厢具有共同的速度，雨停时小车的速率为 <span class="tex" data-tex="| v _ { 1 } |"></span> .此时拔掉车厢底部的一个塞子，雨水从小孔中逐渐流出，雨水流完后小车的速率为v2.比较v0、v1、v2的大小，下列判断正确的是（)</p><p class="qopt">A. v0 = v1 = v2</p><p class="qopt">B. <span class="tex" data-tex="v _ { 0 } &gt; v _ { 1 } &gt; v _ { 2 }"></span></p><p class="qopt">C. v0 &gt; v1 = v2</p><p class="qopt">D. <span class="tex" data-tex="v _ { 0 } = v _ { 1 } &gt; v _ { 2 }"></span></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="06" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">6.</b> 小车静止在光滑水平面上，站在车上的人练习打靶（人相对于小车静止不动），靶装在车上的另一端.如图所示，已知车、人、枪和靶的总质量为M（不含子弹），子弹的质量为m.若子弹离开枪口的水平速度大小为v₀（空气阻力不计），子弹打入靶中且留在靶里，则子弹射入靶后，小车获得的速度大小为()</p><p class="qopt">A. 0</p><p class="qopt">B. <span class="tex" data-tex="\frac { m v _ { 0 } } { M }"></span></p><p class="qopt">C. <span class="tex" data-tex="\frac { m v _ { 0 } } { M + m }"></span>
+
+<img class="qimg" src="img/L05/p-05.jpg"></p><p class="qopt">D. <span class="tex" data-tex="\frac { m v _ { 0 } } { M - m }"></span></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="07" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">7.</b> 如图，光滑冰面上静止放置一表面光滑的斜面体，斜面体右侧一蹲在滑板上的小孩和其面前的冰块均静止在冰面上.某时刻小孩将冰块以相对冰面3m/s的速度向斜面体推出，冰块平滑的滑上斜面体，在斜面体上上升的最大高度为 <span class="tex" data-tex="h = 0 . 3 \mathrm { m }"></span> (h小于斜面体的高度).已知小孩与滑板的总质量为<span class="tex" data-tex="m _ { 1 } = 3 0 \mathrm { k g }"></span> ，冰块的质量为 <span class="tex" data-tex="m _ { 2 } = 1 0 \mathrm { k g }"></span> ，小孩与滑板始终无相对运动，取 <span class="tex" data-tex="g = 10  m/s ^2"></span>
+
+<img class="qimg" src="img/L05/p-06.jpg">
+
+(1）求斜面体的质量.
+
+（2）通过计算判断，冰块与斜面体分离后能否追上小孩</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）20kg（2）见解析</b></p><p class="aexp">（1）冰块上升到最大高度时冰块与斜面体的速度相同，由动量守恒得:<span class="tex" data-tex="m_{2}v_{2}=(m_{2}+m_{3})v_{共}"></span>冰块和斜面体组成的系统机械能守恒: <span class="tex" data-tex="\frac{1}{2}m_{2}v_{2}^{2}-\frac{1}{2}(m_{2}+m_{3})v_{共}^{2}=m_{2}gh"></span>联立上式得: <span class="tex" data-tex="m _ { 3 } = 2 0 \mathrm { k g }"></span></p><p class="aexp">（2）小孩推冰块，由动量守恒得（向左为正方向）冰块返回速度应为 <span class="tex" data-tex="| v 0 / 3 |"></span> ，小孩右移速度为v0 <span class="tex" data-tex="-m_{1}v_{1}=m_{2}v_{2}, m_{2}v_{2}=m_{2}v_{2}^{\prime}+m_{3}v_{3}^{\prime}, \frac{1}{2}m_{2}v_{2}^{2}=\frac{1}{2}m_{2}v_{2}^{\prime}+\frac{1}{2}m_{3}v_{3}^{\prime}"></span>解得: <span class="tex" data-tex="v _ { 1 } = - 1 \mathrm { m / s }"></span> ，方向向右， <span class="tex" data-tex="v _ { 2 } ^ { \prime } = - 1 \mathrm { m / s }"></span> I <span class="tex" data-tex="v _ { 2 } ^ { \prime } = v _ { 1 }"></span> ，故冰块不能追上小孩</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="08" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">8.</b> 甲、乙两个小孩各乘一辆冰车在水平冰面上游戏，甲和他的冰车的质量共为 <span class="tex" data-tex="M = 3 0 \mathrm { k g }"></span> ，乙和他的冰车总质量也是30kg.游戏时，甲推着一个质量为 <span class="tex" data-tex="| m = 1 5 \mathrm { k g } |"></span> 的箱子，和他一起以大小为 <span class="tex" data-tex="v_{0} = 2.0  m/s"></span>的速度滑行，乙以同样大小的速度迎面滑来.为了避免相撞，甲突然将箱子沿冰面推给乙，箱子滑到乙处时乙迅速把它抓住.若不计冰面的摩擦力.求甲至少要以多大的速度（相对于地面）将箱子推出，才能避免与乙相撞.
+
+<img class="qimg" src="img/L05/p-07.jpg"></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>5.2m/s.</b></p><p class="aexp">设甲至少以速度v将箱子推出，推出箱子后甲的速度为v甲</p><p class="aexp">乙的速度为v乙，取向右方向为正方向.则根据动量守恒得</p><p class="aexp">$<span class="tex" data-tex="
+(M + m)v_{0} = Mv_{甲} + mv_{以}
+"></span>$</p><p class="aexp">$<span class="tex" data-tex="
+m v - m _ { \mathbb { Z } } v _ { 0 } = ( m + m _ { \mathbb { Z } } ) v
+"></span>$</p><p class="aexp">当甲与乙恰好不相撞时， $<span class="tex" data-tex="v_{  甲  } = v_{  乙  }"></span> <span class="tex" data-tex="\textcircled{3}"></span>$</p><p class="aexp">联立①②③得: <span class="tex" data-tex="v = 5 . 2 \mathrm { m / s }"></span></p><p class="aexp">故答案为: <span class="tex" data-tex="5 . 2 \mathrm { { m } / \mathrm { { s } } }"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="09" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">9.</b> 如图所示，一艘小船静止在平静水面上，船前舱有一抽水机，抽水机把前舱的水均匀抽往后舱.不计水的阻力，在船的前后舱隔开与不隔开两种情况下，船的运动情况分别为（）
+
+<img class="qimg" src="img/L05/p-12.jpg"></p><p class="qopt">A. 向前匀速，不动</p><p class="qopt">B. 向后匀速，不动</p><p class="qopt">C. 不动，向前匀速</p><p class="qopt">D. 不动，向后匀速</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p><p class="aexp">不计水的阻力，则系统在水平方向动量守恒，系统总动量为零，用抽水机把前舱的水抽往后舱，水的速度向后，水的动量向后，前后舱隔开时，由于系统总动量为零，则船的动量向前，在抽水过程中，船的速度向前，船向前运动；前后舱不隔开的时候，系统初状态动量为零由动量守恒定律可知，抽水过程船的速度为零，船静止故选A.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="10" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">10.</b> 如图所示，小车AB静止于水平面上，A端固定一个轻质弹簧，B端粘有橡皮泥.小车AB质量为M，质量为m的木块C放在小车上，CB距离为L用细线将木块连接于小车的A端并使弹簧压缩，开始时小车AB与木块C都处于静止状态.现烧断细线，弹簧被释放，使木块离开弹簧向B端滑去，并跟B端橡皮泥粘在一起.所有摩擦均不计，对整个过程，以下说法正确的是（）
+
+<img class="qimg" src="img/L05/p-13.jpg"></p><p class="qopt">A. 整个系统机械能守恒</p><p class="qopt">B. 整个系统机械能不守恒，动量也不守恒</p><p class="qopt">C. 当木块的速度最大时，小车的速度也最大</p><p class="qopt">D. 最终整个系统向左匀速运动</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="11" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">11.</b> 某小组在探究反冲运动时，将质量为 <span class="tex" data-tex="| m _ { 1 } |"></span> 一个小液化瓶固定在质量为 <span class="tex" data-tex="m _ { 2 }"></span> 的小球具船上，利用液化瓶向外喷射气体作为船的动力.现在整个装置静止放在平静的水面上，已知打开液化汽瓶后向外喷射气体的对地速度为 <span class="tex" data-tex="v _ { 1 }"></span> ，如果在△的时间内向后喷射的气体的质量为 <span class="tex" data-tex="\Delta m"></span> ，忽略水的阻力，则（1）喷射出质量为 <span class="tex" data-tex="\Delta m"></span> 的液体后，小船的速度是多少(2）喷射出 <span class="tex" data-tex="\Delta m"></span> 液体的过程中，小船所受气体的平均作用力的大小是多少</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）</b></p><p class="aexp">（1）由动量守恒定律得: <span class="tex" data-tex="(m_{1} + m_{2} - \Delta m)v_{船} - \Delta m v_{1} = 0"></span></p><p class="aexp">得 <span class="tex" data-tex="v_{ 船 } = \frac{\Delta m v_{1}}{m_{1} + m_{2} - \Delta m}"></span> 。</p><p class="aexp">（2）对喷射出的气体运用动量定理得: <span class="tex" data-tex="F \Delta t = \Delta m v _ { 1 }"></span></p><p class="aexp">解得: <span class="tex" data-tex="F = \frac { \Delta m v _ { 1 } } { \Delta t }"></span></p><p class="aexp">由牛顿第三定律得，小船所受气体的平均作用力大小为 <span class="tex" data-tex="F = \frac { \Delta m v _ { 1 } } { \Delta t }"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="12" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">12.</b> 如图所示，三辆完全相同的平板小车a、b、c成一直线排列，静止在光滑水平面上，c车上有一小孩跳到6车上，接着又立即从6车跳到a车上，小孩跳离c车和6车时相对地水平速度相同，他跳到a车上没有走动便相对a车静止，此后()
+
+<img class="qimg" src="img/L05/p-14.jpg"></p><p class="qopt">A. a、c两车运动速率相等</p><p class="qopt">B. 三车速率关系 <span class="tex" data-tex="v _ { c } &gt; v _ { a } &gt; v _ { b }"></span></p><p class="qopt">C. a、6两车运动速率相等</p><p class="qopt">D. a、c两车运动方向相同</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">略</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="13" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">13.</b> 人的质量m = 60kg，船的质量M = 240kg，若船用缆绳固定，船离岸1.5m时，人恰好可以跃上岸.若撤去缆绳，如图所示，人要安全跃上岸，船离岸至多为多远（不计水的阻力，两次人消耗的能量相等，两次从离开船到跃上岸所用的时间相等）（）
+
+<img class="qimg" src="img/L05/p-15.jpg"></p><p class="qopt">A. 1.5m</p><p class="qopt">B. 1.2m</p><p class="qopt">C. 1.34m</p><p class="qopt">D. 1.1m</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">以人的方向为正方向，撤去缆绳，由动量守恒定律可知， <span class="tex" data-tex="0 = m v _ { 1 } - M v _ { 2 }"></span>由于两次人消耗的能量相等，则由功能关系可知:<span class="tex" data-tex="\frac { 1 } { 2 } m v _ { 0 } ^ { 2 } = \frac { 1 } { 2 } m v _ { 1 } ^ { 2 } + \frac { 1 } { 2 } M v _ { 2 } ^ { 2 }"></span>解得: <span class="tex" data-tex="v _ { 1 } = \sqrt { \frac { M } { M + m } } v _ { 0 }"></span>故 <span class="tex" data-tex="x_{1}=v_{1}t=\sqrt{\frac{M}{M+m}}x_{0}=\sqrt{\frac{240}{60+240}}\times1.5=1.34 m"></span>故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="14" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">14.</b> 如图所示，半径分别为R和r(R&gt;r）的甲、乙两光滑圆轨道安置在同一竖直平面内，两轨道之间由一条光滑水平轨道CD相连，在水平轨道CD上一轻弹簧被a、6两小球夹住.同时释放两小球，a、球恰好能通过各自的圆轨道的最高点，则两小球的质量之比为()
+
+R r a b Qeee C D</p><p class="qopt">A. <span class="tex" data-tex="\frac { r } { R }"></span></p><p class="qopt">B. <span class="tex" data-tex="\sqrt { \frac { r } { R } }"></span></p><p class="qopt">C. <span class="tex" data-tex="\frac { R } { r }"></span></p><p class="qopt">D. <span class="tex" data-tex="\sqrt { \frac { R } { r } }"></span>
+
+<img class="qimg" src="img/L05/p-16.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="15" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">15.</b> A、B两球之间压缩一根轻弹簧，静置于光滑水平桌面上，A、B两球质量分别为2m和m.当用板挡住小球A而只释放B球时，B球被弹出落于距桌边距离为s的水平地面上.如图所示，问当用同样的程度压缩弹簧，取走A左边的挡板，将A、B同时释放，B球的落地点距桌边距离为（)
+
+B T TTTTTTT S</p><p class="qopt">A. <span class="tex" data-tex="\frac { s } { 3 }"></span></p><p class="qopt">B. <span class="tex" data-tex="\sqrt { 3 s }"></span></p><p class="qopt">C. <span class="tex" data-tex="{ \frac { \sqrt { 6 } } { 3 } } { \pmb s }"></span></p><p class="qopt">D. <span class="tex" data-tex="\sqrt { 6 s }"></span>
+
+<img class="qimg" src="img/L05/p-17.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="16" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">16.</b> 如图所示，在光滑的水平面上有A、B两辆小车，水平面左侧有一竖直墙，在小车B上坐着一个小孩，小孩与B车的总质量是A车质量的10倍.两车从静止开始，小孩把A车以相对于地面的速度v推出，车A与墙碰撞后仍以原速度返回，小孩接到A车后，又把它以相对于地面的速度v推出.车A返回后，小孩再把它推出，每次推出，车A相对于地面的速度都是v，方向向左.则小孩把A车总共推出次后，车A返回时，小孩不能再接到车.
+
+<img class="qimg" src="img/L05/p-18.jpg"></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>6</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="17" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">17.</b> 如图所示，光滑水平面上停放一个木箱和小车，木箱的质量为m，小车和人的总质量为M，小车和木箱的质量之比为M:m=4:1，人以速率v沿水平方向将木箱推出，木箱被挡板以原速度反弹回来以后，人接住木箱再以同样大小的速度v第二次推出木箱，木箱又被原速反弹，问人最多能推几次木箱.
+
+<img class="qimg" src="img/L05/p-19.jpg"></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>3次</b></p><p class="aexp">选木箱、人和小车组成的系统为研究对象，取向右为正方向.设第n次推出木箱后人与小车的速度为 <span class="tex" data-tex="| v _ { n } |"></span> ，第n次接住后速度为 <span class="tex" data-tex="v _ { n } ^ { \prime }"></span> ，则由动量守恒定律可知:</p><p class="aexp">第一次推出后有: <span class="tex" data-tex="0 = M \cdot v _ { 1 } - m v"></span> ，则 <span class="tex" data-tex="v _ { 1 } = \frac { m } { M }"></span> • v</p><p class="aexp">第一次接住后有: <span class="tex" data-tex="M \cdot v _ { 1 } + m v = ( M + m ) \cdot v _ { 1 } ^ { \prime }"></span></p><p class="aexp">第二次推出后有: <span class="tex" data-tex="( M + m ) \cdot v _ { 1 ^ { \prime } } = M \cdot v _ { 2 } - m v"></span> ，则 <span class="tex" data-tex="v _ { 2 } = { \frac { 3 m v } { M } }"></span></p><p class="aexp">第二次接住后有: <span class="tex" data-tex="M \cdot v _ { 2 } + m v = ( M + m ) \cdot v _ { 2 } ^ { \prime }"></span></p><p class="aexp">第n - 1次接住后有: <span class="tex" data-tex="M \cdot v _ { n - 1 } + m v = ( M + m ) \cdot v _ { ( n - 1 ) } ^ { \prime }"></span></p><p class="aexp">第n次推出后有: <span class="tex" data-tex="( M + m ) \cdot v _ { ( n - 1 ) } ^ { \prime } = M \cdot v _ { n } - m v"></span> ，则 <span class="tex" data-tex="v _ { n } = { \frac { ( 2 n - 1 ) m v } { M } }"></span>设最多能推N次，推出后有 <span class="tex" data-tex="\begin{array} { r } { \left[ v _ { N } \geqslant v \right. , \left. v _ { N - 1 }  \frac { [ 2 ( N - 1 ) - 1 ] m v } { M }"></span>所以有 <span class="tex" data-tex="( \frac { 1 } { 2 } ( \frac { m } { M } + 1 ) \leqslant N &lt; \frac { 1 } { 2 } ( \frac { m } { M } + 1 ) + 1 ,"></span>将 <span class="tex" data-tex="\frac { M } { m } ^ { - }   ^ { 4 }"></span> 代入可得: <span class="tex" data-tex="2 . 5 \leqslant N &lt; 3 . 5"></span>因N取整数，故 <span class="tex" data-tex="N = 3"></span>故答案为:3次.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="18" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">18.</b> 一个连同装备总质量为M=100kg的宇航员，在距离飞船 <span class="tex" data-tex="s = 45 m"></span> 与飞船处于相对静止状态宇航员背着装有质量为 <span class="tex" data-tex="m _ { 0 } = 0 . 5 \mathrm { k g } ^ { 2 }"></span> 氧气的贮气简，筒上有个可以使氧气以 <span class="tex" data-tex="v = 5 0 \mathrm { m } /"></span> s的速度喷出的喷嘴，宇航员必须向着返回飞船的相反方向放出氧气，才能回到飞船，同时又必须保留一部分氧气供途中呼吸用.宇航员的耗氧率为 <span class="tex" data-tex="Q = 2 . 5 \times 1 0 ^ { 4 } \mathrm { k g / s }"></span> ，不考虑喷出氧气对设备及宇肮员总质量的影响，则:
+
+(1）瞬时喷出多少氧气，宇航员才能安全返回飞船.
+
+(2）为了使总耗氧量最低，应一次喷出多少氧气，返回时间又是多少.（提示:一艘飞船沿椭圆轨道运动，不是惯性参照系，但是，在一段很短的圆弧上，可以视为飞船做匀速直线运动，是惯性参照系.)</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>$(</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="19" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">19.</b> 如图所示，完全相同的A、B两物块随足够长的水平传送带按图中所示方向匀速运动.A、B间夹有少量炸药，对A、B在炸药爆炸过程及随后的运动过程有下列说法，其中正确的是()
+
+<img class="qimg" src="img/L05/p-20.jpg"></p><p class="qopt">A. 炸药爆炸后瞬间，A、B两物块速度方向一定相同</p><p class="qopt">B. 炸药爆炸后瞬间，A、B两物块速度方向一定相反</p><p class="qopt">C. 炸药爆炸过程中，A、B两物块组成的系统动量不守恒</p><p class="qopt">D. A、B在炸药爆炸后至A、B相对传送带静止过程中动量守恒</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">炸药爆炸后，A物块的速度是否反向，取决于炸药对A物块的冲量大小与A的初动量大小的关系，故A速度不一定反向，故A、B不正确；在炸药爆炸过程中及以后直至A、B相对静止的过程中，A相对传送带向左运动，B相对传送带向右运动，所受摩擦力方向相反，根据滑动摩擦定律可以确定A、B组成的系统所受的合外力为零，满足动量守恒条件，故C不正确，D正确故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="21" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">21.</b> 一个质量为3m的物体从地面以 <span class="tex" data-tex="1 4 5 ^ { \circ }"></span> 角，速率v发射，在最高点发生爆炸，变为三个质量均为m的小物体，爆炸之后瞬间三个小物体速度均沿水平方向，且中间的一个小物体速度和爆炸前没有区别.已知落地的时候，最近和最远的小物体相距为d，求:
+
+<img class="qimg" src="img/L05/p-21.jpg">
+
+(1）物体的最大高度h多大.
+
+（2）爆炸后水平飞行最远的物体的初速度 <span class="tex" data-tex="v _ { 1 }"></span> 是多大
+
+（3）爆炸至少使得物体系动能增加了多少</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="22" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">22.</b> 静止在水面上的船，船身长为L，质量为M，船头紧靠码头，船头上有一固定木板伸出船身.现有一质量为m的人从船尾走向码头，如图所示，要使该人能安全上岸，则木板伸出船身部分长度至少应为(水对船及码头对木板的阻力不计)()
+
+<img class="qimg" src="img/L05/p-24.jpg"></p><p class="qopt">A. <span class="tex" data-tex="m L ( M + m )"></span></p><p class="qopt">B. <span class="tex" data-tex="m L ( M - m )"></span></p><p class="qopt">C. <span class="tex" data-tex="\frac { ( M - m ) L } { M + m }"></span></p><p class="qopt">D. <span class="tex" data-tex="\frac { m L } { M }"></span></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="24" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">24.</b> 图中滑块的质量 <span class="tex" data-tex="m_{1} = 2\mathrm{kg}"></span> 球的质量 <span class="tex" data-tex="m _ { 2 } = 1 \mathrm { k g }"></span> ，滑块可在水平放置的光滑固定导轨上自由滑动，小球与滑块上的悬点O由一不可伸长的轻绳相连，轻绳长 <span class="tex" data-tex="L = 0 . 3 \mathrm { m }"></span> .开始时，轻绳处于水平拉直状态，小球和滑块均静止.现将小球由静止释放，当小球到达最低点时，滑块刚好被一表面涂有粘性物质的固定挡板粘住，在极短的时间内速度减为零，（重力加速度 <span class="tex" data-tex="g = 10  m/s ^2"></span> 求:
+
+<img class="qimg" src="img/L05/p-25.jpg">
+
+(1）从滑块与挡板接触到速度刚好变为零的过程中，挡板对滑块的冲量I. (2）滑块静止时与挡板的距离S</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）2N·s，方向向左</b></p><p class="aexp">该题立意新颖，但仔细分析与“人船模型”有相似之处，都是研究两个物体相互作用的过程，都具有水平方向合外力为零的特征，从而水平的动量守恒，初始状态球和车都处于静止状态，因此可借助“人船模型”来处理</p><p class="aexp">设某时刻小球速度的水平分量为v(方向向右)，小车的速度为V(方向向左），取水平向左为正方向，根据动量守恒定律有:</p><p class="aexp">$<span class="tex" data-tex="
+M V \mathrm { ~  ~ \cdot ~ } m v = 0
+"></span>$</p><p class="aexp">即 <span class="tex" data-tex="\frac { v } { V } = \frac { M } { m }"></span></p><p class="aexp">因为小球在摆动过程中，系统动量在每个时刻都等于零，所以每一时刻小球速度的水平分量与小车的速度都跟它们的质量成反比；从而可知小球从最左端摆至最右端的过程中，小球的水平位移<span class="tex" data-tex="s _ { 1 }"></span> 与小车的位移 <span class="tex" data-tex="\mathbf { \nabla } ^ { \mathbf { g _ { 2 } } }"></span> 与它们的质量成反比.即</p><p class="aexp">$<span class="tex" data-tex="
+\frac { s _ { 1 } } { s _ { 2 } } = \frac { M } { m }
+"></span>$</p><p class="aexp">由图知 <span class="tex" data-tex="s _ { 1 } + s _ { 2 } = 2 L"></span></p><p class="aexp">由以上两式解得 <span class="tex" data-tex="\cdot s _ { 2 } = { \frac { 2 m } { m + M } } L"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="26" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">26.</b> 如图所示，AB为一光滑水平横杆，杆上套一质量为M的小圆环，环上系一长为L质量不计的细绳，绳的另一端拴一质量为m的小球，现将绳拉直，且与AB平行，由静止释放小球，则当线绳与
+
+AB成θ角时，圆环移动的距离d是()
+
+<img class="qimg" src="img/L05/p-27.jpg">
+
+$<span class="tex" data-tex="
+\mathrm { A } . \mathrm { ~ } d = \frac { M L ( 1 - \cos \theta ) } { M + m } \mathrm { ~ } \mathrm { ~ B } . \mathrm { ~ } d = m L ( 1 - \cos \theta ) \mathrm { ~ } \mathrm { ~ C } . \mathrm { ~ } d = \frac { m L ( 1 - \cos \theta ) } { M + m } \mathrm { ~ } \mathrm { ~ D } . \mathrm { ~ } d = \frac { m L ( 1 - \cos \theta ) } { M } .
+"></span>$</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+</div></section>
+<div id="fabs"><button class="fab ghost" id="fab-note"><span class="dot"></span><span class="t">讲授要点</span></button></div>
+<script src="../lib/katex.min.js"></script>
+<script>/* 课件：滚动阅读 + 三维演示开关 + 备注 */
+(function () {
+  'use strict';
+
+  /* ---------- 滚动出现 ---------- */
+  const io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) {
+        e.target.classList.add('on');
+        io.unobserve(e.target);
+      }
+    });
+  }, { rootMargin: '0px 0px -10% 0px', threshold: 0.05 });
+  document.querySelectorAll('.r').forEach(function (el) { io.observe(el); });
+
+  /* ---------- 题目图：按顺序一张一张加载（前面的先来） ---------- */
+  const qimgs = Array.prototype.slice.call(document.querySelectorAll('img.lazy-q'));
+  let busy = false;
+
+  function pickNext() {
+    const vh = window.innerHeight || 800;
+    // 视口附近优先，其余按文档顺序（从头往后）
+    const near = qimgs.find(function (im) {
+      if (im.dataset.loaded) return false;
+      const r = im.getBoundingClientRect();
+      return r.top < vh + 700 && r.bottom > -400;
+    });
+    if (near) return near;
+    return qimgs.find(function (im) { return !im.dataset.loaded; });
+  }
+
+  function pump() {
+    if (busy) return;
+    const im = pickNext();
+    if (!im) return;
+    busy = true;
+    im.dataset.loaded = '1';
+    im.addEventListener('load', function () {
+      busy = false;
+      im.classList.add('ready');
+      setTimeout(pump, 35);
+    }, { once: true });
+    im.addEventListener('error', function () {
+      busy = false;
+      setTimeout(pump, 500);
+    }, { once: true });
+    im.src = im.dataset.src;
+  }
+
+  let tick = 0;
+  window.addEventListener('scroll', function () {
+    if (++tick % 5) return;
+    if (!busy) pump();
+  }, { passive: true });
+
+  if (qimgs.length) {
+    if (document.readyState === 'complete') setTimeout(pump, 120);
+    else window.addEventListener('load', function () { setTimeout(pump, 120); });
+  }
+
+
+  /* ---------- 顶部进度 ---------- */
+  const bar = document.getElementById('progress');
+  function onScroll() {
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0).toFixed(2) + '%';
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+
+  /* ---------- 备注 ---------- */
+  const noteBtn = document.getElementById('fab-note');
+  function toggleNotes() {
+    const on = document.body.classList.toggle('show-notes');
+    if (noteBtn) noteBtn.querySelector('.t').textContent = on ? '隐藏要点' : '讲授要点';
+  }
+
+  if (noteBtn) noteBtn.addEventListener('click', toggleNotes);
+
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'n' || e.key === 'N') toggleNotes();
+  });
+
+  /* ---------- 题目卡：点一下出答案 ---------- */
+  document.querySelectorAll('.figure.q').forEach(function (fig) {
+    function toggle() {
+      const open = fig.classList.toggle('open');
+      const img = fig.querySelector('.ans img');
+      if (open && img && !img.getAttribute('src')) img.setAttribute('src', img.getAttribute('data-src'));
+      const hint = fig.querySelector('.qhint');
+      if (hint) hint.textContent = open ? '收起答案' : '点一下看答案';
+    }
+    fig.addEventListener('click', toggle);
+    fig.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    });
+  });
+
+  /* ---------- 给验收脚本用 ---------- */
+  window.__deck = {
+    count: document.querySelectorAll('.page').length,
+    notes: toggleNotes,
+    labUrl: (document.getElementById('fab-lab') || {}).href || '',
+    state: function () {
+      return { notes: document.body.classList.contains('show-notes') };
+    }
+  };
+})();
+
+
+/* ---------- 公式渲染（KaTeX） ---------- */
+(function () {
+  if (typeof katex === 'undefined') return;
+  var list = document.querySelectorAll('.tex');
+  for (var i = 0; i < list.length; i++) {
+    var el = list[i];
+    var src = el.getAttribute('data-tex') || '';
+    if (!src) continue;
+    try {
+      katex.render(src, el, { throwOnError: true, displayMode: false, strict: false });
+    } catch (e) {
+      el.textContent = src;
+      el.classList.add('tex-raw');
+    }
+  }
+})();
+</script></body></html>

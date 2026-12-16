@@ -1,0 +1,672 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>变压器远距离输电 · 网页课件</title>
+<link rel="stylesheet" href="../lib/katex.min.css">
+<style>:root{
+  --bg:#f7f8fb; --panel:#ffffff; --ink:#16202f; --ink2:#33415a; --dim:#5f6f86;
+  --line:#e2e7f0; --line2:#cfd7e4;
+  --cyan:#0d9c84; --cyan-d:#0a7d6a; --soft-cyan:#e9f7f4;
+  --amber:#d07a1c; --amber-d:#a85f10; --soft-amber:#fdf3e6;
+  --blue:#2f6fd0; --soft-blue:#ecf2fc;
+  --red:#c9433c; --violet:#6b4ec9;
+  --shadow:0 10px 30px rgba(22,32,47,.07);
+  --shadow-lg:0 22px 60px rgba(22,32,47,.16);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);line-height:1.72;
+  font-family:"Microsoft YaHei","PingFang SC","Source Han Sans SC",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+img,svg,canvas{max-width:100%}
+
+/* ---------- 进度条 ---------- */
+#progress{position:fixed;left:0;top:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,var(--cyan),var(--blue));transition:width .12s linear}
+
+/* ---------- 页面 ---------- */
+.page{padding:72px 0 64px;position:relative}
+.page .wrap{max-width:1040px;margin:0 auto;padding:0 48px;position:relative}
+.page.fresh{border-top:1px solid var(--line)}
+
+.cover{padding:0;min-height:92vh;display:flex;align-items:center;
+  background:linear-gradient(160deg,#ffffff 0%,#f2f6fc 55%,#eaf3f8 100%)}
+.cover .wrap{padding-top:40px;padding-bottom:40px}
+.cover .eyebrow{font-size:15px;letter-spacing:4px;color:var(--cyan-d);font-weight:700}
+.cover h1{font-size:76px;line-height:1.12;margin:18px 0 18px;letter-spacing:2px;font-weight:800}
+.cover .lead{font-size:22px;color:var(--ink2);max-width:760px}
+.cover .rule{width:92px;height:5px;border-radius:3px;margin:26px 0 0;
+  background:linear-gradient(90deg,var(--cyan),var(--blue))}
+
+.divider .bignum{font-size:120px;font-weight:900;line-height:.92;color:#e9eef7;
+  letter-spacing:-2px;margin-bottom:-6px}
+.divider h2{font-size:46px;margin-bottom:12px}
+.divider .lead{font-size:20px;color:var(--dim);max-width:720px}
+
+/* ---------- 标题层级 ---------- */
+.tag{display:inline-block;font-size:13px;letter-spacing:3px;color:var(--cyan-d);
+  font-weight:700;margin-bottom:10px}
+h2{font-size:38px;line-height:1.28;font-weight:800;letter-spacing:.3px;margin-bottom:22px}
+h3{font-size:19px;font-weight:700;color:var(--ink);margin-bottom:8px}
+p{font-size:18px;color:var(--ink2);margin-bottom:14px}
+.lead{font-size:21px;color:var(--ink2)}
+.small{font-size:15.5px;color:var(--dim);line-height:1.85}
+.hl{color:var(--cyan-d);font-weight:700}
+.hl2{color:var(--amber-d);font-weight:700}
+.hl3{color:var(--blue);font-weight:700}
+.warn{color:var(--red);font-weight:700}
+b{font-weight:700;color:var(--ink)}
+
+/* ---------- 版式 ---------- */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.cols.w6{grid-template-columns:1.05fr .95fr}
+.cols.w3{grid-template-columns:repeat(3,1fr)}
+.cols>*{min-width:0}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.stack{display:flex;flex-direction:column;gap:14px}
+.mt{margin-top:20px}.mt2{margin-top:32px}
+.ctr{display:flex;align-items:center;justify-content:center}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;
+  padding:20px 22px;box-shadow:var(--shadow)}
+.card.cy{background:var(--soft-cyan);border-color:#c7e9e2}
+.card.am{background:var(--soft-amber);border-color:#f0dcc0}
+.card p,.card li{font-size:16px;line-height:1.72;color:var(--ink2);margin-bottom:0}
+.card p+p{margin-top:8px}
+
+.figure{background:var(--panel);border:1px solid var(--line);border-radius:18px;
+  padding:14px 16px 8px;box-shadow:var(--shadow)}
+.figure figcaption{font-size:14px;color:var(--dim);text-align:center;padding:8px 0 6px}
+
+/* ---------- 题目卡（点击出答案） ---------- */
+.figure.q{cursor:pointer;padding:0;overflow:hidden;transition:border-color .18s,box-shadow .18s}
+.figure.q:hover{border-color:var(--cyan);box-shadow:0 12px 30px rgba(13,156,132,.13)}
+.figure.q:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.figure.q .qimg{padding:14px 16px 4px}
+.figure.q .qimg img{width:100%;display:block}
+.figure.q .ans{display:none;border-top:1px dashed var(--line2);background:#fbfcfe;padding:12px 16px 14px}
+.figure.q .ans img{width:100%;display:block}
+
+/* 题目图：加载中占位（宽高已由属性占好，不会跳动） */
+.figure.q img.lazy-q{background:linear-gradient(100deg,#f1f4f9 25%,#e6edf6 45%,#f1f4f9 65%);
+  background-size:220% 100%;animation:qload 1.5s linear infinite;border-radius:6px}
+.figure.q img.lazy-q.ready{background:none;animation:none}
+@keyframes qload{0%{background-position:120% 0}100%{background-position:-40% 0}}
+
+.figure.q.open .ans{display:block}
+.figure.q .qhint{font-size:13.5px;font-weight:700;color:var(--cyan-d);text-align:right;
+  padding:4px 16px 12px}
+.figure.q .qhint::after{content:" ↓"}
+.figure.q.open .qhint::after{content:" ↑"}
+
+/* ---------- 列表 ---------- */
+ul.dot{list-style:none;display:flex;flex-direction:column;gap:11px}
+ul.dot>li{font-size:17.5px;line-height:1.7;color:var(--ink2);padding-left:24px;position:relative}
+ul.dot>li::before{content:"";position:absolute;left:2px;top:.66em;width:8px;height:8px;
+  border-radius:2px;background:var(--cyan);transform:rotate(45deg)}
+ul.num{list-style:none;counter-reset:n;display:flex;flex-direction:column;gap:13px}
+ul.num>li{counter-increment:n;position:relative;padding-left:50px;font-size:17.5px;
+  line-height:1.7;color:var(--ink2)}
+ul.num>li::before{content:counter(n);position:absolute;left:0;top:2px;width:30px;height:30px;
+  border-radius:9px;background:var(--soft-cyan);border:1px solid #bfe4dc;color:var(--cyan-d);
+  font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center}
+
+/* ---------- 公式 ---------- */
+.fml{font-family:"Cambria Math",Georgia,"Times New Roman",serif;font-size:30px;line-height:1.7;
+  text-align:center;color:var(--ink);background:var(--soft-cyan);border:1px solid #c7e9e2;
+  border-radius:14px;padding:14px 20px;margin:16px 0;overflow-x:auto}
+.fml i{font-style:italic;color:var(--cyan-d);padding:0 1px}
+.fml.big{font-size:38px;padding:18px 22px;background:var(--panel);border-color:#cfe9e4;
+  box-shadow:var(--shadow)}
+.fml.am{background:var(--soft-amber);border-color:#f0dcc0}
+.fml.am i{color:var(--amber-d)}
+.fml .op{color:var(--dim);padding:0 6px;font-style:normal}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.72em;line-height:1.18;margin:0 4px}
+.frac>span:first-child{border-bottom:1.5px solid rgba(22,32,47,.5);padding:0 6px 2px}
+
+/* ---------- 表格 ---------- */
+.tbl{width:100%;border-collapse:collapse;font-size:16.5px;background:var(--panel);
+  border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:10px}
+.tbl th{text-align:left;font-weight:700;color:var(--ink);padding:13px 14px;
+  background:#f1f4fa;border-bottom:1px solid var(--line);font-size:15.5px}
+.tbl td{padding:13px 14px;border-bottom:1px solid var(--line);color:var(--ink2);line-height:1.6}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .k{color:var(--amber-d);font-weight:700}
+.tbl.center td,.tbl.center th{text-align:center}
+
+/* ---------- 滚动出现 ---------- */
+.r{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.3,1)}
+.r.on{opacity:1;transform:none}
+
+/* ---------- 备注 ---------- */
+.note{display:none;margin-top:26px;padding:16px 18px;border-radius:12px;
+  background:#fffbe9;border:1px dashed #e8d9a8;font-size:15px;line-height:1.8;color:#6b5c2e}
+.note::before{content:"讲授要点";display:block;font-size:11.5px;letter-spacing:2px;
+  color:#a8873a;font-weight:700;margin-bottom:6px}
+body.show-notes .note{display:block}
+
+/* ---------- 浮动按钮 ---------- */
+#fabs{position:fixed;right:26px;bottom:26px;z-index:55;display:flex;flex-direction:column;
+  gap:10px;align-items:flex-end}
+a.fab{text-decoration:none}
+.fab{display:inline-flex;align-items:center;gap:9px;font-size:14.5px;font-weight:700;
+  color:#fff;background:linear-gradient(180deg,#12a88e,#0b8f79);border:none;border-radius:999px;
+  padding:12px 20px;cursor:pointer;box-shadow:0 10px 26px rgba(11,143,121,.32);
+  transition:transform .15s,box-shadow .15s;font-family:inherit}
+.fab:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(11,143,121,.4)}
+.fab.ghost{background:#fff;color:var(--ink2);border:1px solid var(--line2);
+  box-shadow:0 8px 22px rgba(22,32,47,.1);font-weight:600}
+.fab .dot{width:8px;height:8px;border-radius:50%;background:#fff;opacity:.9}
+.fab.ghost .dot{background:var(--line2)}
+
+/* ---------- 三维演示浮层 ---------- */
+
+/* ---------- 小按钮 ---------- */
+.ctl{display:inline-flex;align-items:center;gap:9px;font-family:inherit;font-size:15px;
+  color:var(--ink2);background:var(--panel);border:1px solid var(--line2);border-radius:10px;
+  padding:9px 16px;cursor:pointer;transition:.15s;margin-top:6px}
+.ctl:hover{border-color:var(--cyan);color:var(--cyan-d)}
+.ctl .dot{width:8px;height:8px;border-radius:50%;background:var(--cyan)}
+.ck{color:var(--cyan-d);font-weight:700}
+
+/* ---------- 打印 ---------- */
+@media print{
+  #fabs,#progress{display:none}
+  .page{page-break-after:always;padding:24px 0}
+  .r{opacity:1;transform:none}
+}
+
+@media (max-width:860px){
+  .page .wrap{padding:0 26px}
+  .cols,.cols.w6,.cols.w3{grid-template-columns:1fr}
+  .cover h1{font-size:48px}
+  h2{font-size:28px}
+  .fml{font-size:23px}
+  .fml.big{font-size:27px}
+  #fabs{right:14px;bottom:14px}
+}
+
+/* ---------- 表格（对比 / 步骤） ---------- */
+table{width:100%;border-collapse:separate;border-spacing:0 9px;margin:4px 0 2px}
+thead th{font-size:13.5px;color:var(--dim);font-weight:700;text-align:left;padding:2px 16px 0}
+tbody td{padding:14px 16px;background:var(--panel);font-size:19px;color:var(--ink2);
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);vertical-align:middle}
+tbody td:first-child{border-left:1px solid var(--line);border-radius:13px 0 0 13px;
+  font-weight:700;color:var(--cyan-d);white-space:nowrap}
+tbody td:last-child{border-right:1px solid var(--line);border-radius:0 13px 13px 0}
+tbody tr{box-shadow:var(--shadow)}
+
+/* ---------- 题目正文（文字 + 裁剪配图） ---------- */
+.figure.q .qtext{font-size:17.5px;line-height:1.85;color:var(--ink)}
+.figure.q .qline{margin:0 0 8px;text-align:justify}
+.figure.q .qline .qno{color:var(--cyan-d);margin-right:2px}
+.figure.q .qopt{display:inline-block;width:48%;vertical-align:top;margin:0 0 2px;font-size:17.5px}
+.figure.q .qfigs{margin:12px 0 10px;display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end}
+.figure.q .qfigs img{display:block;max-width:100%;height:auto}
+
+.figure.q .qfigs .cap{font-size:14px;color:var(--dim);text-align:center;margin-top:4px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.86em;line-height:1.15;margin:0 .18em}
+.fr>span:first-child{border-bottom:1px solid currentColor;padding:0 .18em}
+.fr>span:last-child{padding:0 .18em}
+.rt{border-top:1px solid currentColor;padding:0 1px;margin-right:-1px}
+
+/* ---------- 文字版答案 ---------- */
+.figure.q .atext{font-size:16.5px;line-height:1.9;color:var(--ink2)}
+.figure.q .atext .alab{color:var(--blue);font-weight:700;margin:0 0 8px}
+.figure.q .atext .alab b{color:var(--cyan-d)}
+.figure.q .atext .aexp{margin:0 0 6px;text-align:justify}
+.figure.q .atext .aexp:last-child{margin-bottom:0}
+
+/* ---------- 题目卡内边距（别贴着边框） ---------- */
+.figure.q .qtext{padding:22px clamp(18px,2.4vw,30px) 6px}
+.figure.q .qhint{padding-right:clamp(18px,2.4vw,30px)}
+.figure.q .atext{padding:4px 2px}
+
+/* ---------- 不同屏幕适配 ---------- */
+.page .wrap{padding:0 clamp(18px,4vw,52px)}
+h2{font-size:clamp(26px,3.1vw,38px)}
+.cover h1{font-size:clamp(36px,6.4vw,76px)}
+.cover .lead{font-size:clamp(17px,1.6vw,22px)}
+.figure.q .qtext{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .qopt{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .atext{font-size:clamp(15px,.4vw + 13px,17.5px)}
+
+.figure.q .qfigs{gap:clamp(10px,1.6vw,22px)}
+.fml{overflow-x:auto;overflow-y:hidden}
+table{display:table;width:100%}
+.tblwrap{overflow-x:auto}
+
+@media (max-width:760px){
+  .page{padding:48px 0 44px}
+  .figure.q .qopt{display:block;width:100%}
+  .figure.q .qfigs{justify-content:flex-start}
+  
+  tbody td{font-size:16px;padding:11px 12px}
+  thead th{padding:2px 12px 0}
+  .note{font-size:14px}
+}
+@media (max-width:480px){
+  .figure.q .qtext{padding:16px 14px 4px}
+  .figure.q .qhint{padding-right:14px}
+  
+}
+
+.m_img img{max-width:100%}
+.qtext img.qimg{max-width:100%;display:block;margin:10px 0}
+.tex-raw{font-family:ui-monospace,Consolas,monospace;font-size:.92em;color:#33415a;background:#f1f5fa;border-radius:4px;padding:0 3px}
+</style></head><body>
+<div id="progress"></div>
+<section class="page cover"><div class="wrap"><div class="tag">高中物理</div><h1>变压器远距离输电</h1><div class="rule"></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>变压器远距离输电</h2></div><p><img class="qimg" src="img/L10/p-01.jpg"></p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>抛砖引玉</h2></div><p>我国很多发电厂建在能源聚集的西部地区，而用电量大的城市多在东部沿海地区。从发电厂到用电量大的区域的远距离输电中，如何减少电能的损耗？</p>
+<p><img class="qimg" src="img/L10/p-02.jpg"></p>
+<p><img class="qimg" src="img/L10/p-03.jpg"></p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>本讲概述</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>学习目标</h2></div><p>1.知道变压器的工作原理和理想变压器原、副线圈电压和匝数的关系，会推导理想变压器原、副线圈电流与匝数的关系，会用能量的观点理解变压器的工作原理。</p>
+<p>2.知道理想变压器是忽略了能量损失的一种理想模型，体会建立理想模型这种思维方法。</p>
+<p>3.了解提高输电电压是降低远距离输电损耗的有效途径，会用相关知识解释实际的输电问题。</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>知识结构</h2></div><p><img class="qimg" src="img/L10/p-04.jpg"></p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>一、 【必备知识】变压器</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>1. 核心知识</h2></div><p>变压器在我们的生活中随处可见，大家常用的手机充电器实际上就是一个变压器。那么变压器的工作原理是什么样的呢？下面我们来研究这个内容。</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>1. 原理</h2></div><p>如图所示，变压器是由闭合铁芯和绕在铁芯上的两个线圈组成的.原线圈（也称初级线圈）与交流电源连接，副线圈（也称次级线圈)与负载连接</p>
+<p><img class="qimg" src="img/L10/p-05.jpg"></p>
+<p>变化的电流通过原线圈时在铁芯中激发变化的磁场，变化的磁场在副线圈中产生感应电动势，所以尽管两个线圈之间没有导线相连，副线圈也能够输出电流</p>
+<p>电磁感应现象是变压器工作的基础。</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>2.理想变压器</h2></div><p>没有能量损失的变压器，称为理想变压器.理想变压器有以下几个重要关系:</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>(1) 功率关系</h2></div><p>输入功率等于输出功率，即 <span class="tex" data-tex="P _ { 1 } = P _ { 2 }"></span></p>
+<p>(2) 电动势关系</p>
+<p>设原、副线圈的匝数分别为 <span class="tex" data-tex="| n _ { 1 } , ~ n _ { 2 }"></span> ，因为每一匝线圈都具有相同的 <span class="tex" data-tex="\frac { \Delta \Phi } { \Delta t }"></span> ，所以感应电动势 <span class="tex" data-tex="i E _ { 1 } = n _ { 1 } \frac { \Delta \Phi } { \Delta t }"></span> <span class="tex" data-tex="E _ { 2 } = n _ { 2 } \frac { \Delta \Phi } { \Delta t }"></span> ，两式相比得到 <span class="tex" data-tex="\frac { E _ { 1 } } { E _ { 2 } } = \frac { n _ { 1 } } { n _ { 2 } }"></span></p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>(3) 电压关系</h2></div><p>原线圈两端的电压 <span class="tex" data-tex="U _ { 1 } = E _ { 1 }"></span> ，副线圈两端的电压 <span class="tex" data-tex="U _ { 2 } = E _ { 2 }"></span> ，所以 <span class="tex" data-tex="\frac { \overline { { U _ { 1 } } } } { \overline { { U _ { 2 } } } } = \frac { n _ { 1 } } { n _ { 2 } } ."></span></p>
+<p>在输入电压一定时，原、副线圈取不同的匝数比，副线圈输出的电压会不一样，变压器由此得名。</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>(4) 电流关系</h2></div><p>只有一个副线圈时，由 <span class="tex" data-tex="P _ { 1 } = P _ { 2 }"></span> 可知， <span class="tex" data-tex="U _ { 1 } I _ { 1 } = U _ { 2 } I _ { 2 }"></span> ，所以 <span class="tex" data-tex="\frac { I _ { 1 } } { I _ { 2 } } = \frac { U _ { 2 } } { U _ { 1 } } = \frac { n _ { 2 } } { n _ { 1 } }"></span></p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>2. 即学即练</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><h2>习题</h2></div><figure class="figure q r" data-q="01" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">1.</b> 如图所示，可以将电压升高供给电灯的变压器是
+
+<img class="qimg" src="img/L10/p-06.jpg">
+
+甲
+
+<img class="qimg" src="img/L10/p-07.jpg">
+
+乙
+
+<img class="qimg" src="img/L10/p-08.jpg">
+
+丙
+
+<img class="qimg" src="img/L10/p-09.jpg">
+
+丁</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>丙</b></p><p class="aexp">甲图中原线圈接入恒定电流，变压器不能工作.</p><p class="aexp">乙图中，原线圈匝数比副线圈匝数多，所以是降压变压器.</p><p class="aexp">丙图中，原线圈匝数比副线圈匝数少，所以是升压变压器，可以将电压升高供给电灯丁图中，原线圈接入恒定电流，变压器不能工作.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="02" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">2.</b> 普通的交流电流表不能直接接在高压输电线路上测量电流，通常要通过电流互感器来连接，图中电流互感器ab一侧线圈的匝数较少，工作时电流为 <span class="tex" data-tex="\mathrm { I _ { a b } }"></span> ，cd一侧线圈的匝数较多，工作时电流为 <span class="tex" data-tex="\mathrm { I I } _ { \mathrm { c d } }"></span> ，为了使电流表能正常工作，则()
+
+<img class="qimg" src="img/L10/p-10.jpg">
+
+A. ab接MN、cd接 <span class="tex" data-tex="\mathsf { P Q }"></span> <span class="tex" data-tex="\mathrm { I _ { a b }      I _ { c d } }"></span> C. ab接PQ、cd接MN， $\mathrm { I _ { a b }   Icd</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>ABD</b></p><p class="aexp">保持 <span class="tex" data-tex="\mathsf { U } _ { 1 }"></span> 及P的位置不变，K由a扳向b时， <span class="tex" data-tex="\mathsf { n } _ { 1 }"></span> 減小， <span class="tex" data-tex="\frac { n _ { 2 } } { n _ { 1 } }"></span> 增大，由 <span class="tex" data-tex="\mathsf { U } _ { 2 } { = } \frac { n _ { 2 } } { n _ { 1 } }"></span> U₁知U₂变大，则输出电流 <span class="tex" data-tex="\mathrm { I } _ { 2 } \mathrm { i }"></span> 增大，输出功率增大，输入功率也增大，由 <span class="tex" data-tex="\mathsf { P _ { 1 } } \mathrm { = } \mathsf { U _ { 1 } } \mathrm { I _ { 1 } }"></span> 知， <span class="tex" data-tex="\mathrm { I _ { 1 } } ;"></span> 增大，A正确.同理，K若由b扳向a，R消耗功率将减小，B正确. <span class="tex" data-tex="\mathsf { U } _ { 1 }"></span> 不变，K接在a处，使P上滑时，I₂减小， <span class="tex" data-tex="\mathrm { I _ { 1 } } ^ { \prime }"></span> 也減小，故C错.保持P的位置不变，K接在a处，使若 <span class="tex" data-tex="\mathsf { U } _ { 1 } ^ { - }"></span> 增大，则 <span class="tex" data-tex="\mathrm { J } _ { 2 } \mathrm { ^ { \circ } }"></span> 也增大，即 <span class="tex" data-tex="I _ { 2 } { = } \frac { U _ { 2 } } { R }"></span> 增大，则 <span class="tex" data-tex="\mathsf { P } _ { 2 }"></span> 增大， <span class="tex" data-tex="\mathsf { P } _ { 1 } { = } \mathsf { P } _ { 2 }"></span> ，故 <span class="tex" data-tex="\mathrm { I _ { 1 } } \cdot"></span> 也应增大，故D正确.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="03" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">3.</b> 如图所示，理想变压器原、副线圈的匝数比 <span class="tex" data-tex="\mathrm { i n _ { 1 } }"></span> :n₂=4:1，原线圈两端连接光滑导轨，副线圈与电阻R相连组成闭合回路.当直导线AB在匀强磁场中沿导轨匀速地向右做切割磁感线运动时，电流表 <span class="tex" data-tex="\mathsf { A } _ { 1 }"></span>的读数为12 mA，那么电流表A₂的读数为()
+
+<img class="qimg" src="img/L10/p-11.jpg"></p><p class="qopt">A. 0</p><p class="qopt">B. 3 m</p><p class="qopt">C. 48 mA</p><p class="qopt">D. 与R大小有关</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p><p class="aexp">导线AB切割磁感线产生的感应电动势为 <span class="tex" data-tex="E_{感}=B/V"></span> .由于B、I、v三个量均不变，故感应电动势为一定值.因此原线圈两端的电压恒定，原线圈中电流恒为12mA.变压器原、副线圈中不发生互感现象，副线圈输出电压应为零，故电流表 <span class="tex" data-tex="\mathrm { i A } _ { 2 } |"></span> 的读数为零，选A.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="04" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">4.</b> 一理想变压器原副线圈匝数比为20:1，原线圈接入220V电压时，将副线圈拆去18匝，输出电压为8V，则该变压器原线圈的匝数应为（)</p><p class="qopt">A. 495匝</p><p class="qopt">B. 1320匝</p><p class="qopt">C. 2640匝</p><p class="qopt">D. 990匝</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">理想变压器原副线圈匝数比为20:1，根据电压与匝数成正比可知原来 <span class="tex" data-tex="\frac { n _ { 1 } } { n _ { 2 } } = \frac { 2 0 } { 1 }"></span>将副线圈拆去18匝后 <span class="tex" data-tex="\frac { n _ { 1 } } { n _ { 2 } - 1 8 } = \frac { 2 2 0 } { 8 }"></span>两式联立得出 <span class="tex" data-tex="n_{1} = 1320"></span>故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="05" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">5.</b> 如图所示，在铁芯上、下分别绕有匝数 <span class="tex" data-tex="{ \mathsf { n } } _ { 1 } = 8 0 0"></span> 和 <span class="tex" data-tex="\mathsf { n } _ { 2 } = 2 0 0"></span> 的两个线圈，上线圈两端与<span class="tex" data-tex="v = 51\sin 314t"></span> 的交流电源相连，将下线圈两端接交流电压表，则交流电压表的读数可能是()
+
+<img class="qimg" src="img/L10/p-12.jpg"></p><p class="qopt">A. 2.0 V</p><p class="qopt">B. 9.0</p><p class="qopt">C. 12.7 V</p><p class="qopt">D. 144.0 V</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p><p class="aexp">由题意知原线圈的有效值为 <span class="tex" data-tex="\mathsf { U _ { 1 } } { = } { \frac { 5 1 } { \sqrt { 2 } } } \mathsf { V }"></span> ，若磁通量无损失，则根据 <span class="tex" data-tex="\frac { U _ { 1 } } { n _ { 1 } } = \frac { U _ { 2 } } { n _ { 2 } }"></span> 得 <span class="tex" data-tex="\mathbb { U } _ { 2 } \mathbb { = }"></span> <span class="tex" data-tex="\frac{51}{\sqrt{2}} \times \frac{200}{800} \lor = 9.0 \lor"></span> .因铁芯不是闭合的，考虑到漏磁的影响， <span class="tex" data-tex="\mathsf { n } _ { 2 }"></span> 线圈两端电压的有效值应小于9 V，故只有选项 A正确.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="06" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">6.</b> 如图所示，理想变压器原线圈的输入电压u一定，电路中的电表均为理想电表，当滑动变阻器的滑动片由上向下滑动时，下列说法正确的是（）m R1 u R2 Q</p><p class="qopt">A. 电流表A 示数减小</p><p class="qopt">B. 电流表 A2示数增大</p><p class="qopt">C. 电压表 示数减小</p><p class="qopt">D. 电压表 示数增大
+
+<img class="qimg" src="img/L10/p-13.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">A、B选项:滑动变阻器的滑动片由上向下滑动时，电阻 <span class="tex" data-tex="R _ { 2 }"></span> 减小，根据闭合电路欧姆定律，和 <span class="tex" data-tex="R _ { 2 }"></span> 串联的元件电流增大，所以 <span class="tex" data-tex="\mathbf { A _ { 1 } }"></span> 、 <span class="tex" data-tex="\mathbf { A _ { 2 } } ^ { \prime }"></span> 读数增大，故A错误，B正确；</p><p class="aexp">C选项:理想变压器原线圈的输入电压u一定，根据 <span class="tex" data-tex="\frac { U _ { 1 } } { U _ { 2 } } = \frac { n _ { 1 } } { n _ { 2 } }"></span> 知， <span class="tex" data-tex="\mathbf { V } _ { 1 }"></span> 读数不变，故C错误；D选项:总电流增大，经过 <span class="tex" data-tex="R _ { 1 }"></span> 的电流也增大，其两端的电压也增大，而 <span class="tex" data-tex="R _ { 1 }"></span> 和 <span class="tex" data-tex="R _ { 2 }"></span> 总电压不变，所以 <span class="tex" data-tex="R _ { 2 }"></span> 电压减小，即电压表 <span class="tex" data-tex="\mathbf { V _ { 2 } } ."></span> 示数减小，故D错误.故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="07" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">7.</b> 如图所示，理想变压器原线圈接在交流电源上，图中各电表均为理想电表.下列说法正确的是（)
+
+<img class="qimg" src="img/L10/p-14.jpg"></p><p class="qopt">A. 当滑动变阻器的滑动触头P向上滑动时， <span class="tex" data-tex="R _ { 1 }"></span> 消耗的功率变大</p><p class="qopt">B. 当滑动变阻器的滑动触头P向上滑动时，电压表V示数变大</p><p class="qopt">C. 当滑动变阻器的滑动触头P向上滑动时，电流表 <span class="tex" data-tex="\mathbf { A _ { 1 } }"></span> 示数变大</p><p class="qopt">D. 若闭合开关S，则电流表 <span class="tex" data-tex="\mathbf { A _ { 1 } }"></span> 示数变大、 <span class="tex" data-tex="\mathbf { A _ { 2 } }"></span> 示数变大</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">当滑动变阻器的滑动触头P向上滑动时，R的阻值变大，变压器的次级电压不变，则次级电流减小，则 <span class="tex" data-tex="R _ { 1 }"></span> 消耗的功率及两端电压均变小，电压表的求数等于变压器次级电压减去 <span class="tex" data-tex="R _ { 1 }"></span> 两端的电压，故电压表的示数变大，选项A错误，B正确；由于当滑动变阻器的滑动触头P向上滑动时，次级电流减小，故初级电流也减小，电流表 <span class="tex" data-tex="\mathbf { A _ { 1 } }"></span> 示数变小，选项C错误；若闭合开关S，则变压器的次级电阻减小，次级电流变大， <span class="tex" data-tex="R _ { 1 }"></span> 的电压变大，则电压表V示数减小，则 <span class="tex" data-tex="R _ { 2 }"></span> 两端电压减小，安培表 <span class="tex" data-tex="\mathbf { A } _ { 2 } \mathbf { \dot { \dot { } } }"></span> 读数减小；次级电流变大，则初级电流变大，则电流表 <span class="tex" data-tex="\mathbf { A _ { 1 } }"></span> 示数变大，选项D错误；故选B A.滑动变阻器的滑动触头P向上滑动时，电阻变大，则干路电流变小，则 <span class="tex" data-tex="R _ { 1 }"></span> 消耗的功率变小故A错误；B.干路电流变小， <span class="tex" data-tex="R _ { 1 }"></span> 分压变小，则电压表V的测量的电压变大，示数变大，故B正确；C.因输出电流变小，则输出功率变小即输入功率变小，电流表 <span class="tex" data-tex="\mathbf { A _ { 1 } }"></span> 示数变小.故C错误；D.闭合开关S并联支路增加，电阻变小，则副线圈即 <span class="tex" data-tex="R _ { 1 }"></span> 的电流变大，分压变大，则 <span class="tex" data-tex="R _ { 2 }"></span> 的分压变小，电流变小.电流表 <span class="tex" data-tex="A _ { 1 }"></span> 示数随副线圈电流的变大而变大，则D错误故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="08" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">8.</b> 如图，一理想变压器原线圈接入一交流电源，副线圈电路中 <span class="tex" data-tex="R _ { 1 }"></span> 1 <span class="tex" data-tex="R _ { 2 }"></span> <span class="tex" data-tex="R _ { 3 }"></span> 和 <span class="tex" data-tex="R _ { 4 }"></span> 均为固定电阻，开关S是闭合的. <span class="tex" data-tex="\mathbf { V _ { 1 } }"></span> 和 <span class="tex" data-tex="\mathbf { V _ { 2 } }"></span> 为理想电压表，读数分别为 <span class="tex" data-tex="U _ { 1 }"></span> 和 <span class="tex" data-tex="\mathcal { I } _ { 2 }"></span> <span class="tex" data-tex="\mathbf { A _ { 1 } }"></span> 、 <span class="tex" data-tex="\mathbf { A _ { 2 } }"></span> 和 <span class="tex" data-tex="| \mathbf { A } _ { 3 } |"></span> 为理想电流表，读数分别为 <span class="tex" data-tex="I _ { 1 }"></span> <span class="tex" data-tex="I_{2}  和  I_{3}"></span> .现断开S， <span class="tex" data-tex="U _ { 1 }"></span> 数值不变，下列推断中正确的是()
+
+<img class="qimg" src="img/L10/p-15.jpg">
+
+<span class="tex" data-tex="U _ { 2 }"></span> 变小、 <span class="tex" data-tex="I _ { 3 }"></span> 变小B. <span class="tex" data-tex="U _ { 2 } ^ { \prime }"></span> 不变、 <span class="tex" data-tex="I _ { 3 }"></span> 变大C. <span class="tex" data-tex="I _ { 1 }"></span> 变小、 <span class="tex" data-tex="I _ { 2 }"></span> 变小D. <span class="tex" data-tex="I _ { 1 }"></span> 变大、 <span class="tex" data-tex="I _ { 2 }"></span> 变大</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BC</b></p><p class="aexp">当副线圈中S断开后，副线圈中总电阻增大，干路的电流减小，故 <span class="tex" data-tex="I _ { 2 l }"></span> 減小， <span class="tex" data-tex="U _ { 2 } ^ { \prime }"></span> 不变， <span class="tex" data-tex="I _ { 3 } ^ { \mathrm { ~ l ~ } }"></span> 增大， <span class="tex" data-tex="I _ { 1 }"></span> 减小.故选BC.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="09" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">9.</b> 如图所示，理想变压器的原线圈连接一只理想交流电流表，副线圈匝数可以通过滑动触头Q来调节，在副线圈两端连接了定值电阻 <span class="tex" data-tex="R _ { 0 }"></span> 和滑动变阻器R，P为滑动变阻器的滑动触头，在原线圈上加一电压为U的正弦交流电，则（）
+
+<img class="qimg" src="img/L10/p-16.jpg"></p><p class="qopt">A. 保持Q的位置不动，将P向上滑动时，电流表读数变大</p><p class="qopt">B. 保持Q的位置不动，将P向上滑动时，电流表读数变小</p><p class="qopt">C. 保持P的位置不动，将Q向上滑动时，电流表读数变大</p><p class="qopt">D. 保持P的位置不动，将Q向上滑动时，电流表读数变小</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BC</b></p><p class="aexp">本题不需要解析</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="10" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">10.</b> 如图所示是一理想自耦变压器，A、V分别是理想交流电流表和电压表，在ab间接一正弦交流电若变压器原线圈两端的电压保持不变，将滑动头P向下移动一小段距离，则以下说法正确的是（）
+
+<img class="qimg" src="img/L10/p-17.jpg"></p><p class="qopt">A. 电压表和电流表示数都减小</p><p class="qopt">B. 电压表示数减小，电流表示数不变</p><p class="qopt">C. 输出功率不变</p><p class="qopt">D. 输入功率减小</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>AD</b></p><p class="aexp">P向下移动，输出电压有效值U减小，故电压表示数减小，输出电路电阻不变，故输出电流减小，输入电流也减小，A正确.输出功率减小，输入功率也减小，D正确故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="11" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">11.</b> 调压变压器是一种自耦变压器，它的构造如图所示.线圈AB绕在一个圆环形的铁芯上，AB间加上正弦交流电压U，移动滑动触头P的位置，就可以调节输出电压.在输出端连接了滑动变阻器R和理想交流电流表，变阻器的滑动触头为 <span class="tex" data-tex="| Q |"></span> ，则（）
+
+<img class="qimg" src="img/L10/p-18.jpg"></p><p class="qopt">A. 保持P的位置不动，将 <span class="tex" data-tex="Q"></span> 向下移动时，电流表的读数变大</p><p class="qopt">B. 保持P的位置不动，将 <span class="tex" data-tex="Q"></span> 向下移动时，电流表的读数变小</p><p class="qopt">C. 保持Q的位置不动，将 <span class="tex" data-tex="P _ { 1 }"></span> 沿逆时针方向移动时，电流表的读数变大</p><p class="qopt">D. 保持 <span class="tex" data-tex="\boldsymbol { Q }"></span> 的位置不动，将P沿逆时针方向移动时，电流表的读数变小</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BC</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="12" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">12.</b> 如图所示，理想变压器的线圈匝数分别为 <span class="tex" data-tex="n _ { 1 } = 2 2 0 0 \mathbb { E }"></span> 五， <span class="tex" data-tex="n_{2} = 600"></span> <span class="tex" data-tex="n_{3} = 3700"></span> ，已知交流电表 <span class="tex" data-tex="\mathbf { A _ { 2 } } ."></span> 示数为0.5A，A₃示数为0.8A，则电流表 <span class="tex" data-tex="\mathbf { A _ { 1 } }"></span> 的示数为
+
+<img class="qimg" src="img/L10/p-19.jpg"></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>1.48A</b></p><p class="aexp">设线圈电压为U，根据电压与匝数成正比 <span class="tex" data-tex="U _ { 2 } = \frac { n _ { 2 } } { n _ { 1 } } U = \frac { 6 0 0 } { 2 2 0 0 } U = \frac { 3 } { 1 1 } U"></span> <span class="tex" data-tex="U _ { 3 } = \frac { n _ { 3 } } { n _ { 1 } } U = \frac { 3 7 0 0 } { 2 2 0 0 } U = \frac { 3 7 } { 2 2 } U"></span>由输入功率等于输出功率得 <span class="tex" data-tex="U I _ { 1 } = U _ { 2 } I _ { 2 } + U _ { 3 } I _ { 3 }"></span>联立解得 <span class="tex" data-tex="I _ { 1 } = 1 . 4 8 \mathrm { A }"></span>故答案为:1.48A.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="13" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">13.</b> 如图题所示，一台理想变压器的原副线圈匝数比为2:1，原线圈电路中串联了一只灯泡A，副线圈电路中并联了三只灯泡B，C和D.这四只灯泡完全相同，且电阻保持恒定，则下列选项中正确的是（）
+
+<img class="qimg" src="img/L10/p-20.jpg"></p><p class="qopt">A. 若A正常发光，B，C和D也一定正常发光</p><p class="qopt">B. 若A正常发光，B，C和D一定比A亮</p><p class="qopt">C. 若A正常发光，且消耗功率为 <span class="tex" data-tex="P"></span> ，则B消耗的功率一定为 <span class="tex" data-tex="\frac { 4 P } { 9 }"></span></p><p class="qopt">D. 若A正常发光，且两端的电压为U，则交流电表V的示数为 <span class="tex" data-tex="\frac { 7 U } { 3 }"></span></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">略.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="14" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">14.</b> 如图所示，理想变压器的次级有两组线圈，图中三个灯泡的规格相同，四个电表对电路的影响都可忽略不计.开关K断开时，灯 <span class="tex" data-tex="\mathbf { L _ { 1 } }"></span> 正常发光，这时两电流表示数之比 <span class="tex" data-tex="I_{1} : I_{2}  是  1 : 4"></span> ；开关K闭合时，三个灯都正常发光，这时两电流表示数之比 <span class="tex" data-tex="I _ { 1 } ^ { \prime }"></span> <span class="tex" data-tex="{ I _ { 2 } } ^ { \prime } ="></span> ，两电压表示数之比 <span class="tex" data-tex="\mathbf { , } U _ { 1 }"></span> <span class="tex" data-tex="U _ { 2 } ="></span>
+
+<img class="qimg" src="img/L10/p-21.jpg"></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>3:4；4:1</b></p><p class="aexp">（1）根据电流与匝数成反比，</p><p class="aexp">开关K断开，灯 <span class="tex" data-tex="\mathrm { L _ { 1 } }"></span> 正常发光时，原线圈和次级线圈的匝数之比 <span class="tex" data-tex="\frac { n _ { 1 } } { n _ { 2 } } = \frac { I _ { 2 } } { I _ { 1 } } = \frac { 4 } { 1 }"></span></p><p class="aexp">开关K闭合时，三个规格相同的灯泡都正常发光，</p><p class="aexp">下边次级线圈的电压和上面次级线圈的电压相等，且通过三灯泡的电流相等，</p><p class="aexp">根据电压与匝数成正比，且上面和下面次线圈的匝数相等，</p><p class="aexp">两电压表示数之比 <span class="tex" data-tex="\frac { U _ { 1 } } { U _ { 2 } } = \frac { n _ { 1 } } { n _ { 2 } } = \frac { 4 } { 1 }"></span></p><p class="aexp">（2）根据输入功率等于输出功率，</p><p class="aexp">有: <span class="tex" data-tex="U _ { 1 } I _ { 1 } { } ^ { \prime } = U _ { 2 } I _ { 2 } { } ^ { \prime } + U _ { 2 } I _ { 3 } { } ^ { \prime } = U _ { 2 } I _ { 2 } { } ^ { \prime } + 2 U _ { 2 } I _ { 2 } { } ^ { \prime } = 3 U _ { 2 } I _ { 2 } { } ^ { \prime }"></span> 1</p><p class="aexp">所以: <span class="tex" data-tex="\frac{I_{1}&#x27;}{I_{2}&#x27;}=\frac{3U_{2}}{U_{1}}=3\times\frac{1}{4}=\frac{3}{4}"></span></p><p class="aexp">故答案为:3:4，4:1.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="15" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">15.</b> 一含有理想变压器的电路如图所示，图中电阻 <span class="tex" data-tex="R _ { 1 }"></span> 、 <span class="tex" data-tex="R _ { 2 } ^ { \mathrm { ~ i ~ } }"></span> 和 <span class="tex" data-tex="R _ { 3 }"></span> 的阻值分别为2Ω、1Ω和3Ω，为理想交流电流表，U为正弦交流电压源，输出电压的有效值恒定.该变压器原、副线圈匝数比为2:1，当开关S断开时，电流表的示数为I；当S闭合时，电流表的示数为（）
+
+<img class="qimg" src="img/L10/p-22.jpg">
+
+<img class="qimg" src="img/L10/p-23.jpg"></p><p class="qopt">A. 2I</p><p class="qopt">B. 3I</p><p class="qopt">C. 4I</p><p class="qopt">D. 5I</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">设开关断开时电流表的示数为I，根据电流之比等于匝数反比可得副线圈的电流<span class="tex" data-tex="I _ { 2 } = \frac { n _ { 1 } } { n _ { 2 } } I = 2 I"></span>副线圈两端电压为: <span class="tex" data-tex="U_{2}=I_{2}(R_{2}+R_{3})=8I"></span>则原线圈两端电压为: <span class="tex" data-tex="U _ { 1 } = \frac { n _ { 1 } } { n _ { 2 } } U _ { 2 } = 1 6 I"></span>根据欧姆定律有:<span class="tex" data-tex="U = 1 6 I + R _ { 1 } I"></span>设开关闭合时， <span class="tex" data-tex="R _ { 3 }"></span> 被短路，电流表的示数为 <span class="tex" data-tex="I _ { 1 } ^ { \prime }"></span> ，则副线圈的电流 <span class="tex" data-tex="I _ { 1 } ^ { \prime }"></span> 为:<span class="tex" data-tex="I _ { 2 } { } ^ { \prime } = { \frac { n _ { 1 } } { n _ { 2 } } } I _ { 1 } { } ^ { \prime } = 2 I _ { 1 } { } ^ { \prime }"></span>副线圈两端电压为: <span class="tex" data-tex="U _ { 2 } { } ^ { \prime } = R _ { 2 } I _ { 1 } { } ^ { \prime } = 2 I _ { 1 } { } ^ { \prime }"></span>原线圈的电压为: <span class="tex" data-tex="{ U _ { 1 } } ^ { \prime } = \frac { n _ { 1 } } { n _ { 2 } } { U _ { 2 } } ^ { \prime } = 4 { I _ { 1 } } ^ { \prime }"></span>根据欧姆定律有: <span class="tex" data-tex="U = 4 { I _ { 1 } } ^ { \prime } + R _ { 1 } { I _ { 1 } } ^ { \prime }"></span>解得: <span class="tex" data-tex="{ I _ { 1 } } ^ { \prime } = 3 I"></span> ，故B正确，故ACD错误；故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="16" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">16.</b> 如图所示电路中，左边输入正弦交流电，理想变压器原副线圈匝数之比为2:1.电阻 <span class="tex" data-tex="R _ { 0 } = 2 \Omega"></span> <span class="tex" data-tex="R _ { 1 } = 2 \Omega"></span> ，灯泡电阻 <span class="tex" data-tex="R _ { \mathrm { L } } = 1 0 \Omega"></span> (恒定不变)，开关S闭合前电流表示数为1A，开关S闭合后电流表示数为3A，且电动机刚好正常工作.其内阻 <span class="tex" data-tex="r = 0 . 4 \Omega"></span> ，则下列说法正确的是()
+
+<img class="qimg" src="img/L10/p-24.jpg"></p><p class="qopt">A. 开关闭合后，灯泡变亮</p><p class="qopt">B. 交流电源电压最大值为 <span class="tex" data-tex="U _ { \mathrm { m } } = 2 5 \sqrt { 2 } \mathrm { V }"></span></p><p class="qopt">C. 电动机规格为 <span class="tex" data-tex="\mathrm{^{ \prime \prime }4V}, \mathrm{6W}"></span></p><p class="qopt">D. 电动机效率为80%</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BD</b></p><p class="aexp">A.开关闭合后，电流表读数为 <span class="tex" data-tex="I _ { 2 } ^ { \prime } = \mathbf { 3 } \mathbf { A }"></span> 根据电流与匝数成反比，可得原线圈电流<span class="tex" data-tex="I _ { 1 } ^ { \prime } = { \frac { 1 } { 2 } } \times 3 \mathrm { A } = 1 . 5 \mathrm { A } ."></span> ，电阻 <span class="tex" data-tex="R _ { 0 }"></span> 两端的电压 <span class="tex" data-tex="U _ { 0 } ^ { \prime } = I _ { 1 } ^ { \prime } R _ { 0 } = 3 \mathrm { V }"></span>原线圈两端的电压 <span class="tex" data-tex="U _ { 1 } ^ { \prime } = U - U _ { 0 } ^ { \prime } = 2 5 \mathrm { V } - 3 \mathrm { V } = 2 2 \mathrm { V }"></span>副线圈两端的电压 <span class="tex" data-tex="U _ { 2 } ^ { \prime } = \frac { 1 } { 2 } U _ { 1 } ^ { \prime } = 1 1 \mathrm { V }"></span>电阻 <span class="tex" data-tex="R _ { 1 }"></span> 两端的电压 <span class="tex" data-tex="U _ { 1 } ^ { \prime } = I _ { 1 } ^ { \prime } R _ { 1 } = 6 \mathrm { V }"></span>开关闭合后，灯泡两端的电压 <span class="tex" data-tex="U _ { \mathrm { L } } ^ { \prime } = 1 1 \mathrm { V } - 6 \mathrm { V } = 5 \mathrm { V }"></span> S断开时，灯泡两端的电压 <span class="tex" data-tex="U _ { \mathrm { L } } = I _ { 2 } R _ { \mathrm { L } } = 1 \times 8 \mathrm { V } = 8 \mathrm { V }"></span> ，所以开关闭合后，灯泡变暗，故A错误；B.开关S断开时，电流表示数为 <span class="tex" data-tex="I _ { 2 } = 1 \mathrm { A }"></span>根据电流与匝数成反比，得原线圈电流 <span class="tex" data-tex="I _ { 1 } = \frac { n _ { 2 } } { n _ { 1 } } I _ { 2 } = 0 . 5 \mathrm { A }"></span>副线圈两端的电压为 <span class="tex" data-tex="U _ { 2 } = I _ { 2 } ( R _ { 1 } + R _ { \mathrm { L } } ) = 1 2 \mathrm { V }"></span>根据电压与匝数成正比，得原线圈两端的电压 <span class="tex" data-tex="U_{1}=2U_{2}=24V"></span>电阻 <span class="tex" data-tex="R _ { 0 }"></span> 两端的电压 <span class="tex" data-tex="U _ { 0 } = I _ { 1 } R _ { 0 } = 1 \mathrm { V }"></span>交流电源的电压 <span class="tex" data-tex="U = U _ { 0 } + U _ { 1 } = 2 5 \mathrm { V }"></span>所以交流电源电压的最大值为 <span class="tex" data-tex="U _ { \mathrm { m } } = 2 5 { \sqrt { 2 } } \mathrm { V }"></span> ，故B正确；C.开关闭合后，通过灯泡的电流 <span class="tex" data-tex="I _ { \mathrm { L } } ^ { \prime } = \frac { U _ { \mathrm { L } } ^ { \prime } } { R _ { \mathrm { L } } } = \frac { 5 } { 1 0 } \mathrm { A } = 0 . 5 \mathrm { A } ."></span> 通过电动机电流<span class="tex" data-tex="I _ { \mathrm { M } } = 3 \mathrm { A } - 0 . 5 \mathrm { A } = 2 . 5 \mathrm { A }"></span>电动机正常工作，电动机的额定功率为 <span class="tex" data-tex="P = I_{ M } U_{ L }^{\prime} = 2.5 \times 5 W  = 12.5 W"></span></p><p class="aexp">所以电动机的规格为 <span class="tex" data-tex="\text{&quot; 5V },12.5 W\text{&quot; }"></span> ，故C错误；D.电动机内阻消耗的功率 <span class="tex" data-tex="P _ { r } = I _ { \mathrm { M } } ^ { 2 } r = 2 . 5 \mathrm { W }"></span>电动机的输出功率 <span class="tex" data-tex="P_{出} = P - P_{r} = 10W"></span>电动机的效率 <span class="tex" data-tex="\eta=\frac{P_{ 出 }}{P}\times100\%=80\%"></span> ，故D正确故选BD.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="17" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">17.</b> 在绕制变压器时，某人将两个线圈绕在如图所示变压器铁芯的左右两个臂上.当通以交流电时，每个线圈产生的磁通量都只有一半通过另一个线圈，另一半通过中间的臂.已知线圈1、2的匝数之比<span class="tex" data-tex="n _ { 1 } : n _ { 2 } = 2 : 1"></span> .在不接负载的情况下()
+
+<img class="qimg" src="img/L10/p-25.jpg"></p><p class="qopt">A. 当线圈1输入电压为220V时，线圈2输出电压为110V</p><p class="qopt">B. 当线圈1输入电压为220V时，线圈2输出电压为55V</p><p class="qopt">C. 当线圈2输入电压为110V时，线圈1输出电压为220V</p><p class="qopt">D. 当线圈2输入电压为110V时，线圈1输出电压为110V</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BD</b></p><p class="aexp">因为理想变压器原、副线圈电压之比等于线圈中产生的感应电动势之比，所以当从线圈1输入电压 <span class="tex" data-tex="U _ { 1 } = 2 2 0 \mathrm { V }"></span> 时，由:<span class="tex" data-tex="\frac { U _ { 1 } } { U _ { 2 } } = \frac { E _ { 1 } } { E _ { 2 } } = \frac { n _ { 1 } \Delta \varPhi _ { 1 } } { n _ { 2 } \Delta \varPhi _ { 2 } } = \frac { 4 } { 1 }"></span> 1得 <span class="tex" data-tex="\cdot U _ { 2 } = { \frac { 1 } { 4 } } U _ { 1 } = { \frac { 1 } { 4 } } \times 2 2 0 \mathrm { V } = 5 5 \mathrm { V } ."></span>当从线圈2输入电压 <span class="tex" data-tex="U _ { 2 } = 1 1 0 \mathrm { V }"></span> 时，同理由:<span class="tex" data-tex="\frac { U _ { 2 } } { U _ { 1 } } = \frac { n _ { 2 } \Delta \varPhi _ { 2 } } { n _ { 1 } \Delta \varPhi _ { 1 } } = \frac { 1 } { 2 } \times \frac { 2 } { 1 } = 1"></span>得 <span class="tex" data-tex="U _ { 1 } = U _ { 2 } = 1 1 0 \mathrm { V }"></span>故选BD.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="18" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">18.</b> 如图为远距离高压输电的示意图.关于远距离输电，下列表述正确的是（)
+
+<img class="qimg" src="img/L10/p-28.jpg"></p><p class="qopt">A. 增加输电导线的横截面积不影响输电过程中的电能损失</p><p class="qopt">B. 高压输电是通过减小输电电流来减小电路的发热损耗的</p><p class="qopt">C. 在输送电压一定时，输送的电功率越大，输电过程中的电能损失越小</p><p class="qopt">D. 高压输电必须综合考虑各种因素，不一定是电压越高越好</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BD</b></p><p class="aexp">A.增加输电导线的横截面积能减小电阻，根据 <span class="tex" data-tex="P_{ 损 } = I^{2}R"></span> ，减小电阻，有利于减少输电过程中的电能损失.故A错误；B.根据P=UI知，高压输电是通过减小输电电流来减少电路的发热损耗.故B正确；C.输送的电功率越大，则输电线上流过的电流越大，输电过程中的电能损失越大.故C错误；D.高压输电必须综合考虑各种因素，不一定是电压越高越好.故D正确.故选BD.标注】【素养】科学推理</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="19" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">19.</b> 中国已投产运行的1000kV特高压输电是目前世界上电压最高的输电工程.假设甲、乙两地原来用500kV的超高压输电，输电线上损耗的电功率为P.在保持输送电功率和输电线电阻都不变的条件下现改用1000kV特高压输电，若不考虑其他因素的影响，则输电线上损耗的电功率将变为（)</p><p class="qopt">A. <span class="tex" data-tex="\frac { P } { 4 }"></span></p><p class="qopt">B. <span class="tex" data-tex="\frac { P } { 2 }"></span></p><p class="qopt">C. <span class="tex" data-tex="2 \mathsf { P }"></span></p><p class="qopt">D.4P</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p><p class="aexp">由P=IU知，若输送功率不变，当输送电压增大一倍时，输电电流减为原来的 <span class="tex" data-tex="\frac { 1 } { 2 }"></span> ，输电线电阻不变，由 <span class="tex" data-tex="P _ { \mathrm {  叔  } } = I ^ { 2 } r"></span> 知损失的电功率变为原来的 <span class="tex" data-tex="\frac { 1 } { 4 }"></span> ，故正确选项为A.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="20" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">20.</b> 通过一理想变压器，经同一线路输送相同的电功率P，原线圈的电压U保持不变，输电线路的总电阻为R.当副线圈与原线圈的匝数比为k时，线路损耗的电功率为 <span class="tex" data-tex="\mathsf { P } _ { 1 }"></span> ，若将副线圈与原线圈的匝数比提高到nk，线路损耗的电功率为 <span class="tex" data-tex="\mathsf { P } _ { 2 }"></span> ，则 <span class="tex" data-tex="\mathsf { P } _ { 1 }"></span> 和 <span class="tex" data-tex="\frac { P _ { 2 } } { P _ { 1 } }"></span> 分别为()</p><p class="qopt">A. <span class="tex" data-tex="\frac { P R } { k U ^ { 2 } } , \frac { 1 } { n }"></span></p><p class="qopt">B. <span class="tex" data-tex="( \frac { P } { k U } ) ^ { 2 } R _ { 3 }"></span> <span class="tex" data-tex="\frac { 1 } { n } ."></span></p><p class="qopt">C. <span class="tex" data-tex="\frac { P R } { k U ^ { 2 } } , \frac { 1 } { n ^ { 2 } }"></span></p><p class="qopt">D. <span class="tex" data-tex="( \frac { P } { k U } ) ^ { 2 } , \frac { 1 } { n ^ { 2 } }"></span> 9</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">根据变压器的变压规律，得 <span class="tex" data-tex="\frac{U_{1}}{U}=\mathsf{k}, \frac{U_{2}}{U}=\mathsf{n}\mathsf{k}"></span> 所以 <span class="tex" data-tex="\mathsf{U}_{1}=\mathsf{k}\mathsf{U},\mathsf{U}_{2}=\mathsf{n}\mathsf{k}\mathsf{U}"></span> .根据 <span class="tex" data-tex="\mathsf { P } { = } \mathsf { U I }"></span> ，知匝数比为k和nk的变压器副线圈的电流分别为 <span class="tex" data-tex="I_{1}=\frac{p}{kU} \quad I_{2}=\frac{P}{nkU}"></span> 根据 <span class="tex" data-tex="\mathsf { P } { = } \mathsf { I } ^ { 2 } \mathsf { R }"></span> ，输电线路损耗的电功率分别为 <span class="tex" data-tex="\mathrm{P}_{1}=\mathrm{IR}=(\frac{P}{kU})^{2}\mathrm{R}"></span> <span class="tex" data-tex="\mathsf{P}_{2}=\mathsf{IR}=(\frac{P}{nkU})^{2}\mathsf{R}"></span> ，所以 <span class="tex" data-tex="\frac { P _ { 2 } ^ { \mathrm { { &#x27; } ^ { \mathrm { { } ^ { \prime } } } } = 1 } } { P _ { 1 } } = \frac { 1 } { n ^ { 2 } }"></span> .选项D正确，选项A、B、C错误.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="21" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">21.</b> 某水电站，用总电阻为2.5Ω的输电线输电给500km外的用户，其输出电功率是 <span class="tex" data-tex="\mathrm { { : 3 \times 1 0 ^ { 6 } k W } }"></span> . 现用500kV电压输电，则下列说法正确的是(）</p><p class="qopt">A. 输电线上输送的电流大小为 <span class="tex" data-tex="1 2 \times 1 0 ^ { 5 } \mathrm { A }"></span></p><p class="qopt">B. 输电线上由电阻造成的损失电压为15kV</p><p class="qopt">C. 输电线上损失的功率为9 <span class="tex" data-tex="\times 1 0 ^ { 5 } \mathrm { k W }"></span></p><p class="qopt">D. 输电线上损失的功率为 <span class="tex" data-tex="\Delta P = { \frac { U ^ { 2 } } { r } }"></span> ，U为输电电压，r为输电线的电阻</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">A选项:输电线的输送电流 <span class="tex" data-tex="I = \frac{P}{U} = \frac{3 \times 10^{6} \times 10^{3}  W }{500 \times 10^{3}  V } = 6 \times 10^{3}  A"></span> ，故A错误；B 选项:输电线上损失的电压 <span class="tex" data-tex="\Delta U = Ir = 6 \times 10^{3}  A  \times 2.5 \Omega = 15  kV"></span> ，故B正确；C 选项:输电线上损失的功率 <span class="tex" data-tex="\Delta P = I^{2}r = (6 \times 10^{3}\mathrm{A})^{2} \times 2.5\Omega = 9 \times 10^{7}\mathrm{W} = 9 \times 10^{4}\mathrm{kW}"></span> 1故C错误；D 选项:输电线上损失的功率为 <span class="tex" data-tex="\Delta P = \frac { ( \Delta U ) ^ { 2 } } { r }"></span> ，ΔU应为线路上损失的电压，r为输电线的电阻，故D错误.故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="22" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">22.</b> 图为远距离输电示意图，两变压器均为理想变压器，升压变压器的原、副线圈匝数分别为 <span class="tex" data-tex="| n _ { 1 } , ~ n _ { 2 }"></span>在原线圈两端接入一电压 <span class="tex" data-tex="u = U _ { \mathrm { m } } \sin \omega t"></span> 的交流电源，若输送电功率为P，输电线的总电阻为2r，不考虑其它因素的影响，则输电线上损失的电功率为
+
+<img class="qimg" src="img/L10/p-29.jpg"></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>$4</b></p><p class="aexp">加在原线圈上的电压为 <span class="tex" data-tex="U _ { 1 } = \frac { U _ { \mathfrak { m } } } { \sqrt { 2 } }"></span>根据电压比与匝数比关系有: <span class="tex" data-tex="\frac { U _ { 1 } } { U _ { 2 } } = \frac { n _ { 1 } } { n _ { 2 } }"></span>所以有: <span class="tex" data-tex="U _ { 2 } = \frac { \sqrt { 2 } n _ { 2 } U _ { \mathrm { m } } } { 2 n _ { 1 } }"></span>输电线上的电流为 <span class="tex" data-tex="\stackrel { \leftrightarrow } { I } = \frac { P } { U _ { 2 } }"></span></p><p class="aexp">输电线上损失的功率为: <span class="tex" data-tex="P_{ 损 } = I^{2} \cdot 2r"></span></p><p class="aexp">联立解得 <span class="tex" data-tex="P_{ 损 } = 4 \left( \frac{n_1}{n_2} \right)^2 \left( \frac{P}{U_{ m }} \right)^2 r"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="23" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">23.</b> 如图所示，某发电机输出功率是100kW，输出电压是250V，从发电机到用户间的输电线总电阻为8Ω，要使输电线上的功率损失为5%，而用户得到的电压正好为220V，求升压变压器和降压变压器原、副线圈匝数比分别是()
+
+<img class="qimg" src="img/L10/p-30.jpg"></p><p class="qopt">A. 16:1 190:11</p><p class="qopt">B. 1:16 11:190</p><p class="qopt">C. 1:16 190 :11</p><p class="qopt">D.16:1 11:190</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">输电线损失功率: <span class="tex" data-tex="P_{ 损 } = 100 \times 10^{3} \times 5\%  W  = 5 \times 10^{3}  W"></span>所以，输电线电流: <span class="tex" data-tex="I_{2} = \sqrt{\frac{P_{ 损 }}{R_{ 损 }}} = 25 A"></span>升压变压器原圈电流 <span class="tex" data-tex="I_{1} = \frac{P_{ 总 }}{U_{1}} = 400\mathrm{A}"></span>故升压变压器原、副线圈匝数比 <span class="tex" data-tex="\frac { n _ { 1 } } { n _ { 2 } } = \frac { I _ { 2 } } { I _ { 1 } } = \frac { 1 } { 1 6 }"></span>升压变压器副线圈端电压<span class="tex" data-tex="U_{2}=\frac{n_{2}}{n_{1}}U_{1}=4000\mathrm{V}"></span>输电线损失电压 <span class="tex" data-tex="U_{ 损 } = I_{2}R_{ 线 } = 200 V"></span>降压变压器原线圈电压<span class="tex" data-tex="U_{3}=U_{2}-U_{损}=3800V"></span>故降压变压器原、副线圈匝数比为 <span class="tex" data-tex="\frac{n_{3}}{n_{4}}=\frac{U_{3}}{U_{4}}=\frac{190}{11}"></span> ，故C正确，ABD错误故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="24" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">24.</b> 学校有一台应急备用发电机，内阻r=1Ω，升压变压器的匝数比为1:4，降压变压器的匝数比为4:1，输电线的总电阻R=4Ω，全校22个教室，每个教室用“220V，40W”的灯6盏，要求所有灯都能正常发光，求:
+
+（1）发电机的输出功率.
+
+（2）发电机的电动势.
+
+(3）整个装置总损耗的电功率.</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）5424W（2</b></p><p class="aexp">（1）所有灯都正常工作的总功率为 <span class="tex" data-tex="1 2 2 \times 6 \times 4 0 = 5 2 8 0 \mathrm { W }"></span> ，用电器总电流为<span class="tex" data-tex="I _ { 4 } = { \frac { P } { U } } = 2 4 \mathrm { A }"></span> ，输电线上的电流 <span class="tex" data-tex="I _ { 2 } = I _ { 3 } = \frac { n _ { 4 } I _ { 4 } } { n _ { 3 } } = 6 \mathrm { A }"></span> ，降压变压器上<span class="tex" data-tex="U_{3}=4U_{4}=880V"></span> 输电线上的电压损失为 <span class="tex" data-tex="U _ { R } = I _ { R } R = 2 4 \mathrm { V }"></span> ，因此升压变压器的输出电压为 <span class="tex" data-tex="U_{2}=U_{R}+U_{3}=24+880=904V"></span> 输入电压为 <span class="tex" data-tex="U _ { 1 } = { \frac { 1 } { 4 } } U _ { 2 } = 2 2 6 \mathrm { V }"></span> ，输入电流为<span class="tex" data-tex="I _ { 1 } = 4 I _ { 2 } = 2 4 \mathrm { A }"></span> ，所以发电机输出功率为 <span class="tex" data-tex="P_{ 出 } = U_{1}I_{1} = 5424W"></span></p><p class="aexp">（2）发电机内阻上的电压 <span class="tex" data-tex="U_{r}=I_{1}r=24V"></span> ，发电机的电动势<span class="tex" data-tex="E = U _ { 1 } + U _ { r } = 2 2 6 + 2 4 = 2 5 0 \mathrm { V } ."></span></p><p class="aexp">（3）输电线上损失的功率P1 损 <span class="tex" data-tex="I = I _ { 2 } ^ { 2 } R = 6 ^ { 2 } \times 4 = 1 4 4 \mathrm { W }"></span>发电机损失的功率 <span class="tex" data-tex=": P _ { 2 }"></span> 损= <span class="tex" data-tex="I _ { 1 } ^ { 2 } r = 2 4 ^ { 2 } \times 1 = 5 7 6 \mathrm { W }"></span>总损失的功率 <span class="tex" data-tex="P_{ 损 } = P_{1}"></span> 损 +P2 损= 144 + 576 = 720W</p><p class="aexp">##</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="25" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">25.</b> 三峡水利工程中某一水电站发电机组设计为:水以 <span class="tex" data-tex="v_{1}=3\  m/"></span> s的速度流入水轮机后以v₂=1 m/s的速度流出，流出水位比流入水位低10 m,水流量为 <span class="tex" data-tex="Q=10\  m ^3/ s"></span> .水轮机效率为75%,发电机效率为80%,试求:
+
+(1）发电机的输出功率是多少？
+
+(2）如果发电机输出电压为240 V,用户所需电压为220 V,输电线路中能量损耗为5%,输电线的电阻共为12Ω,那么所需的升、降压变压器的原、副线圈匝数比分别是多少?</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）</b></p><p class="aexp">（1）水轮机的输出功率即发电机的输入功率，为</p><p class="aexp">$<span class="tex" data-tex="
+\mathrm{P}_{1}=\frac{75\% \times \left(mgh+\frac{mv_{1}^{2}}{2}-\frac{mv_{2}^{2}}{2}\right)}{t} \times \mathrm{Q} \rho \mathrm{gh}+\mathrm{Q} \rho \frac{v_{1}^{2}-v_{2}^{2}}{2} \times 75\%=7.8 \times 10^{5} \mathrm{W} .
+"></span>$</p><p class="aexp">发电机的输出功率为</p><p class="aexp">$<span class="tex" data-tex="
+\mathsf{P}_{0}=\mathsf{P}_{1} \times 80\%=6.24 \times 10^{5} \mathsf{W}
+"></span>$</p><p class="aexp">（2）输电示意图如图所示.</p><p class="aexp"><img class="qimg" src="img/L10/p-32.jpg"></p><p class="aexp">发电机输出的电流</p><p class="aexp">$<span class="tex" data-tex="
+\mathrm{I}_{1}=\frac{P_{0}}{U_{1}}=\frac{6.24 \times 10^{5}}{240}=2600 \mathrm{A}
+"></span>$</p><p class="aexp">输电导线中的热损耗</p><p class="aexp">$<span class="tex" data-tex="
+P_{耗}=P_{0}\times5\%=3.12\times10^{4}W
+"></span>$</p><p class="aexp">输电线路中的电流</p><p class="aexp">$<span class="tex" data-tex="
+\mathrm{I}_{2}=\sqrt{\frac{P_{ 耗 }}{R}}=\sqrt{\frac{3.12 \times 10^{4}}{12}} \mathrm{A}=51 \mathrm{~A}
+"></span>$</p><p class="aexp">所以升压变压器 <span class="tex" data-tex="\intercal _ { 1 }"></span> 的原、副线圈匝数比</p><p class="aexp">$<span class="tex" data-tex="
+\frac { n _ { 1 } } { n _ { 2 } } = \frac { I _ { 2 } } { I _ { 1 } } = \frac { 1 } { 5 1 }
+"></span>$</p><p class="aexp">降压变压器 <span class="tex" data-tex="\top _ { 2 }"></span> 的输出功率</p><p class="aexp">$<span class="tex" data-tex="
+P=P_{0}-P_{耗}=5.928\times10^{5}W
+"></span>$</p><p class="aexp">T₂的输出电流</p><p class="aexp">$<span class="tex" data-tex="
+\frac{P}{U}=\frac{5.928 \times 10^{5}}{220}A=2.7 \times 10^{3}A
+"></span>$</p><p class="aexp">所以降压变压器 <span class="tex" data-tex="\left| \Gamma _ { 2 } \right|"></span> 的原、副线圈匝数比</p><p class="aexp">$<span class="tex" data-tex="
+{ \frac { n _ { 3 } } { n _ { 4 } } } = { \frac { I _ { 3 } } { I _ { 2 } } } = { \frac { 2 . 7 \times 1 0 ^ { 3 } } { 5 1 } } = { \frac { 5 3 } { 1 } } .
+"></span>$</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="26" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">26.</b> 电子眼系统通过路面下埋设的感应线来感知汽车的压力.感应线是一个压电薄膜传感器，压电薄膜在受压时两端产生电压，压力越大电压越大，压电薄膜与电容器C和电阻R组成图甲所示的回路，红灯亮时，如果汽车的前、后轮先后经过感应线，回路中产生两脉冲电流，如图乙所示，即现为“闯红灯”，电子眼拍照，则红灯亮时（）
+
+<img class="qimg" src="img/L10/p-33.jpg">
+
+甲
+
+<img class="qimg" src="img/L10/p-34.jpg">
+
+乙</p><p class="qopt">A. 车轮停在感应线上时，电阻R上有恒定电流</p><p class="qopt">B. 车轮经过感应线的过程中，电容器先充电后放电</p><p class="qopt">C. 车轮经过感应线的过程中，电阻R上的电流先增加后减小</p><p class="qopt">D. 汽车前轮刚越过感应线，又倒回到线内，仍会被电子眼拍照</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BD</b></p><p class="aexp">A选项:车轮停在感应线上时，压力不变，则电压不变，电容器不充电，也不放电，电阻R上没有电流，故A错误；BC选项:由乙图可知，当车轮经过时电流先增大后减小，然后再反向增大减小；因电压是在受压时产生的；故说明电容器先充电后放电，故B正确；故C错误；D选项:若汽车前轮越过感应线，又倒回线内，则前轮两次压线，仍形成两个脉冲电流，符合拍照条件，电子眼仍可拍照；故D正确；故选BD.坛汁【饮次上】学见传感职的工你原理</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="27" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">27.</b> 如图是某电子秤的原理图，人只要站在踏板上，仪表G就能显示人的体重，踏板下面的传感器R实质是一个阻值可随压力大小而变化的电阻，显示体重的仪表G实质是理想电流表.如果不计踏板的质量，电阻R随人的体重G变化的函数关系式为R= a-kG(a、k是常量，G和R的单位分别是N和Ω)，下列说法正确的是()
+
+<img class="qimg" src="img/L10/p-35.jpg"></p><p class="qopt">A. 传感器R是一个力电传感器</p><p class="qopt">B. 闭合电路测量时，电路中的电流随人的体重均匀变化</p><p class="qopt">C. 该秤零刻度线（即踏板空载时的刻度线）应标在电流表G刻度盘的零刻度处</p><p class="qopt">D. 如果要扩大电子秤的量程，滑动变阻器R接入电路中的电阻应调大</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>AD</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="28" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">28.</b> 如图所示是火警报警装置的一部分电路示意图，其中 <span class="tex" data-tex="R _ { 2 }"></span> 是半导体热敏传感器，它的阻值随温度升高而减小，a、b接报警器，则（）
+
+<img class="qimg" src="img/L10/p-36.jpg"></p><p class="qopt">A. <span class="tex" data-tex="R _ { 2 }"></span> 处发生火情时，电流表示数变小</p><p class="qopt">B. <span class="tex" data-tex="R _ { 2 }"></span> 处发生火情时，电流表示数变大</p><p class="qopt">C. 当a、6两点间电压显著变大，报警器开始报警</p><p class="qopt">D. 当a、6两点间电压显著变小，报警器开始报警</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BD</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="29" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">29.</b> 某同学设计的散热排风控制电路如图所示，M为排风扇， <span class="tex" data-tex="R _ { 0 }"></span> 是半导体热敏电阻，其阻值随温度升高而减小，R是可变电阻，控制开关电路具有下列特性:当A点电势 <span class="tex" data-tex="\overline { { \varphi _ { A } } } &lt; \varphi _ { 0 }"></span> 时，控制开关处于断路状态；当 <span class="tex" data-tex="\varphi _ { A } \geqslant \varphi _ { 0 }"></span> 时，控制开关接通电路，M开始运转.下列说法中正确的是（)</p><p class="qopt">A. 环境温度升高时，A点电势升高
+
+<img class="qimg" src="img/L10/p-37.jpg"></p><p class="qopt">B. 可变电阻R阻值调大时，A点电势降低</p><p class="qopt">C. 可变电阻R阻值调大时，排风扇开始工作的临界温度升高</p><p class="qopt">D. 若用金属热电阻代替半导体热敏电阻，电路仍能正常工作</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p><p class="aexp">A.本题考查简单的逻辑电路.当环境温度升高时，热敏电阻 <span class="tex" data-tex="R _ { 0 }"></span> 的阻值减小，通过电阻R的电流增大，R分得的电压U=IR增大，所以A点的电势升高，故A正确；B.可变电阻R阻值调大时，通过电阻 <span class="tex" data-tex="R _ { 0 }"></span> 的电流减小， <span class="tex" data-tex="R _ { 0 }"></span> 上的电压减小，A点的电势升高，故B错误；C.可变电阻R调大时，A点的电势升高，当 <span class="tex" data-tex="\varphi _ { A } \geqslant \varphi _ { 0 }"></span> 时，控制开关接通电路，M开始运转，所以排风扇的临界温度降低，故C错误；D.若用金属热电阻代替半导体热敏电阻，就起不到自动控制的作用，电路不能工作，故D错误故选A.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="30" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">30.</b> 如图所示为光敏电阻自动计数器的示意图，其中 <span class="tex" data-tex="\mathsf { R } _ { 1 }"></span> 为光敏电阻， <span class="tex" data-tex="\mathsf { R } _ { 2 } \dot { }"></span> 为定值电阻.此光电计数器的基本工作原理是()
+
+<img class="qimg" src="img/L10/p-38.jpg"></p><p class="qopt">A. 当有光照射R1时，信号处理系统获得高电压</p><p class="qopt">B. 当有光照射R1时，信号处理系统获得低电压</p><p class="qopt">C. 信号处理系统每获得一次低电压就计数一次</p><p class="qopt">D. 信号处理系统每获得一次高电压就计数一次</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>AC</b></p><p class="aexp">当有光照射 <span class="tex" data-tex="\mathsf { R } _ { \mathrm { 1 } }"></span> 时，光敏电阻减小，电路中的电流增大， <span class="tex" data-tex="\mathsf { R } _ { 2 } ,"></span> 上获得的电压增大，信号处理系统获得高电压，故A对B错.当工件每挡住一次光时，应该计一次数，故信号处理系统每获得次低电压就计数一次，C对D错</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="31" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">31.</b> 如图所示为理想变压器原线圈所接正弦交流电源两端的u～t图像.原、副线圈匝数比<span class="tex" data-tex="n _ { 1 } : n _ { 2 } = 1 0 : 1"></span> ，串联在原线圈电路中交流电流表的示数为1A，则(）
+
+<img class="qimg" src="img/L10/p-39.jpg"></p><p class="qopt">A. 变压器原线圈所接交流电压的有效值为220V</p><p class="qopt">B. 变压器输出端所接电压表的示数为22 <span class="tex" data-tex="\sqrt { 2 } \mathrm { v }"></span></p><p class="qopt">C. 变压器输出端交变电流的频率为50Hz</p><p class="qopt">D. 变压器的输出功率为 <span class="tex" data-tex="1 2 2 0 \sqrt { 2 } \mathrm { W }"></span></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>AC</b></p><p class="aexp">略</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="32" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">32.</b> 如图所示，理想变压器原、副线圈的匝数比为2:1，电阻R= 55Ω，原线圈两端接一正弦式交变电流，该交变电流电压的有效值为220V.电路中交流电压表和电流表的示数分别为（）A mmm w R</p><p class="qopt">A. 110V、2.0A</p><p class="qopt">B. 440V、8.0A</p><p class="qopt">C. 156V、1.4A</p><p class="qopt">D. 55V、0.5A
+
+<img class="qimg" src="img/L10/p-40.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p><p class="aexp">方法一:根据理想变压器中原、副线圈的电压与匝数比之间关系可以直接求解电压表的示数，根据欧姆定律求得电流表的示数故选A.方法二: <span class="tex" data-tex="\frac { 2 2 0 } { U } = \frac { 2 } { 1 }"></span> <span class="tex" data-tex="U = 1 1 0 \mathrm { V }"></span> <span class="tex" data-tex="I = { \frac { U } { R } } = 2 \mathbf { A }"></span> (电表示数为有效值)故选A.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="33" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">33.</b> 某电厂向远处输送电能，输电功率一定.原采用电压 <span class="tex" data-tex="U _ { 1 }"></span> 输电，后改用 <span class="tex" data-tex="U _ { 2 } = 2 0 U _ { 1 }"></span> 的电压输电，不考虑其它的变化，则()</p><p class="qopt">A. 输电电流变为原来的20倍</p><p class="qopt">B. 输电线上电压损失变为原来的 <span class="tex" data-tex="\frac { 1 } { 2 0 }"></span></p><p class="qopt">C. 输电线上电能的损失降为原来的 <span class="tex" data-tex="\frac { 1 } { 2 0 }"></span></p><p class="qopt">D. 输电线上电能的损失降为原来的 <span class="tex" data-tex="\frac { 1 } { 4 0 0 }"></span></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BD</b></p><p class="aexp">A选项:因为 <span class="tex" data-tex="I = \frac { P } { U } , U _ { 2 } = 2 0 U _ { 1 }"></span> 时， <span class="tex" data-tex="I _ { 2 } = \frac { I _ { 1 } } { 2 0 }"></span> 为原来的 <span class="tex" data-tex="\frac { 1 } { 2 0 }"></span> ，故A错误；B选项: <span class="tex" data-tex="U_{ 线 } = IR\ , \; I_{2} = \frac{\overset{O}{I}_{1}}{20}\ , \; U_{2 线 } = \frac{U_{1 线 }}{20}"></span> ，故B正确；C选项，D选项: <span class="tex" data-tex="P_{ 线 } = I^{2}R , I_{2} = \frac{I_{1}}{20}"></span> 时， <span class="tex" data-tex="\left(P_{2 线 } = \frac{P_{1 线 }}{400}\right."></span> ，故D正确，故C错误；故选BD.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+</div></section>
+<div id="fabs"><button class="fab ghost" id="fab-note"><span class="dot"></span><span class="t">讲授要点</span></button></div>
+<script src="../lib/katex.min.js"></script>
+<script>/* 课件：滚动阅读 + 三维演示开关 + 备注 */
+(function () {
+  'use strict';
+
+  /* ---------- 滚动出现 ---------- */
+  const io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) {
+        e.target.classList.add('on');
+        io.unobserve(e.target);
+      }
+    });
+  }, { rootMargin: '0px 0px -10% 0px', threshold: 0.05 });
+  document.querySelectorAll('.r').forEach(function (el) { io.observe(el); });
+
+  /* ---------- 题目图：按顺序一张一张加载（前面的先来） ---------- */
+  const qimgs = Array.prototype.slice.call(document.querySelectorAll('img.lazy-q'));
+  let busy = false;
+
+  function pickNext() {
+    const vh = window.innerHeight || 800;
+    // 视口附近优先，其余按文档顺序（从头往后）
+    const near = qimgs.find(function (im) {
+      if (im.dataset.loaded) return false;
+      const r = im.getBoundingClientRect();
+      return r.top < vh + 700 && r.bottom > -400;
+    });
+    if (near) return near;
+    return qimgs.find(function (im) { return !im.dataset.loaded; });
+  }
+
+  function pump() {
+    if (busy) return;
+    const im = pickNext();
+    if (!im) return;
+    busy = true;
+    im.dataset.loaded = '1';
+    im.addEventListener('load', function () {
+      busy = false;
+      im.classList.add('ready');
+      setTimeout(pump, 35);
+    }, { once: true });
+    im.addEventListener('error', function () {
+      busy = false;
+      setTimeout(pump, 500);
+    }, { once: true });
+    im.src = im.dataset.src;
+  }
+
+  let tick = 0;
+  window.addEventListener('scroll', function () {
+    if (++tick % 5) return;
+    if (!busy) pump();
+  }, { passive: true });
+
+  if (qimgs.length) {
+    if (document.readyState === 'complete') setTimeout(pump, 120);
+    else window.addEventListener('load', function () { setTimeout(pump, 120); });
+  }
+
+
+  /* ---------- 顶部进度 ---------- */
+  const bar = document.getElementById('progress');
+  function onScroll() {
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0).toFixed(2) + '%';
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+
+  /* ---------- 备注 ---------- */
+  const noteBtn = document.getElementById('fab-note');
+  function toggleNotes() {
+    const on = document.body.classList.toggle('show-notes');
+    if (noteBtn) noteBtn.querySelector('.t').textContent = on ? '隐藏要点' : '讲授要点';
+  }
+
+  if (noteBtn) noteBtn.addEventListener('click', toggleNotes);
+
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'n' || e.key === 'N') toggleNotes();
+  });
+
+  /* ---------- 题目卡：点一下出答案 ---------- */
+  document.querySelectorAll('.figure.q').forEach(function (fig) {
+    function toggle() {
+      const open = fig.classList.toggle('open');
+      const img = fig.querySelector('.ans img');
+      if (open && img && !img.getAttribute('src')) img.setAttribute('src', img.getAttribute('data-src'));
+      const hint = fig.querySelector('.qhint');
+      if (hint) hint.textContent = open ? '收起答案' : '点一下看答案';
+    }
+    fig.addEventListener('click', toggle);
+    fig.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    });
+  });
+
+  /* ---------- 给验收脚本用 ---------- */
+  window.__deck = {
+    count: document.querySelectorAll('.page').length,
+    notes: toggleNotes,
+    labUrl: (document.getElementById('fab-lab') || {}).href || '',
+    state: function () {
+      return { notes: document.body.classList.contains('show-notes') };
+    }
+  };
+})();
+
+
+/* ---------- 公式渲染（KaTeX） ---------- */
+(function () {
+  if (typeof katex === 'undefined') return;
+  var list = document.querySelectorAll('.tex');
+  for (var i = 0; i < list.length; i++) {
+    var el = list[i];
+    var src = el.getAttribute('data-tex') || '';
+    if (!src) continue;
+    try {
+      katex.render(src, el, { throwOnError: true, displayMode: false, strict: false });
+    } catch (e) {
+      el.textContent = src;
+      el.classList.add('tex-raw');
+    }
+  }
+})();
+</script></body></html>

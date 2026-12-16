@@ -1,0 +1,631 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>光电效应 · 网页课件</title>
+<link rel="stylesheet" href="../lib/katex.min.css">
+<style>:root{
+  --bg:#f7f8fb; --panel:#ffffff; --ink:#16202f; --ink2:#33415a; --dim:#5f6f86;
+  --line:#e2e7f0; --line2:#cfd7e4;
+  --cyan:#0d9c84; --cyan-d:#0a7d6a; --soft-cyan:#e9f7f4;
+  --amber:#d07a1c; --amber-d:#a85f10; --soft-amber:#fdf3e6;
+  --blue:#2f6fd0; --soft-blue:#ecf2fc;
+  --red:#c9433c; --violet:#6b4ec9;
+  --shadow:0 10px 30px rgba(22,32,47,.07);
+  --shadow-lg:0 22px 60px rgba(22,32,47,.16);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);line-height:1.72;
+  font-family:"Microsoft YaHei","PingFang SC","Source Han Sans SC",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+img,svg,canvas{max-width:100%}
+
+/* ---------- 进度条 ---------- */
+#progress{position:fixed;left:0;top:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,var(--cyan),var(--blue));transition:width .12s linear}
+
+/* ---------- 页面 ---------- */
+.page{padding:72px 0 64px;position:relative}
+.page .wrap{max-width:1040px;margin:0 auto;padding:0 48px;position:relative}
+.page.fresh{border-top:1px solid var(--line)}
+
+.cover{padding:0;min-height:92vh;display:flex;align-items:center;
+  background:linear-gradient(160deg,#ffffff 0%,#f2f6fc 55%,#eaf3f8 100%)}
+.cover .wrap{padding-top:40px;padding-bottom:40px}
+.cover .eyebrow{font-size:15px;letter-spacing:4px;color:var(--cyan-d);font-weight:700}
+.cover h1{font-size:76px;line-height:1.12;margin:18px 0 18px;letter-spacing:2px;font-weight:800}
+.cover .lead{font-size:22px;color:var(--ink2);max-width:760px}
+.cover .rule{width:92px;height:5px;border-radius:3px;margin:26px 0 0;
+  background:linear-gradient(90deg,var(--cyan),var(--blue))}
+
+.divider .bignum{font-size:120px;font-weight:900;line-height:.92;color:#e9eef7;
+  letter-spacing:-2px;margin-bottom:-6px}
+.divider h2{font-size:46px;margin-bottom:12px}
+.divider .lead{font-size:20px;color:var(--dim);max-width:720px}
+
+/* ---------- 标题层级 ---------- */
+.tag{display:inline-block;font-size:13px;letter-spacing:3px;color:var(--cyan-d);
+  font-weight:700;margin-bottom:10px}
+h2{font-size:38px;line-height:1.28;font-weight:800;letter-spacing:.3px;margin-bottom:22px}
+h3{font-size:19px;font-weight:700;color:var(--ink);margin-bottom:8px}
+p{font-size:18px;color:var(--ink2);margin-bottom:14px}
+.lead{font-size:21px;color:var(--ink2)}
+.small{font-size:15.5px;color:var(--dim);line-height:1.85}
+.hl{color:var(--cyan-d);font-weight:700}
+.hl2{color:var(--amber-d);font-weight:700}
+.hl3{color:var(--blue);font-weight:700}
+.warn{color:var(--red);font-weight:700}
+b{font-weight:700;color:var(--ink)}
+
+/* ---------- 版式 ---------- */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.cols.w6{grid-template-columns:1.05fr .95fr}
+.cols.w3{grid-template-columns:repeat(3,1fr)}
+.cols>*{min-width:0}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.stack{display:flex;flex-direction:column;gap:14px}
+.mt{margin-top:20px}.mt2{margin-top:32px}
+.ctr{display:flex;align-items:center;justify-content:center}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;
+  padding:20px 22px;box-shadow:var(--shadow)}
+.card.cy{background:var(--soft-cyan);border-color:#c7e9e2}
+.card.am{background:var(--soft-amber);border-color:#f0dcc0}
+.card p,.card li{font-size:16px;line-height:1.72;color:var(--ink2);margin-bottom:0}
+.card p+p{margin-top:8px}
+
+.figure{background:var(--panel);border:1px solid var(--line);border-radius:18px;
+  padding:14px 16px 8px;box-shadow:var(--shadow)}
+.figure figcaption{font-size:14px;color:var(--dim);text-align:center;padding:8px 0 6px}
+
+/* ---------- 题目卡（点击出答案） ---------- */
+.figure.q{cursor:pointer;padding:0;overflow:hidden;transition:border-color .18s,box-shadow .18s}
+.figure.q:hover{border-color:var(--cyan);box-shadow:0 12px 30px rgba(13,156,132,.13)}
+.figure.q:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.figure.q .qimg{padding:14px 16px 4px}
+.figure.q .qimg img{width:100%;display:block}
+.figure.q .ans{display:none;border-top:1px dashed var(--line2);background:#fbfcfe;padding:12px 16px 14px}
+.figure.q .ans img{width:100%;display:block}
+
+/* 题目图：加载中占位（宽高已由属性占好，不会跳动） */
+.figure.q img.lazy-q{background:linear-gradient(100deg,#f1f4f9 25%,#e6edf6 45%,#f1f4f9 65%);
+  background-size:220% 100%;animation:qload 1.5s linear infinite;border-radius:6px}
+.figure.q img.lazy-q.ready{background:none;animation:none}
+@keyframes qload{0%{background-position:120% 0}100%{background-position:-40% 0}}
+
+.figure.q.open .ans{display:block}
+.figure.q .qhint{font-size:13.5px;font-weight:700;color:var(--cyan-d);text-align:right;
+  padding:4px 16px 12px}
+.figure.q .qhint::after{content:" ↓"}
+.figure.q.open .qhint::after{content:" ↑"}
+
+/* ---------- 列表 ---------- */
+ul.dot{list-style:none;display:flex;flex-direction:column;gap:11px}
+ul.dot>li{font-size:17.5px;line-height:1.7;color:var(--ink2);padding-left:24px;position:relative}
+ul.dot>li::before{content:"";position:absolute;left:2px;top:.66em;width:8px;height:8px;
+  border-radius:2px;background:var(--cyan);transform:rotate(45deg)}
+ul.num{list-style:none;counter-reset:n;display:flex;flex-direction:column;gap:13px}
+ul.num>li{counter-increment:n;position:relative;padding-left:50px;font-size:17.5px;
+  line-height:1.7;color:var(--ink2)}
+ul.num>li::before{content:counter(n);position:absolute;left:0;top:2px;width:30px;height:30px;
+  border-radius:9px;background:var(--soft-cyan);border:1px solid #bfe4dc;color:var(--cyan-d);
+  font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center}
+
+/* ---------- 公式 ---------- */
+.fml{font-family:"Cambria Math",Georgia,"Times New Roman",serif;font-size:30px;line-height:1.7;
+  text-align:center;color:var(--ink);background:var(--soft-cyan);border:1px solid #c7e9e2;
+  border-radius:14px;padding:14px 20px;margin:16px 0;overflow-x:auto}
+.fml i{font-style:italic;color:var(--cyan-d);padding:0 1px}
+.fml.big{font-size:38px;padding:18px 22px;background:var(--panel);border-color:#cfe9e4;
+  box-shadow:var(--shadow)}
+.fml.am{background:var(--soft-amber);border-color:#f0dcc0}
+.fml.am i{color:var(--amber-d)}
+.fml .op{color:var(--dim);padding:0 6px;font-style:normal}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.72em;line-height:1.18;margin:0 4px}
+.frac>span:first-child{border-bottom:1.5px solid rgba(22,32,47,.5);padding:0 6px 2px}
+
+/* ---------- 表格 ---------- */
+.tbl{width:100%;border-collapse:collapse;font-size:16.5px;background:var(--panel);
+  border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:10px}
+.tbl th{text-align:left;font-weight:700;color:var(--ink);padding:13px 14px;
+  background:#f1f4fa;border-bottom:1px solid var(--line);font-size:15.5px}
+.tbl td{padding:13px 14px;border-bottom:1px solid var(--line);color:var(--ink2);line-height:1.6}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .k{color:var(--amber-d);font-weight:700}
+.tbl.center td,.tbl.center th{text-align:center}
+
+/* ---------- 滚动出现 ---------- */
+.r{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.3,1)}
+.r.on{opacity:1;transform:none}
+
+/* ---------- 备注 ---------- */
+.note{display:none;margin-top:26px;padding:16px 18px;border-radius:12px;
+  background:#fffbe9;border:1px dashed #e8d9a8;font-size:15px;line-height:1.8;color:#6b5c2e}
+.note::before{content:"讲授要点";display:block;font-size:11.5px;letter-spacing:2px;
+  color:#a8873a;font-weight:700;margin-bottom:6px}
+body.show-notes .note{display:block}
+
+/* ---------- 浮动按钮 ---------- */
+#fabs{position:fixed;right:26px;bottom:26px;z-index:55;display:flex;flex-direction:column;
+  gap:10px;align-items:flex-end}
+a.fab{text-decoration:none}
+.fab{display:inline-flex;align-items:center;gap:9px;font-size:14.5px;font-weight:700;
+  color:#fff;background:linear-gradient(180deg,#12a88e,#0b8f79);border:none;border-radius:999px;
+  padding:12px 20px;cursor:pointer;box-shadow:0 10px 26px rgba(11,143,121,.32);
+  transition:transform .15s,box-shadow .15s;font-family:inherit}
+.fab:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(11,143,121,.4)}
+.fab.ghost{background:#fff;color:var(--ink2);border:1px solid var(--line2);
+  box-shadow:0 8px 22px rgba(22,32,47,.1);font-weight:600}
+.fab .dot{width:8px;height:8px;border-radius:50%;background:#fff;opacity:.9}
+.fab.ghost .dot{background:var(--line2)}
+
+/* ---------- 三维演示浮层 ---------- */
+
+/* ---------- 小按钮 ---------- */
+.ctl{display:inline-flex;align-items:center;gap:9px;font-family:inherit;font-size:15px;
+  color:var(--ink2);background:var(--panel);border:1px solid var(--line2);border-radius:10px;
+  padding:9px 16px;cursor:pointer;transition:.15s;margin-top:6px}
+.ctl:hover{border-color:var(--cyan);color:var(--cyan-d)}
+.ctl .dot{width:8px;height:8px;border-radius:50%;background:var(--cyan)}
+.ck{color:var(--cyan-d);font-weight:700}
+
+/* ---------- 打印 ---------- */
+@media print{
+  #fabs,#progress{display:none}
+  .page{page-break-after:always;padding:24px 0}
+  .r{opacity:1;transform:none}
+}
+
+@media (max-width:860px){
+  .page .wrap{padding:0 26px}
+  .cols,.cols.w6,.cols.w3{grid-template-columns:1fr}
+  .cover h1{font-size:48px}
+  h2{font-size:28px}
+  .fml{font-size:23px}
+  .fml.big{font-size:27px}
+  #fabs{right:14px;bottom:14px}
+}
+
+/* ---------- 表格（对比 / 步骤） ---------- */
+table{width:100%;border-collapse:separate;border-spacing:0 9px;margin:4px 0 2px}
+thead th{font-size:13.5px;color:var(--dim);font-weight:700;text-align:left;padding:2px 16px 0}
+tbody td{padding:14px 16px;background:var(--panel);font-size:19px;color:var(--ink2);
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);vertical-align:middle}
+tbody td:first-child{border-left:1px solid var(--line);border-radius:13px 0 0 13px;
+  font-weight:700;color:var(--cyan-d);white-space:nowrap}
+tbody td:last-child{border-right:1px solid var(--line);border-radius:0 13px 13px 0}
+tbody tr{box-shadow:var(--shadow)}
+
+/* ---------- 题目正文（文字 + 裁剪配图） ---------- */
+.figure.q .qtext{font-size:17.5px;line-height:1.85;color:var(--ink)}
+.figure.q .qline{margin:0 0 8px;text-align:justify}
+.figure.q .qline .qno{color:var(--cyan-d);margin-right:2px}
+.figure.q .qopt{display:inline-block;width:48%;vertical-align:top;margin:0 0 2px;font-size:17.5px}
+.figure.q .qfigs{margin:12px 0 10px;display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end}
+.figure.q .qfigs img{display:block;max-width:100%;height:auto}
+
+.figure.q .qfigs .cap{font-size:14px;color:var(--dim);text-align:center;margin-top:4px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.86em;line-height:1.15;margin:0 .18em}
+.fr>span:first-child{border-bottom:1px solid currentColor;padding:0 .18em}
+.fr>span:last-child{padding:0 .18em}
+.rt{border-top:1px solid currentColor;padding:0 1px;margin-right:-1px}
+
+/* ---------- 文字版答案 ---------- */
+.figure.q .atext{font-size:16.5px;line-height:1.9;color:var(--ink2)}
+.figure.q .atext .alab{color:var(--blue);font-weight:700;margin:0 0 8px}
+.figure.q .atext .alab b{color:var(--cyan-d)}
+.figure.q .atext .aexp{margin:0 0 6px;text-align:justify}
+.figure.q .atext .aexp:last-child{margin-bottom:0}
+
+/* ---------- 题目卡内边距（别贴着边框） ---------- */
+.figure.q .qtext{padding:22px clamp(18px,2.4vw,30px) 6px}
+.figure.q .qhint{padding-right:clamp(18px,2.4vw,30px)}
+.figure.q .atext{padding:4px 2px}
+
+/* ---------- 不同屏幕适配 ---------- */
+.page .wrap{padding:0 clamp(18px,4vw,52px)}
+h2{font-size:clamp(26px,3.1vw,38px)}
+.cover h1{font-size:clamp(36px,6.4vw,76px)}
+.cover .lead{font-size:clamp(17px,1.6vw,22px)}
+.figure.q .qtext{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .qopt{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .atext{font-size:clamp(15px,.4vw + 13px,17.5px)}
+
+.figure.q .qfigs{gap:clamp(10px,1.6vw,22px)}
+.fml{overflow-x:auto;overflow-y:hidden}
+table{display:table;width:100%}
+.tblwrap{overflow-x:auto}
+
+@media (max-width:760px){
+  .page{padding:48px 0 44px}
+  .figure.q .qopt{display:block;width:100%}
+  .figure.q .qfigs{justify-content:flex-start}
+  
+  tbody td{font-size:16px;padding:11px 12px}
+  thead th{padding:2px 12px 0}
+  .note{font-size:14px}
+}
+@media (max-width:480px){
+  .figure.q .qtext{padding:16px 14px 4px}
+  .figure.q .qhint{padding-right:14px}
+  
+}
+
+.m_img img{max-width:100%}
+.qtext img.qimg{max-width:100%;display:block;margin:10px 0}
+.tex-raw{font-family:ui-monospace,Consolas,monospace;font-size:.92em;color:#33415a;background:#f1f5fa;border-radius:4px;padding:0 3px}
+</style></head><body>
+<div id="progress"></div>
+<section class="page cover"><div class="wrap"><div class="tag">高中物理</div><h1>光电效应</h1><div class="rule"></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>光电效应</h2></div><p><img class="qimg" src="img/L02/p-01.jpg"></p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>抛砖引玉</h2></div><p>1911年，第一届索尔维会议在布鲁塞尔召开，以后每3年举行一届。1927年，第五届索尔维会议在比利时布鲁塞尔召开了，因为发轫于这次会议的阿尔伯特·爱因斯坦与尼尔斯·玻尔两人的大辩论，这次索尔维峰会被冠之以“最著名”的称号。</p>
+<p>一张汇聚了物理学界智慧之脑的“明星照”则成了这次会议的见证，数十个涵盖了众多分支的物理学家都留下了他们的身影，爱因斯坦、玻尔更是照片的灵魂人物。</p>
+<p><img class="qimg" src="img/L02/p-02.jpg"></p>
+<p><img class="qimg" src="img/L02/p-03.jpg"></p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>本讲概述</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><h2>习题</h2></div><figure class="figure q r" data-q="01" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">1.</b> 了解光电效应实验及其实验现象和规律</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="02" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">2.</b> 能用爱因斯坦光电效应方程解释光电效应现象</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="03" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">3.</b> 能理解光子的能量和动量概念并解决相关问题
+
+## 知识结构
+
+<img class="qimg" src="img/L02/p-04.jpg">
+
+## 一、 【必备知识】普朗克黑体辐射理论
+
+## 黑体和黑体辐射
+
+1.黑体:如果某种物体能够完全吸收入射的各种波长的电磁波而不发生反射，这种物体就是绝对黑体，简称黑体。
+
+2.黑体辐射:黑体虽然不反射电磁波，却可以向外辐射电磁波，这样的辐射叫作黑体辐射。</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="03" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">3.</b> 实验规律:
+
+<img class="qimg" src="img/L02/p-05.jpg">
+
+（1）随着温度的升高，黑体的辐射强度都有增加；
+
+（2）随着温度的升高，辐射强度的极大值向波长较短方向移动。
+
+4.量子理论的建立:德国物理学家普朗克最终在1900年底发现，如果想推导出与实验相符的黑体辐射公式，就必须假定:组成黑体的振动着的带电微粒的能量只能是某一最小能量值ε的整数倍，这个不可再分的能量值ε叫作能量子。
+
+$<span class="tex" data-tex="
+\varepsilon = \mathrm{hv} \quad \mathrm{h}  为普朗克常量  \quad (6.63 \times 10^{-34} \mathrm{J}. \mathrm{S})
+"></span>$
+
+## 1. 即学即练</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="01" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">1.</b> 关于对热辐射的认识，下列说法中正确的是（)</p><p class="qopt">A. 温度高的物体向外辐射电磁波，温度低的物体只吸收不辐射电磁波</p><p class="qopt">B. 爱因斯坦为解释黑体辐射的规律，提出了“能量子”</p><p class="qopt">C. 黑体辐射电磁波辐射强度按波长的分布情况只与温度有关</p><p class="qopt">D. 常温下我们看到物体是因为物体在不断辐射电磁波</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C解析】A.一切物体都不停地向外辐射电磁波，且温度越高，辐射的电磁波越强，故A错误；B.普朗克为了解释黑体辐射的规律，提出了“能量子”，故B错误；C.根据黑体辐射规律:黑体辐射电磁波的强度，按波长的分布，只与温度有关，故C正确；D.常温下我们看到物体是因为物体反射的光到达眼睛中，在视网膜成像，故D错误故选C.</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="02" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">2.</b> 两种温度下黑体辐射强度与频率关系如图所示，则()
+
+辐射强度
+
+<img class="qimg" src="img/L02/p-06.jpg">
+
+A. 温度 <span class="tex" data-tex="T _ { 1 } &gt; T _ { 2 }"></span> ，辐射强度最大时的波长 B. 温度 <span class="tex" data-tex="\mathcal { T } _ { 1 } &gt; \mathcal { T } _ { 2 }"></span> ，辐射强度最大时的波长<span class="tex" data-tex="\lambda _ { 1 } &gt; \lambda _ { 2 }"></span> <span class="tex" data-tex="\lambda _ { 1 }  \lambda _ { 2 }"></span></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">在黑体辐射中，随着温度升高，一方面各种波长（频率）的辐射强度都有增加，另一方面，辐射强度的极大值向波长较短（频率较大）的方向移动，则由图可知， <span class="tex" data-tex="T _ { 1 } &gt; T _ { 2 } , \nu _ { 1 } &gt; \nu _ { 2 }"></span> <span class="tex" data-tex="\nu = { \frac { c } { \lambda } }"></span> ，故 <span class="tex" data-tex="\lambda _ { 1 }  W _ { 0 }"></span> 时，才有光电子逸出， <span class="tex" data-tex="\nu _ { c } = \frac { W _ { 0 } } { h }"></span> 就是光电效应的截止频率，</p><p class="aexp">(3)电子一次性吸收光子的全部能量，不需要积累能量的时间，光电流自然几乎是瞬时产生的.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="03" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">3.</b> 光电管
+
+光电管是利用光电效应把光信号转化为电信号的光电器件，主要由密封在真空玻璃管内的阴极和阳极组成，如图（a）所示.
+
+<img class="qimg" src="img/L02/p-15.jpg">
+
+(a)
+
+<img class="qimg" src="img/L02/p-16.jpg">
+
+(b)
+
+表面镀有碱金属的阴极在光的照射下发射出光电子，这些电子被阳极收集，在回路中形成电流，为了增强光电流，采取图（b）所示的电路，在光电管两极加上正向电压，这样在电阻R两端会输出一个随着光的强弱而变化的电压 <span class="tex" data-tex="U _ { a b }"></span> ，把光信号变成了电信号.光电管主要应用于各种自动化控制、光纤通信、太阳能电池等.
+
+## 2. 即学即练
+
+## 类型一:光电效应的基础概念</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="04" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">4.</b> 关于光电效应，下列说法正确的是()</p><p class="qopt">A. 极限频率越大的金属材料逸出功越大</p><p class="qopt">B. 只要光照射的时间足够长，任何金属都能产生光电效应</p><p class="qopt">C. 从金属表面出来的光电子的最大初动能越大，这种金属的逸出功越小</p><p class="qopt">D. 入射光的光强一定时，频率越高，单位时间内逸出的光电子数就越多</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p><p class="aexp">由爱因斯坦光电效应方程可知 <span class="tex" data-tex="W = h v _ { 0 }"></span> ，所以极限频率越大，逸出功越大，A正确；低于极限频率的光无论强度多大，照射时间多长，都不可能产生光电效应，B错误；光电子的最大初动能还与照射光子的频率有关，C错误；单位时间内逸出光电子个数与光强成正比，与频率无关，D错误.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="05" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">5.</b> 对光电效应的理解正确的是()</p><p class="qopt">A. 金属钠的每个电子可以吸收一个或一个以上的光子，当它积累的动能足够大时，就能逸出金属</p><p class="qopt">B. 在光电效应中，一个电子只能吸收一个光子</p><p class="qopt">C. 如果入射光子的能量小于金属表面的电子克服原子核的引力而逸出时所需做的最小功，便不能发生光电效应</p><p class="qopt">D. 发生光电效应时，入射光越强，光子的能量就越大，光电子的最大初动能就越大E. 由于不同金属的逸出功是不相同的，因此使不同金属产生光电效应，入射光的最低频率也不同</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BCE</b></p><p class="aexp">按照爱因斯坦的光子说，光子的能量由光的频率决定，与光强无关，入射光的频率越大，发生光电效应时产生的光电子的最大初动能越大；但要使电子离开金属，电子必须具有足够的动能，而电子增加的动能只能来源于照射光的光子能量，且一个电子只能吸收一个光子，不能同时吸收多个光子，所以光子的能量小于某一数值时便不能产生光电效应现象；电子从金属逸出时只有从金属表面向外逸出的电子克服原子核的引力所做的功最小.综上所述，选项B、C、E正确.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="06" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">6.</b> 强度相同的红光和蓝光分别照射同一种金属，均能使该金属发生光电效应，下列判断正确的是()</p><p class="qopt">A. 用红光照射时，该金属的出功小，用蓝光照射时该金属的选出功大</p><p class="qopt">B. 用红光照射时，该金属的截止频率低，用蓝光照射时该金属的截止频率高</p><p class="qopt">C. 用红光照射时，逸出光电子所需时间长，用蓝光照射时逸出光电子所需时间短</p><p class="qopt">D. 用红光照射时，逸出的光电子最大动能小，用蓝光时逸出的光电子最大初动能大</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="07" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">7.</b> 用光照射某种金属，有光电子从金属表面逸出，如果换一种频率更大的光照射该金属，但光的强度减弱，则()</p><p class="qopt">A. 单位时间内逸出的光电子数减少，光电子的最大初动能减小</p><p class="qopt">B. 单位时间内逸出的光电子数减少，光电子的最大初动能增大</p><p class="qopt">C. 单位时间内逸出的光电子数增大，光电子的最大初动能减小</p><p class="qopt">D. 单位时间内逸出的光电子数增大，光电子的最大初动能增大</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">根据光电效应方程 <span class="tex" data-tex="E _ { \mathrm { k m } } = h \nu - W \cdot"></span> 得，光强度不影响光电子的最大动能，光电子的最大初动能与入射光的频率有关；光电效应的条件是入射光的频率大于极限频率，与光的强度无关；入射光的强度影响单位时间内发出光子电子的数目，光的强度减弱，单位时间内发生光电子数目减少.故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="08" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">8.</b> (2016·全国乙卷)现用某一光电管进行光电效应实验，当用某一频率的光入射时，有光电流产生.下列说法正确的是()</p><p class="qopt">A. 保持入射光的频率不变，入射光的光强变大，饱和光电流变大</p><p class="qopt">B. 入射光的频率变高，饱和光电流变大</p><p class="qopt">C. 入射光的频率变高，光电子的最大初动能变大</p><p class="qopt">D. 保持入射光的光强不变，不断减小入射光的频率，始终有光电流产生E. 遏止电压的大小与入射光的频率有关，与入射光的光强无关</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>ACE</b></p><p class="aexp">产生光电效应时，光的强度越大，单位时间内逸出的光电子数越多，饱和光电流越大，说法A正确.饱和光电流大小与入射光的频率无关，说法B错误.光电子的最大初动能随入射光频率的增加而增加，与入射光的强度无关，说法C正确.减小入射光的频率，如低于极限频率，则不能发生光电效应，没有光电流产生，说法D错误.遏止电压的大小与入射光的频率有关，与光的强度无关，说法E正确.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="09" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">9.</b> 用如图所示的光电管研究光电效应的实验中，用某种频率的单色光a照射光电管阴极K，电流计G的指针发生偏转.而用另一频率的单色光b照射光电管阴极K时，电流计G的指针不发生偏转，那么（)
+
+<img class="qimg" src="img/L02/p-17.jpg"></p><p class="qopt">A. a光的频率一定大于b光的频率</p><p class="qopt">B. 只增加a光的强度可使通过电流计G的电流增大</p><p class="qopt">C. 增加b光的强度可能使电流计G的指针发生偏转</p><p class="qopt">D. 用a光照射光电管阴极K时通过电流计G的电流是由d到c</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>AB</b></p><p class="aexp">由于用单色光a照射光电管阴极K，电流计G的指针发生偏转，说明发生了光电效应，而用另一频率的单色光b照射光电管阴极K时，电流计G的指针不发生偏转，说明b光不能发生光电效应，即a光的频率一定大于b光的频率；增加a光的强度可使单位时间内逸出光电子的数量增加，则通过电流计G的电流增大；因为b光不能发生光电效应，所以即使增加b光的强度也不可能使电流计G的指针发生偏转；用a光照射光电管阴极K时通过电流计G的电子的方向是由d到c，所以电流方向是由c到d.选项A、B正确.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="10" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">10.</b> 分别用波长为λ和 <span class="tex" data-tex="\frac { 1 } { 4 }"></span> λ的单色光照射同一金属板，发出的光电子的最大初动能之比为1:2.以h表示普朗克常量，c表示真空中的光速，则此金属板的逸出功为()</p><p class="qopt">A. <span class="tex" data-tex="\frac { h c } { 2 \lambda }"></span></p><p class="qopt">B. <span class="tex" data-tex="\frac { 2 h c } { 3 \lambda }"></span></p><p class="qopt">C. <span class="tex" data-tex="\frac { 3 } { 4 } h c \lambda"></span></p><p class="qopt">D. <span class="tex" data-tex="\frac { 4 h \lambda } { 5 c }"></span></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">无</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="11" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">11.</b> 真空中有一平行板电容器，两极板分别有铂和钾（其极限波长分别为 <span class="tex" data-tex="\lambda _ { 1 }"></span> 和 <span class="tex" data-tex="\lambda _ { 2 }"></span> ）制成，板面积为 <span class="tex" data-tex="1 S"></span>间距为d.现用波长为λ <span class="tex" data-tex="( \lambda _ { 1 }  \nu _ { a }"></span> ；根据波长公式 <span class="tex" data-tex="c = \lambda \nu  可知  \lambda_b &lt; \lambda_a"></span>则根据 <span class="tex" data-tex="E _ { \mathrm { k } } = h \nu - W _ { 0 }"></span> 可知b产生的光电子动能大，故A错误；根据 <span class="tex" data-tex="n = { \frac { 1 } { \sin { Q } } }"></span> 可知b光的临界角小，故B正确；根据 <span class="tex" data-tex="\Delta x = \lambda { \frac { t } { d } }"></span> 可知a光产生的条纹间距更大，故C错误；根据 <span class="tex" data-tex="n = \frac { \sin i } { \sin \gamma }"></span> 可知a光偏折角度小，故D错误.故选BC.【标注】【题型】光电效应【知识点】光电效应
+
+21.(江苏高考）研究光电效应规律的实验装置如图3所示，以频率为v的光照射光电管阴极K时，有光电子产生.由于光电管K、A间加的是反向电压，光电子从阴极K发射后将向阳极A做减速运动.光电流i由图中电流计G测出，反向电压U由电压表V测出.当电流计的示数恰好为零时，电压表的示数称为反向截止电压 <span class="tex" data-tex="{ \mathsf { U } } _ { 0 } ,"></span> 表示光电效应实验规律的图象中，错误的是（）
+
+<img class="qimg" src="img/L02/p-30.jpg">
+
+<img class="qimg" src="img/L02/p-31.jpg">
+
+<img class="qimg" src="img/L02/p-32.jpg">
+
+反向电压U和频率，截止电压 <span class="tex" data-tex="U _ { 0 }"></span> 与频率ν 光强Ⅰ和频率ν一定一定时，光电流i与 的关系 时，光电流i与反光强Ⅰ的关系 向电压U的关系A B C
+
+<img class="qimg" src="img/L02/p-33.jpg">
+
+光强Ⅰ和频率ν一定时，光电流i与产生光电子的时间t的关系D</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">A选项，反向电压U和频率一定时，发生光电效应产生的光电子数与光强成正比，则单位时间到达阴极A的光电子数与光强也成正比，故光电流i与光强I成正比，A正确. B选项，由动能定理， <span class="tex" data-tex="- q U _ { 0 } = 0 - E _ { k m }"></span> 又因 <span class="tex" data-tex="E _ { k m } = h v - W"></span> 所以 <span class="tex" data-tex="U _ { 0 } = \frac { h } { q } v - \frac { w } { q }"></span> 可知截止电压 <span class="tex" data-tex="\mathsf { U } _ { 0 } ."></span> 与频率v是线性关系，不是正比关系，故B错误C选项，光强I与频率v一定时，光电流随反向电压的增大而减小，又据光电子动能大小的分布概率及发出后的方向性可知C正确. D选项，由光电效应知金属中的电子对光子的吸收是十分迅速的，时间小于 <span class="tex" data-tex="1 0 ^ { - 9 }   \mathsf { s } _ { t } 1 0 ^ { - 9 }"></span> s后，光强和频率v一定时，光电流恒定，故D正确</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="22" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">22.</b> 如图所示为一种演示光电效应现象的实验装置，一验电器与锌板用导线相连，现用一紫外线灯照射锌板，关灯之后，验电器指针保持一定的偏角，关于这一实验，下列说法正确的是（）
+
+<img class="qimg" src="img/L02/p-34.jpg"></p><p class="qopt">A. 紫外线灯将大量电子投射到锌板上使得验电器带负电</p><p class="qopt">B. 紫外线灯将锌板上的电子驱赶到验电器从而使验电器指针张开</p><p class="qopt">C. 使验电器指针回到零，换用另一种逸出功更大的金属，验电器指针不一定偏转</p><p class="qopt">D. 使验电器指针回到零，改用强度更大的红外线灯照射锌板，验电器的指针一定偏转</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">AB选项:本实验的原理是光电效应，紫外线照射锌板，锌板上的电子吸收光子逸出，电子飞出到空气中，锌板带正电，由于锌板和验电器导线连接，部分验电器金属箔片上的电子转移到锌板上，验电器金属指针带正电，两个指针带同种电荷相斥，指针张开，故AB错误；C选项:根据 <span class="tex" data-tex="h \nu = W _ { 0 } + E _ { \mathrm { k } }"></span> ，入射光不变，金属的逸出功变大，若 <span class="tex" data-tex="h \nu &lt; W _ { 0 }"></span> ，则不会发生光电效应，电子不会逸出，故验电器指针不一定会偏转，故C正确；D选项:光照强度对能不能发生光电效应没有影响，改用红外线，频率ν变小，可能会导致<span class="tex" data-tex="h \nu &lt; W _ { 0 }"></span> ，可能不会发生光电效应，验电器的指针不一定偏转，故D错误；故选:C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="23" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">23.</b> 用一束紫外线照射某金属时不能产生光电效应，可能使该金属产生光电效应的措施是（)</p><p class="qopt">A. 改用频率更小的紫外线照射</p><p class="qopt">B. 改用X射线照射</p><p class="qopt">C. 改用强度更大的原紫外线照射</p><p class="qopt">D. 延长原紫外线的照射时间</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">用一束紫外线照射某金属时不能产生光电效应，知紫外线的频率小于金属的极限频率，要能发生光电效应，需改用频率更大的光照射，比如:改用X射线照射；能否发生光电效应与入射光的强度和照射时间无关，故B正确，ACD错误.故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="24" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">24.</b> 某光电管的阴极是用金属钾制成的，它的逸出功为2.21eV，现用波长为 <span class="tex" data-tex="1 2 . 5 \times 1 0 ^ { - 7 } \mathrm { m }"></span> 的紫外线照射该阴极，由以上条件我们可以求得钾的极限频率 <span class="tex" data-tex="i _ { \nu _ { c } }"></span> 和该光电管发射光电子的最大初动能 <span class="tex" data-tex="E _ { \mathbf { k } }"></span> 分別是（)</p><p class="qopt">A. <span class="tex" data-tex="\mathbf { 5 . 3 \times 1 0 ^ { 1 4 } H z }"></span> ,2.2J</p><p class="qopt">B. <span class="tex" data-tex="5 . 3 \times 1 0 ^ { 1 4 } \mathrm { H z } , \: 4 . 4 \times 1 0 ^ { - 1 9 }   \mathrm { J }"></span></p><p class="qopt">C. <span class="tex" data-tex="\mathbf { 3 . 3 \times 1 0 ^ { 3 3 } H z }"></span> , 2.2J</p><p class="qopt">D. <span class="tex" data-tex="3 . 3 \times 1 0 ^ { 3 3 } \mathrm { H z } , 4 . 4 \times 1 0 ^ { - 1 9 } \mathrm { J }"></span></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">截止频率 <span class="tex" data-tex="i \nu _ { c } = \frac { W _ { 0 } } { h } = 5 . 3 \times 1 0 ^ { 1 4 } \mathrm { H z }"></span>最大初动能 <span class="tex" data-tex="E_{\mathrm{km}} = h \frac{c}{\lambda} - W_0 = 4.4 \times 10^{-19} \mathrm{J}"></span>故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="25" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">25.</b> 分别用波长为2λ和λ的单色光照射同一金属板，发出的光电子的最大初动能之比为1:3.以h表示普朗克常量，c表示真空中的光速，则此金属板的逸出功为（）</p><p class="qopt">A. <span class="tex" data-tex="\frac { 3 h \lambda } { 4 c }"></span></p><p class="qopt">B. <span class="tex" data-tex="\frac { 2 h c } { 3 \lambda }"></span></p><p class="qopt">C. <span class="tex" data-tex="\frac { 1 } { 4 } h c \lambda"></span></p><p class="qopt">D. <span class="tex" data-tex="\frac { h c } { 4 \lambda }"></span></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">由爱因斯坦光电效应方程可知 <span class="tex" data-tex="h \cdot \frac{c}{2\lambda} = W + E_{\mathrm{k}1} \odot , h \cdot \frac{c}{\lambda} = W + E_{\mathrm{k}2} \odot"></span> ，由题意知， <span class="tex" data-tex="\frac { E _ { \mathrm { k 1 } } } { E _ { \mathrm { k 2 } } } = \frac { 1 } { 3 } \textcircled { 3 }"></span> 1由 <span class="tex" data-tex="\textcircled{1} \textcircled{2} \textcircled{3}"></span> 得: <span class="tex" data-tex="\stackrel { \sim } { W } = \frac { h c } { 4 \lambda }"></span>故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="01" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">1.</b> 光子的能量
+
+光子理论认为，频率为v的光，每个光子的能量 <span class="tex" data-tex="\varepsilon = h \nu"></span></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="02" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">2.</b> 光子的动量
+
+寒假的课程中我们介绍过，爱因斯坦给出了物体的能量和它的质量之间的关系 <span class="tex" data-tex="E = m c ^ { 2 }"></span>
+
+每个光子的能量 <span class="tex" data-tex="E = h \nu"></span>
+
+借用粒子动量的定义 <span class="tex" data-tex="p = m c  可"></span> 得: <span class="tex" data-tex="p = m c = { \frac { h \nu } { c ^ { 2 } } } c = h { \frac { \nu } { c } } = { \frac { h } { \lambda } }"></span>
+
+由于光子具有动量，那么当光照射到物体表面时，就会对物体产生压强，称为“光压”.有关光压的问题，我们结合下面的例题具体讨论
+
+## 2. 即学即练</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="26" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">26.</b> 某激光器能发射波长为λ的激光，发射功率为P，真空中光速为c，普朗克常量为h，则该激光器每秒发射的光子数为()</p><p class="qopt">A. <span class="tex" data-tex="\frac { \lambda P } { h c }"></span></p><p class="qopt">B. <span class="tex" data-tex="\frac { h P } { \lambda c }"></span></p><p class="qopt">C. <span class="tex" data-tex="\frac { c \lambda P } { h }"></span></p><p class="qopt">D. <span class="tex" data-tex="\frac { h \lambda P } { c }"></span></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p><p class="aexp"><span class="tex" data-tex="n = { \frac { P } { h \nu } } = { \frac { P } { h { \frac { c } { \lambda } } } } = { \frac { P \lambda } { h c } }"></span>故选A.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="27" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">27.</b> 方向性很好的某一单色激光源，发射功率为P，发出的激光波长为λ，当激光束射到折射率为n的介质中时，由于反射其能量减少了10%，激光束的直径为d，那么在介质中与激光束垂直的截面上单位时间内通过单位面积上的光子数为（)</p><p class="qopt">A. <span class="tex" data-tex="\frac { 3 . 6 P \lambda } { \pi d ^ { 2 } h c }"></span></p><p class="qopt">B. <span class="tex" data-tex="\frac { 3 . 6 P \lambda n } { \pi d ^ { 2 } h c }"></span></p><p class="qopt">C. <span class="tex" data-tex="\frac { 0 . 9 P \lambda } { h c }"></span></p><p class="qopt">D. <span class="tex" data-tex="\frac { 3 . 6 P \lambda } { h c }"></span></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p><p class="aexp">光源能量为P，进入介质的能量表示为:<span class="tex" data-tex="P^{\prime} = (1 - 10\%)P = 0.9P"></span>设光子数为N，单光子能量为 <span class="tex" data-tex="\frac { h c } { \lambda }"></span>因此单位时间入射到介质总能量为 <span class="tex" data-tex="N \times S ( \frac { h c } { \lambda } ) = 0 . 9 P"></span> ，其中 <span class="tex" data-tex="S = \frac { 1 } { 4 } \pi d ^ { 2 }"></span>因此单位时间进入介质光子数 <span class="tex" data-tex="N = \frac { 3 . 6 P \lambda } { \pi \it d ^ { 2 } h c }"></span> ，故A正确，BCD错误.故选A.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="28" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">28.</b> 康普顿效应证实了光子不仅具有能量，也有动量.如图给出了光子与静止电子碰撞后，电子的运动方向如图中实线所示，则碰后光子可能沿方向 运动（填1、2、3），并且碰后光的波长\_（填不变、变小或者变大）.
+
+碰撞前
+
+<img class="qimg" src="img/L02/p-35.jpg"></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>1;变大</b></p><p class="aexp">根据碰撞前后动量守恒可以判断出可能沿着1方向，由于碰撞过程一部分能传给了电子，所以碰后的光子能量减小，故波长增大，</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="29" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">29.</b> 频率为ν的光子，具有的能量为hν、动量为 <span class="tex" data-tex="\frac { h \nu } { c }"></span> .将这个光子打在处于静止状态的电子上，光子将偏离原运动方向，这种现象称为光子的散射.下列关于光子散射说法中正确的是（）</p><p class="qopt">A. 光子改变原来的运动方向，且传播速度变小</p><p class="qopt">B. 光子由于在与电子碰撞中获得能量，因而频率增大</p><p class="qopt">C. 由于受到电子碰撞，散射后的光子波长小于入射光子的波长</p><p class="qopt">D. 由于受到电子碰撞，散射后的光子频率小于入射光子的频率</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">A.光子与电子碰撞后，光子方向改变，但速度大小不变，故A错误；B.光子与电子碰撞将部分能量转移给电子，能量减小，则频率减小，故B错误；CD.因为受到电子碰撞，能量减小，则频率减小，根据 <span class="tex" data-tex="\lambda = \frac { c } { \nu }"></span> 知，散射后光子的波长大于入射光子的波长，故C错误，D正确.故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="30" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">30.</b> 根据量子理论:光子不但有动能还有动量，其计算公式为 <span class="tex" data-tex="p = { \frac { h } { \lambda } }"></span> .既然光子有动量，那么照射到物体表面，光子被物体反射或吸收时光就会对物体产生压强，称为“光压”（1)一台 <span class="tex" data-tex="\cdot \mathrm { C O _ { 2 } } \cdot"></span> 气体激光器发出的激光的功率为 <span class="tex" data-tex="P _ { 0 }"></span> ，射出的光束的横截面积为 <span class="tex" data-tex="1 S"></span> ，光速为c，当它垂直射到某一较大的物体表面时光子全部被垂直反射，则激光对该物体产生的光压是多大(2）既然光照射物体会对物体产生光压，有人设想在遥远的宇宙探测用光压为动力推动航天器加速.假设一探测器处在地球绕日轨道上，给该探测器安上面积极大，反射率极高的薄膜，并让它正对太阳.已知在地球绕日轨道上，每平方米面积上得到太阳光的功率为1.35kW，探测器的质量为 <span class="tex" data-tex="M = 5 0 \mathrm { k g }"></span> ，薄膜面积为4 <span class="tex" data-tex="\times 1 0 ^ { 4 } \mathrm { { m } ^ { 2 } }"></span> ，求由于光压的作用探测器得到的加速度为多大.</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）</b></p><p class="aexp">（1）方法一:由动量守恒可知 <span class="tex" data-tex="F t = 2 N p"></span> 其中t表示所取的研究时间，N表示t时间内的光子数目，p表示光子动量，同时 <span class="tex" data-tex="i N = \frac { P _ { 0 } t } { h \nu }"></span> ，代入 <span class="tex" data-tex="\llangle F = \frac { 2 P _ { 0 } } { c }"></span> ，另外 <span class="tex" data-tex="r p = { \frac { F } { S } }"></span> ，所以代入可得 <span class="tex" data-tex="\mathopen { : } p = \frac { 2 P _ { 0 } } { c S } \mathclose { , }"></span>故答案为: <span class="tex" data-tex="\left\lceil \frac { \widetilde { 2 } P _ { 0 } } { c S } \right\rceil"></span>方法二: <span class="tex" data-tex="E = h \nu"></span> ，动量 <span class="tex" data-tex="\mathrm { { \mathit { \Omega } } } p = { \frac { h } { \lambda } } = { \frac { E } { c } }"></span>时间t内激光器发出的光子数 <span class="tex" data-tex="i n = \frac { P _ { 0 } \zeta } { E }"></span>时间t内所有光子反射前后动量变化大小为: <span class="tex" data-tex="\Delta p = 2 n p = { \frac { 2 P _ { 0 } t } { E } } \cdot { \frac { E } { c } } = { \frac { 2 P _ { 0 } t } { c } }"></span>根据动量定理得: <span class="tex" data-tex="F t = \Delta p = \frac { 2 P _ { 0 } t } { c }"></span>所以激光对物体产生的光压: <span class="tex" data-tex="I   =   \frac { ^ { c } F } { S } = \frac { 2 P _ { 0 } } { c S }"></span></p><p class="aexp">（2）方法一:由于 <span class="tex" data-tex="\cdot F = { \frac { 2 P S } { c } } = m a"></span> 所以可以求得 <span class="tex" data-tex="{ \mathrm { { \sf { l } } } a = 7 . 2 \times 1 0 ^ { - 3 } \mathrm { { m / s ^ { 2 } } } }"></span>故答案为: <span class="tex" data-tex="7 . 2 \times 1 0 ^ { - 3 } \mathrm { m / s ^ { 2 } }"></span>方法二:光压 <span class="tex" data-tex="I = { \frac { 2 P _ { 0 } } { c S } } = { \frac { 2 \times 1 . 3 5 \times 1 0 ^ { 3 } } { 3 \times 1 0 ^ { 8 } \times 1 } } \mathrm { P a } = 9 \times 1 0 ^ { - 6 } \mathrm { P a } ."></span>因此其加速度 <span class="tex" data-tex="a = \frac{\overset{\frown}{F}}{M} = \frac{IS^{7}}{M} = \frac{9 \times 10^{- 6} \times 4 \times 10^{4}}{50}  m/s ^{2} = 7.2 \times 10^{- 3}  m/s ^{2}"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="31" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">31.</b> 如图，将洁净的锌版用导线连接在验电器上，用紫外线灯照射锌版时，观察到验电器指针发生偏转，此时（）
+
+<img class="qimg" src="img/L02/p-36.jpg"></p><p class="qopt">A. 有光电子从锌板表面逸出，验电器带正电</p><p class="qopt">B. 有光电子从锌板表面逸出，验电器带负电</p><p class="qopt">C. 有正离子从锌板表面逸出，验电器带正电</p><p class="qopt">D. 有正离子从锌板表面逸出，验电器带负电</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p><p class="aexp">用紫外线照射锌板，观察到验电器指针发生偏转，说明发生了光电效应，由光电子从锌板逸出，锌板失去电子带正电，验电器与锌板相连，则验电器的金属球和金属指针带正电，故A正确，BCD错误故选A.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="32" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">32.</b> 研究光电效应的电路如图所示，用蓝光、较强的黄光和较弱的黄光分别照射密封真空管中的金属极板K，极板发射出的光电子在电路中形成的光电流I与AK之间的电压U的关系图象如图乙所示.关于1、2、3三条曲线，下列说法正确的是（）
+
+<img class="qimg" src="img/L02/p-37.jpg">
+
+图甲
+
+<img class="qimg" src="img/L02/p-38.jpg">
+
+图乙</p><p class="qopt">A. 2、3为用黄光照射时得到的曲线，曲线2对应的黄光较强</p><p class="qopt">B. 2、3为用黄光照射时得到的曲线，曲线3对应的黄光较强</p><p class="qopt">C. 1、3为用黄光照射时得到的曲线，曲线1对应的黄光较强</p><p class="qopt">D.1、3为用黄光照射时得到的曲线，曲线3对应的黄光较强</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">频率相同的光照射金属，根据光电效应方程知，光电子的最大初动能相等，根据<span class="tex" data-tex="\frac { 1 } { 2 } m { v _ { \mathrm { m } } } ^ { 2 } = e U _ { c 1 }"></span> ，知遏止电压相等，光越强，饱和电流越大，故C正确；A、B、D错误故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="33" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">33.</b> 下列说法中正确的是()</p><p class="qopt">A. 泊松亮斑证实了光的粒子性</p><p class="qopt">B. 光的偏振现象说明光是一种纵波</p><p class="qopt">C. 光电效应现象说明光是电磁波</p><p class="qopt">D. 康普顿效应进一步证实了光的粒子性</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">A.泊松亮斑证实了光的波动性，故A错误；B.光的偏振现象说明光是一种横波，故B错误；C.光电效应现象表明光具有粒子性，不是波动性，故C错误D.康普顿效应进一步证实了光的粒子性，故D正确.故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+</div></section>
+<div id="fabs"><button class="fab ghost" id="fab-note"><span class="dot"></span><span class="t">讲授要点</span></button></div>
+<script src="../lib/katex.min.js"></script>
+<script>/* 课件：滚动阅读 + 三维演示开关 + 备注 */
+(function () {
+  'use strict';
+
+  /* ---------- 滚动出现 ---------- */
+  const io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) {
+        e.target.classList.add('on');
+        io.unobserve(e.target);
+      }
+    });
+  }, { rootMargin: '0px 0px -10% 0px', threshold: 0.05 });
+  document.querySelectorAll('.r').forEach(function (el) { io.observe(el); });
+
+  /* ---------- 题目图：按顺序一张一张加载（前面的先来） ---------- */
+  const qimgs = Array.prototype.slice.call(document.querySelectorAll('img.lazy-q'));
+  let busy = false;
+
+  function pickNext() {
+    const vh = window.innerHeight || 800;
+    // 视口附近优先，其余按文档顺序（从头往后）
+    const near = qimgs.find(function (im) {
+      if (im.dataset.loaded) return false;
+      const r = im.getBoundingClientRect();
+      return r.top < vh + 700 && r.bottom > -400;
+    });
+    if (near) return near;
+    return qimgs.find(function (im) { return !im.dataset.loaded; });
+  }
+
+  function pump() {
+    if (busy) return;
+    const im = pickNext();
+    if (!im) return;
+    busy = true;
+    im.dataset.loaded = '1';
+    im.addEventListener('load', function () {
+      busy = false;
+      im.classList.add('ready');
+      setTimeout(pump, 35);
+    }, { once: true });
+    im.addEventListener('error', function () {
+      busy = false;
+      setTimeout(pump, 500);
+    }, { once: true });
+    im.src = im.dataset.src;
+  }
+
+  let tick = 0;
+  window.addEventListener('scroll', function () {
+    if (++tick % 5) return;
+    if (!busy) pump();
+  }, { passive: true });
+
+  if (qimgs.length) {
+    if (document.readyState === 'complete') setTimeout(pump, 120);
+    else window.addEventListener('load', function () { setTimeout(pump, 120); });
+  }
+
+
+  /* ---------- 顶部进度 ---------- */
+  const bar = document.getElementById('progress');
+  function onScroll() {
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0).toFixed(2) + '%';
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+
+  /* ---------- 备注 ---------- */
+  const noteBtn = document.getElementById('fab-note');
+  function toggleNotes() {
+    const on = document.body.classList.toggle('show-notes');
+    if (noteBtn) noteBtn.querySelector('.t').textContent = on ? '隐藏要点' : '讲授要点';
+  }
+
+  if (noteBtn) noteBtn.addEventListener('click', toggleNotes);
+
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'n' || e.key === 'N') toggleNotes();
+  });
+
+  /* ---------- 题目卡：点一下出答案 ---------- */
+  document.querySelectorAll('.figure.q').forEach(function (fig) {
+    function toggle() {
+      const open = fig.classList.toggle('open');
+      const img = fig.querySelector('.ans img');
+      if (open && img && !img.getAttribute('src')) img.setAttribute('src', img.getAttribute('data-src'));
+      const hint = fig.querySelector('.qhint');
+      if (hint) hint.textContent = open ? '收起答案' : '点一下看答案';
+    }
+    fig.addEventListener('click', toggle);
+    fig.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    });
+  });
+
+  /* ---------- 给验收脚本用 ---------- */
+  window.__deck = {
+    count: document.querySelectorAll('.page').length,
+    notes: toggleNotes,
+    labUrl: (document.getElementById('fab-lab') || {}).href || '',
+    state: function () {
+      return { notes: document.body.classList.contains('show-notes') };
+    }
+  };
+})();
+
+
+/* ---------- 公式渲染（KaTeX） ---------- */
+(function () {
+  if (typeof katex === 'undefined') return;
+  var list = document.querySelectorAll('.tex');
+  for (var i = 0; i < list.length; i++) {
+    var el = list[i];
+    var src = el.getAttribute('data-tex') || '';
+    if (!src) continue;
+    try {
+      katex.render(src, el, { throwOnError: true, displayMode: false, strict: false });
+    } catch (e) {
+      el.textContent = src;
+      el.classList.add('tex-raw');
+    }
+  }
+})();
+</script></body></html>
