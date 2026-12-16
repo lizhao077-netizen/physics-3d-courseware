@@ -1,0 +1,567 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>重力弹力摩擦力 · 网页课件</title>
+<link rel="stylesheet" href="../lib/katex.min.css">
+<style>:root{
+  --bg:#f7f8fb; --panel:#ffffff; --ink:#16202f; --ink2:#33415a; --dim:#5f6f86;
+  --line:#e2e7f0; --line2:#cfd7e4;
+  --cyan:#0d9c84; --cyan-d:#0a7d6a; --soft-cyan:#e9f7f4;
+  --amber:#d07a1c; --amber-d:#a85f10; --soft-amber:#fdf3e6;
+  --blue:#2f6fd0; --soft-blue:#ecf2fc;
+  --red:#c9433c; --violet:#6b4ec9;
+  --shadow:0 10px 30px rgba(22,32,47,.07);
+  --shadow-lg:0 22px 60px rgba(22,32,47,.16);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);line-height:1.72;
+  font-family:"Microsoft YaHei","PingFang SC","Source Han Sans SC",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+img,svg,canvas{max-width:100%}
+
+/* ---------- 进度条 ---------- */
+#progress{position:fixed;left:0;top:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,var(--cyan),var(--blue));transition:width .12s linear}
+
+/* ---------- 页面 ---------- */
+.page{padding:72px 0 64px;position:relative}
+.page .wrap{max-width:1040px;margin:0 auto;padding:0 48px;position:relative}
+.page.fresh{border-top:1px solid var(--line)}
+
+.cover{padding:0;min-height:92vh;display:flex;align-items:center;
+  background:linear-gradient(160deg,#ffffff 0%,#f2f6fc 55%,#eaf3f8 100%)}
+.cover .wrap{padding-top:40px;padding-bottom:40px}
+.cover .eyebrow{font-size:15px;letter-spacing:4px;color:var(--cyan-d);font-weight:700}
+.cover h1{font-size:76px;line-height:1.12;margin:18px 0 18px;letter-spacing:2px;font-weight:800}
+.cover .lead{font-size:22px;color:var(--ink2);max-width:760px}
+.cover .rule{width:92px;height:5px;border-radius:3px;margin:26px 0 0;
+  background:linear-gradient(90deg,var(--cyan),var(--blue))}
+
+.divider .bignum{font-size:120px;font-weight:900;line-height:.92;color:#e9eef7;
+  letter-spacing:-2px;margin-bottom:-6px}
+.divider h2{font-size:46px;margin-bottom:12px}
+.divider .lead{font-size:20px;color:var(--dim);max-width:720px}
+
+/* ---------- 标题层级 ---------- */
+.tag{display:inline-block;font-size:13px;letter-spacing:3px;color:var(--cyan-d);
+  font-weight:700;margin-bottom:10px}
+h2{font-size:38px;line-height:1.28;font-weight:800;letter-spacing:.3px;margin-bottom:22px}
+h3{font-size:19px;font-weight:700;color:var(--ink);margin-bottom:8px}
+p{font-size:18px;color:var(--ink2);margin-bottom:14px}
+.lead{font-size:21px;color:var(--ink2)}
+.small{font-size:15.5px;color:var(--dim);line-height:1.85}
+.hl{color:var(--cyan-d);font-weight:700}
+.hl2{color:var(--amber-d);font-weight:700}
+.hl3{color:var(--blue);font-weight:700}
+.warn{color:var(--red);font-weight:700}
+b{font-weight:700;color:var(--ink)}
+
+/* ---------- 版式 ---------- */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.cols.w6{grid-template-columns:1.05fr .95fr}
+.cols.w3{grid-template-columns:repeat(3,1fr)}
+.cols>*{min-width:0}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.stack{display:flex;flex-direction:column;gap:14px}
+.mt{margin-top:20px}.mt2{margin-top:32px}
+.ctr{display:flex;align-items:center;justify-content:center}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;
+  padding:20px 22px;box-shadow:var(--shadow)}
+.card.cy{background:var(--soft-cyan);border-color:#c7e9e2}
+.card.am{background:var(--soft-amber);border-color:#f0dcc0}
+.card p,.card li{font-size:16px;line-height:1.72;color:var(--ink2);margin-bottom:0}
+.card p+p{margin-top:8px}
+
+.figure{background:var(--panel);border:1px solid var(--line);border-radius:18px;
+  padding:14px 16px 8px;box-shadow:var(--shadow)}
+.figure figcaption{font-size:14px;color:var(--dim);text-align:center;padding:8px 0 6px}
+
+/* ---------- 题目卡（点击出答案） ---------- */
+.figure.q{cursor:pointer;padding:0;overflow:hidden;transition:border-color .18s,box-shadow .18s}
+.figure.q:hover{border-color:var(--cyan);box-shadow:0 12px 30px rgba(13,156,132,.13)}
+.figure.q:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.figure.q .qimg{padding:14px 16px 4px}
+.figure.q .qimg img{width:100%;display:block}
+.figure.q .ans{display:none;border-top:1px dashed var(--line2);background:#fbfcfe;padding:12px 16px 14px}
+.figure.q .ans img{width:100%;display:block}
+
+/* 题目图：加载中占位（宽高已由属性占好，不会跳动） */
+.figure.q img.lazy-q{background:linear-gradient(100deg,#f1f4f9 25%,#e6edf6 45%,#f1f4f9 65%);
+  background-size:220% 100%;animation:qload 1.5s linear infinite;border-radius:6px}
+.figure.q img.lazy-q.ready{background:none;animation:none}
+@keyframes qload{0%{background-position:120% 0}100%{background-position:-40% 0}}
+
+.figure.q.open .ans{display:block}
+.figure.q .qhint{font-size:13.5px;font-weight:700;color:var(--cyan-d);text-align:right;
+  padding:4px 16px 12px}
+.figure.q .qhint::after{content:" ↓"}
+.figure.q.open .qhint::after{content:" ↑"}
+
+/* ---------- 列表 ---------- */
+ul.dot{list-style:none;display:flex;flex-direction:column;gap:11px}
+ul.dot>li{font-size:17.5px;line-height:1.7;color:var(--ink2);padding-left:24px;position:relative}
+ul.dot>li::before{content:"";position:absolute;left:2px;top:.66em;width:8px;height:8px;
+  border-radius:2px;background:var(--cyan);transform:rotate(45deg)}
+ul.num{list-style:none;counter-reset:n;display:flex;flex-direction:column;gap:13px}
+ul.num>li{counter-increment:n;position:relative;padding-left:50px;font-size:17.5px;
+  line-height:1.7;color:var(--ink2)}
+ul.num>li::before{content:counter(n);position:absolute;left:0;top:2px;width:30px;height:30px;
+  border-radius:9px;background:var(--soft-cyan);border:1px solid #bfe4dc;color:var(--cyan-d);
+  font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center}
+
+/* ---------- 公式 ---------- */
+.fml{font-family:"Cambria Math",Georgia,"Times New Roman",serif;font-size:30px;line-height:1.7;
+  text-align:center;color:var(--ink);background:var(--soft-cyan);border:1px solid #c7e9e2;
+  border-radius:14px;padding:14px 20px;margin:16px 0;overflow-x:auto}
+.fml i{font-style:italic;color:var(--cyan-d);padding:0 1px}
+.fml.big{font-size:38px;padding:18px 22px;background:var(--panel);border-color:#cfe9e4;
+  box-shadow:var(--shadow)}
+.fml.am{background:var(--soft-amber);border-color:#f0dcc0}
+.fml.am i{color:var(--amber-d)}
+.fml .op{color:var(--dim);padding:0 6px;font-style:normal}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.72em;line-height:1.18;margin:0 4px}
+.frac>span:first-child{border-bottom:1.5px solid rgba(22,32,47,.5);padding:0 6px 2px}
+
+/* ---------- 表格 ---------- */
+.tbl{width:100%;border-collapse:collapse;font-size:16.5px;background:var(--panel);
+  border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:10px}
+.tbl th{text-align:left;font-weight:700;color:var(--ink);padding:13px 14px;
+  background:#f1f4fa;border-bottom:1px solid var(--line);font-size:15.5px}
+.tbl td{padding:13px 14px;border-bottom:1px solid var(--line);color:var(--ink2);line-height:1.6}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .k{color:var(--amber-d);font-weight:700}
+.tbl.center td,.tbl.center th{text-align:center}
+
+/* ---------- 滚动出现 ---------- */
+.r{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.3,1)}
+.r.on{opacity:1;transform:none}
+
+/* ---------- 备注 ---------- */
+.note{display:none;margin-top:26px;padding:16px 18px;border-radius:12px;
+  background:#fffbe9;border:1px dashed #e8d9a8;font-size:15px;line-height:1.8;color:#6b5c2e}
+.note::before{content:"讲授要点";display:block;font-size:11.5px;letter-spacing:2px;
+  color:#a8873a;font-weight:700;margin-bottom:6px}
+body.show-notes .note{display:block}
+
+/* ---------- 浮动按钮 ---------- */
+#fabs{position:fixed;right:26px;bottom:26px;z-index:55;display:flex;flex-direction:column;
+  gap:10px;align-items:flex-end}
+a.fab{text-decoration:none}
+.fab{display:inline-flex;align-items:center;gap:9px;font-size:14.5px;font-weight:700;
+  color:#fff;background:linear-gradient(180deg,#12a88e,#0b8f79);border:none;border-radius:999px;
+  padding:12px 20px;cursor:pointer;box-shadow:0 10px 26px rgba(11,143,121,.32);
+  transition:transform .15s,box-shadow .15s;font-family:inherit}
+.fab:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(11,143,121,.4)}
+.fab.ghost{background:#fff;color:var(--ink2);border:1px solid var(--line2);
+  box-shadow:0 8px 22px rgba(22,32,47,.1);font-weight:600}
+.fab .dot{width:8px;height:8px;border-radius:50%;background:#fff;opacity:.9}
+.fab.ghost .dot{background:var(--line2)}
+
+/* ---------- 三维演示浮层 ---------- */
+
+/* ---------- 小按钮 ---------- */
+.ctl{display:inline-flex;align-items:center;gap:9px;font-family:inherit;font-size:15px;
+  color:var(--ink2);background:var(--panel);border:1px solid var(--line2);border-radius:10px;
+  padding:9px 16px;cursor:pointer;transition:.15s;margin-top:6px}
+.ctl:hover{border-color:var(--cyan);color:var(--cyan-d)}
+.ctl .dot{width:8px;height:8px;border-radius:50%;background:var(--cyan)}
+.ck{color:var(--cyan-d);font-weight:700}
+
+/* ---------- 打印 ---------- */
+@media print{
+  #fabs,#progress{display:none}
+  .page{page-break-after:always;padding:24px 0}
+  .r{opacity:1;transform:none}
+}
+
+@media (max-width:860px){
+  .page .wrap{padding:0 26px}
+  .cols,.cols.w6,.cols.w3{grid-template-columns:1fr}
+  .cover h1{font-size:48px}
+  h2{font-size:28px}
+  .fml{font-size:23px}
+  .fml.big{font-size:27px}
+  #fabs{right:14px;bottom:14px}
+}
+
+/* ---------- 表格（对比 / 步骤） ---------- */
+table{width:100%;border-collapse:separate;border-spacing:0 9px;margin:4px 0 2px}
+thead th{font-size:13.5px;color:var(--dim);font-weight:700;text-align:left;padding:2px 16px 0}
+tbody td{padding:14px 16px;background:var(--panel);font-size:19px;color:var(--ink2);
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);vertical-align:middle}
+tbody td:first-child{border-left:1px solid var(--line);border-radius:13px 0 0 13px;
+  font-weight:700;color:var(--cyan-d);white-space:nowrap}
+tbody td:last-child{border-right:1px solid var(--line);border-radius:0 13px 13px 0}
+tbody tr{box-shadow:var(--shadow)}
+
+/* ---------- 题目正文（文字 + 裁剪配图） ---------- */
+.figure.q .qtext{font-size:17.5px;line-height:1.85;color:var(--ink)}
+.figure.q .qline{margin:0 0 8px;text-align:justify}
+.figure.q .qline .qno{color:var(--cyan-d);margin-right:2px}
+.figure.q .qopt{display:inline-block;width:48%;vertical-align:top;margin:0 0 2px;font-size:17.5px}
+.figure.q .qfigs{margin:12px 0 10px;display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end}
+.figure.q .qfigs img{display:block;max-width:100%;height:auto}
+
+.figure.q .qfigs .cap{font-size:14px;color:var(--dim);text-align:center;margin-top:4px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.86em;line-height:1.15;margin:0 .18em}
+.fr>span:first-child{border-bottom:1px solid currentColor;padding:0 .18em}
+.fr>span:last-child{padding:0 .18em}
+.rt{border-top:1px solid currentColor;padding:0 1px;margin-right:-1px}
+
+/* ---------- 文字版答案 ---------- */
+.figure.q .atext{font-size:16.5px;line-height:1.9;color:var(--ink2)}
+.figure.q .atext .alab{color:var(--blue);font-weight:700;margin:0 0 8px}
+.figure.q .atext .alab b{color:var(--cyan-d)}
+.figure.q .atext .aexp{margin:0 0 6px;text-align:justify}
+.figure.q .atext .aexp:last-child{margin-bottom:0}
+
+/* ---------- 题目卡内边距（别贴着边框） ---------- */
+.figure.q .qtext{padding:22px clamp(18px,2.4vw,30px) 6px}
+.figure.q .qhint{padding-right:clamp(18px,2.4vw,30px)}
+.figure.q .atext{padding:4px 2px}
+
+/* ---------- 不同屏幕适配 ---------- */
+.page .wrap{padding:0 clamp(18px,4vw,52px)}
+h2{font-size:clamp(26px,3.1vw,38px)}
+.cover h1{font-size:clamp(36px,6.4vw,76px)}
+.cover .lead{font-size:clamp(17px,1.6vw,22px)}
+.figure.q .qtext{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .qopt{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .atext{font-size:clamp(15px,.4vw + 13px,17.5px)}
+
+.figure.q .qfigs{gap:clamp(10px,1.6vw,22px)}
+.fml{overflow-x:auto;overflow-y:hidden}
+table{display:table;width:100%}
+.tblwrap{overflow-x:auto}
+
+@media (max-width:760px){
+  .page{padding:48px 0 44px}
+  .figure.q .qopt{display:block;width:100%}
+  .figure.q .qfigs{justify-content:flex-start}
+  
+  tbody td{font-size:16px;padding:11px 12px}
+  thead th{padding:2px 12px 0}
+  .note{font-size:14px}
+}
+@media (max-width:480px){
+  .figure.q .qtext{padding:16px 14px 4px}
+  .figure.q .qhint{padding-right:14px}
+  
+}
+
+.m_img img{max-width:100%}
+.qtext img.qimg{max-width:100%;display:block;margin:10px 0}
+.tex-raw{font-family:ui-monospace,Consolas,monospace;font-size:.92em;color:#33415a;background:#f1f5fa;border-radius:4px;padding:0 3px}
+</style></head><body>
+<div id="progress"></div>
+<section class="page cover"><div class="wrap"><div class="tag">高中物理</div><h1>重力弹力摩擦力</h1><div class="rule"></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>7重力弾力摩擦力</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>知识结构</h2></div><p><img class="qimg" src="img/L07/p-01.jpg"></p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><h2>习题</h2></div><figure class="figure q r" data-q="01" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">1.</b> 熟练掌握重力的大小、方向和重心的概念，学会找各种类型物体的重心</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="02" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">2.</b> 了解弹力产生的原因，熟练掌握各种类型的弹力方向</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="03" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">3.</b> 学习胡克定律，掌握弹簧弹力的计算和方向判断</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="04" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">4.</b> 理解摩擦力产生的条件，区别滑动摩擦力和静摩擦力。会根据相对运动判断滑动摩擦力方向，计算其大小。会根据相对运动趋势方向判断静摩擦力方向，并会根据物体的受力和运动情况，判断静摩擦力的大小和方向
+
+## 一、 【必备知识】重力
+
+## 1. 知识讲解
+
+广义上来讲，我们把物体与物体之间力的作用通称为相互作用。在这些相互作用中，高中阶段需要大家掌握的几种相互作用主要指重力、弹力、摩擦力。</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="01" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">1.</b> 重力:地球上的物体，由于地球的吸引而产生的力
+
+(1)大小:G = mg，重力的大小不随物体的运动状态而改变， <span class="tex" data-tex="g = 9 . 8 m / s ^ { 2 }"></span> ，随纬度的升高而减小。(2)方向:竖直向下(3)（等效)作用点:重心</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="02" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">2.</b> 重心的位置由物体的几何形状和质量分布决定，密度均匀，形状规则的几何体，重心在几何中心。密度不均，形状不规则的，使用悬挂法确定重心。重心不一定在物体上。
+
+## 2. 随堂巩固</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="01" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">1.</b> 把一个薄板状物体悬挂起来，静止时如图所示，则对于此薄板状物体所受重力的理解，下列说法正确的是（）
+
+<img class="qimg" src="img/L07/p-02.jpg"></p><p class="qopt">A. 重力就是地球对物体的引力</p><p class="qopt">B. 重力大小和物体运动状态有关</p><p class="qopt">C. 重力的方向总是指向地心的</p><p class="qopt">D. 薄板的重心一定在直线AB上</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">A选项:重力是由于地球的吸引而使物体受到的力，不是地球对物体的引力，故A错误；B选项:重力的大小与物体的运动状态无关，故B错误；C选项:重力的方向竖直向下，故C错误；D选项:因为绳对板的拉力与板受的重力为一对平衡力，必在一条直线上，所以重心一定在细线的延长线上，即薄板的重心一定在直线AB上，故D正确故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="02" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">2.</b> 把一条盘放在地上的长为的均匀铁链竖直向上刚好拉直时，它的重心位置升高了.如图所示，把一个边长为的质量分布均匀的立方体，绕bc棱翻转使对角面AbcD处于竖直位置时，重心位置升高了
+
+<img class="qimg" src="img/L07/p-03.jpg"></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>$\frac{l}{2}</b></p><p class="aexp">一条盘放在地上的长为的均匀铁链重心在地面上；竖直向上刚好拉直时，重心在中点；故重心升高 <span class="tex" data-tex="\frac { l } { 2 }"></span> •1</p><p class="aexp">边长为的质量分布均匀的立方体，重心在几何中心上，故绕bc棱翻转使对角面AbcD处于竖直位置时，重心位置升高的高度等于 <span class="tex" data-tex="\frac{1}{2}Ab - \frac{1}{2}ab = \frac{\sqrt{2} - 1}{2}l."></span></p><p class="aexp">故答案为 <span class="tex" data-tex=":\frac{1}{2} : \frac{\sqrt{2} - 1}{2}l"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="03" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">3.</b> 把一个月牙状的薄板悬挂起来，静止时如图所示.则薄板的重心可能是图中的（）
+
+<img class="qimg" src="img/L07/p-04.jpg"></p><p class="qopt">A. A点</p><p class="qopt">B. B点</p><p class="qopt">C. C点</p><p class="qopt">D. D点</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">方法一:月牙状的薄板要使用悬挂法，第一次悬挂时A和D都有可能是重心.但将C悬挂起来时也会出现如图所示的场景，故C和D是重心的备选，综上所述，D是重心.故选D.</p><p class="aexp">方法二:悬挂法测量重心位置的原理，结合二力平衡条件分析可得，重心位置是D点</p><p class="aexp"><img class="qimg" src="img/L07/p-05.jpg"></p><p class="aexp">故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="04" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">4.</b> 一木块放在水平地面上，关于木块和地面间的弹力，下列叙述正确的是()</p><p class="qopt">A. 地面受压而发生弹性形变，地面受到了弹力，而木块没有发生形变，所以木块不受弹力</p><p class="qopt">B. 木块也受到了弹力，原因是木块发生了形变</p><p class="qopt">C. 木块受到弹力的原因是地面发生了弹性形变</p><p class="qopt">D. 以上说法均不正确</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">A、地面受压而发生弹性形变，地面受到了弹力，而木块也发生形变，所以木块也受弹力，A错误；B、木块受到弹力的原因是地面发生了形变，地面要恢复形变，对与之接触的木块产生了弹力作用，B错误，C正确；故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="05" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">5.</b> 在下图所示的四种情况中，物体A、B之间一定有弹力的是（）</p><p class="qopt">A.
+
+<img class="qimg" src="img/L07/p-13.jpg"></p><p class="qopt">B.
+
+<img class="qimg" src="img/L07/p-14.jpg"></p><p class="qopt">C.
+
+<img class="qimg" src="img/L07/p-15.jpg">
+
+④B</p><p class="qopt">D.
+
+<img class="qimg" src="img/L07/p-16.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">A选项:A、B两个球尽管接触，因为两细绳竖直，但相互没有挤压，没有发生弹性形变，两者之间不存在弹力，故A错误；B选项:A、B两个球尽管接触，但相互没有挤压，没有发生弹性形变，两者之间不存在弹力故B错误；C选项:两球存在相互挤压，发生了弹性形变，两球之间存在弹力，故C正确；D选项:因为细绳竖直，重力与细绳的拉力平衡，斜面对球没有弹力，否则小球受到本身三个力，合力不可能为零，小球就不能平衡，与题干条件不符，故D错误.故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="06" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">6.</b> 图中各物体均处于静止状态.图中画出了小球A所受弹力的情况，其中正确的是（)</p><p class="qopt">A.
+
+<img class="qimg" src="img/L07/p-17.jpg"></p><p class="qopt">B.
+
+<img class="qimg" src="img/L07/p-18.jpg"></p><p class="qopt">C.
+
+<img class="qimg" src="img/L07/p-19.jpg"></p><p class="qopt">D.
+
+<img class="qimg" src="img/L07/p-20.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">A选项:球受重力和弹力，根据平衡条件，杆对小球的力应竖直向上，故A错误；</p><p class="aexp">B选项: <span class="tex" data-tex="F _ { \mathrm { { N 2 } } }"></span> 应为零，该绳没有发生形变，否则球不能平衡，故B错误；</p><p class="aexp">C选项:球受重力、下面球的弹力和墙壁的支持力，两个支持力均垂直于接触面，故C正确；</p><p class="aexp">D选项:大半圆对小球的支持力 <span class="tex" data-tex="F _ { \mathbf { N 2 } }"></span> 应是沿过小球与圆接接触点的半径，且指向圆心的弹力，故D</p><p class="aexp">错误；</p><p class="aexp">故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="07" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">7.</b> 画出下图中的物体A所受弹力的示意图此时，物体A处于静止状态
+
+<img class="qimg" src="img/L07/p-21.jpg"></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>![](img/p-22.jpg)</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="08" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">8.</b> 如图所示，四个完全相同的弹簧都处于水平位置，它们的右端受到大小皆为F的拉力作用，而左端的情况各不相同:①中的弹簧的左端固定在墙上；②中的弹簧的左端受到大小也为F的拉力的作用；③中的弹簧的左端拴一小物块，物块在光滑的桌面上滑动；④中的弹簧的左端拴一个小物块，物块在有摩擦的桌面上滑动.忽略弹簧的质量，以 <span class="tex" data-tex="L _ { 1 }  、  L _ { 2 }  、  L _ { 3 }  、  L _ { 4 }"></span> 依次表示四个弹簧的伸长量，则（)
+
+① w…F
+
+<img class="qimg" src="img/L07/p-23.jpg">
+
+② <span class="tex" data-tex="F { \longleftarrow } { \mathbb { M } } { \mathbb { M } } { \mathbb { M } } { \mathbb { M } } { \longrightarrow } F"></span>
+
+<img class="qimg" src="img/L07/p-24.jpg">
+
+A. <span class="tex" data-tex="L _ { 2 } &gt; L _ { 1 }"></span>
+
+<img class="qimg" src="img/L07/p-25.jpg">
+
+$<span class="tex" data-tex="
+L _ { 4 } &gt; L _ { 3 }
+"></span><span class="tex" data-tex="
+
+C. "></span>L _ { 1 } &gt; L _ { 3 }<span class="tex" data-tex=" D. "></span>L _ { 2 } = L _ { 4 }$</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">弹簧弹力处处相同，因此四个图弹簧弹力都为 <span class="tex" data-tex="F"></span> ，伸长量相同故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="09" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">9.</b> 在下图所示的三种情况中，砝码的质量均为M，不计一切摩擦和弹簧秤的重力，则三个弹簧秤的示数T1、 <span class="tex" data-tex="T _ { \mathbf { 2 } } , T _ { \mathbf { 3 } }"></span> 的关系是()
+
+<img class="qimg" src="img/L07/p-26.jpg">
+
+<img class="qimg" src="img/L07/p-27.jpg">
+
+<img class="qimg" src="img/L07/p-28.jpg">
+
+A. <span class="tex" data-tex="T _ { 1 } = T _ { 2 } = T _ { 3 }"></span> B. <span class="tex" data-tex="T _ { 1 } = T _ { 3 }  G"></span>故物体静止不动；根据平衡条件可得木块受到的摩擦力为 <span class="tex" data-tex="f _ { 1 } = G = 6 \mathrm { N }"></span> ，故A正确；B选项:当 <span class="tex" data-tex="F = 1 0 \mathrm { N }"></span> 时，木块的最大静摩擦力 <span class="tex" data-tex="f _ { \mathrm { m 2 } } = \mu F _ { \mathrm { 2 } } = 0 . 2 5 \times 1 0 = 2 . 5 \mathrm { N }  \mu _ { 2 }"></span></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">A选项:第1张纸受到滑动摩擦力，从第2张纸往下的纸张均受摩擦力，根据整体法受力分析解决问题.第1张纸相对第二张纸向右运动，所以给第2张纸的摩擦力方向水平向右，故A错误；B选项:将第2到10张纸为整体，第1张纸对第2张纸的摩擦力大小: <span class="tex" data-tex="f = \mu _ { 2 } ( m g + F )"></span> ，第10张纸与第11张纸之间为静摩擦力，所以第10张纸与第11张纸之间的摩擦力大小为: <span class="tex" data-tex="f = \mu _ { 2 } ( m g + F )"></span>，故B错误；C选项:将第2到第20张纸作为整体受力分析可知，第20张纸的摩擦片之间的摩擦力为静摩擦力，大小不为零，故C错误；D选项:第1张纸下表面受到第2张纸施加的滑动摩擦力: <span class="tex" data-tex="f ^ { \prime } = \mu _ { 2 } ( m g + F )"></span> ，要将纸一张一张进入就需满足: <span class="tex" data-tex="f ^ { \prime } = \mu _ { 2 } ( m g + F ) \mu _ { 1 } F"></span> ，通常情况下 <span class="tex" data-tex="F \gg m g"></span> ，所以 <span class="tex" data-tex=". \mu _ { 1 } &gt; \mu _ { 2 }"></span> ，故D正确.故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="25" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">25.</b> 木块A、B分别重50N和60N，它们与水平地面之间的动摩擦因数均为0.25.夹在A、B之间的轻弹簧被压缩了2cm，弹簧的劲度系数为 <span class="tex" data-tex="1 4 0 0 \mathrm { N / m }"></span> .系统置于水平地面上静止不动.现用F = 1N的水平拉力作用在木块B上，如图所示，力F作用后（）F A m B A. 木块A所受摩擦力大小是12.5N B. 木块A所受摩擦力大小是11.5N
+
+<img class="qimg" src="img/L07/p-44.jpg"></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">CD.弹簧弹力为: <span class="tex" data-tex="F_{1}=kx=400\mathrm{N/m} \times 0.02\mathrm{m}=8\mathrm{N}"></span> A木块与地面间的最大静摩擦力为: <span class="tex" data-tex="f _ { A \mathrm { m } } = \mu G _ { A } = 0 . 2 5 \times 5 0 \mathrm { N } = 1 2 . 5 \mathrm { N }"></span> B木块与地面间的最大静摩擦力为:: <span class="tex" data-tex="f _ { B \mathrm { { m } } } = \mu G _ { B } = 0 . 2 5 \times 6 0 \mathrm { { N } } = 1 5 \mathrm { { N } }"></span> <span class="tex" data-tex="F = 1 \mathrm { N }"></span> 的水平拉力作用在木块B上，木块B受弹簧向右的弹力为8N.拉力为1N，共9N，小于最大静摩擦力，故静摩擦力为9N，向左，故C正确，D错误；AB.木块A受到向左的弹力为8N，小于最大静摩擦力，故A不动，故静摩擦力为8N，向右，故A错误，B错误.故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="26" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">26.</b> 如图，放在水平桌面上的木块处于静止状态，所挂的砝码和托盘的总质量是0.8kg，弹簧秤示数为5N，若轻轻取走盘中0.5kg砝码，将会出现的情况是 <span class="tex" data-tex="(g 取 10 m/s ^2"></span> )（）
+
+<img class="qimg" src="img/L07/p-45.jpg"></p><p class="qopt">A. 弹簧秤示数变小</p><p class="qopt">B. A将向左运动</p><p class="qopt">C. 桌面对A的摩擦力变小</p><p class="qopt">D. A所受合外力变大</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">在初状态中，以A为研究对象，设所受绳子拉力为 <span class="tex" data-tex="F _ { 1 }"></span> ，弹簧弹力为 <span class="tex" data-tex="F _ { 2 }"></span> ，则A所受静摩擦力为: <span class="tex" data-tex="F _ { f } = F _ { 1 } - F _ { 2 }"></span> ，其中 <span class="tex" data-tex="F _ { 2 } = G"></span> ，故解得: <span class="tex" data-tex="F _ { f } = 3 \mathrm { N }"></span> ，说明物体最大静摩擦力大于3N，当砝码质量减少到0.3kg时，拉力与重力的合力为5 <span class="tex" data-tex="\mathrm { { 5 - 3 = 2 N  \mu _ { 2 } ( m + M ) ,"></span> g时，木板便会开始运动D. 无论怎样改变F的大小，木板都不可能运动</p><p class="aexp">【答案】AD</p><p class="aexp">解析】受力分析，小物块受到的滑动摩擦力为 <span class="tex" data-tex="\mu _ { 1 } m g"></span> ，故小物块给木板的摩擦力也为 <span class="tex" data-tex="\mu _ { 1 } m g"></span> ，地面对木块的摩擦力也为 <span class="tex" data-tex="| \mu _ { 1 } m g"></span> ，A正确、B错误；木板与地面间的最大静摩擦力为 <span class="tex" data-tex="\mu _ { 2 } ( m + M ) g"></span>但木板的最大动力即为木块给木板的滑动摩擦力 <span class="tex" data-tex="\mu _ { 1 } m g"></span> ，和拉力F的大小无关，故D正确故选AD.</p><p class="aexp">## 五、实战演练</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="29" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">29.</b> 如图所示，一根弹性杆的一端固定在倾角为30°的斜面上，杆的另一端固定一个重力为2N的小球，小球处于静止状态时，弹性杆对小球的弹力() C 30° TITTTTTTTTTTTTTTTTTI</p><p class="qopt">A. 大小为2N，方向平行于斜面向上</p><p class="qopt">B. 大小为1N，方向平行于斜面向上</p><p class="qopt">C. 大小为2N，方向垂直于斜面向上</p><p class="qopt">D. 大小为2N，方向竖直向上
+
+<img class="qimg" src="img/L07/p-48.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">方法一:小球受到重力G和弹性杆对小球的弹力 <span class="tex" data-tex="F"></span> ，由于小球处于静止状态弹力与重力平衡，故弹性杆对小球的弹力方向应竖直向上，大小为 <span class="tex" data-tex="F = G = 4 \mathrm { N }"></span>故选D.</p><p class="aexp">方法二:小球保持静止状态，处于平衡状态，合力为零；再对小球受力分析，受重力和弹力，根据二力平衡条件可判断弹力和重力等值、反向、共线，故弹力为2N，方向竖直向上故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="30" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">30.</b> 如图所示，两根相同的轻弹簧 <span class="tex" data-tex="{ } _ { ! } S _ { 1 } , S _ { 2 }"></span> ，劲度系数皆为 <span class="tex" data-tex="k = 4 \times 1 0 ^ { 2 } \mathrm { N / m }"></span> ，悬挂的重物的质量分别为<span class="tex" data-tex="m_{1}=2\mathrm{kg}  和  m_{2}=4\mathrm{kg}"></span> .若不计弹簧质量，取 <span class="tex" data-tex="g = 10  m/s ^2"></span> ，则平衡时弹簧 <span class="tex" data-tex="S _ { 1 } , S _ { 2 }"></span> 的伸长量分别为（)
+
+<img class="qimg" src="img/L07/p-49.jpg"></p><p class="qopt">A. 5cm， 10cm</p><p class="qopt">B. 10cm，5cm</p><p class="qopt">C. 15cm， 10cm</p><p class="qopt">D. 10cm， 15cm</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp"><span class="tex" data-tex="S _ { 1 }"></span> 伸长量 <span class="tex" data-tex="\Delta x_{1}=\frac{F_{1}}{k_{1}}=\frac{m_{1}g+m_{2}g}{k}=15 cm"></span> <span class="tex" data-tex="S _ { 2 }"></span> 伸长量 <span class="tex" data-tex="\Delta x_{2}=\frac{F_{2}}{k_{2}}=\frac{m_{2}g}{k}=10\mathrm{cm}"></span>故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="31" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">31.</b> 如图甲、乙所示，乙图中斜面体固定不动，物体P、Q在力F作用下一起以相同速度沿F方向匀速运动.关于物体P所受的摩擦力，下列说法正确的是()
+
+<img class="qimg" src="img/L07/p-50.jpg">
+
+甲
+
+<img class="qimg" src="img/L07/p-51.jpg"></p><p class="qopt">A. 甲、乙两图中物体P均受摩擦力，且方向均与F相同</p><p class="qopt">B. 甲、乙两图中物体P均受摩擦力，且方向均与F相反</p><p class="qopt">C. 甲图中物体P不受摩擦力，乙图中物体P受摩擦力，方向和F方向相同</p><p class="qopt">D. 甲、乙两图中物体P均不受摩擦力</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">甲中P做匀速直线运动，而甲中P物体不受外力，故甲中P没有相对于Q的运动趋势，故甲中P不受摩擦力，故ABD错误；乙中P也是平衡状态，但P的重力使P有一沿斜面下滑的趋势，故Q对P有向上摩擦力，故P受与F方向相同的摩擦力，故C正确；故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+</div></section>
+<div id="fabs"><button class="fab ghost" id="fab-note"><span class="dot"></span><span class="t">讲授要点</span></button></div>
+<script src="../lib/katex.min.js"></script>
+<script>/* 课件：滚动阅读 + 三维演示开关 + 备注 */
+(function () {
+  'use strict';
+
+  /* ---------- 滚动出现 ---------- */
+  const io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) {
+        e.target.classList.add('on');
+        io.unobserve(e.target);
+      }
+    });
+  }, { rootMargin: '0px 0px -10% 0px', threshold: 0.05 });
+  document.querySelectorAll('.r').forEach(function (el) { io.observe(el); });
+
+  /* ---------- 题目图：按顺序一张一张加载（前面的先来） ---------- */
+  const qimgs = Array.prototype.slice.call(document.querySelectorAll('img.lazy-q'));
+  let busy = false;
+
+  function pickNext() {
+    const vh = window.innerHeight || 800;
+    // 视口附近优先，其余按文档顺序（从头往后）
+    const near = qimgs.find(function (im) {
+      if (im.dataset.loaded) return false;
+      const r = im.getBoundingClientRect();
+      return r.top < vh + 700 && r.bottom > -400;
+    });
+    if (near) return near;
+    return qimgs.find(function (im) { return !im.dataset.loaded; });
+  }
+
+  function pump() {
+    if (busy) return;
+    const im = pickNext();
+    if (!im) return;
+    busy = true;
+    im.dataset.loaded = '1';
+    im.addEventListener('load', function () {
+      busy = false;
+      im.classList.add('ready');
+      setTimeout(pump, 35);
+    }, { once: true });
+    im.addEventListener('error', function () {
+      busy = false;
+      setTimeout(pump, 500);
+    }, { once: true });
+    im.src = im.dataset.src;
+  }
+
+  let tick = 0;
+  window.addEventListener('scroll', function () {
+    if (++tick % 5) return;
+    if (!busy) pump();
+  }, { passive: true });
+
+  if (qimgs.length) {
+    if (document.readyState === 'complete') setTimeout(pump, 120);
+    else window.addEventListener('load', function () { setTimeout(pump, 120); });
+  }
+
+
+  /* ---------- 顶部进度 ---------- */
+  const bar = document.getElementById('progress');
+  function onScroll() {
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0).toFixed(2) + '%';
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+
+  /* ---------- 备注 ---------- */
+  const noteBtn = document.getElementById('fab-note');
+  function toggleNotes() {
+    const on = document.body.classList.toggle('show-notes');
+    if (noteBtn) noteBtn.querySelector('.t').textContent = on ? '隐藏要点' : '讲授要点';
+  }
+
+  if (noteBtn) noteBtn.addEventListener('click', toggleNotes);
+
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'n' || e.key === 'N') toggleNotes();
+  });
+
+  /* ---------- 题目卡：点一下出答案 ---------- */
+  document.querySelectorAll('.figure.q').forEach(function (fig) {
+    function toggle() {
+      const open = fig.classList.toggle('open');
+      const img = fig.querySelector('.ans img');
+      if (open && img && !img.getAttribute('src')) img.setAttribute('src', img.getAttribute('data-src'));
+      const hint = fig.querySelector('.qhint');
+      if (hint) hint.textContent = open ? '收起答案' : '点一下看答案';
+    }
+    fig.addEventListener('click', toggle);
+    fig.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    });
+  });
+
+  /* ---------- 给验收脚本用 ---------- */
+  window.__deck = {
+    count: document.querySelectorAll('.page').length,
+    notes: toggleNotes,
+    labUrl: (document.getElementById('fab-lab') || {}).href || '',
+    state: function () {
+      return { notes: document.body.classList.contains('show-notes') };
+    }
+  };
+})();
+
+
+/* ---------- 公式渲染（KaTeX） ---------- */
+(function () {
+  if (typeof katex === 'undefined') return;
+  var list = document.querySelectorAll('.tex');
+  for (var i = 0; i < list.length; i++) {
+    var el = list[i];
+    var src = el.getAttribute('data-tex') || '';
+    if (!src) continue;
+    try {
+      katex.render(src, el, { throwOnError: true, displayMode: false, strict: false });
+    } catch (e) {
+      el.textContent = src;
+      el.classList.add('tex-raw');
+    }
+  }
+})();
+</script></body></html>

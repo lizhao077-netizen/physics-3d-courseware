@@ -1,0 +1,526 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>平抛运动实验 · 网页课件</title>
+<link rel="stylesheet" href="../lib/katex.min.css">
+<style>:root{
+  --bg:#f7f8fb; --panel:#ffffff; --ink:#16202f; --ink2:#33415a; --dim:#5f6f86;
+  --line:#e2e7f0; --line2:#cfd7e4;
+  --cyan:#0d9c84; --cyan-d:#0a7d6a; --soft-cyan:#e9f7f4;
+  --amber:#d07a1c; --amber-d:#a85f10; --soft-amber:#fdf3e6;
+  --blue:#2f6fd0; --soft-blue:#ecf2fc;
+  --red:#c9433c; --violet:#6b4ec9;
+  --shadow:0 10px 30px rgba(22,32,47,.07);
+  --shadow-lg:0 22px 60px rgba(22,32,47,.16);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);line-height:1.72;
+  font-family:"Microsoft YaHei","PingFang SC","Source Han Sans SC",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+img,svg,canvas{max-width:100%}
+
+/* ---------- 进度条 ---------- */
+#progress{position:fixed;left:0;top:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,var(--cyan),var(--blue));transition:width .12s linear}
+
+/* ---------- 页面 ---------- */
+.page{padding:72px 0 64px;position:relative}
+.page .wrap{max-width:1040px;margin:0 auto;padding:0 48px;position:relative}
+.page.fresh{border-top:1px solid var(--line)}
+
+.cover{padding:0;min-height:92vh;display:flex;align-items:center;
+  background:linear-gradient(160deg,#ffffff 0%,#f2f6fc 55%,#eaf3f8 100%)}
+.cover .wrap{padding-top:40px;padding-bottom:40px}
+.cover .eyebrow{font-size:15px;letter-spacing:4px;color:var(--cyan-d);font-weight:700}
+.cover h1{font-size:76px;line-height:1.12;margin:18px 0 18px;letter-spacing:2px;font-weight:800}
+.cover .lead{font-size:22px;color:var(--ink2);max-width:760px}
+.cover .rule{width:92px;height:5px;border-radius:3px;margin:26px 0 0;
+  background:linear-gradient(90deg,var(--cyan),var(--blue))}
+
+.divider .bignum{font-size:120px;font-weight:900;line-height:.92;color:#e9eef7;
+  letter-spacing:-2px;margin-bottom:-6px}
+.divider h2{font-size:46px;margin-bottom:12px}
+.divider .lead{font-size:20px;color:var(--dim);max-width:720px}
+
+/* ---------- 标题层级 ---------- */
+.tag{display:inline-block;font-size:13px;letter-spacing:3px;color:var(--cyan-d);
+  font-weight:700;margin-bottom:10px}
+h2{font-size:38px;line-height:1.28;font-weight:800;letter-spacing:.3px;margin-bottom:22px}
+h3{font-size:19px;font-weight:700;color:var(--ink);margin-bottom:8px}
+p{font-size:18px;color:var(--ink2);margin-bottom:14px}
+.lead{font-size:21px;color:var(--ink2)}
+.small{font-size:15.5px;color:var(--dim);line-height:1.85}
+.hl{color:var(--cyan-d);font-weight:700}
+.hl2{color:var(--amber-d);font-weight:700}
+.hl3{color:var(--blue);font-weight:700}
+.warn{color:var(--red);font-weight:700}
+b{font-weight:700;color:var(--ink)}
+
+/* ---------- 版式 ---------- */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.cols.w6{grid-template-columns:1.05fr .95fr}
+.cols.w3{grid-template-columns:repeat(3,1fr)}
+.cols>*{min-width:0}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.stack{display:flex;flex-direction:column;gap:14px}
+.mt{margin-top:20px}.mt2{margin-top:32px}
+.ctr{display:flex;align-items:center;justify-content:center}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;
+  padding:20px 22px;box-shadow:var(--shadow)}
+.card.cy{background:var(--soft-cyan);border-color:#c7e9e2}
+.card.am{background:var(--soft-amber);border-color:#f0dcc0}
+.card p,.card li{font-size:16px;line-height:1.72;color:var(--ink2);margin-bottom:0}
+.card p+p{margin-top:8px}
+
+.figure{background:var(--panel);border:1px solid var(--line);border-radius:18px;
+  padding:14px 16px 8px;box-shadow:var(--shadow)}
+.figure figcaption{font-size:14px;color:var(--dim);text-align:center;padding:8px 0 6px}
+
+/* ---------- 题目卡（点击出答案） ---------- */
+.figure.q{cursor:pointer;padding:0;overflow:hidden;transition:border-color .18s,box-shadow .18s}
+.figure.q:hover{border-color:var(--cyan);box-shadow:0 12px 30px rgba(13,156,132,.13)}
+.figure.q:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.figure.q .qimg{padding:14px 16px 4px}
+.figure.q .qimg img{width:100%;display:block}
+.figure.q .ans{display:none;border-top:1px dashed var(--line2);background:#fbfcfe;padding:12px 16px 14px}
+.figure.q .ans img{width:100%;display:block}
+
+/* 题目图：加载中占位（宽高已由属性占好，不会跳动） */
+.figure.q img.lazy-q{background:linear-gradient(100deg,#f1f4f9 25%,#e6edf6 45%,#f1f4f9 65%);
+  background-size:220% 100%;animation:qload 1.5s linear infinite;border-radius:6px}
+.figure.q img.lazy-q.ready{background:none;animation:none}
+@keyframes qload{0%{background-position:120% 0}100%{background-position:-40% 0}}
+
+.figure.q.open .ans{display:block}
+.figure.q .qhint{font-size:13.5px;font-weight:700;color:var(--cyan-d);text-align:right;
+  padding:4px 16px 12px}
+.figure.q .qhint::after{content:" ↓"}
+.figure.q.open .qhint::after{content:" ↑"}
+
+/* ---------- 列表 ---------- */
+ul.dot{list-style:none;display:flex;flex-direction:column;gap:11px}
+ul.dot>li{font-size:17.5px;line-height:1.7;color:var(--ink2);padding-left:24px;position:relative}
+ul.dot>li::before{content:"";position:absolute;left:2px;top:.66em;width:8px;height:8px;
+  border-radius:2px;background:var(--cyan);transform:rotate(45deg)}
+ul.num{list-style:none;counter-reset:n;display:flex;flex-direction:column;gap:13px}
+ul.num>li{counter-increment:n;position:relative;padding-left:50px;font-size:17.5px;
+  line-height:1.7;color:var(--ink2)}
+ul.num>li::before{content:counter(n);position:absolute;left:0;top:2px;width:30px;height:30px;
+  border-radius:9px;background:var(--soft-cyan);border:1px solid #bfe4dc;color:var(--cyan-d);
+  font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center}
+
+/* ---------- 公式 ---------- */
+.fml{font-family:"Cambria Math",Georgia,"Times New Roman",serif;font-size:30px;line-height:1.7;
+  text-align:center;color:var(--ink);background:var(--soft-cyan);border:1px solid #c7e9e2;
+  border-radius:14px;padding:14px 20px;margin:16px 0;overflow-x:auto}
+.fml i{font-style:italic;color:var(--cyan-d);padding:0 1px}
+.fml.big{font-size:38px;padding:18px 22px;background:var(--panel);border-color:#cfe9e4;
+  box-shadow:var(--shadow)}
+.fml.am{background:var(--soft-amber);border-color:#f0dcc0}
+.fml.am i{color:var(--amber-d)}
+.fml .op{color:var(--dim);padding:0 6px;font-style:normal}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.72em;line-height:1.18;margin:0 4px}
+.frac>span:first-child{border-bottom:1.5px solid rgba(22,32,47,.5);padding:0 6px 2px}
+
+/* ---------- 表格 ---------- */
+.tbl{width:100%;border-collapse:collapse;font-size:16.5px;background:var(--panel);
+  border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:10px}
+.tbl th{text-align:left;font-weight:700;color:var(--ink);padding:13px 14px;
+  background:#f1f4fa;border-bottom:1px solid var(--line);font-size:15.5px}
+.tbl td{padding:13px 14px;border-bottom:1px solid var(--line);color:var(--ink2);line-height:1.6}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .k{color:var(--amber-d);font-weight:700}
+.tbl.center td,.tbl.center th{text-align:center}
+
+/* ---------- 滚动出现 ---------- */
+.r{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.3,1)}
+.r.on{opacity:1;transform:none}
+
+/* ---------- 备注 ---------- */
+.note{display:none;margin-top:26px;padding:16px 18px;border-radius:12px;
+  background:#fffbe9;border:1px dashed #e8d9a8;font-size:15px;line-height:1.8;color:#6b5c2e}
+.note::before{content:"讲授要点";display:block;font-size:11.5px;letter-spacing:2px;
+  color:#a8873a;font-weight:700;margin-bottom:6px}
+body.show-notes .note{display:block}
+
+/* ---------- 浮动按钮 ---------- */
+#fabs{position:fixed;right:26px;bottom:26px;z-index:55;display:flex;flex-direction:column;
+  gap:10px;align-items:flex-end}
+a.fab{text-decoration:none}
+.fab{display:inline-flex;align-items:center;gap:9px;font-size:14.5px;font-weight:700;
+  color:#fff;background:linear-gradient(180deg,#12a88e,#0b8f79);border:none;border-radius:999px;
+  padding:12px 20px;cursor:pointer;box-shadow:0 10px 26px rgba(11,143,121,.32);
+  transition:transform .15s,box-shadow .15s;font-family:inherit}
+.fab:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(11,143,121,.4)}
+.fab.ghost{background:#fff;color:var(--ink2);border:1px solid var(--line2);
+  box-shadow:0 8px 22px rgba(22,32,47,.1);font-weight:600}
+.fab .dot{width:8px;height:8px;border-radius:50%;background:#fff;opacity:.9}
+.fab.ghost .dot{background:var(--line2)}
+
+/* ---------- 三维演示浮层 ---------- */
+
+/* ---------- 小按钮 ---------- */
+.ctl{display:inline-flex;align-items:center;gap:9px;font-family:inherit;font-size:15px;
+  color:var(--ink2);background:var(--panel);border:1px solid var(--line2);border-radius:10px;
+  padding:9px 16px;cursor:pointer;transition:.15s;margin-top:6px}
+.ctl:hover{border-color:var(--cyan);color:var(--cyan-d)}
+.ctl .dot{width:8px;height:8px;border-radius:50%;background:var(--cyan)}
+.ck{color:var(--cyan-d);font-weight:700}
+
+/* ---------- 打印 ---------- */
+@media print{
+  #fabs,#progress{display:none}
+  .page{page-break-after:always;padding:24px 0}
+  .r{opacity:1;transform:none}
+}
+
+@media (max-width:860px){
+  .page .wrap{padding:0 26px}
+  .cols,.cols.w6,.cols.w3{grid-template-columns:1fr}
+  .cover h1{font-size:48px}
+  h2{font-size:28px}
+  .fml{font-size:23px}
+  .fml.big{font-size:27px}
+  #fabs{right:14px;bottom:14px}
+}
+
+/* ---------- 表格（对比 / 步骤） ---------- */
+table{width:100%;border-collapse:separate;border-spacing:0 9px;margin:4px 0 2px}
+thead th{font-size:13.5px;color:var(--dim);font-weight:700;text-align:left;padding:2px 16px 0}
+tbody td{padding:14px 16px;background:var(--panel);font-size:19px;color:var(--ink2);
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);vertical-align:middle}
+tbody td:first-child{border-left:1px solid var(--line);border-radius:13px 0 0 13px;
+  font-weight:700;color:var(--cyan-d);white-space:nowrap}
+tbody td:last-child{border-right:1px solid var(--line);border-radius:0 13px 13px 0}
+tbody tr{box-shadow:var(--shadow)}
+
+/* ---------- 题目正文（文字 + 裁剪配图） ---------- */
+.figure.q .qtext{font-size:17.5px;line-height:1.85;color:var(--ink)}
+.figure.q .qline{margin:0 0 8px;text-align:justify}
+.figure.q .qline .qno{color:var(--cyan-d);margin-right:2px}
+.figure.q .qopt{display:inline-block;width:48%;vertical-align:top;margin:0 0 2px;font-size:17.5px}
+.figure.q .qfigs{margin:12px 0 10px;display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end}
+.figure.q .qfigs img{display:block;max-width:100%;height:auto}
+
+.figure.q .qfigs .cap{font-size:14px;color:var(--dim);text-align:center;margin-top:4px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.86em;line-height:1.15;margin:0 .18em}
+.fr>span:first-child{border-bottom:1px solid currentColor;padding:0 .18em}
+.fr>span:last-child{padding:0 .18em}
+.rt{border-top:1px solid currentColor;padding:0 1px;margin-right:-1px}
+
+/* ---------- 文字版答案 ---------- */
+.figure.q .atext{font-size:16.5px;line-height:1.9;color:var(--ink2)}
+.figure.q .atext .alab{color:var(--blue);font-weight:700;margin:0 0 8px}
+.figure.q .atext .alab b{color:var(--cyan-d)}
+.figure.q .atext .aexp{margin:0 0 6px;text-align:justify}
+.figure.q .atext .aexp:last-child{margin-bottom:0}
+
+/* ---------- 题目卡内边距（别贴着边框） ---------- */
+.figure.q .qtext{padding:22px clamp(18px,2.4vw,30px) 6px}
+.figure.q .qhint{padding-right:clamp(18px,2.4vw,30px)}
+.figure.q .atext{padding:4px 2px}
+
+/* ---------- 不同屏幕适配 ---------- */
+.page .wrap{padding:0 clamp(18px,4vw,52px)}
+h2{font-size:clamp(26px,3.1vw,38px)}
+.cover h1{font-size:clamp(36px,6.4vw,76px)}
+.cover .lead{font-size:clamp(17px,1.6vw,22px)}
+.figure.q .qtext{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .qopt{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .atext{font-size:clamp(15px,.4vw + 13px,17.5px)}
+
+.figure.q .qfigs{gap:clamp(10px,1.6vw,22px)}
+.fml{overflow-x:auto;overflow-y:hidden}
+table{display:table;width:100%}
+.tblwrap{overflow-x:auto}
+
+@media (max-width:760px){
+  .page{padding:48px 0 44px}
+  .figure.q .qopt{display:block;width:100%}
+  .figure.q .qfigs{justify-content:flex-start}
+  
+  tbody td{font-size:16px;padding:11px 12px}
+  thead th{padding:2px 12px 0}
+  .note{font-size:14px}
+}
+@media (max-width:480px){
+  .figure.q .qtext{padding:16px 14px 4px}
+  .figure.q .qhint{padding-right:14px}
+  
+}
+
+.m_img img{max-width:100%}
+.qtext img.qimg{max-width:100%;display:block;margin:10px 0}
+.tex-raw{font-family:ui-monospace,Consolas,monospace;font-size:.92em;color:#33415a;background:#f1f5fa;border-radius:4px;padding:0 3px}
+</style></head><body>
+<div id="progress"></div>
+<section class="page cover"><div class="wrap"><div class="tag">高中物理</div><h1>平抛运动实验</h1><div class="rule"></div></section><section class="page fresh"><div class="wrap"><p># 22平抛运动实验</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>学习目标</h2></div><p>理解掌握平抛实验的实验操作与相关计算</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>一、 【必备知识】平抛实验</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><h2>习题</h2></div><figure class="figure q r" data-q="01" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">1.</b> 实验目的:描绘平抛运动物体的运动轨迹，求出平抛运动物体的初速度。
+
+## 2. 实验原理
+
+先采用描点法得到小球做平抛运动的轨迹曲线，然后以抛出点为坐标原点建立直角坐标系，测出曲线上任一点的坐标 <span class="tex" data-tex="( x , y )"></span> ,再根据平抛运动公式，求出小球飞行时间 <span class="tex" data-tex="t = { \sqrt { \frac { 2 y } { g } } }"></span> ,利用 <span class="tex" data-tex="x   =   \nu _ { 0 } t"></span>求出平抛运动物体的初速度 <span class="tex" data-tex="v _ {   _ { 0 } } = x \sqrt { \frac { g } { 2 y } }"></span> o
+
+由于实验过程中抛出点常找不准，所以有些情况下，选择过程中水平间距相等的几个点，利用公式 <span class="tex" data-tex="\Delta \boldsymbol { y } = \boldsymbol { g } \boldsymbol { T } ^ { 2 }"></span> 来处理竖直方向的数据，水平方向则采用 <span class="tex" data-tex="\Delta \mathfrak { X } = \mathcal { V } _ { 0 } T"></span>
+
+## 3. 实验步骤
+
+(1)把斜槽放在桌上，让它的末端伸出桌面外，调节斜槽末端，使其切线方向水平后，把斜槽固定在桌面上；
+
+(2)用图钉把白纸钉在木板上，把木板沿竖直方向固定在支架上，并将其左上方靠近槽口，使小球在斜槽末端水平抛出后的轨道平面与纸面平行（如图）；
+
+(3)以斜槽末端作为平抛运动的起点0，在白纸上标出0的位置。过0点用重锤线画出竖直线，定为y轴；
+
+(4)让小球每次都从斜槽上同一适当位置由静止滚下，移动笔尖在白纸上的位置，当小球恰好与笔尖正碰时，在白纸上依次记下这一个个点的位置；
+
+(5)把白纸从木板上取下来，用三角板过0点作竖直线y轴的垂线，定为x轴，再将上面依次记下的一个个点连成光滑曲线，这就是平抛小球的运动轨迹。
+
+## 4. 数据处理
+
+(1)在平抛小球运动轨迹上选取A、B、C、DE五个点，测出它们的x、y坐标值，记到表格内；
+
+(2)把测到的坐标值依次代入公式 <span class="tex" data-tex="v _ {   _ { 0 } } = x \sqrt { \frac { g } { 2 y } }"></span> ，求出小球平抛的初速度，并计算其平均值；
+
+(3)如果平抛起点未知，只知道过程中水平间距相等的几个点，则应利用公式 <span class="tex" data-tex="\Delta y = g T ^ { 2 }"></span> 来处理竖直方向的数据，水平方向则采用 <span class="tex" data-tex="\Delta x = \nu _ { _ 0 } T"></span> o
+
+## 5. 注意事项
+
+(1)实验中必须保持斜槽末端水平；
+
+(2)要用重锤线检查木板和坐标纸上的竖线是否竖直
+
+(3)小球必须每次从斜槽上相同的开始位置静止释放，自由滚下；
+
+(4)实验时，眼晴应平视运动小球，并较准确地确定通过的位置；
+
+(5)要在斜槽上较大的高度释放小球，使其以较大的水平速度运动，从而减小相对误差
+
+(6)要用平滑的曲线画出轨迹，舍弃个别偏差较大的点；
+
+(7)在轨迹上选点时，不要离抛出点过近，并且使所选取的点之间尽量远离。
+
+## 6. 误差来源
+
+(1)安装斜槽时，其末端切线不平而产生误差；
+
+(2)建立坐标系时，以斜槽末端端口位置为坐标原点，实际上点是末端端口上的小球球心位置为坐标原点；
+
+(3)数据测量时，测量不准确而产生误差；
+
+(4)确定小球位置不准确而产生误差。
+
+## 2. 随堂巩固</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="01" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">1.</b> 某同学用如图所示的装置研究平抛运动.在实验中，小球每次都从斜面上的同一高度下落，而放有复写纸和白纸的木板离水平桌面的高度依次调为h、2h、3h，根据小球撞击木板时在白纸上留下的点迹，可得小球平抛时的水平位移分别为 <span class="tex" data-tex="\left| x _ { 1 }  、 x _ { 2 }  、 x _ { 3 } \right."></span> ，则（)
+
+<img class="qimg" src="img/L22/p-01.jpg"></p><p class="qopt">A. 若 <span class="tex" data-tex="x _ { 1 } : x _ { 2 } : x _ { 3 } = 1 : 2 : 3"></span> ，则能说明小球在水平方向做匀速直线运动</p><p class="qopt">B. 若x1 <span class="tex" data-tex=": x _ { 2 } : x _ { 3 } = 1 : { \sqrt { 2 } } : { \sqrt { 3 } }"></span> ，则能说明小球在水平方向做匀速直线运动</p><p class="qopt">C. 若 <span class="tex" data-tex="x _ { 1 } : x _ { 2 } : x _ { 3 } = 1 : 4 : 9"></span> ，则能说明小球在水平方向做匀速直线运动</p><p class="qopt">D. 若 <span class="tex" data-tex="x_{3}-x_{2}=x_{2}-x_{1}"></span> ，则能说明小球在水平方向做匀速直线运动</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="02" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">2.</b> 为探究平抛运动的规律，小明利用了频闪照相方法.如图，背景方格纸的每小格边长为3.6cm，A、B、C、D是同一小球在频闪照相中拍下的四个连续的不同位置时的照片 <span class="tex" data-tex="g = 10  m/s ^2"></span> ，则（)
+
+<img class="qimg" src="img/L22/p-02.jpg"></p><p class="qopt">A. 小球在A位置时，速度沿水平方向</p><p class="qopt">B. 频闪照相相邻闪光的时间间隔为0.06s</p><p class="qopt">C. 小球水平抛出的初速度为1.8m/s</p><p class="qopt">D. 小球经过C点时其竖直分速度大小为1.5m/s</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BCD</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="03" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">3.</b> 如图所示为一小球做平抛运动的闪光照片的一部分，图中背景方格的边长均为5cm，如果g取<span class="tex" data-tex="1 0 \mathrm { { m } / \mathrm { { s } ^ { 2 } } }"></span> ，那么:
+
+<img class="qimg" src="img/L22/p-03.jpg">
+
+(1)照相机的闪光频率是. Hz.
+
+(2）小球运动中水平分速度的大小是 m/s .
+
+(3)小球经过B点时的速度大小是 m/s .</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）10</b></p><p class="aexp">（1）因为a <span class="tex" data-tex="c _ { A B } = x _ { B C }"></span> ，所以 <span class="tex" data-tex="t _ { A B } = t _ { B C }"></span> 在竖直方向上，由 <span class="tex" data-tex="\Delta y = g T ^ { 2 }"></span> 得<span class="tex" data-tex="5 \times 0.05  m  - 3 \times 0.05  m  = 10T^{2}"></span> ，解得 <span class="tex" data-tex="\mathbf { : } T = \mathbf { 0 . 1 s }"></span> 故闪光频率为10Hz.故答案为:10.</p><p class="aexp">（2）水平分速度 <span class="tex" data-tex="i v = \frac{x}{T} = \frac{3 \times 0.05}{0.1}  m/s=1.5  m/s"></span>故答案为:1.5.</p><p class="aexp">（3） <span class="tex" data-tex="v_{By} = \frac{y_{AC}}{2T} = \frac{(5 + 3) \times 0.05}{2 \times 0.1}  m/s  = 2.0  m/s"></span> ，又知 <span class="tex" data-tex="v _ { B x } = 1 . 5 \mathrm { m / s }"></span> 1所以 <span class="tex" data-tex="v_{B}=\sqrt{v_{Bx}^{2}+v_{By}^{2}}=\sqrt{1.5^{2}+2.0^{2}}\mathrm{m/s}=2.5\mathrm{m/s}"></span>故答案为:2.5.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="04" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">4.</b> 在“研究平抛运动”的实验中，某同学只记录了小球运动途中的A、B、C三点的位置，取A点为坐标原点，各点的位置坐标如图所示，当 <span class="tex" data-tex="|g 取 10 m/s ^2|"></span> 时，小球平抛的初速度为\_，小球抛出点的位置坐标为
+
+<img class="qimg" src="img/L22/p-04.jpg"></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>$1</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="05" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">5.</b> 图1是“研究平抛物体运动”的实验装置，通过描点画出平抛小球的运动轨迹
+
+<img class="qimg" src="img/L22/p-05.jpg">
+
+图1
+
+(1）以下实验过程的一些做法，其中合理的有a.安装斜槽轨道，使其末端保持水平b.每次小球释放的初始位置可以任意选择
+
+C. 每次小球应从同一高度由静止释放d.为描出小球的运动轨迹描绘的点可以用折线连接
+
+(2）图2是某同学根据实验画出的平抛小球的运动轨迹，O为平抛起点，在轨迹上任取三点A、B <span class="tex" data-tex="C"></span> ，测得A、B两点竖直坐标 <span class="tex" data-tex="i y _ { 1 }"></span> 为5.0cm、 <span class="tex" data-tex="y _ { 2 }"></span> 为45.0cm，测得A、B两点水平距离 <span class="tex" data-tex="[ \Delta x ]"></span> 为40.0cm，则平抛小球的初速度 <span class="tex" data-tex="\dot { \boldsymbol { v } } _ { 0 }"></span> 为 \_ <span class="tex" data-tex="\mathbf { m } / \mathbf { s }"></span> ，若C点的竖直坐标 <span class="tex" data-tex="y _ { 3 }"></span> 为60.0cm，则小球在C点的速度为 <span class="tex" data-tex="v _ { C } = \underline { { \hphantom { v _ { C } } } } \hphantom { v _ { C } } \mathbf { m / s }"></span> (结果保留两位有效数字， <span class="tex" data-tex="g  取  10  m/s ^2"></span>
+
+<img class="qimg" src="img/L22/p-06.jpg">
+
+图2</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）ac</b></p><p class="aexp">（1）a选项:通过调节使斜槽末端保持水平，是为了保证小球做平抛运动，故a正确；b选项，c选项:因为要画同一运动的轨迹，必须每次释放小球的位置相同，且由静止释放，以保证获得相同的初速度，故b错误；故c正确.故选ac.</p><p class="aexp">（2）测得A、B两点竖直坐标 <span class="tex" data-tex="i y _ { 1 }"></span> 为5.0cm， <span class="tex" data-tex="y _ { 2 }"></span> 为45.0cm，A、B两点水平间距 <span class="tex" data-tex="\Delta x = 45.0 - 5.0 = 40.0  cm"></span>根据平抛运动的处理方法，竖直方向做自由落体运动，水平方向做匀速直线运动所以 <span class="tex" data-tex="y _ { 1 } = { \frac { 1 } { 2 } } g t _ { 1 } ^ { 2 } { \cdots \cdots } \textcircled { 1 }"></span> <span class="tex" data-tex="y _ { 2 } = { \frac { 1 } { 2 } } g t _ { 2 } ^ { 2 } { \cdots } { \cdots } \textcircled { 2 }"></span>水平方向的速度，即平抛小球的初速度为 <span class="tex" data-tex="v _ { 0 } = { \frac { \Delta x } { \Delta t } } { \cdots \cdots } \textcircled { 3 }"></span>联立 <span class="tex" data-tex="\textcircled{1} \textcircled{2} \textcircled{3}"></span> 代入数据解得 <span class="tex" data-tex="v _ { 0 } = 2 . 0 \mathrm { m / s }"></span>若C点的竖直坐标 <span class="tex" data-tex="i y _ { 3 }"></span> 为60.0cm，则小球在C点的对应速度 <span class="tex" data-tex="v _ { C }"></span>据公式可得: <span class="tex" data-tex="v _ { y } ^ { 2 } = 2 g h"></span> ，所以 <span class="tex" data-tex="v _ { y } = 2 \sqrt { 3 } \mathrm { m / s }"></span>所以C点的速度为: <span class="tex" data-tex="v _ { C } = { \sqrt { 1 2 + 4 } } = 4 . 0 { \mathrm { m / s } }"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="06" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">6.</b> 研究平抛运动的实验装置如图甲所示，实验过程中用频闪照相法来获取小球做平抛运动时不同时刻的位置.
+
+回答下列问题:
+
+<img class="qimg" src="img/L22/p-07.jpg">
+
+甲
+
+(1)下面的做法可以减小实验误差的有()</p><p class="qopt">A. 使用密度小、体积大的球</p><p class="qopt">B. 实验时，让小球每次都从同一高度由静止开始滚下</p><p class="qopt">C. 尽量减小钢球与斜槽间的摩擦</p><p class="qopt">D. 使斜槽末端的切线保持水平
+
+(2）某次实验中获得连续三个时刻小球的位置如图乙所示，若频闪照相的频率 <span class="tex" data-tex="\mathbf { \dot { f } } = 1 0 \mathbf { H z }"></span> ，用刻度尺测得照片上 <span class="tex" data-tex="y _ { 1 } = 2 . 5 2 \mathrm { c m } , y _ { 2 } = 3 . 4 8 \mathrm { c m }"></span> ，照片上物体影像的大小与实际物体的实际大小之比为k= 0.1，则当地的重力加速度 <span class="tex" data-tex="\mathbf { \mathit { i g } } = \mathbf { \underline { { \hphantom { \mathbf { \mathit { i g } } } } } } \mathbf { \underline { { \hphantom { \mathbf { \mathit { i g } } } } } } \mathbf { \underline { { \hphantom { \mathbf { \mathit { i g } } } } } } \mathbf { \underline { { \hphantom { \mathbf { \mathit { i g } } } } } } \mathbf { \underline { { \hphantom { \mathbf { \mathit { i g } } } } } } \mathbf { \underline { { \hphantom { \mathbf { \mathit { i g } } } } } } \mathbf { \underline { { \hphantom { \mathbf { \mathit { i g } } } } } } \mathbf { \underline { { \hphantom { \mathbf { \mathit { i g } } } } } } \mathbf { \underline { { \hphantom { \mathbf { \mathit { i g } } } } } } \mathbf { \underline { { \hphantom { \mathbf { \mathit { i g } } } } } } \mathbf { \underline { { \hphantom { \mathbf { \mathit { i g } } } } } } \mathbf { \underline { { \hphantom { \mathbf { \mathit { i g } } } } } } \mathbf { \underline { { \hphantom { \mathbf { \mathit { i g } } } } } } \mathbf { \underline { { \hphantom { \mathbf { \mathit { i g } } } } } } \mathbf { \underline { { \hphantom { \mathit { i g } } } } } \mathbf { \underline { { \hphantom { \mathit { i g } } } } } \mathbf { \underline { { \hphantom { \mathit { i g } } } } } \mathbf { \underline { { \hphantom { \mathit { i g } } } } } \mathbf { \underline { { \hphantom { \mathit { i g } } } } } \mathbf { \underline { { \hphantom { \mathit \mathit { i g } } } } } \mathbf { \underline { { \hphantom { i g } } } } \mathbf { \underline { { \hphantom { \mathit \mathit { i g } } } } } \mathbf { \underline { { \hphantom { i g } } } } \mathbf { \underline { { \hphantom \phantom { \mathit \mathit { i g } } } } } \mathbf { \underline { { \hphantom { i g } } } } \mathbf { \underline { \phantom { \mathit \mathit { i g } } } } \mathbf { \underline { \phantom { \mathit \mathit { i g } } } } \mathbf { \underline { \phantom { \mathit \mathit { i g } } } } \mathbf { \underline { \phantom { \mathit \mathit { i g } } } } \mathbf { \underline { \phantom { \mathit \mathit { i g } } } } \mathbf { \underline { \phantom { \mathit \mathit { i g } } } } \mathbf { \underline { \phantom { \mathit \mathit \mathit { i g } } } } \mathbf { } \mathbf { \underline { \phantom { \mathit \mathit \mathit { i g } } } } \mathbf { } \mathbf { \underline { \phantom { \mathit \mathit \mathit { i g } } } } \mathbf { } \mathbf { \underline { \phantom { \mathit \mathit \mathit { i g } } } } \mathbf { } \mathbf { \underline { \phantom { \mathit \mathit \mathit { i g } } } } \mathbf { } \mathbf { \underline { \mathit \mathit { \mathit \mathit \mathit { i g } } } } \mathbf \mathbf { } \mathbf { \underline { \mathit \mathit { \mathit \mathit { \mathit \mathit \mathit { i g } } } } } \mathbf { } \mathbf { \underline { \mathit \mathit \mathit { \mathit \mathit { \mathit \mathit"></span> (计算结果保留至小数点后两位)
+
+<img class="qimg" src="img/L22/p-08.jpg">
+
+乙
+
+(3）要测出小球离开斜槽末端的速度（斜槽末端已调至水平），还需要测量的物理量是
+
+(4）若实验中，斜槽末端切线不水平，则仅从这一因素的影响分析，重力加速度的测量值（填“偏大”“偏小”或“没有影响”）.</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）BD</b></p><p class="aexp">（1）A选项:为了减小阻力的影响，选择质量大一些，体积小一些的球做实验，即选择密度大一些的球，故A错误；B选项:实验时，让小球每次从斜槽的同一位置由静止释放，保证小球具有相同的初速度，故B正确；C选项:</p><p class="aexp">小钢球与斜槽间的摩擦不影响实验，只要每次让小球从斜槽的同一位置由静止释放即可，故C错误；</p><p class="aexp">D选项:实验时要使斜槽末端水平，保证小球做平抛运动，故D正确；故选BD.</p><p class="aexp">（2） <span class="tex" data-tex="T = { \frac { 1 } { f } } = 0 . 1 \mathbf { s }"></span> 小球做平抛运动，竖直方向有: <span class="tex" data-tex="y _ { 2 } - y _ { 1 } = k g T ^ { 2 }"></span> ，解得:<span class="tex" data-tex="g = \frac{\dot{y}_{2} - y_{1}}{kT^{2}} = \frac{3.48 - 2.52}{0.1 \times \left( 0.1 \right)^{2}} \times 10^{- 2}\mathrm{m/s^{2}} = 9.60\mathrm{m/s^{2}}"></span></p><p class="aexp">(3)小球做平抛运动，水平方向有: <span class="tex" data-tex="x _ { 0 } = v _ { 0 } T"></span> 要测出小球离开斜槽末端的速度，还需要测量A、B两点间的水平距离.</p><p class="aexp">(4）斜槽末端切线不水平，则仅从这一因素的影响分析，竖直方向仍为匀变速运动，加速度仍为g，故仍满足 <span class="tex" data-tex="y _ { 2 } - y _ { 1 } = k g T ^ { 2 }"></span> ，则对重力加速度的测量没有影响</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+</div></section>
+<div id="fabs"><button class="fab ghost" id="fab-note"><span class="dot"></span><span class="t">讲授要点</span></button></div>
+<script src="../lib/katex.min.js"></script>
+<script>/* 课件：滚动阅读 + 三维演示开关 + 备注 */
+(function () {
+  'use strict';
+
+  /* ---------- 滚动出现 ---------- */
+  const io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) {
+        e.target.classList.add('on');
+        io.unobserve(e.target);
+      }
+    });
+  }, { rootMargin: '0px 0px -10% 0px', threshold: 0.05 });
+  document.querySelectorAll('.r').forEach(function (el) { io.observe(el); });
+
+  /* ---------- 题目图：按顺序一张一张加载（前面的先来） ---------- */
+  const qimgs = Array.prototype.slice.call(document.querySelectorAll('img.lazy-q'));
+  let busy = false;
+
+  function pickNext() {
+    const vh = window.innerHeight || 800;
+    // 视口附近优先，其余按文档顺序（从头往后）
+    const near = qimgs.find(function (im) {
+      if (im.dataset.loaded) return false;
+      const r = im.getBoundingClientRect();
+      return r.top < vh + 700 && r.bottom > -400;
+    });
+    if (near) return near;
+    return qimgs.find(function (im) { return !im.dataset.loaded; });
+  }
+
+  function pump() {
+    if (busy) return;
+    const im = pickNext();
+    if (!im) return;
+    busy = true;
+    im.dataset.loaded = '1';
+    im.addEventListener('load', function () {
+      busy = false;
+      im.classList.add('ready');
+      setTimeout(pump, 35);
+    }, { once: true });
+    im.addEventListener('error', function () {
+      busy = false;
+      setTimeout(pump, 500);
+    }, { once: true });
+    im.src = im.dataset.src;
+  }
+
+  let tick = 0;
+  window.addEventListener('scroll', function () {
+    if (++tick % 5) return;
+    if (!busy) pump();
+  }, { passive: true });
+
+  if (qimgs.length) {
+    if (document.readyState === 'complete') setTimeout(pump, 120);
+    else window.addEventListener('load', function () { setTimeout(pump, 120); });
+  }
+
+
+  /* ---------- 顶部进度 ---------- */
+  const bar = document.getElementById('progress');
+  function onScroll() {
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0).toFixed(2) + '%';
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+
+  /* ---------- 备注 ---------- */
+  const noteBtn = document.getElementById('fab-note');
+  function toggleNotes() {
+    const on = document.body.classList.toggle('show-notes');
+    if (noteBtn) noteBtn.querySelector('.t').textContent = on ? '隐藏要点' : '讲授要点';
+  }
+
+  if (noteBtn) noteBtn.addEventListener('click', toggleNotes);
+
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'n' || e.key === 'N') toggleNotes();
+  });
+
+  /* ---------- 题目卡：点一下出答案 ---------- */
+  document.querySelectorAll('.figure.q').forEach(function (fig) {
+    function toggle() {
+      const open = fig.classList.toggle('open');
+      const img = fig.querySelector('.ans img');
+      if (open && img && !img.getAttribute('src')) img.setAttribute('src', img.getAttribute('data-src'));
+      const hint = fig.querySelector('.qhint');
+      if (hint) hint.textContent = open ? '收起答案' : '点一下看答案';
+    }
+    fig.addEventListener('click', toggle);
+    fig.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    });
+  });
+
+  /* ---------- 给验收脚本用 ---------- */
+  window.__deck = {
+    count: document.querySelectorAll('.page').length,
+    notes: toggleNotes,
+    labUrl: (document.getElementById('fab-lab') || {}).href || '',
+    state: function () {
+      return { notes: document.body.classList.contains('show-notes') };
+    }
+  };
+})();
+
+
+/* ---------- 公式渲染（KaTeX） ---------- */
+(function () {
+  if (typeof katex === 'undefined') return;
+  var list = document.querySelectorAll('.tex');
+  for (var i = 0; i < list.length; i++) {
+    var el = list[i];
+    var src = el.getAttribute('data-tex') || '';
+    if (!src) continue;
+    try {
+      katex.render(src, el, { throwOnError: true, displayMode: false, strict: false });
+    } catch (e) {
+      el.textContent = src;
+      el.classList.add('tex-raw');
+    }
+  }
+})();
+</script></body></html>

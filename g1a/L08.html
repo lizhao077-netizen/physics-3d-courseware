@@ -1,0 +1,619 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>力的合成 · 网页课件</title>
+<link rel="stylesheet" href="../lib/katex.min.css">
+<style>:root{
+  --bg:#f7f8fb; --panel:#ffffff; --ink:#16202f; --ink2:#33415a; --dim:#5f6f86;
+  --line:#e2e7f0; --line2:#cfd7e4;
+  --cyan:#0d9c84; --cyan-d:#0a7d6a; --soft-cyan:#e9f7f4;
+  --amber:#d07a1c; --amber-d:#a85f10; --soft-amber:#fdf3e6;
+  --blue:#2f6fd0; --soft-blue:#ecf2fc;
+  --red:#c9433c; --violet:#6b4ec9;
+  --shadow:0 10px 30px rgba(22,32,47,.07);
+  --shadow-lg:0 22px 60px rgba(22,32,47,.16);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);line-height:1.72;
+  font-family:"Microsoft YaHei","PingFang SC","Source Han Sans SC",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+img,svg,canvas{max-width:100%}
+
+/* ---------- 进度条 ---------- */
+#progress{position:fixed;left:0;top:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,var(--cyan),var(--blue));transition:width .12s linear}
+
+/* ---------- 页面 ---------- */
+.page{padding:72px 0 64px;position:relative}
+.page .wrap{max-width:1040px;margin:0 auto;padding:0 48px;position:relative}
+.page.fresh{border-top:1px solid var(--line)}
+
+.cover{padding:0;min-height:92vh;display:flex;align-items:center;
+  background:linear-gradient(160deg,#ffffff 0%,#f2f6fc 55%,#eaf3f8 100%)}
+.cover .wrap{padding-top:40px;padding-bottom:40px}
+.cover .eyebrow{font-size:15px;letter-spacing:4px;color:var(--cyan-d);font-weight:700}
+.cover h1{font-size:76px;line-height:1.12;margin:18px 0 18px;letter-spacing:2px;font-weight:800}
+.cover .lead{font-size:22px;color:var(--ink2);max-width:760px}
+.cover .rule{width:92px;height:5px;border-radius:3px;margin:26px 0 0;
+  background:linear-gradient(90deg,var(--cyan),var(--blue))}
+
+.divider .bignum{font-size:120px;font-weight:900;line-height:.92;color:#e9eef7;
+  letter-spacing:-2px;margin-bottom:-6px}
+.divider h2{font-size:46px;margin-bottom:12px}
+.divider .lead{font-size:20px;color:var(--dim);max-width:720px}
+
+/* ---------- 标题层级 ---------- */
+.tag{display:inline-block;font-size:13px;letter-spacing:3px;color:var(--cyan-d);
+  font-weight:700;margin-bottom:10px}
+h2{font-size:38px;line-height:1.28;font-weight:800;letter-spacing:.3px;margin-bottom:22px}
+h3{font-size:19px;font-weight:700;color:var(--ink);margin-bottom:8px}
+p{font-size:18px;color:var(--ink2);margin-bottom:14px}
+.lead{font-size:21px;color:var(--ink2)}
+.small{font-size:15.5px;color:var(--dim);line-height:1.85}
+.hl{color:var(--cyan-d);font-weight:700}
+.hl2{color:var(--amber-d);font-weight:700}
+.hl3{color:var(--blue);font-weight:700}
+.warn{color:var(--red);font-weight:700}
+b{font-weight:700;color:var(--ink)}
+
+/* ---------- 版式 ---------- */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.cols.w6{grid-template-columns:1.05fr .95fr}
+.cols.w3{grid-template-columns:repeat(3,1fr)}
+.cols>*{min-width:0}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.stack{display:flex;flex-direction:column;gap:14px}
+.mt{margin-top:20px}.mt2{margin-top:32px}
+.ctr{display:flex;align-items:center;justify-content:center}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;
+  padding:20px 22px;box-shadow:var(--shadow)}
+.card.cy{background:var(--soft-cyan);border-color:#c7e9e2}
+.card.am{background:var(--soft-amber);border-color:#f0dcc0}
+.card p,.card li{font-size:16px;line-height:1.72;color:var(--ink2);margin-bottom:0}
+.card p+p{margin-top:8px}
+
+.figure{background:var(--panel);border:1px solid var(--line);border-radius:18px;
+  padding:14px 16px 8px;box-shadow:var(--shadow)}
+.figure figcaption{font-size:14px;color:var(--dim);text-align:center;padding:8px 0 6px}
+
+/* ---------- 题目卡（点击出答案） ---------- */
+.figure.q{cursor:pointer;padding:0;overflow:hidden;transition:border-color .18s,box-shadow .18s}
+.figure.q:hover{border-color:var(--cyan);box-shadow:0 12px 30px rgba(13,156,132,.13)}
+.figure.q:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.figure.q .qimg{padding:14px 16px 4px}
+.figure.q .qimg img{width:100%;display:block}
+.figure.q .ans{display:none;border-top:1px dashed var(--line2);background:#fbfcfe;padding:12px 16px 14px}
+.figure.q .ans img{width:100%;display:block}
+
+/* 题目图：加载中占位（宽高已由属性占好，不会跳动） */
+.figure.q img.lazy-q{background:linear-gradient(100deg,#f1f4f9 25%,#e6edf6 45%,#f1f4f9 65%);
+  background-size:220% 100%;animation:qload 1.5s linear infinite;border-radius:6px}
+.figure.q img.lazy-q.ready{background:none;animation:none}
+@keyframes qload{0%{background-position:120% 0}100%{background-position:-40% 0}}
+
+.figure.q.open .ans{display:block}
+.figure.q .qhint{font-size:13.5px;font-weight:700;color:var(--cyan-d);text-align:right;
+  padding:4px 16px 12px}
+.figure.q .qhint::after{content:" ↓"}
+.figure.q.open .qhint::after{content:" ↑"}
+
+/* ---------- 列表 ---------- */
+ul.dot{list-style:none;display:flex;flex-direction:column;gap:11px}
+ul.dot>li{font-size:17.5px;line-height:1.7;color:var(--ink2);padding-left:24px;position:relative}
+ul.dot>li::before{content:"";position:absolute;left:2px;top:.66em;width:8px;height:8px;
+  border-radius:2px;background:var(--cyan);transform:rotate(45deg)}
+ul.num{list-style:none;counter-reset:n;display:flex;flex-direction:column;gap:13px}
+ul.num>li{counter-increment:n;position:relative;padding-left:50px;font-size:17.5px;
+  line-height:1.7;color:var(--ink2)}
+ul.num>li::before{content:counter(n);position:absolute;left:0;top:2px;width:30px;height:30px;
+  border-radius:9px;background:var(--soft-cyan);border:1px solid #bfe4dc;color:var(--cyan-d);
+  font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center}
+
+/* ---------- 公式 ---------- */
+.fml{font-family:"Cambria Math",Georgia,"Times New Roman",serif;font-size:30px;line-height:1.7;
+  text-align:center;color:var(--ink);background:var(--soft-cyan);border:1px solid #c7e9e2;
+  border-radius:14px;padding:14px 20px;margin:16px 0;overflow-x:auto}
+.fml i{font-style:italic;color:var(--cyan-d);padding:0 1px}
+.fml.big{font-size:38px;padding:18px 22px;background:var(--panel);border-color:#cfe9e4;
+  box-shadow:var(--shadow)}
+.fml.am{background:var(--soft-amber);border-color:#f0dcc0}
+.fml.am i{color:var(--amber-d)}
+.fml .op{color:var(--dim);padding:0 6px;font-style:normal}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.72em;line-height:1.18;margin:0 4px}
+.frac>span:first-child{border-bottom:1.5px solid rgba(22,32,47,.5);padding:0 6px 2px}
+
+/* ---------- 表格 ---------- */
+.tbl{width:100%;border-collapse:collapse;font-size:16.5px;background:var(--panel);
+  border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:10px}
+.tbl th{text-align:left;font-weight:700;color:var(--ink);padding:13px 14px;
+  background:#f1f4fa;border-bottom:1px solid var(--line);font-size:15.5px}
+.tbl td{padding:13px 14px;border-bottom:1px solid var(--line);color:var(--ink2);line-height:1.6}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .k{color:var(--amber-d);font-weight:700}
+.tbl.center td,.tbl.center th{text-align:center}
+
+/* ---------- 滚动出现 ---------- */
+.r{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.3,1)}
+.r.on{opacity:1;transform:none}
+
+/* ---------- 备注 ---------- */
+.note{display:none;margin-top:26px;padding:16px 18px;border-radius:12px;
+  background:#fffbe9;border:1px dashed #e8d9a8;font-size:15px;line-height:1.8;color:#6b5c2e}
+.note::before{content:"讲授要点";display:block;font-size:11.5px;letter-spacing:2px;
+  color:#a8873a;font-weight:700;margin-bottom:6px}
+body.show-notes .note{display:block}
+
+/* ---------- 浮动按钮 ---------- */
+#fabs{position:fixed;right:26px;bottom:26px;z-index:55;display:flex;flex-direction:column;
+  gap:10px;align-items:flex-end}
+a.fab{text-decoration:none}
+.fab{display:inline-flex;align-items:center;gap:9px;font-size:14.5px;font-weight:700;
+  color:#fff;background:linear-gradient(180deg,#12a88e,#0b8f79);border:none;border-radius:999px;
+  padding:12px 20px;cursor:pointer;box-shadow:0 10px 26px rgba(11,143,121,.32);
+  transition:transform .15s,box-shadow .15s;font-family:inherit}
+.fab:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(11,143,121,.4)}
+.fab.ghost{background:#fff;color:var(--ink2);border:1px solid var(--line2);
+  box-shadow:0 8px 22px rgba(22,32,47,.1);font-weight:600}
+.fab .dot{width:8px;height:8px;border-radius:50%;background:#fff;opacity:.9}
+.fab.ghost .dot{background:var(--line2)}
+
+/* ---------- 三维演示浮层 ---------- */
+
+/* ---------- 小按钮 ---------- */
+.ctl{display:inline-flex;align-items:center;gap:9px;font-family:inherit;font-size:15px;
+  color:var(--ink2);background:var(--panel);border:1px solid var(--line2);border-radius:10px;
+  padding:9px 16px;cursor:pointer;transition:.15s;margin-top:6px}
+.ctl:hover{border-color:var(--cyan);color:var(--cyan-d)}
+.ctl .dot{width:8px;height:8px;border-radius:50%;background:var(--cyan)}
+.ck{color:var(--cyan-d);font-weight:700}
+
+/* ---------- 打印 ---------- */
+@media print{
+  #fabs,#progress{display:none}
+  .page{page-break-after:always;padding:24px 0}
+  .r{opacity:1;transform:none}
+}
+
+@media (max-width:860px){
+  .page .wrap{padding:0 26px}
+  .cols,.cols.w6,.cols.w3{grid-template-columns:1fr}
+  .cover h1{font-size:48px}
+  h2{font-size:28px}
+  .fml{font-size:23px}
+  .fml.big{font-size:27px}
+  #fabs{right:14px;bottom:14px}
+}
+
+/* ---------- 表格（对比 / 步骤） ---------- */
+table{width:100%;border-collapse:separate;border-spacing:0 9px;margin:4px 0 2px}
+thead th{font-size:13.5px;color:var(--dim);font-weight:700;text-align:left;padding:2px 16px 0}
+tbody td{padding:14px 16px;background:var(--panel);font-size:19px;color:var(--ink2);
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);vertical-align:middle}
+tbody td:first-child{border-left:1px solid var(--line);border-radius:13px 0 0 13px;
+  font-weight:700;color:var(--cyan-d);white-space:nowrap}
+tbody td:last-child{border-right:1px solid var(--line);border-radius:0 13px 13px 0}
+tbody tr{box-shadow:var(--shadow)}
+
+/* ---------- 题目正文（文字 + 裁剪配图） ---------- */
+.figure.q .qtext{font-size:17.5px;line-height:1.85;color:var(--ink)}
+.figure.q .qline{margin:0 0 8px;text-align:justify}
+.figure.q .qline .qno{color:var(--cyan-d);margin-right:2px}
+.figure.q .qopt{display:inline-block;width:48%;vertical-align:top;margin:0 0 2px;font-size:17.5px}
+.figure.q .qfigs{margin:12px 0 10px;display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end}
+.figure.q .qfigs img{display:block;max-width:100%;height:auto}
+
+.figure.q .qfigs .cap{font-size:14px;color:var(--dim);text-align:center;margin-top:4px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.86em;line-height:1.15;margin:0 .18em}
+.fr>span:first-child{border-bottom:1px solid currentColor;padding:0 .18em}
+.fr>span:last-child{padding:0 .18em}
+.rt{border-top:1px solid currentColor;padding:0 1px;margin-right:-1px}
+
+/* ---------- 文字版答案 ---------- */
+.figure.q .atext{font-size:16.5px;line-height:1.9;color:var(--ink2)}
+.figure.q .atext .alab{color:var(--blue);font-weight:700;margin:0 0 8px}
+.figure.q .atext .alab b{color:var(--cyan-d)}
+.figure.q .atext .aexp{margin:0 0 6px;text-align:justify}
+.figure.q .atext .aexp:last-child{margin-bottom:0}
+
+/* ---------- 题目卡内边距（别贴着边框） ---------- */
+.figure.q .qtext{padding:22px clamp(18px,2.4vw,30px) 6px}
+.figure.q .qhint{padding-right:clamp(18px,2.4vw,30px)}
+.figure.q .atext{padding:4px 2px}
+
+/* ---------- 不同屏幕适配 ---------- */
+.page .wrap{padding:0 clamp(18px,4vw,52px)}
+h2{font-size:clamp(26px,3.1vw,38px)}
+.cover h1{font-size:clamp(36px,6.4vw,76px)}
+.cover .lead{font-size:clamp(17px,1.6vw,22px)}
+.figure.q .qtext{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .qopt{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .atext{font-size:clamp(15px,.4vw + 13px,17.5px)}
+
+.figure.q .qfigs{gap:clamp(10px,1.6vw,22px)}
+.fml{overflow-x:auto;overflow-y:hidden}
+table{display:table;width:100%}
+.tblwrap{overflow-x:auto}
+
+@media (max-width:760px){
+  .page{padding:48px 0 44px}
+  .figure.q .qopt{display:block;width:100%}
+  .figure.q .qfigs{justify-content:flex-start}
+  
+  tbody td{font-size:16px;padding:11px 12px}
+  thead th{padding:2px 12px 0}
+  .note{font-size:14px}
+}
+@media (max-width:480px){
+  .figure.q .qtext{padding:16px 14px 4px}
+  .figure.q .qhint{padding-right:14px}
+  
+}
+
+.m_img img{max-width:100%}
+.qtext img.qimg{max-width:100%;display:block;margin:10px 0}
+.tex-raw{font-family:ui-monospace,Consolas,monospace;font-size:.92em;color:#33415a;background:#f1f5fa;border-radius:4px;padding:0 3px}
+</style></head><body>
+<div id="progress"></div>
+<section class="page cover"><div class="wrap"><div class="tag">高中物理</div><h1>力的合成</h1><div class="rule"></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>8力的合成</h2></div><p><img class="qimg" src="img/L08/p-01.jpg"></p>
+<p>知识结构</p>
+<p>平行四边形定则</p>
+<p>力的合成</p>
+<p>力的合成</p>
+<p>矢量三角形定则</p>
+<p>三力平衡</p>
+<p>闭合矢量环</p>
+<p><img class="qimg" src="img/L08/p-02.jpg"></p>
+<p>学习目标</p>
+<p>知道矢量的相加遵从平行四边形定则和矢量三角形定则，能熟练应用闭合矢量环解决三力平衡问题</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>一、【必备知识】力的合成</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>1. 知识讲解</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>1.力的合成</h2></div><p>当一个物体受到几个力的共同作用时，我们常常可以求出这样一个力，其作用效果跟原来几个力的共同效果相同，这个力就叫做那几个力的合力，这个等效代替的过程就叫力的合成。</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>平行四边形定则</h2></div><p>力的平行四边形定则:如图所示，以表示两个力的有向线段为邻边作平行四边形，图中对角线的大小和方向可表示合力的大小和方向。</p>
+<p><img class="qimg" src="img/L08/p-03.jpg"></p>
+<p>由平行四边法则可知，当两个分力大小相等、夹角为 <span class="tex" data-tex="1 2 0 ^ { \circ }"></span> 时，合力在两分力夹角的角平分线上，并且大小等于分力。我们不仅要学会某些特殊值的合成，还要掌握合力计算的普适公式，以及如何利用力的合成的引申结论或方法来解题。力的合成的计算技巧或方法贯穿整个高中物理的力学部分，希望同学们熟练应用与掌握。</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>矢量三角形定则</h2></div><p>应用平行四边形定则求合力时，最关键的是找到对角线，我们除了把整个平行四边形都画出来再去找对角线以外，还可以将一个力平移，使这个力的起点与另一个力的终点重合，再将两个力首尾相连，这样也能做出合力。</p>
+<p>如图乙所示，使表示 <span class="tex" data-tex="F _ { 1 }"></span> 、 <span class="tex" data-tex="F _ { 2 }"></span> 的有向线段首尾相接并从 <span class="tex" data-tex="F _ { 1 }"></span> 的头部连线至 <span class="tex" data-tex="F _ { 2 }"></span> 的尾部，得到的有向线段就表示了合力F的大小和方向。这种矢量运算法则就叫做三角形定则。</p>
+<p><img class="qimg" src="img/L08/p-04.jpg"></p>
+<p>甲</p>
+<p><img class="qimg" src="img/L08/p-05.jpg"></p>
+<p>乙</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>合力的范围</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>1）两个力合成，求合力范围</h2></div><p>两个大小分别为 <span class="tex" data-tex="F _ { 1 }"></span> 、 <span class="tex" data-tex="F _ { 2 }"></span> 的力合成，合力的大小随夹角θ的增大怎样变化？如下图，用四根木条搭成一个平行四边形，四个顶点没有固定死，木条可以活动。 <span class="tex" data-tex="\angle ABC = \theta"></span> ，则当θ从0变到1 <span class="tex" data-tex="1 8 0 ^ { \circ }"></span> 的过程中，BD之间的距离怎么变化？由此能不能类比出，当两个分力大小不变，合力大小随两分力夹角的变化趋势？</p>
+<p>BD之间的距离随θ增大而减小，所以合力的大小随两分力夹角的增大而减小。当 <span class="tex" data-tex="\theta = 0 ^ { \circ }"></span> 时，合力最大为 <span class="tex" data-tex="\left| F _ { 1 } + F _ { 2 } \right|"></span> ;当 <span class="tex" data-tex="\theta = 1 8 0 ^ { \circ }"></span> 时，合力最小为 <span class="tex" data-tex="\left| F _ { 1 } - F _ { 2 } \right|"></span> ；由此可知，两个力合成，合力的范围为<span class="tex" data-tex="\left| F_{1} - F_{2} \right| \leq F_{ 合 } \leq \left| F_{1} + F_{2} \right|"></span></p>
+<p><img class="qimg" src="img/L08/p-06.jpg"></p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>2）三个力合成，求合力范围</h2></div><p>不管几个力合成，合力的最大值是确定的，当这几个力同向的时候合理最大，故 <span class="tex" data-tex="F _ { \mathrm { m a x } } = F _ { 1 } + F _ { 2 } + F _ { 3 }"></span></p>
+<p>先求出两个力的合力范围，我们用数轴上的点来表示两个力合成合力的大小，A点表示合力的最小值<span class="tex" data-tex="\left| F _ { 1 } - F _ { 2 } \right|"></span> ，B点表示合力的最大值 <span class="tex" data-tex="\left| F _ { 1 } + F _ { 2 } \right|"></span> ，如上图 <span class="tex" data-tex="\left| F _ { 1 } - F _ { 2 } \right| \leq F _ { 1 2 } \leq \left| F _ { 1 } + F _ { 2 } \right|"></span> ，再看第三个力所处的区间:</p>
+<p>①若 <span class="tex" data-tex="| F _ { 1 } - F _ { 2 } | \leq F _ { 3 } \leq | F _ { 1 } + F _ { 2 } |"></span> ，则 <span class="tex" data-tex="F _ { 1 }"></span> 与 <span class="tex" data-tex="F _ { 2 }"></span> 总是可以合出一个力与 <span class="tex" data-tex="F _ { 3 }"></span> 等大反向，合力的最小值为0，合力的范围为 <span class="tex" data-tex="0 \leq F_{ 合 } \leq F_{1} + F_{2} + F_{3}"></span></p>
+<p>②若 <span class="tex" data-tex="F _ { 3 }  | F _ { 1 } + F _ { 2 } |"></span> ，合力的最小值为 <span class="tex" data-tex="F _ { 3 } - | F _ { 1 } + F _ { 2 } |"></span> ，合力的范围<span class="tex" data-tex="F_{3}-\left|F_{1}+F_{2}\right| \leq F_{ 合 } \leq F_{1}+F_{2}+F_{3}"></span> 1</p>
+<p><img class="qimg" src="img/L08/p-07.jpg"></p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><h2>习题</h2></div><figure class="figure q r" data-q="01" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">1.</b> 关于两个力的合成，下列说法正确的是（)</p><p class="qopt">A. 合力大小一定大于分力大小</p><p class="qopt">B. 合力大小至少大于两分力中的一个分力大小</p><p class="qopt">C. 两个分力夹角为钝角时，合力大小一定小于两分力的大小</p><p class="qopt">D. 两个分力夹角为锐角时，合力大小一定大于两分力的大小</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">A、当夹角较大时，合力的大小可能小于分力，故A错误；B、夹角较大时，合力有可能小于任一分力，故B错误；C、若两个分力夹角为钝角时，合力大小不一定小于分力，如若两力相等且夹角为 <span class="tex" data-tex="1 2 0 ^ { \circ }"></span> ，则合力与两分力相等，故C错误；D、如果两个分力的夹角为锐角，则由力的三角形法则可知合力一定大于任一分力，即两力的效果是加强的，故D正确.故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="02" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">2.</b> 有两个大小相等的共点力 <span class="tex" data-tex="F _ { 1 }"></span> 和 <span class="tex" data-tex="F _ { 2 }"></span> ，当它们的夹角为 <span class="tex" data-tex="1 9 0 ^ { \circ }"></span> 时合力的大小为 <span class="tex" data-tex="F"></span> ，则当它们的夹角为 <span class="tex" data-tex="1 6 0 ^ { \circ }"></span>时，合力的大小为（)</p><p class="qopt">A. <span class="tex" data-tex="\mathbf { 2 } F"></span></p><p class="qopt">B. <span class="tex" data-tex="{ \frac { \sqrt { 6 } } { 2 } } F"></span></p><p class="qopt">C. <span class="tex" data-tex="{ \frac { \sqrt { 3 } } { 2 } } F"></span></p><p class="qopt">D. <span class="tex" data-tex="{ \frac { \sqrt { 2 } } { 2 } } F"></span></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">当两个力夹角为 <span class="tex" data-tex="1 9 0 ^ { \circ }"></span> 时 <span class="tex" data-tex="F_{ 合 } = F"></span> 根据平行四边形定则与三角知识，则有</p><p class="aexp"><img class="qimg" src="img/L08/p-08.jpg"></p><p class="aexp"><img class="qimg" src="img/L08/p-09.jpg"></p><p class="aexp">$<span class="tex" data-tex="
+F _ { 1 } = F _ { 2 } = { \frac { \sqrt { 2 } } { 2 } } F .
+"></span>$</p><p class="aexp">当两个力之间的夹角为 <span class="tex" data-tex="1 6 0 ^ { \circ }"></span> 时，根据平行四边形定则，合力大小为 <span class="tex" data-tex="{ \frac { \sqrt { 6 } } { 2 } } F"></span> 故B正确，ACD错误；故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="03" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">3.</b> 两个共点力 <span class="tex" data-tex="F _ { 1 }  、  F _ { 2 }"></span> 大小不同，它们的合力大小为 <span class="tex" data-tex="F"></span> ，则()</p><p class="qopt">A. <span class="tex" data-tex="F _ { 1 }  、  F _ { 2 }"></span> 同时增大一倍，F也增大一倍</p><p class="qopt">B. <span class="tex" data-tex="F _ { 1 }  、  F _ { 2 }"></span> 同时增加10N，F也增加10N</p><p class="qopt">C. F增加10N， <span class="tex" data-tex="F _ { 2 } ^ { \prime }"></span> 减少10N， <span class="tex" data-tex="F ^ { - }"></span> 一定不变</p><p class="qopt">D. 若 <span class="tex" data-tex="F _ { 1 }  、  F _ { 2 }"></span> 中的一个增大，F不一定增大</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>AD</b></p><p class="aexp">A.根据平行四边形定则， <span class="tex" data-tex="F _ { 1 }"></span> 、 <span class="tex" data-tex="F _ { 2 }"></span> 同时增大一倍，F也增大一倍，故A正确；B. <span class="tex" data-tex="F _ { 1 } \mathrm { ~  、  ~ } F _ { 2 }"></span> 同时增加10N，根据平行四边形定则合成之后，合力的大小增加不一定是10N，故B错误；C. <span class="tex" data-tex="F _ { 1 }"></span> 增加10N， <span class="tex" data-tex="F _ { 2 }"></span> 减少10N，F一定变化，故C错误；D. <span class="tex" data-tex="F _ { 1 }"></span> <span class="tex" data-tex="F _ { 2 }"></span> 中的一个增大，根据平行四边形定则合成之后，合力的大小不一定增大，故D正确，故选AD.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="04" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">4.</b> 下列各组共点力的合力有可能等于零的是（）</p><p class="qopt">A. 16N、5N、6N</p><p class="qopt">B. 3N、4N、5N</p><p class="qopt">C. 4N、7N、11N</p><p class="qopt">D. 11N、8N、20N</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BC</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="05" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">5.</b> 作用在同一质点的三个力，大小分别为20N、15N、4N，它们的合力可能的是（）</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BC</b></p><p class="aexp">根据平行四边形定则 <span class="tex" data-tex="1 \mathrm { N } \leqslant F _ { \mathrm {  合  } } \leqslant 9 \mathrm { N }"></span>故选BC.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="06" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">6.</b> 如图所示，质量为m的等边三棱柱静止在水平放置的斜面上.已知三棱柱与斜面之间的动摩擦因数为 <span class="tex" data-tex="| \mu"></span> ，斜面的倾角为 <span class="tex" data-tex="1 3 0 ^ { \circ }"></span> ，则斜面对三棱柱的支持力与摩擦力的大小分别为()
+
+<img class="qimg" src="img/L08/p-13.jpg">
+
+111111111111/11111111/111111</p><p class="qopt">A. <span class="tex" data-tex="\frac{\sqrt{3}}{2}mg 和 \frac{1}{2}mg."></span></p><p class="qopt">B. <span class="tex" data-tex="\frac{1}{2}mg 和 \frac{\sqrt{3}}{2}mg"></span></p><p class="qopt">C. <span class="tex" data-tex="\frac { 1 } { 2 } m g"></span> 和 <span class="tex" data-tex="\frac { 1 } { 2 } \mu m g . \stackrel { \triangledown } { }"></span></p><p class="qopt">D. <span class="tex" data-tex="\frac{\sqrt{3}}{2} mg  和  \frac{\sqrt{3}}{2} \mu mg"></span></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p><p class="aexp">方法一:对三棱柱受力分析如图所示:</p><p class="aexp"><img class="qimg" src="img/L08/p-14.jpg"></p><p class="aexp">对重力进行分解，根据共点力平衡条件得出三棱柱合力为0，那么沿斜面方向的合力为0，垂直斜面方向合力为0.利用三角函数关系得出:<span class="tex" data-tex="F _ { N } = m g \cos 3 0 ^ { \circ } = { \frac { \sqrt { 3 } } { 2 } } m g \; , \; F _ { f } = m g \sin 3 0 ^ { \circ } = { \frac { 1 } { 2 } } m g \; ."></span>故选A.方法二:受力分析 <span class="tex" data-tex="t F _ { N } = m g \cos \theta = \frac { \sqrt { 3 } } { 2 } m g \; , \; f = \mu F _ { N } = m g \sin \theta = \frac { \sqrt { 3 } } { 2 } \mu m g = \frac { 1 } { 2 } m g ."></span>故选A.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="07" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">7.</b> 如图所示，用三根轻绳将质量为m的物块悬挂在空中.已知ac绳和bc绳与竖直方向的夹角分别为 <span class="tex" data-tex="3 0 ^ { \circ }"></span>和 <span class="tex" data-tex="1 6 0 ^ { \circ }"></span> ，则ac绳和bc绳中的拉力分别为（重力加速度为g）（）</p><p class="qopt">A. <span class="tex" data-tex="\frac{1}{2}mg\;,\;\frac{\sqrt{3}}{2}mg."></span></p><p class="qopt">B. <span class="tex" data-tex="\frac{\sqrt{3}}{4}mg\;,\;\frac{1}{2}mg"></span></p><p class="qopt">C. <span class="tex" data-tex="\frac{\sqrt{3}}{2}mg\;,\;\frac{1}{2}mg"></span></p><p class="qopt">D. <span class="tex" data-tex="\frac{1}{2}mg\;,\;\frac{\sqrt{3}}{4}mg"></span>
+
+<img class="qimg" src="img/L08/p-15.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">对结点c受力分析，受到三根绳子拉力，将 <span class="tex" data-tex="\cdot F_{a}  和  F_{b}"></span> 合成为 <span class="tex" data-tex="F"></span> ，根据三力平衡得出:<span class="tex" data-tex="F = F _ { c } = m g"></span> ，已知ac和bc与竖直方向的夹角分别为 <span class="tex" data-tex="130^{\circ}  和  60^{\circ}"></span> ，根据三角函数关系得出</p><p class="aexp"><span class="tex" data-tex="F_{a} = F \cdot \cos 30^{\circ} = \frac{\sqrt{3}}{2} mg , F_{b} = F \cdot \sin 30^{\circ} = \frac{1}{2} mg"></span> ，故C正确；故选C</p><p class="aexp"><img class="qimg" src="img/L08/p-16.jpg"></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="08" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">8.</b> 如图所示，一重为10N的球固定在支杆AB的上端，今用一段绳子水平拉球，使杆发生弯曲，已知绳的拉力为7.5N，则AB杆对球的作用力()
+
+<img class="qimg" src="img/L08/p-17.jpg"></p><p class="qopt">A. 大小为7.5N，方向水平向左</p><p class="qopt">B. 大小为10N，方向竖直向上</p><p class="qopt">C. 大小为12.5N，方向与水平方向成 <span class="tex" data-tex="5 3 ^ { \circ }"></span> 角斜向右下方</p><p class="qopt">D. 大小为12.5N，方向与水平方向成 <span class="tex" data-tex="5 3 ^ { 0 }"></span> 角斜向左上方</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">对球受力分析如图所示:</p><p class="aexp"><img class="qimg" src="img/L08/p-18.jpg"></p><p class="aexp">球受重力、绳子的拉力及杆的弹力而处于平衡状态；</p><p class="aexp">则重力与绳子的拉力的合力与杆的作用力等大反向，则可得: <span class="tex" data-tex="F = { \sqrt { 1 0 ^ { 2 } + 7 . 5 ^ { 2 } \mathrm { N } } } = 1 2 . 5 \mathrm { N }"></span> 一方向与水平方向的夹角的正切值为 <span class="tex" data-tex="\tan \alpha = { \frac { 1 0 } { 7 . 5 } } = { \frac { 4 } { 3 } }"></span> ，故 <span class="tex" data-tex="\alpha = 5 3 ^ { \circ }"></span> ，斜向左上方，故D正确ABC错误；故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="09" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">9.</b> 如图所示，一条细绳跨过定滑轮连接两个小球A、B，它们都穿在一根光滑的竖直杆上，不计绳与滑轮间的摩擦，两球平衡时OA绳与水平方向的夹角 <span class="tex" data-tex="\alpha = 6 0 ^ { \circ }"></span> ，OB绳与水平方向的夹角 <span class="tex" data-tex="| \beta = 3 0 ^ { \circ }"></span> ，求A.B两球的质量之比.(结果可保留根号）
+
+<img class="qimg" src="img/L08/p-19.jpg"></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>$\sqrt</b></p><p class="aexp">法求解共点力平衡</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="10" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">10.</b> 如图所示，质量为 <span class="tex" data-tex="m _ { 1 }"></span> 的物体甲通过三段轻绳悬挂，三段轻绳的结点为O，轻绳OB水平且B端与站在水平面上的质量为m₂的人相连，轻绳OA与竖直方向的夹角 <span class="tex" data-tex="| \theta = 3 7 ^ { \circ }"></span> ，物体甲及人均处于水平静止状态，（已知 <span class="tex" data-tex="\mathrm { { | s i n 3 7 ^ { \circ } = 0 . 6 } }"></span> <span class="tex" data-tex="\cos 3 7 ^ { \circ } = 0 . 8"></span> <span class="tex" data-tex="g  取  10  N/kg"></span> .设最大静摩擦力等于滑动摩擦力)
+
+<img class="qimg" src="img/L08/p-20.jpg">
+
+(1）轻绳OA、OB受到的拉力分别是多大？
+
+(2）人受到的摩擦力是多大？方向如何？
+
+（3)若人的质量 <span class="tex" data-tex="m_{2}=60\mathrm{kg}"></span> ，人与水平面之间的动摩擦因数 <span class="tex" data-tex="\mu = 0 . 3"></span> ，欲使人在水平面上不滑动则物体甲的质量 <span class="tex" data-tex="m _ { 1 }"></span> 最大不能超过多少？</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）</b></p><p class="aexp">（1）以结点O为研究对象，如图:</p><p class="aexp"><img class="qimg" src="img/L08/p-21.jpg"></p><p class="aexp">由平衡条件有:</p><p class="aexp">$<span class="tex" data-tex="
+F _ { 0 B } - F _ { O A } \sin \theta = 0 , F _ { 0 A } \cos \theta - m _ { 1 } g = 0 ,
+"></span>$</p><p class="aexp">联立得:</p><p class="aexp">$<span class="tex" data-tex="
+F _ { O A } = \frac { m _ { 1 } g } { \cos \theta } = \frac { 5 } { 4 } m _ { 1 } g , F _ { O B } = m _ { 1 } g \tan \theta = \frac { 3 } { 4 } m _ { 1 } g ,
+"></span>$</p><p class="aexp">故轻绳OA、OB受到的拉力分别为 <span class="tex" data-tex="\frac{5}{4}m_{1}g 、 \frac{3}{4}m_{1}g"></span></p><p class="aexp">（2）人水平方向受到OB绳的拉力和水平面的静摩擦力，受力如图所示:</p><p class="aexp"><img class="qimg" src="img/L08/p-22.jpg"></p><p class="aexp">由平衡条件得:</p><p class="aexp"><span class="tex" data-tex="f = F _ { O B } = { \frac { 3 } { 4 } } m _ { 1 } g ."></span> ，方向水平向左</p><p class="aexp">(3）当甲的质量增大到人刚要滑动时，质量达到最大，此时人受到的静摩擦力达到最大值.</p><p class="aexp">当人刚要滑动时，静摩擦力达到最大值 <span class="tex" data-tex="f _ { m } = \mu m _ { 2 } g"></span>由平衡条件得: <span class="tex" data-tex="F _ { O B m } = f _ { m }"></span>又 <span class="tex" data-tex="F _ { O B m } = m _ { 1 m } g \tan \theta = \frac { 3 } { 4 } m _ { 1 m } g"></span>联立得: <span class="tex" data-tex="m_{1m} = \frac{4F_{OBm}}{3g} = \frac{4\mu m_{2}g}{3g} = 24kg"></span>即物体甲的质量 <span class="tex" data-tex="m _ { 1 }"></span> 最大不能超过24kg.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="11" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">11.</b> 用一根长1m的轻质细绳将一副质量为1kg的画框对称悬挂在墙壁上，已知绳能承受的最大张力为10N，为使绳不断裂，画框上两个挂钉的间距最大为 <span class="tex" data-tex="(g 取 10 m/s ^2"></span> )（）
+
+<img class="qimg" src="img/L08/p-23.jpg">
+
+$<span class="tex" data-tex="
+\frac { \sqrt { 3 } } { 2 } \mathtt { m }
+"></span><span class="tex" data-tex="
+
+"></span><span class="tex" data-tex="
+\frac { \sqrt { 2 } } { 2 } \mathtt { m }
+"></span><span class="tex" data-tex="
+
+"></span><span class="tex" data-tex="
+\frac { 1 } { 2 } \mathtt { m }
+"></span><span class="tex" data-tex="
+
+"></span><span class="tex" data-tex="
+\frac { \sqrt { 3 } } { 4 } \mathtt { m }
+"></span>$</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p><p class="aexp">一个大小方向确定的力分解为两个等大的力时，合力在分力的角平分线上，且两分力的夹角越大，分力越大，因而当绳子拉力达到 <span class="tex" data-tex="F = 1 0 \mathrm { N }"></span> 的时候，绳子间的张角最大，为 <span class="tex" data-tex="1 2 0 ^ { \circ }"></span> ，此时两个挂钉间的距离最大；绳子与竖直方向的夹角为 <span class="tex" data-tex="\theta = 6 0 ^ { \circ }"></span> ，绳子长为 <span class="tex" data-tex="L _ { 0 } = 1 \mathtt { m }"></span> 则两个挂钉间的距离 <span class="tex" data-tex="L = 2 \cdot { \frac { L _ { 0 } } { 2 } } \sin \theta"></span>解得 <span class="tex" data-tex="{ \bf \nabla } _ { \bf \nabla } L = \frac { \sqrt { 3 } } { 2 } { \bf m } ."></span> ，A项正确.故选A.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="12" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">12.</b> 如图所示，一绳上固定着一个光滑的动滑轮，共重30N.一个人站在高处用力拉绳子另一端，将重物缓慢提升，求当绳的夹角分别为60°和120°时，绳的拉力之比为多少？绳子拉力的合力之比为多少？
+
+<img class="qimg" src="img/L08/p-24.jpg"></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>$\frac</b></p><p class="aexp">方法一:分析两次牵拉的情况，按照力的效果分解: <span class="tex" data-tex="2T_{1}\cos30^{\circ}=mg"></span></p><p class="aexp"><span class="tex" data-tex="2T_{2}\cos60^{\circ}=mg\Rightarrow\frac{T_{1}}{T_{2}}=\frac{\cos60^{\circ}}{\cos30^{\circ}}=\frac{\sqrt{3}}{3}"></span> 绳子拉力的合力承担着重物的重力，故为1:1故答案为: <span class="tex" data-tex="{ \frac { \sqrt { 3 } } { 3 } } \; ; \; 1 : 1"></span></p><p class="aexp">方法二:由于重物缓慢上升，故处于平衡状态，绳子拉力的合力与重力等大反向，故绳子拉力的合力之比为1:1；</p><p class="aexp">分别作出两种情况的受力分析图如图所示:</p><p class="aexp"><img class="qimg" src="img/L08/p-25.jpg"></p><p class="aexp">图1</p><p class="aexp"><img class="qimg" src="img/L08/p-26.jpg"></p><p class="aexp">图2</p><p class="aexp">根据几何关系可知，当夹角为60°时，拉力为:</p><p class="aexp"><span class="tex" data-tex="F = 2mg\cos 30^{\circ} = 2 \times 30 \times \frac{\sqrt{3}}{2} = 30\sqrt{3} N"></span> 1</p><p class="aexp">当夹角为 <span class="tex" data-tex="1 2 0 ^ { \circ }"></span> 时拉力为: <span class="tex" data-tex="T = G = 30\mathrm{N}"></span></p><p class="aexp">故拉力之比: <span class="tex" data-tex="F : T = { \sqrt { 3 } } : 1"></span></p><p class="aexp">答:两绳子拉力之比为 <span class="tex" data-tex="{ \sqrt { 3 } } : 1"></span> ；两绳子拉力的合力之比为1:1；受力分析如图所示故答案为: <span class="tex" data-tex="{ \sqrt { 3 } } : 1 : 1 : 1"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="13" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">13.</b> 如图，两个轻环a和b套在位于竖直面内的一段固定圆弧上:一细线穿过两轻环，其两端各系一质量为m的小球.在a和b之间的细线上悬挂一小物块.平衡时，a、b间的距离恰好等于圆弧的半径.不计所有摩擦.小物块的质量为（)
+
+<img class="qimg" src="img/L08/p-27.jpg"></p><p class="qopt">A. <span class="tex" data-tex="\frac { m } { 2 }"></span></p><p class="qopt">B. <span class="tex" data-tex="{ \frac { \sqrt { 3 } } { 2 } } m"></span></p><p class="qopt">C. m</p><p class="qopt">D. 2m</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">方法一:如图所示，由于不计摩擦，线上张力处处相等，且轻环受细线的作用力的合力方向指向圆心.由于a、6间距等于圆弧半径，则 <span class="tex" data-tex="\angle aOb = 60^{\circ}"></span> ，进一步分析知，细线与 <span class="tex" data-tex="i a O ."></span> bO间的夹角皆为 <span class="tex" data-tex="1 3 0 ^ { \circ }"></span> .取悬挂的小物块研究，悬挂小物块的细线张角为 <span class="tex" data-tex="1 2 0 ^ { \circ }"></span> ，由平衡条件知，小物块的质量与小球的质量相等，即为m.</p><p class="aexp">故选C.</p><p class="aexp"><img class="qimg" src="img/L08/p-28.jpg"></p><p class="aexp">方法二:分析a环受力如图甲所示，</p><p class="aexp"><img class="qimg" src="img/L08/p-29.jpg"></p><p class="aexp">甲</p><p class="aexp">因一条细线上各处的拉力相等，故 <span class="tex" data-tex="T = m g"></span> ，根据题意设悬挂小物块的点为 <span class="tex" data-tex="O ^ { \prime }"></span> ，圆弧的圆心为O，由于 <span class="tex" data-tex="a b = R"></span> ，所以 <span class="tex" data-tex="\triangle O a b"></span> 为等边三角形，则Oa与竖直方向间夹角为 <span class="tex" data-tex="1 3 0 ^ { \circ }"></span> ，则根据几何知识可得<span class="tex" data-tex="\angle aO^{\prime}b = 120^{\circ}"></span> .分析小物块（含挂钩）受力如图乙所示，</p><p class="aexp"><img class="qimg" src="img/L08/p-30.jpg"></p><p class="aexp">乙</p><p class="aexp">物块受到两条细线的拉力T且两力大小相等，夹角为 <span class="tex" data-tex="1 2 0 ^ { \circ }"></span> ，故受到的细线拉力的合力等于T，因小物块处于静止状态，故 <span class="tex" data-tex="m ^ { \prime } g = T"></span> ，所以小物块的质量为m，C正确</p><p class="aexp">故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="14" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">14.</b> 如图所示，小球被轻质细绳系住斜吊着放在光滑斜面上，小球与斜面均处于静止状态，设小球质量<span class="tex" data-tex="m = 3 \mathrm { k g }"></span> ，斜面倾角 <span class="tex" data-tex="\alpha = 3 0 ^ { \circ }"></span> ，细绳与竖直方向夹角 <span class="tex" data-tex="| \theta = 3 0 ^ { \circ }"></span> ，重力加速度 <span class="tex" data-tex="g 取 10 m/s ^2"></span> .求细绳对小球拉力的大小和斜面对小球支持力的大小.
+
+<img class="qimg" src="img/L08/p-31.jpg"></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>$10\sqrt{3}\mathrm{N}:10\sqrt{3}\mathrm{N}.$</b></p><p class="aexp">以小球为研究对象，受重力、细线的拉力和斜面的支持力，如图所示:</p><p class="aexp"><img class="qimg" src="img/L08/p-32.jpg"></p><p class="aexp">水平方向根据平衡条件可得: <span class="tex" data-tex="N \sin \alpha = T \sin \theta"></span> ，解得: <span class="tex" data-tex="N = T"></span></p><p class="aexp">竖直方向根据平衡条件得知: <span class="tex" data-tex="N\cos\alpha+T\cos\theta=N\cos30^{\circ}+T\cos30^{\circ}=mg"></span> I</p><p class="aexp">解得: <span class="tex" data-tex="T = N = 1 0 { \sqrt { 3 } } \mathrm { N }"></span></p><p class="aexp">故答案为: <span class="tex" data-tex="10\sqrt{3}\mathrm{N}:10\sqrt{3}\mathrm{N}."></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="15" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">15.</b> 如图所示，两小球A、B通过光滑的小滑轮O用细线相连，小球A置于光滑半圆柱上，小球B用水平线拉着系于竖直板上，两球均处于静止状态，已知O点在半圆柱圆心 <span class="tex" data-tex="O _ { 1 }"></span> 的正上方，OA与竖直方向成<span class="tex" data-tex="3 0 ^ { \circ }"></span> 角，OA长度与圆柱半径相等， <span class="tex" data-tex="OA \bot OB"></span> ，则A、B两球的质量之比为（)
+
+$<span class="tex" data-tex="
+2 : { \sqrt { 3 } }
+"></span><span class="tex" data-tex="
+
+"></span><span class="tex" data-tex="
+2 { \sqrt { 3 } } : 1
+"></span><span class="tex" data-tex="
+
+C. 1:2
+
+&lt;img class=&quot;qimg&quot; src=&quot;img/p-33.jpg&quot;&gt;
+
+D. "></span>{ \sqrt { 3 } } : 3$</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">对A分析，如图所示，</p><p class="aexp"><img class="qimg" src="img/L08/p-34.jpg"></p><p class="aexp">由几何关系可知拉力T和支持力N与水平方向的夹角相等，夹角为 <span class="tex" data-tex="1 6 0 ^ { \circ }"></span> ，则N和T相等<span class="tex" data-tex="2T\sin60^{\circ}=m_{A}g"></span> ，解得 <span class="tex" data-tex="t T = { \frac { m _ { A } g } { \sqrt { 3 } } }"></span>再隔离对B分析，根据共点力平衡有: <span class="tex" data-tex="T \cos 60^{\circ} = m_{B}g"></span> ，则 <span class="tex" data-tex="2 m _ { B } g = { \frac { \sqrt { 3 } m _ { A } g } { 3 } }"></span> ，可知:<span class="tex" data-tex="\frac { m _ { A } } { m _ { B } } = \frac { 2 \sqrt { 3 } } { 1 }"></span>故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="16" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">16.</b> 一光滑半圆形圆环固定在竖直平面内，环上套着一个质量为m的小球P，用细绳相连系于A点，处于平衡状态，如图所示.若细绳与水平面夹角为 <span class="tex" data-tex="1 3 0 ^ { \circ }"></span> ，则:
+
+<img class="qimg" src="img/L08/p-35.jpg">
+
+(1）细绳对小球的拉力 <span class="tex" data-tex="F _ { 1 }"></span> 为多少.
+
+(2)环对小球的弹力 <span class="tex" data-tex="F _ { 2 }"></span> 为多少.</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）mg</b></p><p class="aexp">（1）对小球进行受力分析:重力mg、绳对小球的拉力 <span class="tex" data-tex="F _ { 1 }"></span> 和环对小球的弹力 <span class="tex" data-tex="F _ { 2 }"></span> ，作出力图，如图:</p><p class="aexp"><img class="qimg" src="img/L08/p-36.jpg"></p><p class="aexp">根据平衡条件得知:重力mg与绳对小球的拉力 <span class="tex" data-tex="F _ { 1 }"></span> 的合力与环对小球的弹力 <span class="tex" data-tex="F _ { 2 } ^ { \prime }"></span> 大小相等方向相反，则由几何知识得到: <span class="tex" data-tex="F _ { 1 } = m g"></span></p><p class="aexp">（2）根据平行四边形法则可得: <span class="tex" data-tex="2mg\cos30^{\circ}=F_{2}"></span>得到 <span class="tex" data-tex="F _ { 2 } = { \sqrt { 3 } } m g"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="17" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">17.</b> 如图所示，穿在一根光滑固定杆上的小球A、B通过一条跨过定滑轮的细绳连接，杆与水平方向成θ角，不计所有摩擦，当两球静止时，OA绳与杆的夹角为θ，OB绳沿竖直方向，则（)
+
+<img class="qimg" src="img/L08/p-37.jpg"></p><p class="qopt">A. A可能受到两个力的作用</p><p class="qopt">B. B可能受到三个力的作用</p><p class="qopt">C. A、B的质量之比为1:tanθ</p><p class="qopt">D. A、B的质量之比为tanθ:1</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">A.对A球受力分析可知，A受到重力，绳子的拉力以及杆对A球的弹力，三个力的合力为零，不可能只受两个力，否则合力不为零，A不能平衡，故A错误；B.对B球受力分析可知，B受到重力，绳子的拉力，两个力合力为零，杆子对B球没有弹力，否则B不能平衡，故B错误；C.分别对A、B两球分析，运用合成法，如图</p><p class="aexp"><img class="qimg" src="img/L08/p-38.jpg"></p><p class="aexp">根据共点力平衡条件，得: <span class="tex" data-tex="T = m _ { B } g"></span> 根据正弦定理得 <span class="tex" data-tex="\frac{T}{\sin \theta} = \frac{m_{A}g}{\sin\left( 90^{\circ} + \theta \right)}"></span>故 <span class="tex" data-tex="m _ { A } : m _ { B } = 1 : \tan \theta"></span> 故C正确，D错误故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="18" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">18.</b> 如图所示，一质量不计的横梁，A端用铰链固定在墙壁上，B端用细线悬挂在墙壁的C点，已知绳与竖直墙壁之间的夹角为 <span class="tex" data-tex="1 3 0 ^ { \circ }"></span> ，悬挂物的质量 <span class="tex" data-tex="m = 6 \mathrm { k g }"></span> ，求物体对杆和绳的力为多大？
+
+<img class="qimg" src="img/L08/p-39.jpg"></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>$20\sqrt{3}\mathrm{N}\</b></p><p class="aexp">方法一:物体的受力分析如图所示，</p><p class="aexp"><img class="qimg" src="img/L08/p-40.jpg"></p><p class="aexp"><img class="qimg" src="img/L08/p-41.jpg"></p><p class="aexp">故答案为: <span class="tex" data-tex="20\sqrt{3}\mathrm{N}, 40\sqrt{3}\mathrm{N}"></span> .物体受三个力作用，并处于平衡状态，则所受的T、F、mg三力可构成闭合三角形，则 <span class="tex" data-tex="F = mg \tan 30^{\circ} = 20\sqrt{3}  N"></span> <span class="tex" data-tex="T = \frac{mg}{\cos 30^{\circ}} = 40\sqrt{3}  N"></span>方法二:设杆对B点的力为 <span class="tex" data-tex="F _ { 1 }"></span> ，绳对B点的力为 <span class="tex" data-tex="F _ { 2 }"></span> ，由于B点在竖直方向上静止，B点所受的合外力等于零，即 <span class="tex" data-tex="F _ { 1 }  、  F _ { 2 }"></span> 的合力F为重力G的平衡力<span class="tex" data-tex="F = G = 60  N  , \; F_1 = F \tan 30^\circ = 20 \sqrt{3}  N  , \; F_2 = \frac{F}{\cos 30^\circ} = 40 \sqrt{3}  N"></span>根据作用力和反作用力的大小相等，所以物体对杆和绳的作用力的大小分别为<span class="tex" data-tex="F_{1}^{\prime} = F \tan 30^{\circ} = 20\sqrt{3}  N  ,  F_{2}^{\prime} = \frac{F}{\cos 30^{\circ}} = 40\sqrt{3}  N"></span>故答案为: <span class="tex" data-tex="20\sqrt{3}\mathrm{N}:40\sqrt{3}\mathrm{N}"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="19" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">19.</b> 如图所示，水平横梁一端A插在墙壁内，另一端装一小滑轮B，一轻绳的一端C固定于墙壁上，另一端D跨过滑轮后悬挂一质量为 <span class="tex" data-tex="m = 10  kg"></span> 重物， <span class="tex" data-tex="\angle CBA = 30^{\circ}"></span> ，则滑轮受到水平横梁的作用力为（）
+
+<img class="qimg" src="img/L08/p-42.jpg"></p><p class="qopt">A. 50N</p><p class="qopt">B. <span class="tex" data-tex="5 0 \sqrt { 3 } \mathrm { N }"></span></p><p class="qopt">C. 100N</p><p class="qopt">D. <span class="tex" data-tex="1 0 0 \sqrt { 3 } \mathrm { N }"></span></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="20" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">20.</b> 如图所示，一轻质三角形框架B处悬挂一定滑轮（质量可忽略不计）.一体重为500N的人通过跨定滑轮的轻绳匀速提起一重为300N的物体
+
+<img class="qimg" src="img/L08/p-43.jpg">
+
+(1）此时人对地面的压力是多大
+
+(2）斜杆BC，横杆AB所受的力是多大.</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）人对地面的压力为200N</b></p><p class="aexp">（1）先以人为研究对象，人受三个力作用，重力G、地面对人的支持力 <span class="tex" data-tex="F _ { N }"></span> 、绳子的拉力 <span class="tex" data-tex="F _ { T }"></span> .由平衡方程可得由受力分析可得: <span class="tex" data-tex="F _ { N } + F _ { T } = G"></span> ，解得 <span class="tex" data-tex="F _ { N } = 2 0 0 \mathrm { N }"></span> ，解得<span class="tex" data-tex="F _ { N } = 2 0 0 \mathrm { N }"></span> .由牛顿第三定律得，即人对地面的压力为200N</p><p class="aexp">(2）以B点为研究对象，其受力情况如上图所示.将绳子的拉力F分解为两个力:一个分力是对AB杆的拉力、一个分力是对BC杆的压力. <span class="tex" data-tex="F = 2G = 600\mathrm{N}"></span> ，由题意及受力分解图可知: <span class="tex" data-tex="F_{AB} = F \tan 30^{\circ} = 200\sqrt{3}  N , \quad F_{BC} = \frac{F}{\cos 30^{\circ}} = 400\sqrt{3}  N"></span></p><p class="aexp"><img class="qimg" src="img/L08/p-45.jpg"></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="21" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">21.</b> 如图所示，光滑半球形容器固定在水平面上，O为球心.一质量为m的小滑块，在水平力F的作用下静止于P点.设滑块所受支持力为 <span class="tex" data-tex="F _ { N }"></span> <span class="tex" data-tex="O P ."></span> 与水平方向的夹角为θ，下列关系正确的是()
+
+乙
+
+<img class="qimg" src="img/L08/p-46.jpg"></p><p class="qopt">A. <span class="tex" data-tex="F = { \frac { m g } { \tan \theta } }"></span></p><p class="qopt">B. <span class="tex" data-tex="F = mg \tan \theta"></span></p><p class="qopt">C. <span class="tex" data-tex="F _ { N } = { \frac { m g } { \tan \theta } }"></span></p><p class="qopt">D. <span class="tex" data-tex="F_{N}=mg\tan\theta"></span></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p><p class="aexp">对小滑块受力分析，受水平推力F、重力G、支持力 <span class="tex" data-tex="F _ { N }"></span> 、如图所示:</p><p class="aexp"><img class="qimg" src="img/L08/p-47.jpg"></p><p class="aexp">三个力合力为零，由三角形定则可得:</p><p class="aexp"><span class="tex" data-tex="F = \frac{mg}{\tan \theta} , F_{N} = \frac{mg}{\sin \theta}"></span> ，故A正确，BCD错误</p><p class="aexp">故选A.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="23" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">23.</b> 如图所示，一个半球形的碗放在桌面上，碗口水平， <span class="tex" data-tex="O _ { \beta }"></span> 点为其球心，碗的内表面及碗口是光滑的一根细线跨在碗口上，线的两端分别系有质量为 <span class="tex" data-tex="m _ { 1 }"></span> 和 <span class="tex" data-tex="m _ { 2 }"></span> 的小球，当它们处于平衡状态时，质量为<span class="tex" data-tex="m _ { 1 }"></span> 的小球与O点的连线与水平线的夹角为 <span class="tex" data-tex="\alpha = 6 0 ^ { \circ }"></span> .两小球的质量比 <span class="tex" data-tex="\mathcal { ( } m _ { 2 } : m _ { 1 }"></span> 为（）
+
+U m1 m2</p><p class="qopt">A. <span class="tex" data-tex="\frac { \sqrt { 3 } } { 3 }"></span></p><p class="qopt">B. <span class="tex" data-tex="\frac { \sqrt { 2 } } { 3 }"></span></p><p class="qopt">C. <span class="tex" data-tex="\frac { \sqrt { 3 } } { 2 }"></span></p><p class="qopt">D. <span class="tex" data-tex="\frac { \sqrt { 2 } } { 2 }"></span>
+
+<img class="qimg" src="img/L08/p-50.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p><p class="aexp">质量为 <span class="tex" data-tex="m _ { 2 }"></span> 的球保持静止状态，对其受力分析，受重力和拉力，二力平衡，故:<span class="tex" data-tex="F = m_{2}g\textcircled{1}"></span> 1</p><p class="aexp">再对质量为 <span class="tex" data-tex="m _ { 1 }"></span> 的球受力分析，如图，</p><p class="aexp"><img class="qimg" src="img/L08/p-51.jpg"></p><p class="aexp">根据共点力平衡条件，</p><p class="aexp">x方向: <span class="tex" data-tex="F \cos 60^{\circ} - N \cos 60^{\circ} = 0"></span></p><p class="aexp">y方向: <span class="tex" data-tex="F \sin 60^{\circ} + N \sin 60^{\circ} - m_{1}g = 0"></span></p><p class="aexp">由①②③代入数据解得: <span class="tex" data-tex="{ \frac { m _ { 2 } } { m _ { 1 } } } = { \frac { \sqrt { 3 } } { 3 } }"></span></p><p class="aexp">故选A.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="24" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">24.</b> 如图所示，细绳AB与竖直墙夹角为60°，轻杆BC与竖直墙夹角为30°，杆可绕C自由转动，若细绳承受的最大拉力为200N，轻杆能承受的最大压力为300N，则在B点最多能挂多重的物体
+
+<img class="qimg" src="img/L08/p-52.jpg"></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>$2</b></p><p class="aexp">以B点为研究对象，受力如图所示，</p><p class="aexp"><img class="qimg" src="img/L08/p-53.jpg"></p><p class="aexp">竖直方向: <span class="tex" data-tex="T_{AB} \cos 60^{\circ} + F_{N} \cos 30^{\circ} = G"></span> 1</p><p class="aexp">水平方向: <span class="tex" data-tex="T_{AB}\sin60^{\circ}=F_{N}\sin30^{\circ}"></span></p><p class="aexp">若 <span class="tex" data-tex="T _ { A B } = 2 0 0 \mathrm { N }"></span> ，则 <span class="tex" data-tex="F_{N}=\sqrt{3}\times200 N =346.41 N &gt;300 N"></span></p><p class="aexp">即 <span class="tex" data-tex="T_{AB}  和  F_N"></span> 随G增大而增大过程中， <span class="tex" data-tex="F _ { N }"></span> 先达到所能承受的最大压力</p><p class="aexp">当 <span class="tex" data-tex="F _ { N } = 3 0 0 \mathrm { N }"></span> 时 <span class="tex" data-tex="T_{AB} = \frac{300}{\sqrt{3}}  N  = 100\sqrt{3}  N  &lt; 200  N"></span> I</p><p class="aexp">此时两者都是安全的，</p><p class="aexp">此时 <span class="tex" data-tex="G=100\sqrt{3}\times\frac{1}{2} N +300\times\frac{\sqrt{3}}{2} N =200\sqrt{3} N"></span> I</p><p class="aexp">即B点最多能挂重为 <span class="tex" data-tex="2 0 0 \sqrt { 3 } \mathrm { N }"></span> 的物体.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+</div></section>
+<div id="fabs"><button class="fab ghost" id="fab-note"><span class="dot"></span><span class="t">讲授要点</span></button></div>
+<script src="../lib/katex.min.js"></script>
+<script>/* 课件：滚动阅读 + 三维演示开关 + 备注 */
+(function () {
+  'use strict';
+
+  /* ---------- 滚动出现 ---------- */
+  const io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) {
+        e.target.classList.add('on');
+        io.unobserve(e.target);
+      }
+    });
+  }, { rootMargin: '0px 0px -10% 0px', threshold: 0.05 });
+  document.querySelectorAll('.r').forEach(function (el) { io.observe(el); });
+
+  /* ---------- 题目图：按顺序一张一张加载（前面的先来） ---------- */
+  const qimgs = Array.prototype.slice.call(document.querySelectorAll('img.lazy-q'));
+  let busy = false;
+
+  function pickNext() {
+    const vh = window.innerHeight || 800;
+    // 视口附近优先，其余按文档顺序（从头往后）
+    const near = qimgs.find(function (im) {
+      if (im.dataset.loaded) return false;
+      const r = im.getBoundingClientRect();
+      return r.top < vh + 700 && r.bottom > -400;
+    });
+    if (near) return near;
+    return qimgs.find(function (im) { return !im.dataset.loaded; });
+  }
+
+  function pump() {
+    if (busy) return;
+    const im = pickNext();
+    if (!im) return;
+    busy = true;
+    im.dataset.loaded = '1';
+    im.addEventListener('load', function () {
+      busy = false;
+      im.classList.add('ready');
+      setTimeout(pump, 35);
+    }, { once: true });
+    im.addEventListener('error', function () {
+      busy = false;
+      setTimeout(pump, 500);
+    }, { once: true });
+    im.src = im.dataset.src;
+  }
+
+  let tick = 0;
+  window.addEventListener('scroll', function () {
+    if (++tick % 5) return;
+    if (!busy) pump();
+  }, { passive: true });
+
+  if (qimgs.length) {
+    if (document.readyState === 'complete') setTimeout(pump, 120);
+    else window.addEventListener('load', function () { setTimeout(pump, 120); });
+  }
+
+
+  /* ---------- 顶部进度 ---------- */
+  const bar = document.getElementById('progress');
+  function onScroll() {
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0).toFixed(2) + '%';
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+
+  /* ---------- 备注 ---------- */
+  const noteBtn = document.getElementById('fab-note');
+  function toggleNotes() {
+    const on = document.body.classList.toggle('show-notes');
+    if (noteBtn) noteBtn.querySelector('.t').textContent = on ? '隐藏要点' : '讲授要点';
+  }
+
+  if (noteBtn) noteBtn.addEventListener('click', toggleNotes);
+
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'n' || e.key === 'N') toggleNotes();
+  });
+
+  /* ---------- 题目卡：点一下出答案 ---------- */
+  document.querySelectorAll('.figure.q').forEach(function (fig) {
+    function toggle() {
+      const open = fig.classList.toggle('open');
+      const img = fig.querySelector('.ans img');
+      if (open && img && !img.getAttribute('src')) img.setAttribute('src', img.getAttribute('data-src'));
+      const hint = fig.querySelector('.qhint');
+      if (hint) hint.textContent = open ? '收起答案' : '点一下看答案';
+    }
+    fig.addEventListener('click', toggle);
+    fig.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    });
+  });
+
+  /* ---------- 给验收脚本用 ---------- */
+  window.__deck = {
+    count: document.querySelectorAll('.page').length,
+    notes: toggleNotes,
+    labUrl: (document.getElementById('fab-lab') || {}).href || '',
+    state: function () {
+      return { notes: document.body.classList.contains('show-notes') };
+    }
+  };
+})();
+
+
+/* ---------- 公式渲染（KaTeX） ---------- */
+(function () {
+  if (typeof katex === 'undefined') return;
+  var list = document.querySelectorAll('.tex');
+  for (var i = 0; i < list.length; i++) {
+    var el = list[i];
+    var src = el.getAttribute('data-tex') || '';
+    if (!src) continue;
+    try {
+      katex.render(src, el, { throwOnError: true, displayMode: false, strict: false });
+    } catch (e) {
+      el.textContent = src;
+      el.classList.add('tex-raw');
+    }
+  }
+})();
+</script></body></html>

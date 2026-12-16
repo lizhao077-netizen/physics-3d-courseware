@@ -1,0 +1,656 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>曲线运动 · 网页课件</title>
+<link rel="stylesheet" href="../lib/katex.min.css">
+<style>:root{
+  --bg:#f7f8fb; --panel:#ffffff; --ink:#16202f; --ink2:#33415a; --dim:#5f6f86;
+  --line:#e2e7f0; --line2:#cfd7e4;
+  --cyan:#0d9c84; --cyan-d:#0a7d6a; --soft-cyan:#e9f7f4;
+  --amber:#d07a1c; --amber-d:#a85f10; --soft-amber:#fdf3e6;
+  --blue:#2f6fd0; --soft-blue:#ecf2fc;
+  --red:#c9433c; --violet:#6b4ec9;
+  --shadow:0 10px 30px rgba(22,32,47,.07);
+  --shadow-lg:0 22px 60px rgba(22,32,47,.16);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);line-height:1.72;
+  font-family:"Microsoft YaHei","PingFang SC","Source Han Sans SC",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+img,svg,canvas{max-width:100%}
+
+/* ---------- 进度条 ---------- */
+#progress{position:fixed;left:0;top:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,var(--cyan),var(--blue));transition:width .12s linear}
+
+/* ---------- 页面 ---------- */
+.page{padding:72px 0 64px;position:relative}
+.page .wrap{max-width:1040px;margin:0 auto;padding:0 48px;position:relative}
+.page.fresh{border-top:1px solid var(--line)}
+
+.cover{padding:0;min-height:92vh;display:flex;align-items:center;
+  background:linear-gradient(160deg,#ffffff 0%,#f2f6fc 55%,#eaf3f8 100%)}
+.cover .wrap{padding-top:40px;padding-bottom:40px}
+.cover .eyebrow{font-size:15px;letter-spacing:4px;color:var(--cyan-d);font-weight:700}
+.cover h1{font-size:76px;line-height:1.12;margin:18px 0 18px;letter-spacing:2px;font-weight:800}
+.cover .lead{font-size:22px;color:var(--ink2);max-width:760px}
+.cover .rule{width:92px;height:5px;border-radius:3px;margin:26px 0 0;
+  background:linear-gradient(90deg,var(--cyan),var(--blue))}
+
+.divider .bignum{font-size:120px;font-weight:900;line-height:.92;color:#e9eef7;
+  letter-spacing:-2px;margin-bottom:-6px}
+.divider h2{font-size:46px;margin-bottom:12px}
+.divider .lead{font-size:20px;color:var(--dim);max-width:720px}
+
+/* ---------- 标题层级 ---------- */
+.tag{display:inline-block;font-size:13px;letter-spacing:3px;color:var(--cyan-d);
+  font-weight:700;margin-bottom:10px}
+h2{font-size:38px;line-height:1.28;font-weight:800;letter-spacing:.3px;margin-bottom:22px}
+h3{font-size:19px;font-weight:700;color:var(--ink);margin-bottom:8px}
+p{font-size:18px;color:var(--ink2);margin-bottom:14px}
+.lead{font-size:21px;color:var(--ink2)}
+.small{font-size:15.5px;color:var(--dim);line-height:1.85}
+.hl{color:var(--cyan-d);font-weight:700}
+.hl2{color:var(--amber-d);font-weight:700}
+.hl3{color:var(--blue);font-weight:700}
+.warn{color:var(--red);font-weight:700}
+b{font-weight:700;color:var(--ink)}
+
+/* ---------- 版式 ---------- */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.cols.w6{grid-template-columns:1.05fr .95fr}
+.cols.w3{grid-template-columns:repeat(3,1fr)}
+.cols>*{min-width:0}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.stack{display:flex;flex-direction:column;gap:14px}
+.mt{margin-top:20px}.mt2{margin-top:32px}
+.ctr{display:flex;align-items:center;justify-content:center}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;
+  padding:20px 22px;box-shadow:var(--shadow)}
+.card.cy{background:var(--soft-cyan);border-color:#c7e9e2}
+.card.am{background:var(--soft-amber);border-color:#f0dcc0}
+.card p,.card li{font-size:16px;line-height:1.72;color:var(--ink2);margin-bottom:0}
+.card p+p{margin-top:8px}
+
+.figure{background:var(--panel);border:1px solid var(--line);border-radius:18px;
+  padding:14px 16px 8px;box-shadow:var(--shadow)}
+.figure figcaption{font-size:14px;color:var(--dim);text-align:center;padding:8px 0 6px}
+
+/* ---------- 题目卡（点击出答案） ---------- */
+.figure.q{cursor:pointer;padding:0;overflow:hidden;transition:border-color .18s,box-shadow .18s}
+.figure.q:hover{border-color:var(--cyan);box-shadow:0 12px 30px rgba(13,156,132,.13)}
+.figure.q:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.figure.q .qimg{padding:14px 16px 4px}
+.figure.q .qimg img{width:100%;display:block}
+.figure.q .ans{display:none;border-top:1px dashed var(--line2);background:#fbfcfe;padding:12px 16px 14px}
+.figure.q .ans img{width:100%;display:block}
+
+/* 题目图：加载中占位（宽高已由属性占好，不会跳动） */
+.figure.q img.lazy-q{background:linear-gradient(100deg,#f1f4f9 25%,#e6edf6 45%,#f1f4f9 65%);
+  background-size:220% 100%;animation:qload 1.5s linear infinite;border-radius:6px}
+.figure.q img.lazy-q.ready{background:none;animation:none}
+@keyframes qload{0%{background-position:120% 0}100%{background-position:-40% 0}}
+
+.figure.q.open .ans{display:block}
+.figure.q .qhint{font-size:13.5px;font-weight:700;color:var(--cyan-d);text-align:right;
+  padding:4px 16px 12px}
+.figure.q .qhint::after{content:" ↓"}
+.figure.q.open .qhint::after{content:" ↑"}
+
+/* ---------- 列表 ---------- */
+ul.dot{list-style:none;display:flex;flex-direction:column;gap:11px}
+ul.dot>li{font-size:17.5px;line-height:1.7;color:var(--ink2);padding-left:24px;position:relative}
+ul.dot>li::before{content:"";position:absolute;left:2px;top:.66em;width:8px;height:8px;
+  border-radius:2px;background:var(--cyan);transform:rotate(45deg)}
+ul.num{list-style:none;counter-reset:n;display:flex;flex-direction:column;gap:13px}
+ul.num>li{counter-increment:n;position:relative;padding-left:50px;font-size:17.5px;
+  line-height:1.7;color:var(--ink2)}
+ul.num>li::before{content:counter(n);position:absolute;left:0;top:2px;width:30px;height:30px;
+  border-radius:9px;background:var(--soft-cyan);border:1px solid #bfe4dc;color:var(--cyan-d);
+  font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center}
+
+/* ---------- 公式 ---------- */
+.fml{font-family:"Cambria Math",Georgia,"Times New Roman",serif;font-size:30px;line-height:1.7;
+  text-align:center;color:var(--ink);background:var(--soft-cyan);border:1px solid #c7e9e2;
+  border-radius:14px;padding:14px 20px;margin:16px 0;overflow-x:auto}
+.fml i{font-style:italic;color:var(--cyan-d);padding:0 1px}
+.fml.big{font-size:38px;padding:18px 22px;background:var(--panel);border-color:#cfe9e4;
+  box-shadow:var(--shadow)}
+.fml.am{background:var(--soft-amber);border-color:#f0dcc0}
+.fml.am i{color:var(--amber-d)}
+.fml .op{color:var(--dim);padding:0 6px;font-style:normal}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.72em;line-height:1.18;margin:0 4px}
+.frac>span:first-child{border-bottom:1.5px solid rgba(22,32,47,.5);padding:0 6px 2px}
+
+/* ---------- 表格 ---------- */
+.tbl{width:100%;border-collapse:collapse;font-size:16.5px;background:var(--panel);
+  border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:10px}
+.tbl th{text-align:left;font-weight:700;color:var(--ink);padding:13px 14px;
+  background:#f1f4fa;border-bottom:1px solid var(--line);font-size:15.5px}
+.tbl td{padding:13px 14px;border-bottom:1px solid var(--line);color:var(--ink2);line-height:1.6}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .k{color:var(--amber-d);font-weight:700}
+.tbl.center td,.tbl.center th{text-align:center}
+
+/* ---------- 滚动出现 ---------- */
+.r{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.3,1)}
+.r.on{opacity:1;transform:none}
+
+/* ---------- 备注 ---------- */
+.note{display:none;margin-top:26px;padding:16px 18px;border-radius:12px;
+  background:#fffbe9;border:1px dashed #e8d9a8;font-size:15px;line-height:1.8;color:#6b5c2e}
+.note::before{content:"讲授要点";display:block;font-size:11.5px;letter-spacing:2px;
+  color:#a8873a;font-weight:700;margin-bottom:6px}
+body.show-notes .note{display:block}
+
+/* ---------- 浮动按钮 ---------- */
+#fabs{position:fixed;right:26px;bottom:26px;z-index:55;display:flex;flex-direction:column;
+  gap:10px;align-items:flex-end}
+a.fab{text-decoration:none}
+.fab{display:inline-flex;align-items:center;gap:9px;font-size:14.5px;font-weight:700;
+  color:#fff;background:linear-gradient(180deg,#12a88e,#0b8f79);border:none;border-radius:999px;
+  padding:12px 20px;cursor:pointer;box-shadow:0 10px 26px rgba(11,143,121,.32);
+  transition:transform .15s,box-shadow .15s;font-family:inherit}
+.fab:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(11,143,121,.4)}
+.fab.ghost{background:#fff;color:var(--ink2);border:1px solid var(--line2);
+  box-shadow:0 8px 22px rgba(22,32,47,.1);font-weight:600}
+.fab .dot{width:8px;height:8px;border-radius:50%;background:#fff;opacity:.9}
+.fab.ghost .dot{background:var(--line2)}
+
+/* ---------- 三维演示浮层 ---------- */
+
+/* ---------- 小按钮 ---------- */
+.ctl{display:inline-flex;align-items:center;gap:9px;font-family:inherit;font-size:15px;
+  color:var(--ink2);background:var(--panel);border:1px solid var(--line2);border-radius:10px;
+  padding:9px 16px;cursor:pointer;transition:.15s;margin-top:6px}
+.ctl:hover{border-color:var(--cyan);color:var(--cyan-d)}
+.ctl .dot{width:8px;height:8px;border-radius:50%;background:var(--cyan)}
+.ck{color:var(--cyan-d);font-weight:700}
+
+/* ---------- 打印 ---------- */
+@media print{
+  #fabs,#progress{display:none}
+  .page{page-break-after:always;padding:24px 0}
+  .r{opacity:1;transform:none}
+}
+
+@media (max-width:860px){
+  .page .wrap{padding:0 26px}
+  .cols,.cols.w6,.cols.w3{grid-template-columns:1fr}
+  .cover h1{font-size:48px}
+  h2{font-size:28px}
+  .fml{font-size:23px}
+  .fml.big{font-size:27px}
+  #fabs{right:14px;bottom:14px}
+}
+
+/* ---------- 表格（对比 / 步骤） ---------- */
+table{width:100%;border-collapse:separate;border-spacing:0 9px;margin:4px 0 2px}
+thead th{font-size:13.5px;color:var(--dim);font-weight:700;text-align:left;padding:2px 16px 0}
+tbody td{padding:14px 16px;background:var(--panel);font-size:19px;color:var(--ink2);
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);vertical-align:middle}
+tbody td:first-child{border-left:1px solid var(--line);border-radius:13px 0 0 13px;
+  font-weight:700;color:var(--cyan-d);white-space:nowrap}
+tbody td:last-child{border-right:1px solid var(--line);border-radius:0 13px 13px 0}
+tbody tr{box-shadow:var(--shadow)}
+
+/* ---------- 题目正文（文字 + 裁剪配图） ---------- */
+.figure.q .qtext{font-size:17.5px;line-height:1.85;color:var(--ink)}
+.figure.q .qline{margin:0 0 8px;text-align:justify}
+.figure.q .qline .qno{color:var(--cyan-d);margin-right:2px}
+.figure.q .qopt{display:inline-block;width:48%;vertical-align:top;margin:0 0 2px;font-size:17.5px}
+.figure.q .qfigs{margin:12px 0 10px;display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end}
+.figure.q .qfigs img{display:block;max-width:100%;height:auto}
+
+.figure.q .qfigs .cap{font-size:14px;color:var(--dim);text-align:center;margin-top:4px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.86em;line-height:1.15;margin:0 .18em}
+.fr>span:first-child{border-bottom:1px solid currentColor;padding:0 .18em}
+.fr>span:last-child{padding:0 .18em}
+.rt{border-top:1px solid currentColor;padding:0 1px;margin-right:-1px}
+
+/* ---------- 文字版答案 ---------- */
+.figure.q .atext{font-size:16.5px;line-height:1.9;color:var(--ink2)}
+.figure.q .atext .alab{color:var(--blue);font-weight:700;margin:0 0 8px}
+.figure.q .atext .alab b{color:var(--cyan-d)}
+.figure.q .atext .aexp{margin:0 0 6px;text-align:justify}
+.figure.q .atext .aexp:last-child{margin-bottom:0}
+
+/* ---------- 题目卡内边距（别贴着边框） ---------- */
+.figure.q .qtext{padding:22px clamp(18px,2.4vw,30px) 6px}
+.figure.q .qhint{padding-right:clamp(18px,2.4vw,30px)}
+.figure.q .atext{padding:4px 2px}
+
+/* ---------- 不同屏幕适配 ---------- */
+.page .wrap{padding:0 clamp(18px,4vw,52px)}
+h2{font-size:clamp(26px,3.1vw,38px)}
+.cover h1{font-size:clamp(36px,6.4vw,76px)}
+.cover .lead{font-size:clamp(17px,1.6vw,22px)}
+.figure.q .qtext{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .qopt{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .atext{font-size:clamp(15px,.4vw + 13px,17.5px)}
+
+.figure.q .qfigs{gap:clamp(10px,1.6vw,22px)}
+.fml{overflow-x:auto;overflow-y:hidden}
+table{display:table;width:100%}
+.tblwrap{overflow-x:auto}
+
+@media (max-width:760px){
+  .page{padding:48px 0 44px}
+  .figure.q .qopt{display:block;width:100%}
+  .figure.q .qfigs{justify-content:flex-start}
+  
+  tbody td{font-size:16px;padding:11px 12px}
+  thead th{padding:2px 12px 0}
+  .note{font-size:14px}
+}
+@media (max-width:480px){
+  .figure.q .qtext{padding:16px 14px 4px}
+  .figure.q .qhint{padding-right:14px}
+  
+}
+
+.m_img img{max-width:100%}
+.qtext img.qimg{max-width:100%;display:block;margin:10px 0}
+.tex-raw{font-family:ui-monospace,Consolas,monospace;font-size:.92em;color:#33415a;background:#f1f5fa;border-radius:4px;padding:0 3px}
+</style></head><body>
+<div id="progress"></div>
+<section class="page cover"><div class="wrap"><div class="tag">高中物理</div><h1>曲线运动</h1><div class="rule"></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>20曲线运动</h2></div><p><img class="qimg" src="img/L20/p-01.jpg"></p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>知识结构</h2></div><p>曲线运动基础</p>
+<p>曲线运动</p>
+<p>运动合成分解</p>
+<p>小船过河</p>
+<p>绳末端速度分解</p>
+<p><img class="qimg" src="img/L20/p-02.jpg"></p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>学习目标</h2></div><p>1.掌握曲线运动的条件、性质，合运动与分运动之间的关系。</p>
+<p>2.掌握解决小船过河问题和绳子末端速度分解问题的方法</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>一、 【必备知识】曲线运动</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><h2>习题</h2></div><figure class="figure q r" data-q="01" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">1.</b> 曲线运动的条件与特点
+
+(1) 曲线运动的条件
+
+a.运动学角度:加速度的方向与速度的方向不在同一直线上
+
+b. 动力学角度:合力的方向与速度的方向不在同一直线上
+
+(2) 曲线运动的特点
+
+a.在曲线运动问题中位移矢量的方向在不断变化，运算不太方便，所以要尽量用它在坐标轴方向的分矢量来表示它:
+
+b.质点做曲线运动时，某一点的速度方向沿曲线在这一点的切线方向
+
+c.曲线运动为变速运动，必具有加速度，合力一定不为零，可能是恒力，也可能是变力</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="02" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">2.</b> 曲线运动的合力与轨迹、速度的关系
+
+(1)合力方向与轨迹的关系:物体做曲线运动的轨迹一定夹在合力方向与速度方向之间，速度方向与轨迹相切，合力方向指向曲线的“凹”侧:
+
+(2)速率变化情况判断:当合力方向与速度方向的夹角为锐角时，物体的速率将增大；当合力方向与速度方向的夹角为钝角时，物体的速率将减小；当合力方向与速度方向始终垂直时，物体的速率保持不变（匀速圆周运动)
+
+3.匀变速曲线运动的特点
+
+匀变速曲线运动的 <span class="tex" data-tex="F_{ 合 } \neq 0"></span> 且 <span class="tex" data-tex="F_{ 尐 }"></span> 恒定，由牛顿第二定律得知，a恒定，时刻变化，其位移大小小于路程。 <span class="tex" data-tex="F_{ 尐 }"></span> 方向与v方向不在一条直线上，a方向与v方向不在一条直线上。
+
+## 2. 随堂巩固
+
+## 曲线运动基本概念
+
+例题</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="01" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">1.</b> 关于曲线运动的性质，以下说法中正确的是(）</p><p class="qopt">A. 曲线运动一定是变速运动</p><p class="qopt">B. 变速运动不一定是曲线运动</p><p class="qopt">C. 曲线运动一定是加速度变化的运动</p><p class="qopt">D. 运动物体的速度大小、加速度大小都不变的运动一定是直线运动</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>AB</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="02" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">2.</b> 自然界中有很多物体做曲线运动，在曲线运动中，物体的运动速度（)</p><p class="qopt">A. 方向一定改变</p><p class="qopt">B. 方向一定不变</p><p class="qopt">C. 大小一定改变</p><p class="qopt">D. 大小一定不变</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="03" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">3.</b> 关于曲线运动中的速度和加速度，下列说法中正确的是()</p><p class="qopt">A. 速度方向不断改变，则加速度的方向一定不断改变</p><p class="qopt">B. 速度方向不断改变，则加速度一定不为零</p><p class="qopt">C. 加速度越大，则速度的大小改变得越快</p><p class="qopt">D. 加速度越大，则速度改变得越快</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BD</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="04" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">4.</b> 一质点做曲线运动，速率逐渐减小.关于它在运动过程中P点的速度v和加速度a的方向，下列描述准确的图是（）</p><p class="qopt">A.
+
+<img class="qimg" src="img/L20/p-03.jpg"></p><p class="qopt">B.
+
+<img class="qimg" src="img/L20/p-04.jpg"></p><p class="qopt">C.
+
+<img class="qimg" src="img/L20/p-05.jpg"></p><p class="qopt">D.
+
+<img class="qimg" src="img/L20/p-06.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">略.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="05" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">5.</b> 1992年8月4日，年仅16岁的孙淑伟获得男子十米台跳水冠军成为中国奥运男子跳水史上的第一个冠军.图示是跳水运动员高台跳水时头部的运动轨迹，最后运动员沿竖直方向以速度v入水，则图中a、b、c、d四个位置中，头部运动方向与v的方向相同的是（）
+
+<img class="qimg" src="img/L20/p-07.jpg"></p><p class="qopt">A. a</p><p class="qopt">B. b</p><p class="qopt">C. c</p><p class="qopt">D. d</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">运动员做曲线运动，入水时速度方向竖直向下:由于曲线运动的速度方向为该点轨迹的切线方向，所以在图中的点a方向沿水平方向，b、d方向竖直向上，c位置速度方向竖直向下，与入水时速度方向相同故C正确，ABD错误故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="06" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">6.</b> 如图所示为一个做匀变速曲线运动的质点的轨迹示意图，已知在B点的速度与加速度相互垂直，则下列说法中正确的是(）B A C D E</p><p class="qopt">A. D点的速率比C点的速率大</p><p class="qopt">B. A点的加速度与速度的夹角小于 <span class="tex" data-tex="- 9 0 ^ { \circ }"></span></p><p class="qopt">C. A点的加速度比D点的加速度大</p><p class="qopt">D. 从A到D加速度与速度的夹角先增大后减小
+
+<img class="qimg" src="img/L20/p-08.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A解析】A.由题意，质点运动到B点时速度方向与加速度方向恰好互相垂直，速度沿B点轨迹的切线方向，则知加速度方向向下，合外力也向下，质点做匀变速曲线运动，合外力恒定不变，质点由C到D过程中，合外力做正功，由动能定理可得，D点的速度比C点速度大，故A正确；</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="07" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">7.</b> 列车运行过程中经过一段弯道MN，下图中表示列车所受合力的方向可能正确的是（)
+
+<img class="qimg" src="img/L20/p-09.jpg">
+
+<img class="qimg" src="img/L20/p-10.jpg">
+
+<img class="qimg" src="img/L20/p-11.jpg">
+
+<img class="qimg" src="img/L20/p-12.jpg"></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">由题意知列车运行过程中经过一段弯道MN，做曲线运动，合力指向轨迹弯曲的内侧，所以ACD错误，B正确.</p><p class="aexp">故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="08" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">8.</b> 双人滑运动员在光滑的水平冰面上做表演，甲运动员给乙运动员一个水平恒力F，乙运动员在冰面上完成了一段优美的弧线MN. <span class="tex" data-tex="v _ { M }"></span> 与 <span class="tex" data-tex="v _ { N }"></span> 正好成 <span class="tex" data-tex="9 0 ^ { \circ }"></span> 角，则此过程中，乙运动员受到甲运动员的恒力可能是图中的()
+
+<img class="qimg" src="img/L20/p-13.jpg"></p><p class="qopt">A. <span class="tex" data-tex="F _ { 1 }"></span></p><p class="qopt">B. <span class="tex" data-tex="F _ { 2 }"></span></p><p class="qopt">C. <span class="tex" data-tex="F _ { 3 }"></span></p><p class="qopt">D. <span class="tex" data-tex="F _ { 4 }"></span>
+
+【解析】根据图示物体由M向N做曲线运动，物体向上的速度减小，同时向右的速度增大，故合外力的方向指向图 <span class="tex" data-tex="F _ { 2 }"></span> 水平线下方，故 <span class="tex" data-tex="F _ { 3 }"></span> 的方向可能是正确的，故C正确，ABD错误故选C.【标注】【知识点】物体做曲线运动的条件【素养】运动与相互作用观念</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="09" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">9.</b> 如图所示，曲线AB为一质点的运动轨迹，某人在曲线上P点做出质点在经过该处时其受力的8个可能方向，正确的是() 6 5 4 → 8 V 3 B 2</p><p class="qopt">A. 8个方向都可能</p><p class="qopt">B. 只有方向1、2、3、4、5可能</p><p class="qopt">C. 只有方向2、3、4可能</p><p class="qopt">D. 只有方向1、3可能
+
+<img class="qimg" src="img/L20/p-14.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">做曲线运动的物体所受的合力应指向曲线的凹形内侧故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="10" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">10.</b> 如图所示，一个物体在O点以初速度v开始作曲线运动，已知物体只受到恒力F作用，则物体速度大小变化情况是()
+
+<img class="qimg" src="img/L20/p-15.jpg"></p><p class="qopt">A. 先减小后增大</p><p class="qopt">B. 先增大后减小</p><p class="qopt">C. 不断增大</p><p class="qopt">D. 不断减小</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p><p class="aexp">由图象知物体所受合外力与速度的夹角大于90°，把F分解为两个力:一个垂直于v，另一个与v反向；垂直的力使物体做曲线运动，反向的力使物体先做减速运动，当速度减小到零时物体又做反方向的加速运动，因此，速度大小先减小后增大，A正确故选A.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="11" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">11.</b> 关于运动的合成和分解，下列说法中正确的是（)</p><p class="qopt">A. 合速度的大小可能比其中某一个分速度小</p><p class="qopt">B. 两个直线运动的合位移一定比分位移大</p><p class="qopt">C. 两个直线运动的合运动一定是直线运动</p><p class="qopt">D. 两个分运动的时间小于合运动的时间</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p><p class="aexp">A.两个在同一条直线上的运动，其合运动的速度大小等于两分运动的速度的矢量和.两分速度同向，合运动的速度大小等于两分运动的速度大小之和；两分速度反向，合运动的速度大小等于两分运动的速度大小之差，故A正确；B.矢量的合成遵循平行四边形定则，可知，两个直线运动的合位移不一定比分位移大.故B错误；C.速度、加速度都是矢量，根据合速度与合加速度的是否共线来确定直线运动还是曲线运动故C错误；D.分运动和合运动具有等时性，故D错误故选A.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="12" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">12.</b> 下列关于两个运动的合成的说法中正确的是()</p><p class="qopt">A. 两个直线运动的合运动一定是直线运动</p><p class="qopt">B. 两个不同速度的匀速直线运动的合运动一定是匀速直线运动</p><p class="qopt">C. 两个匀变速直线运动的合运动一定是匀变速直线运动</p><p class="qopt">D. 一个匀速直线运动和一个匀变速直线运动的合运动可能是曲线运动</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BD</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="13" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">13.</b> 一个质点受到两个互成锐角的力 <span class="tex" data-tex="F _ { 1 }"></span> 和 <span class="tex" data-tex="F _ { 2 }"></span> 的作用，由静止开始运动，若运动中保持两个力的方向不变，但 <span class="tex" data-tex="F _ { 1 }"></span> 突然增大 <span class="tex" data-tex="i \Delta F"></span> ，则质点此后(）</p><p class="qopt">A. 一定做匀变速曲线运动</p><p class="qopt">B. 可能做匀速直线运动</p><p class="qopt">C. 可能做变加速曲线运动</p><p class="qopt">D. 一定做匀变速直线运动</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="14" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">14.</b> 将一蜡块置于注满清水，长度为L的玻璃管中，封闭管口后将玻璃管竖直倒置，在蜡块以速度 <span class="tex" data-tex="i v _ { 1 }"></span> 匀速上浮的同时，使玻璃管水平向右以速度 <span class="tex" data-tex="i v _ { 2 }"></span> 匀速移动，则蜡块从底端上浮到顶端所用时间为（）
+
+<img class="qimg" src="img/L20/p-16.jpg">
+
+$<span class="tex" data-tex="
+\frac { L } { v _ { 1 } }
+"></span><span class="tex" data-tex="
+
+"></span><span class="tex" data-tex="
+\frac { L } { v _ { 2 } }
+"></span><span class="tex" data-tex="
+
+"></span><span class="tex" data-tex="
+\frac { L } { \sqrt { v _ { 1 } ^ { 2 } + v _ { 2 } ^ { 2 } } } ,
+"></span><span class="tex" data-tex="
+
+"></span><span class="tex" data-tex="
+\frac { - \frac { v } { L } } { \sqrt { v _ { 1 } ^ { 2 } - v _ { 2 } ^ { 2 } } }
+"></span>$</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p><p class="aexp">合运动与分运动的时间相等，则t <span class="tex" data-tex="= { \frac { L } { v _ { 1 } } }"></span> 故A正确，B、C、D错误故选A.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="15" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">15.</b> 降落伞在匀速下降过程中，遇到水平方向吹来的风，则风速越大，降落伞（）</p><p class="qopt">A. 下落的时间越短</p><p class="qopt">B. 下落的时间越长</p><p class="qopt">C. 落地时速度越小</p><p class="qopt">D. 落地时速度越大</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">A选项，B选项，由 <span class="tex" data-tex="H = { \frac { 1 } { 2 } } g t ^ { 2 }"></span> 可知下落时间与风速无关，下落时间不变，故AB错误；C选项，D选项，由合速度为 <span class="tex" data-tex="v = \sqrt { v _ { x } ^ { 2 } + v _ { y } ^ { 2 } }"></span> 可知，风速越大，落地时的速度越大，故C错误，故D正确.故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="16" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">16.</b> 如图所示，一块橡皮用细线悬挂于O点，用铅笔靠着线的左侧水平向右匀速移动运动中始终保持悬线竖直，则橡皮运动的速度()
+
+<img class="qimg" src="img/L20/p-17.jpg"></p><p class="qopt">A. 大小和方向均不变</p><p class="qopt">B. 大小不变，方向改变</p><p class="qopt">C. 大小改变，方向不变</p><p class="qopt">D. 大小和方向均改变</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p><p class="aexp">橡皮水平方方向和竖直方向都做匀速直线运动，故合运动仍为匀速直线运动，速度的大小和方向都不变.故选A.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="17" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">17.</b> 如图所示，一块橡皮用细线悬挂于O点，用钉子靠着线的左侧，沿与水平方向成30°的斜面向右以速度v匀速运动，运动中始终保持悬线竖直，则橡皮运动的速度()
+
+<img class="qimg" src="img/L20/p-18.jpg"></p><p class="qopt">A. 大小为v，方向不变和水平方向成 <span class="tex" data-tex="6 0 ^ { \circ }"></span></p><p class="qopt">B. 大小为 <span class="tex" data-tex="\sqrt { 3 } v"></span> ，方向不变和水平方向成 <span class="tex" data-tex="6 0 ^ { \circ }"></span></p><p class="qopt">C. 大小为2v，方向不变和水平方向成 <span class="tex" data-tex="6 0 ^ { \circ }"></span></p><p class="qopt">D. 大小和方向都会改变</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">橡皮沿与水平方向成 <span class="tex" data-tex="\mathbf { 3 0 ^ { \circ } }"></span> 的斜面向右以速度v匀速运动，因为橡皮沿与水平方向成 <span class="tex" data-tex="\mathbf { 3 0 ^ { \circ } }"></span> 的斜面向右以速度v匀速运动的位移一定等于橡皮向上的位移，故在竖直方向以相等的速度匀速运动，根据平行四边形定则，可以知道合速度也是一定的，故合速度是匀速运动根据平行四边形定则求得合速度大小为 <span class="tex" data-tex="\sqrt { 3 } v"></span> ，方向不变和水平方向成 <span class="tex" data-tex="{ \mathfrak { i } } 6 0 ^ { \circ }"></span>故B正确.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="18" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">18.</b> 如图所示的玻璃生产线上，宽为d的成型玻璃以速度 <span class="tex" data-tex="i v _ { 1 }"></span> 连续不断地在平直的轨道上前进，在切割工序处，金刚石切割刀以相对地的速度 <span class="tex" data-tex="[ v _ { 2 } ]"></span> 来切割玻璃，且每次割下的玻璃板都成规定尺寸的矩形，以下说法正确的是（）
+
+<img class="qimg" src="img/L20/p-19.jpg"></p><p class="qopt">A. 切割一次的时间为 <span class="tex" data-tex="\frac { d } { v _ { 2 } }"></span></p><p class="qopt">B. 割刀切割一次所走的距离为 <span class="tex" data-tex="\frac { d v _ { 2 } } { v _ { 1 } }"></span></p><p class="qopt">C. 速度 <span class="tex" data-tex="v _ { 2 }"></span> 的方向应由O指向c，且 <span class="tex" data-tex="\cos \theta = { \frac { v _ { 1 } } { v _ { 2 } } }"></span></p><p class="qopt">D. 速度 <span class="tex" data-tex="v _ { 2 }"></span> 的方向应由 <span class="tex" data-tex="O ;"></span> 指向 <span class="tex" data-tex="| a |"></span> ，且 <span class="tex" data-tex="v _ { 1 }"></span> 与 <span class="tex" data-tex="v _ { 2 }"></span> 的合速度方向沿Ob</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">CD.要切割成矩形，则要求切割刀要有沿生产线平行的速度 <span class="tex" data-tex="i v _ { 1 }"></span> 和垂直生产线的速度v，<span class="tex" data-tex="v _ { 1 }"></span> 和v合成v2，如图所示，则 <span class="tex" data-tex="\cos \theta = { \frac { v _ { 1 } } { v _ { 2 } } }"></span> ，选项C正确，选项D错误；A.由图可知切割一次的时间为 <span class="tex" data-tex="t = \frac { \tilde { d } } { v } ^ { 2 } = \frac { \tilde { d } } { \sqrt { v _ { 2 } ^ { 2 } - v _ { 1 } ^ { 2 } } } ."></span> ，选项A错；C.切割一次的距离为 <span class="tex" data-tex="L = v _ { 2 } t = { \frac { v _ { 2 } d } { \sqrt { v _ { 2 } ^ { 2 } - v _ { 1 } ^ { 2 } } } } ."></span> ，选项B错.故选C.</p><p class="aexp"><img class="qimg" src="img/L20/p-20.jpg"></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="19" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">19.</b> 如图所示，蜡块在竖直玻璃管内的水中匀速上升，速度为v.若在蜡块从A点开始匀速上升的同时玻璃管从AB位置由静止开始水平向右做匀加速直线运动，加速度大小为a，则蜡块的实际运动轨迹可能是图中的()
+
+<img class="qimg" src="img/L20/p-21.jpg"></p><p class="qopt">A. 直线 <span class="tex" data-tex=": P"></span></p><p class="qopt">B. 曲线Q</p><p class="qopt">C. 曲线R</p><p class="qopt">D. 无法确定</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">当合速度的方向与合力（合加速度）的方向不在同一条直线上，物体将做曲线运动，且轨迹夹在速度与合力方向之间，轨迹的凹向大致指向合力的方向.蜡块的合速度方向竖直向上，合加速度方向水平向右，不在同一直线上，轨迹的凹向要大致指向合力的方向故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="20" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">20.</b> 如图1是书本上演示小蜡块运动规律的装置.在蜡块沿玻璃管（ψ方向）上升的同时，将玻璃管紧贴着黑板沿水平方向（x方向）向右运动，得到了蜡块相对于黑板（xOy平面）运动的轨迹图（图2).则蜡块沿玻璃管的上升运动与玻璃管沿水平方向的运动，可能的形式是（)
+
+<img class="qimg" src="img/L20/p-22.jpg">
+
+图1
+
+<img class="qimg" src="img/L20/p-23.jpg">
+
+图2</p><p class="qopt">A. 小蜡块沿玻璃管做匀加速直线运动，玻璃管沿水平方向做匀加速直线运动</p><p class="qopt">B. 小蜡块沿玻璃管做匀加速直线运动，玻璃管沿水平方向做匀速直线运动</p><p class="qopt">C. 小蜡块沿玻璃管做匀速直线运动，玻璃管沿水平方向先加速后减速</p><p class="qopt">D. 小蜡块沿玻璃管做匀速直线运动，玻璃管沿水平方向先减速后加速</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">由曲线运动的条件可知，合力与初速度不共线，则轨迹弯曲的方向大致指向合力的方向，若蜡块沿玻璃管做匀速直线运动，则玻璃管沿水平方向先减速后加速；若玻璃管沿水平方向做匀速直线运动，则蜡块沿玻璃管先加速后减速故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="21" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">21.</b> 质量为2kg的质点在竖直平面内斜向下做曲线运动，它在竖直方向的速度图像和水平方向的位移图像如图甲、乙所示.下列说法正确的是()
+
+<img class="qimg" src="img/L20/p-24.jpg">
+
+甲
+
+<img class="qimg" src="img/L20/p-25.jpg">
+
+乙</p><p class="qopt">A. 2s末质点的位移大小为10m</p><p class="qopt">B. 2s末质点速度大小为4m/s</p><p class="qopt">C. 质点的加速度方向与初速度方向垂直</p><p class="qopt">D. 前2s内质点处于超重状态</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>暂无</b></p><p class="aexp">暂无</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="22" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">22.</b> 质量为2kg的质点在x一y平面上做曲线运动，在x方向的速度一时间图象和y方向的位移一时间图象如图所示，下列说法正确的是（）
+
+<img class="qimg" src="img/L20/p-26.jpg">
+
+<img class="qimg" src="img/L20/p-27.jpg"></p><p class="qopt">A. 质点的初速度为7m/s</p><p class="qopt">B. 质点所受的合外力为3N</p><p class="qopt">C. 质点初速度的方向与合外力方向垂直</p><p class="qopt">D. 2s末质点速度大小为6m/s</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">A选项:x轴方向的初速度为 <span class="tex" data-tex="v _ { x } = 3 \mathrm { m / s }"></span> ，y轴方向的速度 <span class="tex" data-tex="v _ { y } = - 4 \mathrm { m } / \mathrm { s }"></span> ，则质点的初速度<span class="tex" data-tex="v _ { 0 } = { \sqrt { v _ { x } ^ { 2 } + v _ { y } ^ { 2 } } } = 5 { \mathrm { m / s } }"></span> ，故A错误；B 选项:x轴方向的加速度 <span class="tex" data-tex="a = 1 . 5 \mathrm { m / s ^ { 2 } }"></span> ，y轴做匀速直线运动，则质点的合力 <span class="tex" data-tex="F_{ 合 } = ma = 3N"></span>故B正确；C选项:合力沿x轴方向，而初速度方向既不在x轴，也不在y轴方向，质点初速度的方向与合外力方向不垂直，故C错误；D选项:2s末质点速度大小 <span class="tex" data-tex="\lambda v_{2}=\sqrt{v_{x2}^{2}+v_{y2}^{2}}=\sqrt{6^{2}+4^{2}}=2\sqrt{13}\mathrm{m/s}"></span> ，故D错误.故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="25" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">25.</b> 某人横渡一条河流，船划行速度和水流速度一定，此人过河最短时间为 <span class="tex" data-tex="| T _ { 1 }"></span> ；若此人用最短的位移过河，则需时间为 <span class="tex" data-tex="| T _ { 2 }"></span> ，若船速大于水速，则船速与水速之比为</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>$\frac</b></p><p class="aexp">过河最短时间: <span class="tex" data-tex="T _ { 1 } = \frac { d } { v _ {  船  } }"></span>过河最短位移 <span class="tex" data-tex="T_{2} = \frac{d}{v_{ 合 }} = \frac{d}{\sqrt{v_{ 船 }^{2} - v_{ 水 }^{2}}}"></span></p><p class="aexp">联立上述二式求得 <span class="tex" data-tex="\frac{v_{ 船 }}{v_{ 水 }}=\frac{T_{2}}{\sqrt{T_{2}^{2}-T_{1}^{2}}}"></span>故答案为: <span class="tex" data-tex="\frac { T _ { 2 } } { \sqrt { T _ { 2 } ^ { 2 } - T _ { 1 } ^ { 2 } } } ."></span></p><p class="aexp"><img class="qimg" src="img/L20/p-34.jpg"></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="26" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">26.</b> 小船在水速较小的河中横渡，并使船头始终垂直河岸航行，到达河中间时突然上游来水，使水流速度加快，则对此小船渡河的说法正确的是（)</p><p class="qopt">A. 小船要用更长的时间才能到达对岸</p><p class="qopt">B. 小船到达对岸的时间不变，但位移将变大</p><p class="qopt">C. 因小船船头始终垂直河岸航行，故所用时间及位移都不会变化</p><p class="qopt">D. 因船速与水速关系未知，故无法确定渡河时间及位移的变化</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">A项，由于水流加快并未影响到小船垂直于河岸线的分运动，该分运动速度不变，由<span class="tex" data-tex="t = \frac { d } { v _ { 0 } }"></span> ，所以小船渡河所需时间不变，故A项错误；B.C.D项，由A项分析，小船到达河对岸的时间不变，但由于水流加快，顺流水方向上的分运动的速度增大，位移增大，所以总位移增大，故B项正确，C.D项错误.故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="27" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">27.</b> 河宽 <span class="tex" data-tex="d = 60 m"></span> ，水流速度 <span class="tex" data-tex="v_{1} = 4  m/s"></span> 不变，小船在静水中的行驶速度为 <span class="tex" data-tex="v _ { 2 } = 3 \mathrm { m } / \mathrm { s }"></span> ，则（）</p><p class="qopt">A. 小船能垂直直达正对岸</p><p class="qopt">B. 若船头始终垂直于河岸渡河，渡河过程中水流速度加快，渡河时间将变长</p><p class="qopt">C. 小船渡河时间最短为20s</p><p class="qopt">D. 小船渡河的实际速度一定为 <span class="tex" data-tex="\mathtt { 5 m / s }"></span></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">A、由于船速小于水速，小船的合速度不可能垂直于河岸，故A错误；BC、当船速垂直于河岸时，小船渡河时间最短为 <span class="tex" data-tex="t _ { \mathrm { m i n } } = \frac { d } { v _ { 2 } } = 2 0 \mathrm { s }"></span> ，当水速增大时，渡河时间不受影响，故B错误，C正确；D、由于船速方向未知，无法求解渡河速度，故D错误故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="28" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">28.</b> 一只船在静水中的速度为3m/s，它要横渡一条30m宽的河，水流速度为4m/s，下列说法正确的是（）</p><p class="qopt">A. 这只船不可能垂直于河岸到达正对岸</p><p class="qopt">B. 这只船对地的速度一定是5m/s</p><p class="qopt">C. 过河时间可能是6s</p><p class="qopt">D. 过河时间可能是12s</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>AD</b></p><p class="aexp">A.要使船垂直渡河，必须使合速度垂直于河岸，即船沿河岸方向上的分速度与水流速度相等，由于 <span class="tex" data-tex="v_{ 船 }  mg \sin \theta_{1}"></span> ，故C错误，D正确；故选BD.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="33" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">33.</b> 两根光滑的杆互相垂直地固定在一起，上面分别穿有一个小球。小球a、b间用一细直棒相连，如图。当细直棒与竖直杆夹角为α时，求两球实际速度之比Va:Vb为()
+
+<img class="qimg" src="img/L20/p-42.jpg"></p><p class="qopt">A. sinα</p><p class="qopt">B. cosα</p><p class="qopt">C. tanα</p><p class="qopt">D. cotα</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">无</p><p class="aexp">## 练习</p><p class="aexp">34.一个半径为R的半圆柱体沿水平方向向右以速度v0匀速运动.在半圆柱体上搁置一根竖直杆，此杆只能沿竖直方向运动，如图所示.当杆与半圆柱体接触点P与柱心的连线与竖直方向的夹角为时，求竖直杆运动的速度</p><p class="aexp"><img class="qimg" src="img/L20/p-43.jpg"></p><p class="aexp">【答案】 <span class="tex" data-tex="v = v _ { 0 } \tan \theta"></span></p><p class="aexp">【解析】由于半圆柱体对杆的弹力沿OP方向，所以将竖直杆向上的速度v沿OP方向和沿半圆的切线方向分解，如图甲所示.将半圆柱体水平向右的速度v₀也沿OP方向和沿半圆的切线方向分解，如图乙所示.二者在垂直于接触面的方向上（即OP方向）的分速度相等.于是有:<span class="tex" data-tex="v_{0}\sin\theta = v\cos\theta"></span> ，解得: <span class="tex" data-tex="v = v _ { 0 } \tan \theta"></span></p><p class="aexp"><img class="qimg" src="img/L20/p-44.jpg"></p><p class="aexp">甲</p><p class="aexp"><img class="qimg" src="img/L20/p-45.jpg"></p><p class="aexp">乙</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="35" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">35.</b> 下列几种运动中，运动状态发生变化的是()</p><p class="qopt">A. 汽车沿着有一定倾角的公路(直线)匀速前进</p><p class="qopt">B. 火车沿水平面内的弯曲轨道匀速前进</p><p class="qopt">C. 气球被风刮着沿水平方向向正东匀速飘移</p><p class="qopt">D. 降落伞与伞兵一起斜向下匀速降落</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">方法一:运动状态是指物体进行机械运动时相对某个参考系的运动速度的状态.运动速度的大小和方向决定了运动的状态.方法二:A.汽车沿着有一定倾角的公路（直线）匀速前进，速度大小和方向都不变，故运动状态不变，故A错误；B.火车沿水平面内的弯曲轨道匀速前进，是曲线运动，速度方向是切线方向，时刻改变，故运动状态时刻改变，故B正确；C.气球被风刮着沿水平方向向正东匀速飘移，是匀速直线运动，故速度大小和方向都不变，故运动状态不变，故C错误；D.降落伞与伞兵一起斜向下匀速降落，是匀速直线运动，故速度大小和方向都不变，故运动状态不变，故D错误故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="36" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">36.</b> 关于运动的合成与分解，以下说法正确的是()</p><p class="qopt">A. 由两个分运动求合运动，合运动是唯一确定的</p><p class="qopt">B. 由合运动分解为两个分运动，可以有不同的分解方法</p><p class="qopt">C. 物体只有做曲线运动时，才能将这个运动分解为两个分运动</p><p class="qopt">D. 任何形式的运动，都可以用几个分运动代替</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>ABD</b></p><p class="aexp">A选项:猴子在水平方向上做匀速直线运动，在竖直方向上做初速度为0的匀加速直线运动，根据运动的合成，知合速度与合加速度不在同一条直线上，所以猴子运动的轨迹为曲线，故A错误；B选项:猴子在水平方向上的加速度为0，在竖直方向上有恒定的加速度，根据运动的合成，知猴子做曲线运动的加速度不变，做匀变速曲线运动，故B错误；C选项:划刻猴子在水平方向上的速度为v0，和竖直方向上的分速度为at，所以合速度<span class="tex" data-tex="v = { \sqrt { v _ { 0 } ^ { 2 } + \left( a t \right) ^ { 2 } } }"></span> ，故C错误；D选项:在时间内猴子在水平方向和竖直方向上的位移分别为x和h，根据运动的合成，知合位移<span class="tex" data-tex="s = { \sqrt { x ^ { 2 } + h ^ { 2 } } }"></span> ，故D正确；故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+</div></section>
+<div id="fabs"><button class="fab ghost" id="fab-note"><span class="dot"></span><span class="t">讲授要点</span></button></div>
+<script src="../lib/katex.min.js"></script>
+<script>/* 课件：滚动阅读 + 三维演示开关 + 备注 */
+(function () {
+  'use strict';
+
+  /* ---------- 滚动出现 ---------- */
+  const io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) {
+        e.target.classList.add('on');
+        io.unobserve(e.target);
+      }
+    });
+  }, { rootMargin: '0px 0px -10% 0px', threshold: 0.05 });
+  document.querySelectorAll('.r').forEach(function (el) { io.observe(el); });
+
+  /* ---------- 题目图：按顺序一张一张加载（前面的先来） ---------- */
+  const qimgs = Array.prototype.slice.call(document.querySelectorAll('img.lazy-q'));
+  let busy = false;
+
+  function pickNext() {
+    const vh = window.innerHeight || 800;
+    // 视口附近优先，其余按文档顺序（从头往后）
+    const near = qimgs.find(function (im) {
+      if (im.dataset.loaded) return false;
+      const r = im.getBoundingClientRect();
+      return r.top < vh + 700 && r.bottom > -400;
+    });
+    if (near) return near;
+    return qimgs.find(function (im) { return !im.dataset.loaded; });
+  }
+
+  function pump() {
+    if (busy) return;
+    const im = pickNext();
+    if (!im) return;
+    busy = true;
+    im.dataset.loaded = '1';
+    im.addEventListener('load', function () {
+      busy = false;
+      im.classList.add('ready');
+      setTimeout(pump, 35);
+    }, { once: true });
+    im.addEventListener('error', function () {
+      busy = false;
+      setTimeout(pump, 500);
+    }, { once: true });
+    im.src = im.dataset.src;
+  }
+
+  let tick = 0;
+  window.addEventListener('scroll', function () {
+    if (++tick % 5) return;
+    if (!busy) pump();
+  }, { passive: true });
+
+  if (qimgs.length) {
+    if (document.readyState === 'complete') setTimeout(pump, 120);
+    else window.addEventListener('load', function () { setTimeout(pump, 120); });
+  }
+
+
+  /* ---------- 顶部进度 ---------- */
+  const bar = document.getElementById('progress');
+  function onScroll() {
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0).toFixed(2) + '%';
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+
+  /* ---------- 备注 ---------- */
+  const noteBtn = document.getElementById('fab-note');
+  function toggleNotes() {
+    const on = document.body.classList.toggle('show-notes');
+    if (noteBtn) noteBtn.querySelector('.t').textContent = on ? '隐藏要点' : '讲授要点';
+  }
+
+  if (noteBtn) noteBtn.addEventListener('click', toggleNotes);
+
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'n' || e.key === 'N') toggleNotes();
+  });
+
+  /* ---------- 题目卡：点一下出答案 ---------- */
+  document.querySelectorAll('.figure.q').forEach(function (fig) {
+    function toggle() {
+      const open = fig.classList.toggle('open');
+      const img = fig.querySelector('.ans img');
+      if (open && img && !img.getAttribute('src')) img.setAttribute('src', img.getAttribute('data-src'));
+      const hint = fig.querySelector('.qhint');
+      if (hint) hint.textContent = open ? '收起答案' : '点一下看答案';
+    }
+    fig.addEventListener('click', toggle);
+    fig.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    });
+  });
+
+  /* ---------- 给验收脚本用 ---------- */
+  window.__deck = {
+    count: document.querySelectorAll('.page').length,
+    notes: toggleNotes,
+    labUrl: (document.getElementById('fab-lab') || {}).href || '',
+    state: function () {
+      return { notes: document.body.classList.contains('show-notes') };
+    }
+  };
+})();
+
+
+/* ---------- 公式渲染（KaTeX） ---------- */
+(function () {
+  if (typeof katex === 'undefined') return;
+  var list = document.querySelectorAll('.tex');
+  for (var i = 0; i < list.length; i++) {
+    var el = list[i];
+    var src = el.getAttribute('data-tex') || '';
+    if (!src) continue;
+    try {
+      katex.render(src, el, { throwOnError: true, displayMode: false, strict: false });
+    } catch (e) {
+      el.textContent = src;
+      el.classList.add('tex-raw');
+    }
+  }
+})();
+</script></body></html>

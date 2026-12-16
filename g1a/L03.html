@@ -1,0 +1,654 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>运动学图像 · 网页课件</title>
+<link rel="stylesheet" href="../lib/katex.min.css">
+<style>:root{
+  --bg:#f7f8fb; --panel:#ffffff; --ink:#16202f; --ink2:#33415a; --dim:#5f6f86;
+  --line:#e2e7f0; --line2:#cfd7e4;
+  --cyan:#0d9c84; --cyan-d:#0a7d6a; --soft-cyan:#e9f7f4;
+  --amber:#d07a1c; --amber-d:#a85f10; --soft-amber:#fdf3e6;
+  --blue:#2f6fd0; --soft-blue:#ecf2fc;
+  --red:#c9433c; --violet:#6b4ec9;
+  --shadow:0 10px 30px rgba(22,32,47,.07);
+  --shadow-lg:0 22px 60px rgba(22,32,47,.16);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);line-height:1.72;
+  font-family:"Microsoft YaHei","PingFang SC","Source Han Sans SC",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+img,svg,canvas{max-width:100%}
+
+/* ---------- 进度条 ---------- */
+#progress{position:fixed;left:0;top:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,var(--cyan),var(--blue));transition:width .12s linear}
+
+/* ---------- 页面 ---------- */
+.page{padding:72px 0 64px;position:relative}
+.page .wrap{max-width:1040px;margin:0 auto;padding:0 48px;position:relative}
+.page.fresh{border-top:1px solid var(--line)}
+
+.cover{padding:0;min-height:92vh;display:flex;align-items:center;
+  background:linear-gradient(160deg,#ffffff 0%,#f2f6fc 55%,#eaf3f8 100%)}
+.cover .wrap{padding-top:40px;padding-bottom:40px}
+.cover .eyebrow{font-size:15px;letter-spacing:4px;color:var(--cyan-d);font-weight:700}
+.cover h1{font-size:76px;line-height:1.12;margin:18px 0 18px;letter-spacing:2px;font-weight:800}
+.cover .lead{font-size:22px;color:var(--ink2);max-width:760px}
+.cover .rule{width:92px;height:5px;border-radius:3px;margin:26px 0 0;
+  background:linear-gradient(90deg,var(--cyan),var(--blue))}
+
+.divider .bignum{font-size:120px;font-weight:900;line-height:.92;color:#e9eef7;
+  letter-spacing:-2px;margin-bottom:-6px}
+.divider h2{font-size:46px;margin-bottom:12px}
+.divider .lead{font-size:20px;color:var(--dim);max-width:720px}
+
+/* ---------- 标题层级 ---------- */
+.tag{display:inline-block;font-size:13px;letter-spacing:3px;color:var(--cyan-d);
+  font-weight:700;margin-bottom:10px}
+h2{font-size:38px;line-height:1.28;font-weight:800;letter-spacing:.3px;margin-bottom:22px}
+h3{font-size:19px;font-weight:700;color:var(--ink);margin-bottom:8px}
+p{font-size:18px;color:var(--ink2);margin-bottom:14px}
+.lead{font-size:21px;color:var(--ink2)}
+.small{font-size:15.5px;color:var(--dim);line-height:1.85}
+.hl{color:var(--cyan-d);font-weight:700}
+.hl2{color:var(--amber-d);font-weight:700}
+.hl3{color:var(--blue);font-weight:700}
+.warn{color:var(--red);font-weight:700}
+b{font-weight:700;color:var(--ink)}
+
+/* ---------- 版式 ---------- */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.cols.w6{grid-template-columns:1.05fr .95fr}
+.cols.w3{grid-template-columns:repeat(3,1fr)}
+.cols>*{min-width:0}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.stack{display:flex;flex-direction:column;gap:14px}
+.mt{margin-top:20px}.mt2{margin-top:32px}
+.ctr{display:flex;align-items:center;justify-content:center}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;
+  padding:20px 22px;box-shadow:var(--shadow)}
+.card.cy{background:var(--soft-cyan);border-color:#c7e9e2}
+.card.am{background:var(--soft-amber);border-color:#f0dcc0}
+.card p,.card li{font-size:16px;line-height:1.72;color:var(--ink2);margin-bottom:0}
+.card p+p{margin-top:8px}
+
+.figure{background:var(--panel);border:1px solid var(--line);border-radius:18px;
+  padding:14px 16px 8px;box-shadow:var(--shadow)}
+.figure figcaption{font-size:14px;color:var(--dim);text-align:center;padding:8px 0 6px}
+
+/* ---------- 题目卡（点击出答案） ---------- */
+.figure.q{cursor:pointer;padding:0;overflow:hidden;transition:border-color .18s,box-shadow .18s}
+.figure.q:hover{border-color:var(--cyan);box-shadow:0 12px 30px rgba(13,156,132,.13)}
+.figure.q:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.figure.q .qimg{padding:14px 16px 4px}
+.figure.q .qimg img{width:100%;display:block}
+.figure.q .ans{display:none;border-top:1px dashed var(--line2);background:#fbfcfe;padding:12px 16px 14px}
+.figure.q .ans img{width:100%;display:block}
+
+/* 题目图：加载中占位（宽高已由属性占好，不会跳动） */
+.figure.q img.lazy-q{background:linear-gradient(100deg,#f1f4f9 25%,#e6edf6 45%,#f1f4f9 65%);
+  background-size:220% 100%;animation:qload 1.5s linear infinite;border-radius:6px}
+.figure.q img.lazy-q.ready{background:none;animation:none}
+@keyframes qload{0%{background-position:120% 0}100%{background-position:-40% 0}}
+
+.figure.q.open .ans{display:block}
+.figure.q .qhint{font-size:13.5px;font-weight:700;color:var(--cyan-d);text-align:right;
+  padding:4px 16px 12px}
+.figure.q .qhint::after{content:" ↓"}
+.figure.q.open .qhint::after{content:" ↑"}
+
+/* ---------- 列表 ---------- */
+ul.dot{list-style:none;display:flex;flex-direction:column;gap:11px}
+ul.dot>li{font-size:17.5px;line-height:1.7;color:var(--ink2);padding-left:24px;position:relative}
+ul.dot>li::before{content:"";position:absolute;left:2px;top:.66em;width:8px;height:8px;
+  border-radius:2px;background:var(--cyan);transform:rotate(45deg)}
+ul.num{list-style:none;counter-reset:n;display:flex;flex-direction:column;gap:13px}
+ul.num>li{counter-increment:n;position:relative;padding-left:50px;font-size:17.5px;
+  line-height:1.7;color:var(--ink2)}
+ul.num>li::before{content:counter(n);position:absolute;left:0;top:2px;width:30px;height:30px;
+  border-radius:9px;background:var(--soft-cyan);border:1px solid #bfe4dc;color:var(--cyan-d);
+  font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center}
+
+/* ---------- 公式 ---------- */
+.fml{font-family:"Cambria Math",Georgia,"Times New Roman",serif;font-size:30px;line-height:1.7;
+  text-align:center;color:var(--ink);background:var(--soft-cyan);border:1px solid #c7e9e2;
+  border-radius:14px;padding:14px 20px;margin:16px 0;overflow-x:auto}
+.fml i{font-style:italic;color:var(--cyan-d);padding:0 1px}
+.fml.big{font-size:38px;padding:18px 22px;background:var(--panel);border-color:#cfe9e4;
+  box-shadow:var(--shadow)}
+.fml.am{background:var(--soft-amber);border-color:#f0dcc0}
+.fml.am i{color:var(--amber-d)}
+.fml .op{color:var(--dim);padding:0 6px;font-style:normal}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.72em;line-height:1.18;margin:0 4px}
+.frac>span:first-child{border-bottom:1.5px solid rgba(22,32,47,.5);padding:0 6px 2px}
+
+/* ---------- 表格 ---------- */
+.tbl{width:100%;border-collapse:collapse;font-size:16.5px;background:var(--panel);
+  border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:10px}
+.tbl th{text-align:left;font-weight:700;color:var(--ink);padding:13px 14px;
+  background:#f1f4fa;border-bottom:1px solid var(--line);font-size:15.5px}
+.tbl td{padding:13px 14px;border-bottom:1px solid var(--line);color:var(--ink2);line-height:1.6}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .k{color:var(--amber-d);font-weight:700}
+.tbl.center td,.tbl.center th{text-align:center}
+
+/* ---------- 滚动出现 ---------- */
+.r{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.3,1)}
+.r.on{opacity:1;transform:none}
+
+/* ---------- 备注 ---------- */
+.note{display:none;margin-top:26px;padding:16px 18px;border-radius:12px;
+  background:#fffbe9;border:1px dashed #e8d9a8;font-size:15px;line-height:1.8;color:#6b5c2e}
+.note::before{content:"讲授要点";display:block;font-size:11.5px;letter-spacing:2px;
+  color:#a8873a;font-weight:700;margin-bottom:6px}
+body.show-notes .note{display:block}
+
+/* ---------- 浮动按钮 ---------- */
+#fabs{position:fixed;right:26px;bottom:26px;z-index:55;display:flex;flex-direction:column;
+  gap:10px;align-items:flex-end}
+a.fab{text-decoration:none}
+.fab{display:inline-flex;align-items:center;gap:9px;font-size:14.5px;font-weight:700;
+  color:#fff;background:linear-gradient(180deg,#12a88e,#0b8f79);border:none;border-radius:999px;
+  padding:12px 20px;cursor:pointer;box-shadow:0 10px 26px rgba(11,143,121,.32);
+  transition:transform .15s,box-shadow .15s;font-family:inherit}
+.fab:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(11,143,121,.4)}
+.fab.ghost{background:#fff;color:var(--ink2);border:1px solid var(--line2);
+  box-shadow:0 8px 22px rgba(22,32,47,.1);font-weight:600}
+.fab .dot{width:8px;height:8px;border-radius:50%;background:#fff;opacity:.9}
+.fab.ghost .dot{background:var(--line2)}
+
+/* ---------- 三维演示浮层 ---------- */
+
+/* ---------- 小按钮 ---------- */
+.ctl{display:inline-flex;align-items:center;gap:9px;font-family:inherit;font-size:15px;
+  color:var(--ink2);background:var(--panel);border:1px solid var(--line2);border-radius:10px;
+  padding:9px 16px;cursor:pointer;transition:.15s;margin-top:6px}
+.ctl:hover{border-color:var(--cyan);color:var(--cyan-d)}
+.ctl .dot{width:8px;height:8px;border-radius:50%;background:var(--cyan)}
+.ck{color:var(--cyan-d);font-weight:700}
+
+/* ---------- 打印 ---------- */
+@media print{
+  #fabs,#progress{display:none}
+  .page{page-break-after:always;padding:24px 0}
+  .r{opacity:1;transform:none}
+}
+
+@media (max-width:860px){
+  .page .wrap{padding:0 26px}
+  .cols,.cols.w6,.cols.w3{grid-template-columns:1fr}
+  .cover h1{font-size:48px}
+  h2{font-size:28px}
+  .fml{font-size:23px}
+  .fml.big{font-size:27px}
+  #fabs{right:14px;bottom:14px}
+}
+
+/* ---------- 表格（对比 / 步骤） ---------- */
+table{width:100%;border-collapse:separate;border-spacing:0 9px;margin:4px 0 2px}
+thead th{font-size:13.5px;color:var(--dim);font-weight:700;text-align:left;padding:2px 16px 0}
+tbody td{padding:14px 16px;background:var(--panel);font-size:19px;color:var(--ink2);
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);vertical-align:middle}
+tbody td:first-child{border-left:1px solid var(--line);border-radius:13px 0 0 13px;
+  font-weight:700;color:var(--cyan-d);white-space:nowrap}
+tbody td:last-child{border-right:1px solid var(--line);border-radius:0 13px 13px 0}
+tbody tr{box-shadow:var(--shadow)}
+
+/* ---------- 题目正文（文字 + 裁剪配图） ---------- */
+.figure.q .qtext{font-size:17.5px;line-height:1.85;color:var(--ink)}
+.figure.q .qline{margin:0 0 8px;text-align:justify}
+.figure.q .qline .qno{color:var(--cyan-d);margin-right:2px}
+.figure.q .qopt{display:inline-block;width:48%;vertical-align:top;margin:0 0 2px;font-size:17.5px}
+.figure.q .qfigs{margin:12px 0 10px;display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end}
+.figure.q .qfigs img{display:block;max-width:100%;height:auto}
+
+.figure.q .qfigs .cap{font-size:14px;color:var(--dim);text-align:center;margin-top:4px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.86em;line-height:1.15;margin:0 .18em}
+.fr>span:first-child{border-bottom:1px solid currentColor;padding:0 .18em}
+.fr>span:last-child{padding:0 .18em}
+.rt{border-top:1px solid currentColor;padding:0 1px;margin-right:-1px}
+
+/* ---------- 文字版答案 ---------- */
+.figure.q .atext{font-size:16.5px;line-height:1.9;color:var(--ink2)}
+.figure.q .atext .alab{color:var(--blue);font-weight:700;margin:0 0 8px}
+.figure.q .atext .alab b{color:var(--cyan-d)}
+.figure.q .atext .aexp{margin:0 0 6px;text-align:justify}
+.figure.q .atext .aexp:last-child{margin-bottom:0}
+
+/* ---------- 题目卡内边距（别贴着边框） ---------- */
+.figure.q .qtext{padding:22px clamp(18px,2.4vw,30px) 6px}
+.figure.q .qhint{padding-right:clamp(18px,2.4vw,30px)}
+.figure.q .atext{padding:4px 2px}
+
+/* ---------- 不同屏幕适配 ---------- */
+.page .wrap{padding:0 clamp(18px,4vw,52px)}
+h2{font-size:clamp(26px,3.1vw,38px)}
+.cover h1{font-size:clamp(36px,6.4vw,76px)}
+.cover .lead{font-size:clamp(17px,1.6vw,22px)}
+.figure.q .qtext{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .qopt{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .atext{font-size:clamp(15px,.4vw + 13px,17.5px)}
+
+.figure.q .qfigs{gap:clamp(10px,1.6vw,22px)}
+.fml{overflow-x:auto;overflow-y:hidden}
+table{display:table;width:100%}
+.tblwrap{overflow-x:auto}
+
+@media (max-width:760px){
+  .page{padding:48px 0 44px}
+  .figure.q .qopt{display:block;width:100%}
+  .figure.q .qfigs{justify-content:flex-start}
+  
+  tbody td{font-size:16px;padding:11px 12px}
+  thead th{padding:2px 12px 0}
+  .note{font-size:14px}
+}
+@media (max-width:480px){
+  .figure.q .qtext{padding:16px 14px 4px}
+  .figure.q .qhint{padding-right:14px}
+  
+}
+
+.m_img img{max-width:100%}
+.qtext img.qimg{max-width:100%;display:block;margin:10px 0}
+.tex-raw{font-family:ui-monospace,Consolas,monospace;font-size:.92em;color:#33415a;background:#f1f5fa;border-radius:4px;padding:0 3px}
+</style></head><body>
+<div id="progress"></div>
+<section class="page cover"><div class="wrap"><div class="tag">高中物理</div><h1>运动学图像</h1><div class="rule"></div></section><section class="page fresh"><div class="wrap"><p><img class="qimg" src="img/L03/p-01.jpg"></p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>3运动学图像</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>学习目标</h2></div><p>1.掌握图像所对应的物理意义</p>
+<p>2.用图像分析运动过程</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>一、位移时间图像</h2></div><p>物体在每一时刻的位置或每一时间间隔的位移可以用图像直观地表示。</p>
+<p><img class="qimg" src="img/L03/p-02.jpg"></p>
+<p>当x一t图象是一条直线时，表示物体正在做静止或匀速直线运动（图中红线）</p>
+<p>当x一t图像是一条曲线时，表示物体正在做变速运动（图中蓝线）</p>
+<p>(1)图像切线的斜率表示速度的大小:</p>
+<p>由 <span class="tex" data-tex="v = { \frac { \Delta x } { \Delta t } }"></span> ，可知在x一t图中图线的倾斜程度表示速度的大小，如图:</p>
+<p><img class="qimg" src="img/L03/p-03.jpg"></p>
+<p>图1-3-1</p>
+<p>(当时间间隔△t→0时，对应的速度表示该时刻的瞬时速度.)</p>
+<p>①当物体静止时，x-t图是一条与时间轴平行的直线，此时位移不变，速度为零（AB段）；</p>
+<p>②当物体的位移均匀变化时，如图，可知物体的速度保持不变（OA段或BC段）</p>
+<p><img class="qimg" src="img/L03/p-04.jpg"></p>
+<p>③当物体位移不均匀变化时，x一t图为曲线，速度随时间发生变化，曲线上某时刻的切线的斜率代表速度的大小；如下图，物体的速度逐渐减小，物体做速度减小的直线运动:</p>
+<p><img class="qimg" src="img/L03/p-05.jpg"></p>
+<p>（2）速度的方向:</p>
+<p>取位移正方向为正方向，由 <span class="tex" data-tex="v = { \frac { \Delta x } { \Delta t } }"></span> 可得，当位移增加时，速度为正，位移减少时，速度为负.思考:下列x一t图表示物体作何运动？</p>
+<p><img class="qimg" src="img/L03/p-06.jpg"></p>
+<p><img class="qimg" src="img/L03/p-07.jpg"></p>
+<p><img class="qimg" src="img/L03/p-08.jpg"></p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><h2>习题</h2></div><figure class="figure q r" data-q="01" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">1.</b> 如图所示为甲、乙两物体的x一t图象，则（）
+
+<img class="qimg" src="img/L03/p-09.jpg"></p><p class="qopt">A. 甲、乙两物体都做匀速直线运动</p><p class="qopt">B. 若甲、乙两物体在同一直线上运动，则一定会相遇</p><p class="qopt">C. <span class="tex" data-tex="t _ { 1 }"></span> 时刻甲、乙相遇</p><p class="qopt">D. <span class="tex" data-tex="t _ { 2 }"></span> 时刻甲、乙相遇</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>ABC</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="02" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">2.</b> 如图，直线a和曲线b分别是在平直公路上行驶的汽车a和b的位置一时间(x一t)图线.由图可知()
+
+<img class="qimg" src="img/L03/p-10.jpg"></p><p class="qopt">A. 在时刻 <span class="tex" data-tex="t _ { 1 }"></span> ，a车追上b车</p><p class="qopt">B. 在时刻 <span class="tex" data-tex="t _ { 2 }"></span> ，a、6两车运动方向相反</p><p class="qopt">C. 在 <span class="tex" data-tex="t _ { 1 }"></span> 到 <span class="tex" data-tex="t _ { 2 } j"></span> 这段时间内，6车的速率先减小后增大</p><p class="qopt">D. 在 <span class="tex" data-tex="t _ { 1 }"></span> 到 <span class="tex" data-tex="t _ { 2 } ^ { i } j"></span> 这段时间内，b车的速率一直比a车的大</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BC</b></p><p class="aexp">方法一:A选项:由x一t图线分析可知， <span class="tex" data-tex="t _ { 1 }"></span> 时刻b车追上了 <span class="tex" data-tex="a ^ { 2 }"></span> 车，故A错误；</p><p class="aexp">B选项: <span class="tex" data-tex="\pmb { x }"></span> 一t图线斜率的正负表示运动方向， <span class="tex" data-tex="t _ { 2 }"></span> 时刻a车沿正方向运动，b车沿负方向运动，故B正确；</p><p class="aexp">C选项，D选项:x-t图线斜率的大小表示速度大小， <span class="tex" data-tex="t _ { 1 }"></span> 到 <span class="tex" data-tex="t _ { 2 } :"></span> 这段时间内曲线b的斜率先减小后增大，且在最高点的斜率为零，即速度为零，故C正确，故D错误；</p><p class="aexp">故选BC.</p><p class="aexp">方法二:A选项:在时刻 <span class="tex" data-tex="| t _ { 1 }"></span> ，a、6两车的位置坐标相同，开始 <span class="tex" data-tex="\cdot a ^ { 1 }"></span> 车的位移大于b车的位移，知b车从后面追上a车，故A错误；</p><p class="aexp">B选项:在时刻 <span class="tex" data-tex="t _ { 2 }"></span> ，a车的位移增大，b车的位移减小，可知两车运动方向相反，故B正确；</p><p class="aexp">C选项:图线切线的斜率表示速度，在 <span class="tex" data-tex="t _ { 1 }"></span> 到 <span class="tex" data-tex="| t _ { 2 } |"></span> 这段时间内，b车的x一t图线斜率先减小后增大，则6车的速率先减小后增大，故C正确；</p><p class="aexp">D选项:在 <span class="tex" data-tex="t _ { 1 }"></span> 到 <span class="tex" data-tex="t _ { 2 }"></span> 这段时间内，b车的x一t图线的斜率不是一直大于a车的x一t图线的斜率，所以b车的速率不是一直比a车的大，故D错误；</p><p class="aexp">故选BC.</p><p class="aexp">方法三:A选项:在时刻 <span class="tex" data-tex="t _ { 1 }"></span> ，a、6两车的位置坐标相同，开始a车的位移大于b车的位移，说明b车追上a车，故A错误；</p><p class="aexp">B选项:在时刻 <span class="tex" data-tex="t _ { 2 }"></span> ，a车的x一t图线切线的斜率为负值，说明a车的速度沿负向，而b车的x一t图线的斜率为正值，速度沿正向，所以两车运动方向相反，故B正确；</p><p class="aexp">C选项:位移图线切线的斜率表示速度，在 <span class="tex" data-tex="t _ { 1 }"></span> 到 <span class="tex" data-tex="t _ { 2 } :"></span> 这段时间内，6车的x一t图线斜率先减小后增大，故b车的速率先减小后增大，故C正确；</p><p class="aexp">D选项:位移图线切线的斜率表示速度，在 <span class="tex" data-tex="t _ { 1 }"></span> 到 <span class="tex" data-tex="t _ { 2 } j"></span> 这段时间内，6车的æ一t图线斜率先大于a车的x一t图线斜率后小于 <span class="tex" data-tex="\mathbf { \dot { a } } ."></span> 车的x一t图线斜率，所以b车的速率不是一直比a车的大，故D错误；故选BC.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="03" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">3.</b> 如图所示，为甲、乙两物体相对于同一坐标的s-图象，则下列说法正确的是（）
+
+5 (</p><p class="qopt">A. 甲、乙均做匀变速直线运动</p><p class="qopt">B. 甲比乙早出发时间 <span class="tex" data-tex="| t _ { 0 }"></span></p><p class="qopt">C. 甲、乙运动的出发点相同</p><p class="qopt">D. 甲的速率大于乙的速率
+
+<img class="qimg" src="img/L03/p-11.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">根据图象可知，甲先出发，并出发时距离O点距离为s0，甲、乙均作匀速直线运动且<span class="tex" data-tex="v_{ 甲 }  v _ { B }"></span></p><p class="aexp">【答案】D</p><p class="aexp">【解析】A.在5s内，A的位移为10m，B的位移为5m，故位移不同，平均速度也不同，故A错误；B.t = 0时A在坐标原点，B在x = 5m处，不是同一位置，物体A比B早3s开始运动，故B错误；C.由上分析知，在5s内物体的位移不同，5s末相遇，故C错误；D.x一t图象的斜率为速度，从第3s起，两物体运动方向相同，为正方向；图象A的斜率大，说明A的速度大，故D正确故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="08" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">8.</b> 如图所示，直线a和曲线b分别是在平直公路上行驶的汽车的位置-时间图像，由图可知（）
+
+<img class="qimg" src="img/L03/p-16.jpg"></p><p class="qopt">A. 在时刻 <span class="tex" data-tex="t _ { 1 }"></span> ，a车追上b车</p><p class="qopt">B. 在时刻 <span class="tex" data-tex="t _ { 2 }"></span> ，a、6两车运动方向相反</p><p class="qopt">C. 在 <span class="tex" data-tex="t _ { 1 }"></span> 到 <span class="tex" data-tex="t _ { 2 } j"></span> 这段时间内，6车的速率先减小后增加</p><p class="qopt">D. 在 <span class="tex" data-tex="t _ { 1 }"></span> 到 <span class="tex" data-tex="t _ { 2 }"></span> 这段时间内，6车的速率一直比a车的大</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BC</b></p><p class="aexp">A.在时刻 <span class="tex" data-tex="| t _ { 1 }"></span> 1 <span class="tex" data-tex="a ."></span> 6两车的位置坐标相同，开始a的位移大于6的位移，知b从后面追上a，故A错误；B.在时刻 <span class="tex" data-tex="t _ { 2 }"></span> ，a的位移增大，的位移减小，知两车运动方向相反，故B正确；C.图像切线的斜率表示速度，在 <span class="tex" data-tex="t _ { 1 }"></span> 到 <span class="tex" data-tex="t _ { 2 } i"></span> 这段时间内，b车图像斜率先减小后增大，则b车的速率先减小后增加，故C正确；D.在 <span class="tex" data-tex="t _ { 1 }"></span> 到 <span class="tex" data-tex="t _ { 2 }"></span> 这段时间内，6图像的斜率不是一直大于 <span class="tex" data-tex="\mathbf { \dot { a } }"></span> 图像的斜率，所以b车的速率不是一直比a车大，故D错误.故选BC.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="09" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">9.</b> t= 0时甲、乙两物体同时从同一地点出发沿同一直线运动，以出发点为参考点，它们的位移一时间图像如图所示，则在 <span class="tex" data-tex="t _ { 1 }"></span> 时刻（）
+
+<img class="qimg" src="img/L03/p-17.jpg"></p><p class="qopt">A. 它们的速度相同，甲在乙的前方</p><p class="qopt">B. 它们的速度相同，乙在甲的前方</p><p class="qopt">C. 它们的位置相同，甲的速度大于乙</p><p class="qopt">D. 它们的位置相同，乙的速度大于甲</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">位移一时间图像的斜率代表物体运动的速度，如题图，甲的斜率没有变化，故甲做匀速直线运动，而乙的斜率不断增大，故乙做的是速度逐渐增大的变速运动，交点的含义代表甲、乙两物体在 <span class="tex" data-tex="t _ { 1 }"></span> 时刻相遇，但此时乙的斜率大于甲的斜率，故乙的速度比甲的大故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="10" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">10.</b> 如图所示为一物体做匀变速直线运动的v一t图像，根据图线做出的以下几个判断，正确的是（)
+
+<img class="qimg" src="img/L03/p-23.jpg"></p><p class="qopt">A. 物体始终沿正方向运动</p><p class="qopt">B. 物体先沿负方向运动，在t = 2s后开始沿正方向运动</p><p class="qopt">C. 在t = 2s前，物体位于出发点负方向上，在t = 2s后，物体位于出发点正方向上</p><p class="qopt">D. 前4s内，当t = 2s时，物体距出发点最远</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BD</b></p><p class="aexp">加速度为正，初速度为负，故先沿负方向匀减速到0再沿正方向匀加速</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="11" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">11.</b> 质点做直线运动的v-t图象如图所示，则()
+
+<img class="qimg" src="img/L03/p-24.jpg"></p><p class="qopt">A. 3\~4 s内质点做匀减速直线运动</p><p class="qopt">B. 3 s末质点的速度为零，且运动方向改变</p><p class="qopt">C. 0\~2 s内质点做匀加速直线运动，4\~6 s内质点做匀减速直线运动，加速度大小均为 <span class="tex" data-tex="2 \mathrm { { m } / \mathrm { { s } ^ { 2 } } }"></span></p><p class="qopt">D. 6 s内质点发生的位移为8 m
+
+【合柔】BC</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BC</b></p><p class="aexp">A.3～4s内质点做反方向的匀加速直线运动；B.3 s末质点的速度为零，且运动方向改变，B正确；C.0\~2s内质点做匀加速直线运动，4\~6s内质点做匀减速直线运动，加速度大小均为 <span class="tex" data-tex="\mathrm { 1 2 m / s ^ { 2 } }"></span> C正确；D.6 s内质点发生的位移为0 m.故选BC.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="12" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">12.</b> 如图所示的物体运动的v 一 t图象. <span class="tex" data-tex="t _ { 1 }"></span> 时刻的速度为 <span class="tex" data-tex="v _ { 1 }"></span> ，那么时间 <span class="tex" data-tex="t _ { 1 }"></span> 内的平均速度为v是（）
+
+<img class="qimg" src="img/L03/p-25.jpg">
+
+A. <span class="tex" data-tex="\overline { { v } } = \frac { 1 } { 2 } ( v _ { 0 } + v _ { 1 } )"></span> B. <span class="tex" data-tex="\overline { { v } }  \frac { 1 } { 2 } ( v _ { 0 } + v _ { 1 } )"></span> D. 缺少条件.无法判断</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">如图连接初末两时刻的速度图象如虚线所示，则物体做匀加速直线运动，则匀加速运动的平均速度 <span class="tex" data-tex="i \bar { v } _ { 1 } = \frac { v _ { 0 } + v _ { t } } { 2 }"></span> ，物体通过的位移 <span class="tex" data-tex="x _ { 1 } = \frac { v _ { 0 } + v _ { t } } { 2 } t"></span> ，位移为梯形面积，而物体实际运动的速度图象如实线所示，物体通过的位移为整个图象与时间轴围成的面积x，则 <span class="tex" data-tex="x = { \bar { v } } t"></span> ，显然<span class="tex" data-tex="x &gt; x _ { 1 }"></span> ，故 <span class="tex" data-tex="\bar { v } &gt; \frac { 1 } { 2 } ( v _ { 0 } + v _ { t } )"></span> C正确.</p><p class="aexp">故选C.</p><p class="aexp"><img class="qimg" src="img/L03/p-26.jpg"></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="13" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">13.</b> 如图所示的速度一时间图象中，质点A、B、C运动的加速度分别为 <span class="tex" data-tex="| a _ { A } = \underline { { \hphantom { a _ { A } } } } \hphantom { a _ { A } }"></span> <span class="tex" data-tex="a _ { B } ="></span> <span class="tex" data-tex="a _ { C } ="></span> ，其中\_的加速度最大.在t = 0s时 的速度最大，在t = 4s时 的速度最大，在t =\_时，A、B的速度一样大.
+
+<img class="qimg" src="img/L03/p-27.jpg"></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>$0</b></p><p class="aexp">由 <span class="tex" data-tex="a = \frac{v - v_{0}}{t} \quad  得  \quad a_{A} = \frac{4 - 0}{8}  m/s ^{2} = 0.5  m/s ^{2}, \quad a_{B} = \frac{1 - 3}{8}  m/s ^{2} = -0.25  m/s ^{2}"></span> <span class="tex" data-tex="a _ { C } = \frac { 4 - 2 } { 8 } \mathrm { m / s } ^ { 2 } = 0 . 2 5 \mathrm { m / s } ^ { 2 }"></span> 加速度最大的是A，初速度最大的是B，图线的交点代表速度相等，t = 4s时，A、B速度相等，C的速度最大</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="14" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">14.</b> 一摩托车由静止开始在平直的公路上行驶，其运动过程的v一t图像如图所示.求:
+
+<img class="qimg" src="img/L03/p-28.jpg">
+
+（1）摩托车在0～20s这段时间内的加速度大小a
+
+（2）摩托车在075s这段时间内的平均速度大小v</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>$(</b></p><p class="aexp">（1）加速度 <span class="tex" data-tex="\mathbf { f } a = { \frac { v _ { t } - v _ { 0 } } { t } }"></span></p><p class="aexp">由v-t图像并代入数据得 <span class="tex" data-tex="a = 1 . 5 \mathrm { m / s ^ { 2 } }"></span></p><p class="aexp">（2）设20s时速度为 <span class="tex" data-tex="{ \vert \boldsymbol { v } _ { \mathrm { m } } \vert } , \; 0 \sim 2 0  { \mathrm { s } }"></span> 的位移 <span class="tex" data-tex="s _ { 1 } = \frac { 0 + v _ { \mathrm { m } } } { 2 } t _ { 1 }"></span></p><p class="aexp"><span class="tex" data-tex="2 0 \sim 4 5 \mathbf { s }"></span> 的位移 <span class="tex" data-tex="s _ { 2 } = v _ { \mathrm { m } } t _ { 2 }"></span></p><p class="aexp">45～75s的位移 <span class="tex" data-tex="s _ { 3 } = \frac { v _ { \mathrm { m } } + 0 } { 2 } t _ { 3 }"></span></p><p class="aexp">0～75s这段时间的总位移 <span class="tex" data-tex="s = s _ { 1 } + s _ { 2 } + s _ { 3 }"></span></p><p class="aexp">0～75s这段时间内的平均速度 <span class="tex" data-tex="\overline { { v } } = \frac { s } { t _ { 1 } + t _ { 2 } + t _ { 3 } }"></span></p><p class="aexp">代入数据，得 <span class="tex" data-tex="\overline { { v } } = 2 0 \mathrm { m / s }"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="15" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">15.</b> 如图表示某物体的v- t图象，从图象可知OA段的加速度大小是 <span class="tex" data-tex="\mathbf { m } / \mathbf { s } ^ { 2 }"></span> ，BC段的加速度大小是 <span class="tex" data-tex="\mathbf { m } / \mathbf { s } ^ { 2 }"></span> ，CD段的加速度大小是 <span class="tex" data-tex="\mathbf { m } / \mathbf { s } ^ { 2 }"></span> ，物体在这14s内运动的总位移是 m
+
+<img class="qimg" src="img/L03/p-29.jpg"></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>1;2;0.5;24</b></p><p class="aexp">由图像可知，斜率代表加速度，图像和坐标轴围成面积代表位移，所以</p><p class="aexp"><span class="tex" data-tex="a_{OA} = \frac{v_t - v_0}{\Delta t} = 1 \mathrm{m/s^2} , a_{BC} = \frac{v_t - v_0}{\Delta t} = -2 \mathrm{m/s^2} , a_{CD} = \frac{v_t - v_0}{\Delta t} = -0.5 \mathrm{m/s^2}"></span> ，14s内总位移为正半轴围成面积与负半轴围成面积的代数和，正半轴的取正值，负半轴取负值，由计算可知， <span class="tex" data-tex="x = 2 4 \mathrm { m }"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="16" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">16.</b> 如图所示的x-t图像和v-t图像中，给出四条曲线1、2、3、4代表四个不同物体的运动情况.关于它们的物理意义，下列描述正确的是（）
+
+<img class="qimg" src="img/L03/p-30.jpg">
+
+<img class="qimg" src="img/L03/p-31.jpg"></p><p class="qopt">A. x 一 t图像中图线1表示物体1做曲线运动</p><p class="qopt">B. x - t图像中 <span class="tex" data-tex="t _ { 1 }"></span> 时刻物体1的速度大于物体2的速度</p><p class="qopt">C. v − t图像中0至 <span class="tex" data-tex="t _ { 3 }"></span> 时间内物体3和物体4的平均速度大小相等</p><p class="qopt">D. v − t图像中 <span class="tex" data-tex="t _ { 4 }"></span> 时刻物体4的速度改变方向</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">x一t图像和v-t图像均只描述直线运动物体.在 <span class="tex" data-tex="t _ { 1 }"></span> 时刻物体1图线的斜率大于物体2的斜率，因此物体1的速度大于物体2的速度.在v一t图像中，图线与轴围成的面积表示位移，在<span class="tex" data-tex="0 \sim t _ { 3 }"></span> 时间内物体3的位移小于物体4，在0 <span class="tex" data-tex="\sim t _ { 5 }"></span> 时间内速度都是沿正方向.故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="17" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">17.</b> 如图所示的位移一时间(x-t)图像和速度一时间(v-t)图像中给出四条图线，甲、乙、丙、丁代表四辆车由同一地点向同一方向运动的情况，则下列说法正确的是()
+
+<img class="qimg" src="img/L03/p-32.jpg">
+
+<img class="qimg" src="img/L03/p-33.jpg"></p><p class="qopt">A. 甲车做直线运动，乙车做曲线运动</p><p class="qopt">B. <span class="tex" data-tex="0 \sim t _ { 1 }"></span> 时间内，甲、乙两车的平均速度相等</p><p class="qopt">C. <span class="tex" data-tex="0 \sim t _ { 2 }"></span> 时间内，丙、丁两车在 <span class="tex" data-tex="i t _ { 2 }"></span> 时刻相距最远</p><p class="qopt">D. <span class="tex" data-tex="0 \sim t _ { 2 }"></span> 时间内，丙、丁两车的平均速度相等</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BC</b></p><p class="aexp">A.x一t图像表示质点位置随时间变化规律，不表示运动轨迹，故A错误；B，甲、乙在 <span class="tex" data-tex="t _ { 1 }"></span> 时间位移相等，又由同一地点同向同时出发，故平均速度相同，故B正确:C. <span class="tex" data-tex="t _ { 2 }"></span> 时刻之前，丁的速度大于丙的速度，二者相距越来越远， <span class="tex" data-tex="t _ { 2 }"></span> 时刻之后，丙的速度大于丁的速度，二者间距越来越小，故C正确；D. <span class="tex" data-tex="0 \sim t _ { 2 }"></span> 时间内，丁车位移大于丙车位移，故丁车平均速度偏大，故D错误故选BC.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="18" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">18.</b> 甲、乙两辆汽车在平直的公路上沿同一方向做直线运动，t=0时刻同时经过公路旁的同一个路标在描述两车运动的v一图像中(如图所示)，直线a、b分别描述了甲、乙两车在0～20s的运动情况关于两车之间的位置关系，下列说法中正确的是（）
+
+<img class="qimg" src="img/L03/p-34.jpg"></p><p class="qopt">A. 在0～10s内两车逐渐靠近</p><p class="qopt">B. 在10～20s内两车逐渐远离</p><p class="qopt">C. 在5～15s内两车的位移相等</p><p class="qopt">D. 在t = 10s时两车在公路上相遇</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">方法一:由题图知乙做匀减速直线运动，初速度 <span class="tex" data-tex="v_{ 乙 } = 10 m/s"></span> ，加速度大小<span class="tex" data-tex="a_{ 乙 } = 0.5 m/s ^2"></span>甲做匀速直线运动，速度 <span class="tex" data-tex="v_{ 甲 } = 5 m/s"></span> .当 <span class="tex" data-tex="t = 10  s时 v_{甲} = v_{乙}"></span> ，甲、乙两车距离最大，所以0～10s内两车之间的距离越来越大；10～20s内两车之间的距离越来越小，t=20s时，两车距离为零，再次相遇，故ABD错误；在5～15s时间内，两图线与时间轴围成的面积相等，因而两车位移相等，故C正确.故选C.方法二:A.0时刻两车同时经过公路旁的同一个路标，在0～10s内乙车速度大于甲车的速度乙车在甲车的前方，所以两车逐渐远离，故A错误；B.在10～20s内，a车速度大于b车的速度，两车逐渐靠近，故B错误；C.根据速度一时间图像的“面积”表示位移，由几何知识看出，5～15s内两车的位移相等，故C正确；D.在t=10s时两车速度相等，但a的位移小于b的位移，a还没有追上b，故D错误故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="19" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">19.</b> 甲、乙两汽车在平直公路上从同一地点同时开始行驶，它们的v-t图象如图所示，忽略汽车掉头所需时间，下列对汽车运动情况的描述正确的是()
+
+<img class="qimg" src="img/L03/p-35.jpg"></p><p class="qopt">A. 在第1小时末，乙车改变运动方向</p><p class="qopt">B. 在第4小时末，甲乙两车相遇</p><p class="qopt">C. 在前4小时内，乙车的平均速度为 <span class="tex" data-tex="1 0 \mathrm { k m / h }"></span></p><p class="qopt">D. 运动中两车相距最远120km</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>CD</b></p><p class="aexp">v -t图像性质.</p><p class="aexp">A.0-2h内，v方向为负，1h末加速度方向不变，A错误；</p><p class="aexp">B.两车相遇需位移相等，B错误；</p><p class="aexp">C.平均速度为位移比时间，x = 40km <span class="tex" data-tex="{ \overline { { v } } } = { \frac { x } { t } } = { \frac { 4 0 } { 4 } } = 1 0 \mathrm { k m / h }"></span> I C正确；</p><p class="aexp">D.相距最远为速度相等时，D正确.</p><p class="aexp">故选CD.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="20" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">20.</b> 如图所示，A、B分别是甲、乙两小球从同一地点沿同一直线运动的v-t图象，根据图象可以判断出（）
+
+<img class="qimg" src="img/L03/p-36.jpg"></p><p class="qopt">A. 在t= 4s时，甲球的加速度小于乙球的加速度</p><p class="qopt">B. 在t = 5s时，两球相距最远</p><p class="qopt">C. 在t = 6s时，甲球的速率小于乙球的速率</p><p class="qopt">D. 在t = 8s时，两球相遇</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">A.甲球的加速度 <span class="tex" data-tex="i a_{1} = \frac{\Delta v_{1}}{\Delta t_{1}} = \frac{- 40 - 40}{8} = - 10  m/s ^{2}"></span>故甲球的加速度大小为 <span class="tex" data-tex="1 0 \mathrm { { m } / \mathrm { { s } ^ { 2 } } }"></span> .负号表示加速度方向与速度方向相反乙球的加速度 <span class="tex" data-tex="i a_{2}=\frac{\Delta v_{2}}{\Delta t_{2}}=\frac{20-(-20)}{8-2}=\frac{20}{3} \mathrm{m/s^{2}}"></span>故甲球的加速度大于乙球的加速度故A错误；B.当两物体速度相同时两物体相距最远即 <span class="tex" data-tex="40+a_{1}t=20+a_{2}t2"></span>解得t = 4.4s即4.4s时两物体相距最远.故B错误；<span class="tex" data-tex="t = 6 \mathrm{s}"></span> 甲球的速度 <span class="tex" data-tex="v_{1}=v_{0}+a_{1}t=40+-10\times 6=-20\mathrm{m/s}"></span>乙球的速度 <span class="tex" data-tex="v_{2}=v+a_{2}\Delta t=20+\frac{20}{3}\times4=\frac{20}{3}\mathrm{m/s}"></span>故t = 6s时甲球的速率大于乙球的速率.故C错误；D.设T时刻两物体相遇，故有 <span class="tex" data-tex="4 0 T + \frac { 1 } { 2 } a _ { 1 } T ^ { 2 } = 2 0 T + \frac { 1 } { 2 } a _ { 2 } T 2 ^ { 2 }"></span>解得T = 8s，故D正确.故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="21" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">21.</b> 两辆游戏赛车a、6在两条平行的直车道上行驶.t = 0时两车都在同一计时线处，此时比赛开始它们在四次比赛中的v-t图如图所示.哪些图对应的比赛中，有一辆赛车追上了另一辆（)
+
+<img class="qimg" src="img/L03/p-37.jpg">
+
+B.
+
+<img class="qimg" src="img/L03/p-38.jpg">
+
+C. <span class="tex" data-tex="v / \mathbf { m } \cdot \mathbf { s } ^ { - 1 }"></span>
+
+<img class="qimg" src="img/L03/p-39.jpg">
+
+D. <span class="tex" data-tex="v / m \cdot s ^ { - 1 }"></span>
+
+<img class="qimg" src="img/L03/p-40.jpg"></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>AC</b></p><p class="aexp">该题考查的是相遇问题，因为两辆车从同一地点出发，所以相遇时两车位移相等A.a中0-10s内a速度较大，10s后b的速度较大，在t=20s时ab位移相等，所以A正确；B.b速度始终比a速度大，所以b始终在a前方，不会相遇，B错误；C.0-10s内a速度较大，10s后b的速度较大，在t = 20s时ab位移相等，所以C正确；D.a的速度大于的速度时，a没有追上b，所以从零到任意时刻b的位移均比a的位移大，即不会相遇，D错误.故选AC.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="22" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">22.</b> 在某游乐场中，有一台大型游戏机叫“跳楼机”.参加游戏的游客被安全带固定在座椅上，由电动机将座椅沿光滑的竖直轨道提升到离地面40m高处，然后由静止释放.座椅沿轨道自由下落一段时间后，开始受到压缩空气提供的恒定阻力而紧接着做匀减速运动，下落到离地面4.0m高处速度刚好减小到零，这一下落全过程经历的时间是6s.求:
+
+（1）座椅被释放后自由下落的高度有多高.
+
+(2）在匀减速运动阶段，座椅和游客的加速度大小是多少. <span class="tex" data-tex="(  取  g = 10  m/s ^2 )"></span></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）7.2m（2）</b></p><p class="aexp">（1）画出v-t图，</p><p class="aexp"><img class="qimg" src="img/L03/p-41.jpg"></p><p class="aexp">由图象知，“面积” <span class="tex" data-tex="s = { \frac { 1 } { 2 } } v t"></span> 1</p><p class="aexp">得: <span class="tex" data-tex="v = \frac{2s}{t} = \frac{2 \times (40 - 4)}{6}  m/s  = 12  m/s"></span></p><p class="aexp">根据自由落体运动规律，座椅被释放后自由下落的高度:</p><p class="aexp">$<span class="tex" data-tex="
+h = { \frac { v ^ { 2 } } { 2 g } } = { \frac { 1 2 ^ { 2 } } { 2 \times 1 0 } } \mathrm { m } = 7 . 2 \mathrm { m } .
+"></span>$</p><p class="aexp">故答案为 <span class="tex" data-tex=": 7 . 2 \underline { { \mathbf { m } } }"></span></p><p class="aexp">（2）物体做匀减速运动的位移:</p><p class="aexp">$<span class="tex" data-tex="
+s ^ { \prime } = ( 3 6 - 7 . 2 ) \mathrm { m } = 2 8 . 8 \mathrm { m } ,
+"></span>$</p><p class="aexp">由公式 <span class="tex" data-tex="{ \dot { v } } ^ { 2 } = 2 a s ^ { \prime }"></span> 可知在匀减速运动阶段，游客的加速度大小:</p><p class="aexp">$<span class="tex" data-tex="
+a = { \frac { v ^ { 2 } } { 2 s } } = { \frac { 1 4 4 } { 2 \times 2 8 . 8 } } { \mathrm { m / s } } ^ { 2 } = 2 . 5 { \mathrm { m / s } } ^ { 2 } .
+"></span>$</p><p class="aexp">故答案为: <span class="tex" data-tex="2 . 5 \mathrm { { m } / \mathrm { { s } ^ { 2 } } }"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="25" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">25.</b> 某空降师在敌方的上空实施空降，在飞机悬停空中后，空降兵从机舱中一跃而下.可以把空降兵空降假定为如下过程:空降兵出舱后先做自由落体运动，下落了3s后，打开伞包匀速运动了2s，接着做匀减速直线运动6s到达了敌方的地面，此时空降兵的速度恰好为零， <span class="tex" data-tex="g 取 10 m/s ^2"></span> .求:
+
+(1）空降兵做自由落体运动的末速度和位移是多少.
+
+（2）空降兵实施空降发生的总位移是多大</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）30m/s，45m</b></p><p class="aexp">（1）v-t图如图所示</p><p class="aexp"><img class="qimg" src="img/L03/p-42.jpg"></p><p class="aexp">$<span class="tex" data-tex="
+v _ { \mathrm { m } } = g t = 1 0 \times 3 = 3 0 \mathrm { m / s }
+"></span>$</p><p class="aexp">$<span class="tex" data-tex="
+x _ { 1 } = { \frac { 1 } { 2 } } g t _ { 1 } ^ { 2 } = { \frac { 1 } { 2 } } \times 1 0 \times 3 ^ { 2 } = 4 5 \mathrm { m }
+"></span>$</p><p class="aexp">（2) <span class="tex" data-tex="x = s = { \frac { 2 + 1 1 } { 2 } } \times 3 0 = 1 9 5 { \mathrm { m } } ."></span> 。</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="26" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">26.</b> 如图，甲、乙两车同时由静止从A点出发，沿直线AC运动.甲先以加速度 <span class="tex" data-tex="\mathbf { i a _ { 1 } }"></span> 做初速度为零的匀加速运动，到达B点后做加速度为 <span class="tex" data-tex="| a _ { 2 } |"></span> 的匀加速运动，到达C点时的速度为v.乙以加速度 <span class="tex" data-tex="\mathrm { i } a _ { 3 }"></span> 做初速度为零的匀加速运动，到达C点时的速度亦为v.若 <span class="tex" data-tex="a _ { 1 } \neq a _ { 2 } \neq a _ { 3 }"></span> ，则（) A B C</p><p class="qopt">A. 甲、乙可能同时由A达到C</p><p class="qopt">B. 甲、乙不可能同时由A达到C</p><p class="qopt">C. 甲一定先由A达到C</p><p class="qopt">D. 若 <span class="tex" data-tex="\mathbf { \mathit { a } } _ { 1 } &gt; \mathbf { \mathit { a } } _ { 3 }"></span> ，则甲一定先由A达到C
+
+##</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BD</b></p><p class="aexp"><img class="qimg" src="img/L03/p-43.jpg"></p><p class="aexp"><img class="qimg" src="img/L03/p-44.jpg"></p><p class="aexp">根据速度时间图线得，若 <span class="tex" data-tex="\dot { \mathbf { \mathit { a } } } _ { 1 } &gt; \mathbf { \mathit { a } } _ { 3 }"></span> ，如上图，因为末速度相等，位移相等，即图线与时间轴所围成的面积相等，则 <span class="tex" data-tex="\left| t_{ 甲 }  { a _ { 1 } }"></span> ，如上图，因为末速度相等，位移相等，即图线与时间轴所围成的面积相等，则<span class="tex" data-tex="t_{ 甲 } &gt; t_{ 乙 }"></span> .通过图线作不出位移相等，速度也相等，时间相等的图线，所以甲乙不能同时到达故BD正确，AC错误</p><p class="aexp">故选BD.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="27" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">27.</b> 汽车由静止开始在平直的公路上行驶，0-60s内汽车的加速度随时间变化的图像如图所示.则该汽车在0- 60s内的速度- 时间图像（即v-t图像)为图中的（)
+
+<img class="qimg" src="img/L03/p-45.jpg"></p><p class="qopt">A.
+
+<img class="qimg" src="img/L03/p-46.jpg"></p><p class="qopt">B.
+
+<img class="qimg" src="img/L03/p-47.jpg"></p><p class="qopt">C.
+
+<img class="qimg" src="img/L03/p-48.jpg"></p><p class="qopt">D.
+
+<img class="qimg" src="img/L03/p-49.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="28" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">28.</b> 某物体做直线运动的v一t图像如图所示，据此判断如选项图（a表示物体加速度，x表示物体的位移)四个选项中正确的是()</p><p class="qopt">A.
+
+<img class="qimg" src="img/L03/p-50.jpg"></p><p class="qopt">B.
+
+<img class="qimg" src="img/L03/p-51.jpg">
+
+<img class="qimg" src="img/L03/p-52.jpg"></p><p class="qopt">C.
+
+<img class="qimg" src="img/L03/p-53.jpg"></p><p class="qopt">D.
+
+<img class="qimg" src="img/L03/p-54.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="29" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">29.</b> 设物体运动的加速度为a，速度为v、位移为x，现有四个不同物体的运动图象如图所示，物体C和D的初速度均为零，则其中表示物体做单向直线运动的图象是（）</p><p class="qopt">A.
+
+<img class="qimg" src="img/L03/p-55.jpg"></p><p class="qopt">B.
+
+<img class="qimg" src="img/L03/p-56.jpg"></p><p class="qopt">C.
+
+<img class="qimg" src="img/L03/p-57.jpg"></p><p class="qopt">D.
+
+<img class="qimg" src="img/L03/p-58.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">A图中的位移时间图像我们可以看出斜率的正负发生变化，故速度的方向发生变化，不是单向直线运动；B图中的速度时间图像中函数图像穿过坐标轴，故运动方向变化；D图转化为速度时间图像后实际就是B图像故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="30" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">30.</b> 下列给出的四组图像中，能够反映同一直线运动的是()</p><p class="qopt">A.
+
+<img class="qimg" src="img/L03/p-59.jpg">
+
+<img class="qimg" src="img/L03/p-60.jpg"></p><p class="qopt">B.
+
+<img class="qimg" src="img/L03/p-61.jpg">
+
+<img class="qimg" src="img/L03/p-62.jpg"></p><p class="qopt">C.
+
+<img class="qimg" src="img/L03/p-63.jpg">
+
+<img class="qimg" src="img/L03/p-64.jpg"></p><p class="qopt">D.
+
+<img class="qimg" src="img/L03/p-65.jpg">
+
+<img class="qimg" src="img/L03/p-66.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BC</b></p><p class="aexp">A.第一个图是速度时间图象，由速度时间图象可知:0-3s内物体以速度6m/s匀速直线运动，4一5s内做匀加速直线运动，加速度为 <span class="tex" data-tex="\mathrm { { ! 2 m / s ^ { 2 } } }"></span> ，位移时间图象表示0-3s内物体静止，4-5s内物体也静止，故A错误；B.速度-时间图象表示0-3s内物体以速度6m/s做匀速直线运动，加速度为零，4-5s内物体做匀加速直线运动，加速度为 <span class="tex" data-tex="\mathrm { { ! 2 m / s ^ { 2 } } }"></span> ，故B正确；C.第一个图是位移时间图象，可知:0一3s内物体静止，3一5s内匀速直线运动，速度为<span class="tex" data-tex="v = \frac{\Delta s}{\Delta t} = \frac{10 - 6}{5 - 3} = 2 m/s"></span> .由速度时间图像可知，0-3s内速度为零，3-5s内物体速度为2，故C正确；D.第一个图是位移时间图象，由速度时间图象可知:0一3s内物体静止，加速度时间图象表示0-3s内物体做加速度为零的运动，4-5s内物体匀加速运动，故D错误故选BC.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+</div></section>
+<div id="fabs"><button class="fab ghost" id="fab-note"><span class="dot"></span><span class="t">讲授要点</span></button></div>
+<script src="../lib/katex.min.js"></script>
+<script>/* 课件：滚动阅读 + 三维演示开关 + 备注 */
+(function () {
+  'use strict';
+
+  /* ---------- 滚动出现 ---------- */
+  const io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) {
+        e.target.classList.add('on');
+        io.unobserve(e.target);
+      }
+    });
+  }, { rootMargin: '0px 0px -10% 0px', threshold: 0.05 });
+  document.querySelectorAll('.r').forEach(function (el) { io.observe(el); });
+
+  /* ---------- 题目图：按顺序一张一张加载（前面的先来） ---------- */
+  const qimgs = Array.prototype.slice.call(document.querySelectorAll('img.lazy-q'));
+  let busy = false;
+
+  function pickNext() {
+    const vh = window.innerHeight || 800;
+    // 视口附近优先，其余按文档顺序（从头往后）
+    const near = qimgs.find(function (im) {
+      if (im.dataset.loaded) return false;
+      const r = im.getBoundingClientRect();
+      return r.top < vh + 700 && r.bottom > -400;
+    });
+    if (near) return near;
+    return qimgs.find(function (im) { return !im.dataset.loaded; });
+  }
+
+  function pump() {
+    if (busy) return;
+    const im = pickNext();
+    if (!im) return;
+    busy = true;
+    im.dataset.loaded = '1';
+    im.addEventListener('load', function () {
+      busy = false;
+      im.classList.add('ready');
+      setTimeout(pump, 35);
+    }, { once: true });
+    im.addEventListener('error', function () {
+      busy = false;
+      setTimeout(pump, 500);
+    }, { once: true });
+    im.src = im.dataset.src;
+  }
+
+  let tick = 0;
+  window.addEventListener('scroll', function () {
+    if (++tick % 5) return;
+    if (!busy) pump();
+  }, { passive: true });
+
+  if (qimgs.length) {
+    if (document.readyState === 'complete') setTimeout(pump, 120);
+    else window.addEventListener('load', function () { setTimeout(pump, 120); });
+  }
+
+
+  /* ---------- 顶部进度 ---------- */
+  const bar = document.getElementById('progress');
+  function onScroll() {
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0).toFixed(2) + '%';
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+
+  /* ---------- 备注 ---------- */
+  const noteBtn = document.getElementById('fab-note');
+  function toggleNotes() {
+    const on = document.body.classList.toggle('show-notes');
+    if (noteBtn) noteBtn.querySelector('.t').textContent = on ? '隐藏要点' : '讲授要点';
+  }
+
+  if (noteBtn) noteBtn.addEventListener('click', toggleNotes);
+
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'n' || e.key === 'N') toggleNotes();
+  });
+
+  /* ---------- 题目卡：点一下出答案 ---------- */
+  document.querySelectorAll('.figure.q').forEach(function (fig) {
+    function toggle() {
+      const open = fig.classList.toggle('open');
+      const img = fig.querySelector('.ans img');
+      if (open && img && !img.getAttribute('src')) img.setAttribute('src', img.getAttribute('data-src'));
+      const hint = fig.querySelector('.qhint');
+      if (hint) hint.textContent = open ? '收起答案' : '点一下看答案';
+    }
+    fig.addEventListener('click', toggle);
+    fig.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    });
+  });
+
+  /* ---------- 给验收脚本用 ---------- */
+  window.__deck = {
+    count: document.querySelectorAll('.page').length,
+    notes: toggleNotes,
+    labUrl: (document.getElementById('fab-lab') || {}).href || '',
+    state: function () {
+      return { notes: document.body.classList.contains('show-notes') };
+    }
+  };
+})();
+
+
+/* ---------- 公式渲染（KaTeX） ---------- */
+(function () {
+  if (typeof katex === 'undefined') return;
+  var list = document.querySelectorAll('.tex');
+  for (var i = 0; i < list.length; i++) {
+    var el = list[i];
+    var src = el.getAttribute('data-tex') || '';
+    if (!src) continue;
+    try {
+      katex.render(src, el, { throwOnError: true, displayMode: false, strict: false });
+    } catch (e) {
+      el.textContent = src;
+      el.classList.add('tex-raw');
+    }
+  }
+})();
+</script></body></html>

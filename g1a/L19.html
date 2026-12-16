@@ -1,0 +1,669 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>牛二律验证实验 · 网页课件</title>
+<link rel="stylesheet" href="../lib/katex.min.css">
+<style>:root{
+  --bg:#f7f8fb; --panel:#ffffff; --ink:#16202f; --ink2:#33415a; --dim:#5f6f86;
+  --line:#e2e7f0; --line2:#cfd7e4;
+  --cyan:#0d9c84; --cyan-d:#0a7d6a; --soft-cyan:#e9f7f4;
+  --amber:#d07a1c; --amber-d:#a85f10; --soft-amber:#fdf3e6;
+  --blue:#2f6fd0; --soft-blue:#ecf2fc;
+  --red:#c9433c; --violet:#6b4ec9;
+  --shadow:0 10px 30px rgba(22,32,47,.07);
+  --shadow-lg:0 22px 60px rgba(22,32,47,.16);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);line-height:1.72;
+  font-family:"Microsoft YaHei","PingFang SC","Source Han Sans SC",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+img,svg,canvas{max-width:100%}
+
+/* ---------- 进度条 ---------- */
+#progress{position:fixed;left:0;top:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,var(--cyan),var(--blue));transition:width .12s linear}
+
+/* ---------- 页面 ---------- */
+.page{padding:72px 0 64px;position:relative}
+.page .wrap{max-width:1040px;margin:0 auto;padding:0 48px;position:relative}
+.page.fresh{border-top:1px solid var(--line)}
+
+.cover{padding:0;min-height:92vh;display:flex;align-items:center;
+  background:linear-gradient(160deg,#ffffff 0%,#f2f6fc 55%,#eaf3f8 100%)}
+.cover .wrap{padding-top:40px;padding-bottom:40px}
+.cover .eyebrow{font-size:15px;letter-spacing:4px;color:var(--cyan-d);font-weight:700}
+.cover h1{font-size:76px;line-height:1.12;margin:18px 0 18px;letter-spacing:2px;font-weight:800}
+.cover .lead{font-size:22px;color:var(--ink2);max-width:760px}
+.cover .rule{width:92px;height:5px;border-radius:3px;margin:26px 0 0;
+  background:linear-gradient(90deg,var(--cyan),var(--blue))}
+
+.divider .bignum{font-size:120px;font-weight:900;line-height:.92;color:#e9eef7;
+  letter-spacing:-2px;margin-bottom:-6px}
+.divider h2{font-size:46px;margin-bottom:12px}
+.divider .lead{font-size:20px;color:var(--dim);max-width:720px}
+
+/* ---------- 标题层级 ---------- */
+.tag{display:inline-block;font-size:13px;letter-spacing:3px;color:var(--cyan-d);
+  font-weight:700;margin-bottom:10px}
+h2{font-size:38px;line-height:1.28;font-weight:800;letter-spacing:.3px;margin-bottom:22px}
+h3{font-size:19px;font-weight:700;color:var(--ink);margin-bottom:8px}
+p{font-size:18px;color:var(--ink2);margin-bottom:14px}
+.lead{font-size:21px;color:var(--ink2)}
+.small{font-size:15.5px;color:var(--dim);line-height:1.85}
+.hl{color:var(--cyan-d);font-weight:700}
+.hl2{color:var(--amber-d);font-weight:700}
+.hl3{color:var(--blue);font-weight:700}
+.warn{color:var(--red);font-weight:700}
+b{font-weight:700;color:var(--ink)}
+
+/* ---------- 版式 ---------- */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.cols.w6{grid-template-columns:1.05fr .95fr}
+.cols.w3{grid-template-columns:repeat(3,1fr)}
+.cols>*{min-width:0}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.stack{display:flex;flex-direction:column;gap:14px}
+.mt{margin-top:20px}.mt2{margin-top:32px}
+.ctr{display:flex;align-items:center;justify-content:center}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;
+  padding:20px 22px;box-shadow:var(--shadow)}
+.card.cy{background:var(--soft-cyan);border-color:#c7e9e2}
+.card.am{background:var(--soft-amber);border-color:#f0dcc0}
+.card p,.card li{font-size:16px;line-height:1.72;color:var(--ink2);margin-bottom:0}
+.card p+p{margin-top:8px}
+
+.figure{background:var(--panel);border:1px solid var(--line);border-radius:18px;
+  padding:14px 16px 8px;box-shadow:var(--shadow)}
+.figure figcaption{font-size:14px;color:var(--dim);text-align:center;padding:8px 0 6px}
+
+/* ---------- 题目卡（点击出答案） ---------- */
+.figure.q{cursor:pointer;padding:0;overflow:hidden;transition:border-color .18s,box-shadow .18s}
+.figure.q:hover{border-color:var(--cyan);box-shadow:0 12px 30px rgba(13,156,132,.13)}
+.figure.q:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.figure.q .qimg{padding:14px 16px 4px}
+.figure.q .qimg img{width:100%;display:block}
+.figure.q .ans{display:none;border-top:1px dashed var(--line2);background:#fbfcfe;padding:12px 16px 14px}
+.figure.q .ans img{width:100%;display:block}
+
+/* 题目图：加载中占位（宽高已由属性占好，不会跳动） */
+.figure.q img.lazy-q{background:linear-gradient(100deg,#f1f4f9 25%,#e6edf6 45%,#f1f4f9 65%);
+  background-size:220% 100%;animation:qload 1.5s linear infinite;border-radius:6px}
+.figure.q img.lazy-q.ready{background:none;animation:none}
+@keyframes qload{0%{background-position:120% 0}100%{background-position:-40% 0}}
+
+.figure.q.open .ans{display:block}
+.figure.q .qhint{font-size:13.5px;font-weight:700;color:var(--cyan-d);text-align:right;
+  padding:4px 16px 12px}
+.figure.q .qhint::after{content:" ↓"}
+.figure.q.open .qhint::after{content:" ↑"}
+
+/* ---------- 列表 ---------- */
+ul.dot{list-style:none;display:flex;flex-direction:column;gap:11px}
+ul.dot>li{font-size:17.5px;line-height:1.7;color:var(--ink2);padding-left:24px;position:relative}
+ul.dot>li::before{content:"";position:absolute;left:2px;top:.66em;width:8px;height:8px;
+  border-radius:2px;background:var(--cyan);transform:rotate(45deg)}
+ul.num{list-style:none;counter-reset:n;display:flex;flex-direction:column;gap:13px}
+ul.num>li{counter-increment:n;position:relative;padding-left:50px;font-size:17.5px;
+  line-height:1.7;color:var(--ink2)}
+ul.num>li::before{content:counter(n);position:absolute;left:0;top:2px;width:30px;height:30px;
+  border-radius:9px;background:var(--soft-cyan);border:1px solid #bfe4dc;color:var(--cyan-d);
+  font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center}
+
+/* ---------- 公式 ---------- */
+.fml{font-family:"Cambria Math",Georgia,"Times New Roman",serif;font-size:30px;line-height:1.7;
+  text-align:center;color:var(--ink);background:var(--soft-cyan);border:1px solid #c7e9e2;
+  border-radius:14px;padding:14px 20px;margin:16px 0;overflow-x:auto}
+.fml i{font-style:italic;color:var(--cyan-d);padding:0 1px}
+.fml.big{font-size:38px;padding:18px 22px;background:var(--panel);border-color:#cfe9e4;
+  box-shadow:var(--shadow)}
+.fml.am{background:var(--soft-amber);border-color:#f0dcc0}
+.fml.am i{color:var(--amber-d)}
+.fml .op{color:var(--dim);padding:0 6px;font-style:normal}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.72em;line-height:1.18;margin:0 4px}
+.frac>span:first-child{border-bottom:1.5px solid rgba(22,32,47,.5);padding:0 6px 2px}
+
+/* ---------- 表格 ---------- */
+.tbl{width:100%;border-collapse:collapse;font-size:16.5px;background:var(--panel);
+  border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:10px}
+.tbl th{text-align:left;font-weight:700;color:var(--ink);padding:13px 14px;
+  background:#f1f4fa;border-bottom:1px solid var(--line);font-size:15.5px}
+.tbl td{padding:13px 14px;border-bottom:1px solid var(--line);color:var(--ink2);line-height:1.6}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .k{color:var(--amber-d);font-weight:700}
+.tbl.center td,.tbl.center th{text-align:center}
+
+/* ---------- 滚动出现 ---------- */
+.r{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.3,1)}
+.r.on{opacity:1;transform:none}
+
+/* ---------- 备注 ---------- */
+.note{display:none;margin-top:26px;padding:16px 18px;border-radius:12px;
+  background:#fffbe9;border:1px dashed #e8d9a8;font-size:15px;line-height:1.8;color:#6b5c2e}
+.note::before{content:"讲授要点";display:block;font-size:11.5px;letter-spacing:2px;
+  color:#a8873a;font-weight:700;margin-bottom:6px}
+body.show-notes .note{display:block}
+
+/* ---------- 浮动按钮 ---------- */
+#fabs{position:fixed;right:26px;bottom:26px;z-index:55;display:flex;flex-direction:column;
+  gap:10px;align-items:flex-end}
+a.fab{text-decoration:none}
+.fab{display:inline-flex;align-items:center;gap:9px;font-size:14.5px;font-weight:700;
+  color:#fff;background:linear-gradient(180deg,#12a88e,#0b8f79);border:none;border-radius:999px;
+  padding:12px 20px;cursor:pointer;box-shadow:0 10px 26px rgba(11,143,121,.32);
+  transition:transform .15s,box-shadow .15s;font-family:inherit}
+.fab:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(11,143,121,.4)}
+.fab.ghost{background:#fff;color:var(--ink2);border:1px solid var(--line2);
+  box-shadow:0 8px 22px rgba(22,32,47,.1);font-weight:600}
+.fab .dot{width:8px;height:8px;border-radius:50%;background:#fff;opacity:.9}
+.fab.ghost .dot{background:var(--line2)}
+
+/* ---------- 三维演示浮层 ---------- */
+
+/* ---------- 小按钮 ---------- */
+.ctl{display:inline-flex;align-items:center;gap:9px;font-family:inherit;font-size:15px;
+  color:var(--ink2);background:var(--panel);border:1px solid var(--line2);border-radius:10px;
+  padding:9px 16px;cursor:pointer;transition:.15s;margin-top:6px}
+.ctl:hover{border-color:var(--cyan);color:var(--cyan-d)}
+.ctl .dot{width:8px;height:8px;border-radius:50%;background:var(--cyan)}
+.ck{color:var(--cyan-d);font-weight:700}
+
+/* ---------- 打印 ---------- */
+@media print{
+  #fabs,#progress{display:none}
+  .page{page-break-after:always;padding:24px 0}
+  .r{opacity:1;transform:none}
+}
+
+@media (max-width:860px){
+  .page .wrap{padding:0 26px}
+  .cols,.cols.w6,.cols.w3{grid-template-columns:1fr}
+  .cover h1{font-size:48px}
+  h2{font-size:28px}
+  .fml{font-size:23px}
+  .fml.big{font-size:27px}
+  #fabs{right:14px;bottom:14px}
+}
+
+/* ---------- 表格（对比 / 步骤） ---------- */
+table{width:100%;border-collapse:separate;border-spacing:0 9px;margin:4px 0 2px}
+thead th{font-size:13.5px;color:var(--dim);font-weight:700;text-align:left;padding:2px 16px 0}
+tbody td{padding:14px 16px;background:var(--panel);font-size:19px;color:var(--ink2);
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);vertical-align:middle}
+tbody td:first-child{border-left:1px solid var(--line);border-radius:13px 0 0 13px;
+  font-weight:700;color:var(--cyan-d);white-space:nowrap}
+tbody td:last-child{border-right:1px solid var(--line);border-radius:0 13px 13px 0}
+tbody tr{box-shadow:var(--shadow)}
+
+/* ---------- 题目正文（文字 + 裁剪配图） ---------- */
+.figure.q .qtext{font-size:17.5px;line-height:1.85;color:var(--ink)}
+.figure.q .qline{margin:0 0 8px;text-align:justify}
+.figure.q .qline .qno{color:var(--cyan-d);margin-right:2px}
+.figure.q .qopt{display:inline-block;width:48%;vertical-align:top;margin:0 0 2px;font-size:17.5px}
+.figure.q .qfigs{margin:12px 0 10px;display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end}
+.figure.q .qfigs img{display:block;max-width:100%;height:auto}
+
+.figure.q .qfigs .cap{font-size:14px;color:var(--dim);text-align:center;margin-top:4px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.86em;line-height:1.15;margin:0 .18em}
+.fr>span:first-child{border-bottom:1px solid currentColor;padding:0 .18em}
+.fr>span:last-child{padding:0 .18em}
+.rt{border-top:1px solid currentColor;padding:0 1px;margin-right:-1px}
+
+/* ---------- 文字版答案 ---------- */
+.figure.q .atext{font-size:16.5px;line-height:1.9;color:var(--ink2)}
+.figure.q .atext .alab{color:var(--blue);font-weight:700;margin:0 0 8px}
+.figure.q .atext .alab b{color:var(--cyan-d)}
+.figure.q .atext .aexp{margin:0 0 6px;text-align:justify}
+.figure.q .atext .aexp:last-child{margin-bottom:0}
+
+/* ---------- 题目卡内边距（别贴着边框） ---------- */
+.figure.q .qtext{padding:22px clamp(18px,2.4vw,30px) 6px}
+.figure.q .qhint{padding-right:clamp(18px,2.4vw,30px)}
+.figure.q .atext{padding:4px 2px}
+
+/* ---------- 不同屏幕适配 ---------- */
+.page .wrap{padding:0 clamp(18px,4vw,52px)}
+h2{font-size:clamp(26px,3.1vw,38px)}
+.cover h1{font-size:clamp(36px,6.4vw,76px)}
+.cover .lead{font-size:clamp(17px,1.6vw,22px)}
+.figure.q .qtext{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .qopt{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .atext{font-size:clamp(15px,.4vw + 13px,17.5px)}
+
+.figure.q .qfigs{gap:clamp(10px,1.6vw,22px)}
+.fml{overflow-x:auto;overflow-y:hidden}
+table{display:table;width:100%}
+.tblwrap{overflow-x:auto}
+
+@media (max-width:760px){
+  .page{padding:48px 0 44px}
+  .figure.q .qopt{display:block;width:100%}
+  .figure.q .qfigs{justify-content:flex-start}
+  
+  tbody td{font-size:16px;padding:11px 12px}
+  thead th{padding:2px 12px 0}
+  .note{font-size:14px}
+}
+@media (max-width:480px){
+  .figure.q .qtext{padding:16px 14px 4px}
+  .figure.q .qhint{padding-right:14px}
+  
+}
+
+.m_img img{max-width:100%}
+.qtext img.qimg{max-width:100%;display:block;margin:10px 0}
+.tex-raw{font-family:ui-monospace,Consolas,monospace;font-size:.92em;color:#33415a;background:#f1f5fa;border-radius:4px;padding:0 3px}
+</style></head><body>
+<div id="progress"></div>
+<section class="page cover"><div class="wrap"><div class="tag">高中物理</div><h1>牛二律验证实验</h1><div class="rule"></div></section><section class="page fresh"><div class="wrap"><p># 19牛二律验证实验</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>学习目标</h2></div><p>1.理解实验的原理的合理性，知道实验的注意事项及操作要领，会用图像法处理实验数据</p>
+<p>2.学会用控制变量法探究物理规律。</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><h2>习题</h2></div><figure class="figure q r" data-q="03" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">3.</b> 探究加速度与力、质量的关系。
+
+## 一、牛顿第二定律验证实验
+
+## 1. 知识讲解
+
+1、实验要求:
+
+掌握验证性实验的基本原理和实验方法:
+
+(1)掌握并应用控制变量法研究物理问题；
+
+(2)得到数据，会用列表法、图象法处理数据；
+
+(3)实验的设计，处理好平衡摩擦力和等效拉力问题；
+
+(4)实验误差的分析。
+
+2、实验目的（控制变量法）:
+
+验证牛顿第二定律，即物体的质量一定时，加速度与作用力成正比；作用力一定时，加速度与质量成反比。
+
+3、实验器材:
+
+打点计时器，纸带及复写纸，小车，一端附有滑轮的长木板，小桶，细绳，砂，低压交流电源:两根导线，天平，刻度尺，砝码。
+
+## 4、注意事项:
+
+①实验中始终要求沙和沙桶的总质量（m）远小于小车和砝码的总质量（M），一般情况下要满足<span class="tex" data-tex="10m \leq M"></span> 。只有这样，砂和砂桶的总重力才能视为小车所受的拉力；
+
+②平衡摩擦力时不要挂小桶，但小车要挂纸带并接通打点计时器，有两个作用:一是从纸带上打出的点子来判断小车是否匀速运动，二是在平衡摩擦力时也要平衡振针和纸带之间的摩擦。平衡摩擦力是使小车重力沿斜面的分力与小车运动时所受到的所有摩擦力相平衡；
+
+③在每次打过点的纸带上，都要注明小车的质量和拉力数值，以免在分析数据时造成错误
+
+④小车每次释放前应靠近打点计时器，且先接通电源再释放小车；小车停止运动前应按住小车；
+
+⑤由于 <span class="tex" data-tex="\alpha { \sim } M"></span> 图像是一条曲线，难以判断a和M之间的函数关系，从而难以确定a与M的定量关系。从已知的理论看， <span class="tex" data-tex="a   \sim   \frac { 1 } { M }"></span> 图像应该是一条直线，为了便于对实验结果作出直观判断，本实验中作 <span class="tex" data-tex="a   \sim   \frac { 1 } { M }"></span>图像，而不是作a\~M图像；
+
+⑥作图像时，要使尽可能多的点在直线上，不在直线上的点也要尽可能对称分布在直线两侧，其目的是在数据处理时尽量减少偶然误差。
+
+## 5、实验误差分析:
+
+本实验除了实验仪器、实验条件、操作过程、数据处理带来误差外，更主要是分析实验原理带来的误差；本实验中认为:细绳的拉力等于砂和砂桶的重力，即:T=mg；是实验原理引起误差的根本原因。
+
+理论分析:设小车的质量为M、平衡摩擦力后合外力为 <span class="tex" data-tex="F"></span> 、加速度为a，细绳的拉力为 <span class="tex" data-tex="T"></span> 、砂和砂桶的总质量为m；对小车有: <span class="tex" data-tex="a   =   \frac { F } { M }   =   \frac { T } { M }"></span> ；对系统有: <span class="tex" data-tex="a   =   \frac { m g } { M   +   m }"></span> ；联立解得细绳拉力表达式为:
+
+<span class="tex" data-tex="T = \frac{M}{M + m}mg = \frac{1}{1 + \frac{m}{M}}mg"></span> ；要使 <span class="tex" data-tex="T   =   m g"></span> ，必须满足的条件是: <span class="tex" data-tex="M   \gg   m"></span> 0
+
+## 5、实验误差分析:
+
+本实验除了实验仪器、实验条件、操作过程、数据处理带来误差外，更主要是分析实验原理带来的误差；本实验中认为:细绳的拉力等于砂和砂桶的重力，即:T=mg；是实验原理引起误差的根本原因。
+
+理论分析:设小车的质量为M、平衡摩擦力后合外力为 <span class="tex" data-tex="F"></span> 、加速度为a，细绳的拉力为 <span class="tex" data-tex="T"></span> 、砂和砂桶的总质量为m；对小车有: <span class="tex" data-tex="a   =   \frac { F } { M }   =   \frac { T } { M }"></span> ；对系统有: <span class="tex" data-tex="a   =   \frac { m g } { M   +   m }"></span> ；联立解得细绳拉力表达式为:
+
+<span class="tex" data-tex="T = \frac{M}{M + m}mg = \frac{1}{1 + \frac{m}{M}}mg"></span> ；要使 <span class="tex" data-tex="T   =   m g"></span> ，必须满足的条件是: <span class="tex" data-tex="M   \gg   m"></span> 0
+
+6、实验图像分析
+
+物理中看图像，一看曲直，二看斜率，三看交点，四看面积，并能对他们赋予一定的物理意义。
+
+(1) 本实验图像弯曲是必然的，并且是向下弯曲；图像弯曲的程度由 <span class="tex" data-tex="\frac { m } { M }"></span> 的大小确定，只有当 <span class="tex" data-tex="M \gg m"></span> 时，图像近似于直线:
+
+① 当M一定时， <span class="tex" data-tex="a \sim F"></span> 图像；理论上:若M一定，则 <span class="tex" data-tex="a   \propto   F"></span> <span class="tex" data-tex="a   \sim   F"></span> 图像为过原点的倾斜直线；实际上: <span class="tex" data-tex="a = \frac{F}{M} = \frac{T}{M} = \frac{1}{M + m}mg."></span> ，其图像为以 <span class="tex" data-tex="\frac { 1 } { M + m }"></span> 为斜率的曲线，当m增加时， <span class="tex" data-tex="\frac { 1 } { M + m }"></span> 减少，故图像向下弯曲。
+
+② 当F一定时， <span class="tex" data-tex="a   \sim   \frac { 1 } { M }"></span> 图像；理论上:若F一定，则 <span class="tex" data-tex="a \propto \frac { 1 } { M }"></span> <span class="tex" data-tex="a   \sim   \frac { 1 } { M }"></span> 图像为过原点的倾斜直线；实际上: <span class="tex" data-tex="a = \frac{F}{M} = \frac{T}{M} = \left( \frac{M}{M + m} mg \right) \frac{1}{M}"></span> ，以 <span class="tex" data-tex="\frac { 1 } { M }"></span> 为自变量，mg不变时，其图像为以 <span class="tex" data-tex="\frac { M } { M   +   m } m g"></span> 为斜率的曲线，当 <span class="tex" data-tex="\frac { 1 } { M }"></span> 增加时，斜率 <span class="tex" data-tex="\frac { M } { M   +   m } m g"></span> 减少，故图像向下弯曲。
+
+(2) 图像斜率的物理意义:
+
+① 当M一定时， <span class="tex" data-tex="a   \sim   F"></span> 图像中， <span class="tex" data-tex="a   =   F { \frac { 1 } { M } }"></span> ；其斜率为 <span class="tex" data-tex="\frac { 1 } { M }"></span> ；即 <span class="tex" data-tex="a   \sim   F"></span> 图像的斜率为小车质量的倒数。
+
+②当F一定时， <span class="tex" data-tex="a   \sim   \frac { 1 } { M }"></span> 图像中， <span class="tex" data-tex="a   =   F { \frac { 1 } { M } }"></span> ；其斜率为 <span class="tex" data-tex="F"></span> ；即 <span class="tex" data-tex="a   \sim   \frac { 1 } { M }"></span> 图像的斜率为砂和砂桶的重力。
+
+(3) 图像是否过原点反映平衡摩擦力的情况:
+
+①当M一定时， <span class="tex" data-tex="a   \sim   F"></span> 图像；图像过原点时，表明平衡摩擦力合适，如图像①；图像与a轴截距为正数时，表明 <span class="tex" data-tex="F   =   0"></span> 时，小车就有加速度 <span class="tex" data-tex="\alpha   =   a _ { _ 0 }"></span> ，即长木板的倾角过大，如图像②；图像与水平轴相交时，表明小车加上拉
+
+<img class="qimg" src="img/L19/p-01.jpg">
+
+<img class="qimg" src="img/L19/p-02.jpg">
+
+力 <span class="tex" data-tex="F   =   F _ {   _ { 0 } }"></span> 时，其加速度 <span class="tex" data-tex="a   =   0"></span> ，即长木板的倾角过小或没有平衡摩擦力，如图像③。
+
+②当F一定时， <span class="tex" data-tex="a   \sim   \frac { 1 } { M }"></span> 图像；图像过原点时，表明平衡摩擦力合适，如图像①；图像与a轴截距为正数时，表明 <span class="tex" data-tex="\frac { 1 } { M }   =   0"></span> <span class="tex" data-tex="M   \to   \infty"></span> 时，小车还有加速度 <span class="tex" data-tex="\mathcal { a }   =   \mathcal { a } _ { _ 0 }"></span> ，即长木板的倾角过大，如图像②；图像与水平轴相交时，表明小车加上拉力F时，其加速度 <span class="tex" data-tex="a   =   0"></span> ，即长木板的倾角过小或没有平衡摩擦力，如图像③。
+
+教师参考:
+
+本讲重点是用整体法、隔离法处理连接体的动力学分析问题，以下情况是非传统意义的连接体问题，但可以利用隔离法进行分析，再利用两物体加速度的关系转化成整体的动力学分析。老师可以根据班级学生的情况进行选讲。
+
+<img class="qimg" src="img/L19/p-03.jpg">
+
+(1)研究由滑轮系统和轻绳连接在一起的两个物体A、B。由于轻绳质量不计，我们只选A、B作为研究对象。通常它们的加速度方向不同，作用在其上的张力也不是反向的。所以A与B并非通常意义上的整体。
+
+(2) 然而由于轻绳的制约，加速度a与张力T的大小都必然相等。抓住这个特点就能把隔离A、B所列写的牛顿定律顺利地联系起来，解决问题。
+
+## 2. 随堂巩固
+
+## 实验真题</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="01" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">1.</b> 某同学设计了一个“探究加速度a与物体所受合力F及质量m关系”的实验，图甲为实验装置简图
+
+<img class="qimg" src="img/L19/p-04.jpg">
+
+甲
+
+(1）该实验应采用 法，在探究加速度a与物体质量m关系时，应保
+
+持 不变（选填“砂和砂桶质量”或“小车质量”），同时实验还要求砂和砂桶质量 小车质量（选填“远大于”或“远小于”）.图乙为某次实验用打点计时器测得的纸带，已知交流电的频率为50Hz，根据纸带可求出小车的加速度大小为 <span class="tex" data-tex="\mathbf { m } / \mathbf { s } ^ { 2 }"></span>
+
+(保留两位有效数字)
+
+<img class="qimg" src="img/L19/p-05.jpg">
+
+单位:cm
+
+乙
+
+（2）
+
+在利用打点计时器和小车来做“探究加速度a跟F、m之间关系”的实验时，下列说法中正确的是</p><p class="qopt">A. 连接砝码盘和小车的细绳应跟长木板保持平行</p><p class="qopt">B. 平衡摩擦力时，应将砝码盘及盘内砝码通过定滑轮拴在小车上</p><p class="qopt">C. 小车释放前应靠近打点计时器，且应先接通电源再释放小车</p><p class="qopt">D. 平衡摩擦力后，若改变小车和砝码的总质量后需要重新平衡摩擦力
+
+(3）某同学在探究加速度与力的关系时，根据测量数据作出的a一F图线，如图丙所示.则实验存在的问题是
+
+<img class="qimg" src="img/L19/p-06.jpg">
+
+丙</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）控制变量法；砂和砂桶质量；远小于；3.2</b></p><p class="aexp">（1）探究加速度a与物体所受合力F及质量m关系需采用控制变量法进行实验在探究加速度a与物体质量m关系时，应保持砂和砂桶的质量不变.为了保证砂和砂桶的重力等于绳子的拉力，要求砂和砂桶质量远小于小车质量根据 <span class="tex" data-tex="\Delta x = a T ^ { 2 }"></span> ，运用逐差法得 <span class="tex" data-tex="a = \frac{\left( 7.21 + 7.72 - 6.19 - 6.70 \right) \times 10^{-2}}{4 \times 0.04^{2}} \approx 3.2 m/s ^2"></span>故答案为:控制变量法；砂和砂桶质量；远小于；3.2</p><p class="aexp">(2）A选项:细线的拉力等于小车所受的合力，连接砝码盘和小车的细绳应跟长木板保持平行，且需要平衡摩擦力，故A正确；B选项:平衡摩擦力时，不能将砝码盘及盘内砝码通过定滑轮拴在小车上，故B错误；C选项:小车释放前应靠近打点计时器，且应先接通电源再释放小车，故C正确；D选项:平衡摩擦力后，若改变小车和砝码的总质量后，不需要重新平衡摩擦力，故D错误.故选AC.</p><p class="aexp">(3）由a-F图线可知，F=0时，加速度a不为零，可知平衡摩擦力时木板倾角过大故答案为:平衡摩擦力时木板倾角过大或平衡摩擦力过度</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="02" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">2.</b> 在《探究加速度与力、质量的关系》实验中采用如图所示的装置:
+
+<img class="qimg" src="img/L19/p-07.jpg">
+
+(1)本实验应用的实验方法是()</p><p class="qopt">A. 假设法</p><p class="qopt">B. 理想实验法</p><p class="qopt">C. 控制变量法</p><p class="qopt">D. 等效替代法
+
+(2)下列说法中正确的是() A. 平衡摩擦力时，应将盘及盘中的砝码用细绳通过定滑轮系在小车上B. 每次改变小车的质量时，不需要重新平衡摩擦力C. 实验时，先放开小车，再接通打点计时器电源D. 在每次实验中，应使小车和砝码的质量远大于砂和小桶的总质量
+
+(3）如图所示是某一次打点计时器打出的一条记录小车运动的纸带，取计数点A、B、C、D、E、F、G.纸带上两相邻计数点的时间间隔为T=0.10s，用刻度尺测量出各相邻计数点间的距离分别为AB = 1.50cm， <span class="tex" data-tex="BC = 3.88  cm"></span> , CD = 6.26cm, <span class="tex" data-tex="DE = 8.67  cm"></span> <span class="tex" data-tex="EF = 11.08    cm"></span> 1 <span class="tex" data-tex="FG=13.49cm"></span> ，则小车运动的加速度大小 <span class="tex" data-tex="\mathrm { { \tt { \Delta } } a = \underline { { \mathrm { { \Delta } } } } \underline { { \mathrm { { \Delta } } } } \underline { { \mathrm { { \Delta } } } } \mathrm { { \Delta } } m / s ^ { 2 } }"></span> ，打纸带上E点时小车的瞬时速度大 <span class="tex" data-tex="v_{E}=\underline{\quad\quad}\  m/s"></span> ；(结果均保留两位小数)
+
+<img class="qimg" src="img/L19/p-08.jpg">
+
+（4）某同学测得小车的加速度a和拉力F的数据如下表所示:（小车质量保持不变）请根据表中的数据在坐标图上作出a-F图象；图象不过坐标原点的原因可能是
+
+| <span class="tex" data-tex="F ( \mathbb { N } )"></span> | 0.20 | 0.30 | 0.40 | 0.50 | 0.60 |
+| --- | --- | --- | --- | --- | --- |
+| <span class="tex" data-tex="a ( \mathbf { m } / \mathbf { s } ^ { 2 } )"></span> | 0.30 | 0.40 | 0.48 | 0.60 | 0.72 |
+
+<img class="qimg" src="img/L19/p-09.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）C</b></p><p class="aexp">（1）本实验应用的实验方法是控制变量法故选C.</p><p class="aexp">(2）平衡摩擦力时，小车上不应该挂砝码，只让小车拖着纸带做匀速运动即可，故A错误；每次改变小车的质量时，不需要重新平衡摩擦力，故B正确；实验时，先接通打点计时器电源再放开小车，故C错误；在每次实验中，应使小车和砝码的质量远大于砂和小桶的总质量，以使得小车的拉力近似等于砝码的重力，故D正确故选BD.</p><p class="aexp">（3）小车运动的加速度大小:<span class="tex" data-tex="a = \frac{x_{6} + x_{5} + x_{4} - x_{3} - x_{2} - x_{1}}{9T^{2}} = \frac{0.1349 + 0.1108 + 0.0867 - 0.0626 - 0.0388 - 0.015}{9 \times 0.1^{2}} = 2.40  m/s ^{2}"></span>打纸带上E点时小车的瞬时速度大小 <span class="tex" data-tex="v_{E}=\frac{x_{DF}}{2T}=\frac{0.1108+0.0867}{2\times0.1}=0.99\mathrm{m/s}"></span></p><p class="aexp">（4）图线如图所示:</p><p class="aexp"><img class="qimg" src="img/L19/p-10.jpg"></p><p class="aexp">由图线可看出，小车上不加拉力时就已经有了加速度，故图像不过坐标原点的原因可能是平衡摩擦过度或木板一端垫得过高</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="03" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">3.</b> 用图甲所示装置“探究加速度与力、质量的关系”，请思考并完成相关内容:
+
+<img class="qimg" src="img/L19/p-11.jpg">
+
+甲
+
+(1）实验时，为平衡摩擦力，以下操作正确的是</p><p class="qopt">A. 平衡摩擦力时，应将空沙桶用细线跨过定滑轮系在小车上，让细线与长木板平行</p><p class="qopt">B. 平衡摩擦力时，应将纸带连接在小车上并穿过打点计时器</p><p class="qopt">C. 每次改变小车质量时，不需要重新平衡摩擦力</p><p class="qopt">D. 实验时，应先释放小车，再接通电源
+
+(2）图乙是实验中得到的一条纸带，已知相邻计数点间还有四个点未画出，打点计时器所用电源频率为50Hz，由此可求出小车的加速度 <span class="tex" data-tex="\mathbf { \mathit { i a } } = \underline { { \phantom { \mathbf { \mathit { i a } } } } } \quad \mathbf { \mathit { \mathbf { m } } } / \mathbf { \mathit { \mathbf { s } } } ^ { 2 }"></span> (计算结果保留三位有效数字)
+
+<img class="qimg" src="img/L19/p-12.jpg">
+
+乙
+
+(3）一组同学在保持木板水平时，研究小车质量一定的情况下加速度a与合外力F的关系，得到如图丙中①所示的a-F图线，则小车运动时受到的摩擦力f =\_N；小车质量M= kg.若该小组正确完成了步骤（1），得到的a-F图线应该是图丙中的\_\_(填"②″“③″或“④″).
+
+<img class="qimg" src="img/L19/p-13.jpg">
+
+丙</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）BC（2</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="04" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">4.</b> 为了探究质量一定时加速度与力的关系，一同学设计了如图甲所示的实验装置.其中带滑轮的小车的质量为M，砂和砂桶的质量为m.（滑轮质量不计）
+
+<img class="qimg" src="img/L19/p-14.jpg">
+
+图甲
+
+(1）下列实验步骤中时，实验时一定要进行的操作是</p><p class="qopt">A. 用天平测出砂和砂桶的质量</p><p class="qopt">B. 将带滑轮的长木板右端垫高，以平衡摩擦力</p><p class="qopt">C. 小车靠近打点计时器，先接通电源，再释放小车，打出一条纸带，同时记录弹簧测力计的示数</p><p class="qopt">D. 为减小误差，实验中一定要保证砂和砂桶的质量m远小于小车的质量M
+
+(2）该同学在实验中得到如图乙所示的一条纸带（两相邻计数点间还有四个点），测得:
+
+<span class="tex" data-tex="x _ { 1 } = 1 . 4 0 \mathrm { c m }"></span> <span class="tex" data-tex="x _ { 2 } = 1 . 9 0 \mathrm { c m }"></span> <span class="tex" data-tex="x _ { 3 } = 2 . 3 8 \mathrm { c m }"></span> <span class="tex" data-tex="x _ { 4 } = 2 . 8 8 \mathrm { c m }"></span> <span class="tex" data-tex="x _ { 5 } = 3 . 3 9 \mathrm { c m }"></span> <span class="tex" data-tex="x _ { 6 } = 3 . 8 7 \mathrm { c m }"></span>.小车加速度的大小是 <span class="tex" data-tex="\mathbf { m } / \mathbf { s } ^ { 2 }"></span> .已知打点计时器采用的是频率为50Hz的交流电（结果保留两位有效数字)
+
+<img class="qimg" src="img/L19/p-15.jpg">
+
+图乙
+
+(3)以弹簧测力计的示数F为横坐标，加速度a为纵坐标，作出的a一F图像是一条直线，如图丙所示，图线与横轴的夹角为θ，求得图线的斜率为k，则小车的质量为
+
+<img class="qimg" src="img/L19/p-16.jpg">
+
+A. <span class="tex" data-tex="\frac { 2 } { \tan \theta }"></span> B. <span class="tex" data-tex="\frac { 1 } { \tan \theta }"></span> C. k D. <span class="tex" data-tex="\frac { 2 } { k }"></span></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）BC（2</b></p><p class="aexp">（1）</p><p class="aexp">A选项D选项:本实验中拉力可以由弹簧测力计测出，故不需要测出砂和砂桶的质量，也不需要使砂和砂桶的总质量远小于小车的质量，故AD错误；</p><p class="aexp">B选项:弹簧测力计测出拉力，从而得到小车受到的合外力，故需要将带滑轮的长木板右端垫高，以平衡摩擦力，故B正确；</p><p class="aexp">C选项:打点计时器使用时，应先接通电源，再释放小车，该实验探究质量一定时加速度与力的关系，要记录弹簧测力计的示数，故C正确；故选BC.</p><p class="aexp">（2）由于两相邻计数点间还有四个点，则相邻计数点的时间间隔为 <span class="tex" data-tex="T = 5 \times 0 . 0 2 \mathrm { s } = 0 . 1 \mathrm { s }"></span>根据逐差法可知，物体的加速度<span class="tex" data-tex="a = \frac{(2.88 + 3.39 + 3.87) \times 0.01 - (1.40 + 1.90 + 2.38) \times 0.01}{9 \times (0.1)^2} = 0.50  m/s ^2"></span> (3）在平衡摩擦力的前提下，小车的受到的合外力为2F，根据牛顿第二定律有 <span class="tex" data-tex="\mathbf { \nabla } ^ { \prime } a = { \frac { 2 F } { M } }"></span> ，则有<span class="tex" data-tex="k = \frac { 2 } { M }"></span> 可得小车的质量为 <span class="tex" data-tex="M = { \frac { 2 } { k } }"></span> 故D正确，ABC错误故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="05" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">5.</b> 在验证牛顿第二定律实验中，重物A和B小车的重力分别为 <span class="tex" data-tex="| G _ { A }"></span> 和 <span class="tex" data-tex="| G _ { B }"></span> ，用跨过定滑轮的细线将它们连接起来，如图所示，不计一切摩擦.则细线对小车B的拉力T的大小是（）
+
+<img class="qimg" src="img/L19/p-17.jpg">
+
+A. <span class="tex" data-tex="T = G _ { A }"></span> B. <span class="tex" data-tex="T  G _ { A }"></span> D. 当 <span class="tex" data-tex="G _ { B } \ll G _ { A }"></span> 时， <span class="tex" data-tex="T \approx G _ { A }"></span></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">分别对A、B受力分析，由牛顿第二定律得 <span class="tex" data-tex="\begin{cases}m_{A}a = G_{A} - T \\m_{B}a = T\end{cases}"></span>联立解得 <span class="tex" data-tex="\cdot a = { \frac { G _ { A } } { m _ { A } + m _ { B } } }"></span> ，拉力 <span class="tex" data-tex="\mathrm { { \cal { I } } } T = \frac { m _ { B } } { m _ { A } + m _ { B } } G _ { A }"></span> 1 所以 <span class="tex" data-tex="T &lt; G _ { A }"></span> ，且当 <span class="tex" data-tex="G _ { B } \gg G _ { A }"></span> 时，<span class="tex" data-tex="T \approx G _ { A }"></span> B正确.故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="06" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">6.</b> 如图所示，三个物体质量分别为 <span class="tex" data-tex="| m _ { 1 }"></span> 、m2、m3，所有接触面均光滑，为使三个物体无相对运动.求水平推力F.
+
+<img class="qimg" src="img/L19/p-18.jpg"></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>$(</b></p><p class="aexp">若使三个物体间均无相对运动，绳子拉力应当等于2物块重力 <span class="tex" data-tex="m _ { 2 } g"></span></p><p class="aexp">对于1物体利用牛顿第二定律: <span class="tex" data-tex="T = m _ { 1 } a"></span></p><p class="aexp">对整体使用牛顿第二定律: <span class="tex" data-tex="F = ( m _ { 1 } + m _ { 2 } + m _ { 3 } ) a"></span> 1</p><p class="aexp">解得: <span class="tex" data-tex="F = ( m _ { 1 } + m _ { 2 } + m _ { 3 } ) \frac { m _ { 2 } g } { m _ { 1 } }"></span></p><p class="aexp">故答案为: <span class="tex" data-tex="( m _ { 1 } + m _ { 2 } + m _ { 3 } ) \frac { m _ { 2 } g } { m _ { 1 } }"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="07" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">7.</b> 如图所示，P、Q为记录重物A运动情况的两个光电门.A、B为两重物，用跨过滑轮的细线连接其中 <span class="tex" data-tex="m _ { A } = 2 \mathrm { k g }"></span> ，细线、滑轮质量以及摩擦均可不计.为了保证无论B物体质量多大，实验都能顺利进行，该同学应选用抗拉能力至少是多大的绳索（L）来悬挂滑轮？ <span class="tex" data-tex="(g = 10  m/s ^2)"></span> （）
+
+<img class="qimg" src="img/L19/p-19.jpg"></p><p class="qopt">A. 150N</p><p class="qopt">B. 80N</p><p class="qopt">C. 40N</p><p class="qopt">D. 20N</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">因为A和B挂在定滑轮的两边，所以，A和B在任何时间的速度及加速度的大小都是相等的，因为B的质量未知，现在可以做这样一个大胆的假设，B的质量为无穷大，而A的质量完全可以忽略不记.</p><p class="aexp">此时B的加速度为g</p><p class="aexp">当然，这是一个假设，实际上，B的加速度是不可能超过g的，也就是说，A的加速度也是不可能超过g的，A的加速度向上，对A由牛顿第二定律得:</p><p class="aexp">$<span class="tex" data-tex="
+F - m g = m a ,   a &lt; g
+"></span>$</p><p class="aexp">所以 <span class="tex" data-tex="F &lt; mg + mg"></span> J</p><p class="aexp">即 <span class="tex" data-tex="F &lt; 2mg = 2 \times 2 \times 10 N = 40 N"></span></p><p class="aexp">$<span class="tex" data-tex="
+T = 2 F = 8 0 \mathrm { N }
+"></span>$</p><p class="aexp">只要选的绳索抗拉80N，就能保证绳子不断</p><p class="aexp">所以ACD错误，故B正确.</p><p class="aexp">故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="08" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">8.</b> 质量分别为 <span class="tex" data-tex="m _ { 1 }"></span> 和 <span class="tex" data-tex="| m _ { 2 }"></span> 的两个小物块用轻绳连接，轻绳跨过位于倾角 <span class="tex" data-tex="\alpha = 3 0 ^ { \circ }"></span> 的光滑斜面顶端的轻滑轮，滑轮与转轴之间的摩擦不计，斜面固定在水平桌面上.如图所示，第一次， <span class="tex" data-tex="m _ { 1 }"></span> 悬空， <span class="tex" data-tex="m _ { 2 }"></span> 放在斜面上，用t表示 <span class="tex" data-tex="m _ { 2 }"></span> 自斜面底端由静止开始运动至斜面顶端所需的时间.第二次，将 <span class="tex" data-tex="m _ { 1 }"></span> 和 <span class="tex" data-tex="| m _ { 2 } |"></span> 位置互换，使 <span class="tex" data-tex="m _ { 2 } ."></span> 悬空， <span class="tex" data-tex="m _ { 1 }"></span> 放在斜面上，发现 <span class="tex" data-tex="m _ { 1 }"></span> 自斜面底端由静止开始运动至斜面顶端所需的时间为 <span class="tex" data-tex="\frac { t } { 3 }"></span>求: <span class="tex" data-tex="m _ { 1 }"></span> 与 <span class="tex" data-tex="m _ { 2 }"></span> 之比
+
+<img class="qimg" src="img/L19/p-20.jpg"></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>11:19</b></p><p class="aexp">方法一:当 <span class="tex" data-tex="m _ { 1 }"></span> 悬空，m₂放在斜面上时，受力如图所示:</p><p class="aexp"><img class="qimg" src="img/L19/p-21.jpg"></p><p class="aexp">利用牛顿第二定律:</p><p class="aexp"><span class="tex" data-tex="m _ { 1 } g - T = m _ { 1 } a _ { 1 } ,"></span></p><p class="aexp">$<span class="tex" data-tex="
+T - m_{2}g\sin\alpha = m_{2}a_{1}
+"></span>$</p><p class="aexp">解得 <span class="tex" data-tex="a _ { 1 } = \frac { 2 m _ { 1 } - m _ { 2 } } { 2 ( m _ { 1 } + m _ { 2 } ) } g"></span></p><p class="aexp">当 <span class="tex" data-tex="m _ { 1 }"></span> 与 <span class="tex" data-tex="i m _ { 2 }"></span> 互换位置后:</p><p class="aexp">同理解得 <span class="tex" data-tex="a _ { 2 } = \frac { 2 m _ { 2 } - m _ { 1 } } { 2 ( m _ { 1 } + m _ { 2 } ) } g ."></span> 1</p><p class="aexp">从斜面底端上升到最高点所用时间是 <span class="tex" data-tex="\frac { t } { 3 }"></span> 利用运动学公式</p><p class="aexp"><span class="tex" data-tex="L = { \frac { 1 } { 2 } } a _ { 1 } t ^ { 2 } = { \frac { 1 } { 2 } } a _ { 2 } \left( { \frac { t } { 3 } } \right) ^ { 2 }"></span></p><p class="aexp">解得 <span class="tex" data-tex=": a _ { 1 } : a _ { 2 } = 1 : 9"></span></p><p class="aexp">因此 <span class="tex" data-tex="i \frac { m _ { 1 } } { m _ { 2 } } = \frac { 1 1 } { 1 9 }"></span></p><p class="aexp">故答案为 <span class="tex" data-tex=": 1 1 : 1 9"></span> ·</p><p class="aexp">方法二:第一次，小物块受力情况如图所示， <span class="tex" data-tex="设 T_{1}"></span> 为绳中张力， <span class="tex" data-tex="a _ { 1 }"></span> 为两物块加速度的大小，为斜面长，则有 <span class="tex" data-tex="m_{1}g - T_{1} = m_{1}a_{1}"></span> (1)</p><p class="aexp"><img class="qimg" src="img/L19/p-22.jpg"></p><p class="aexp"><span class="tex" data-tex="T _ { 1 } - m _ { 2 } g \sin \alpha = m _ { 2 } a _ { 1 } \textrm { ( 2 ) }"></span></p><p class="aexp">$<span class="tex" data-tex="
+l = \frac { 1 } { 2 } a _ { 1 } t ^ { 2 } \mathrm { ~  ~ ( ~ 3 ~ ) ~ }
+"></span>$</p><p class="aexp">第二次， <span class="tex" data-tex="m _ { 1 }"></span> 与 <span class="tex" data-tex="m _ { 2 }"></span> 交换位置.设绳中张力为 <span class="tex" data-tex="T _ { 2 }"></span> ，两物块加速度的大小为 <span class="tex" data-tex="a _ { 2 }"></span> ，则有</p><p class="aexp">$<span class="tex" data-tex="
+m _ { 2 } g - T _ { 2 } = m _ { 2 } a _ { 2 } \textrm { ( 4 ) }
+"></span>$</p><p class="aexp"><span class="tex" data-tex="T _ { 2 } - m _ { 1 } g \sin \alpha = m _ { 1 } a _ { 2 } \textrm { ( 5 ) }"></span></p><p class="aexp">$<span class="tex" data-tex="
+l = \frac { 1 } { 2 } a _ { 2 } \bigg ( \frac { t } { 3 } \bigg ) ^ { 2 } \quad ( \mathrm { ~ 6 ~ } )
+"></span>$</p><p class="aexp">由（1)、（2)式注意到 <span class="tex" data-tex="| \alpha = 3 0 ^ { \circ }"></span> 得</p><p class="aexp">$<span class="tex" data-tex="
+a _ { 1 } = \frac { 2 m _ { 1 } - m _ { 2 } } { 2 ( m _ { 1 } + m _ { 2 } ) } g   \textrm { ( 7 ) }
+"></span>$</p><p class="aexp">由（4)、(5)式注意到 <span class="tex" data-tex="| \alpha = 3 0 ^ { \circ }"></span> 得<span class="tex" data-tex="a _ { 2 } = \frac { 2 m _ { 2 } - m _ { 1 } } { 2 ( m _ { 1 } + m _ { 2 } ) } g ."></span> (8)由（3）、（6）式得<span class="tex" data-tex="a _ { 1 } = \frac { a _ { 2 } } { 9 } \mathrm { ~  ~ ( ~ 9 ~ ) ~ }"></span>由（7）、（8）、（9）式可解得<span class="tex" data-tex="\frac { m _ { 1 } } { m _ { 2 } } = \frac { 1 1 } { 1 9 } \quad ( \quad 1 0 \quad )"></span>故答案为: <span class="tex" data-tex="\frac { 1 1 } { 1 9 }"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="09" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">9.</b> 质量分别为M和m的物块形状大小均相同，将它们通过轻绳和光滑定滑轮连接.如图甲所示，绳子在各处均平行于倾角为α的斜面，M恰好能静止在斜面上，不考虑M、m与斜面之间的摩擦.若互换两物块位置，按图乙放置，然后释放M，斜面仍保持静止，则下列说法正确的是（)
+
+<img class="qimg" src="img/L19/p-23.jpg">
+
+甲
+
+<img class="qimg" src="img/L19/p-24.jpg">
+
+乙</p><p class="qopt">A. 轻绳的拉力等于 <span class="tex" data-tex="M g"></span></p><p class="qopt">B. 轻绳的拉力等于 <span class="tex" data-tex="m g"></span></p><p class="qopt">C. M运动加速度大小为 <span class="tex" data-tex="g ( 1 - \sin \alpha ) )"></span></p><p class="qopt">D. M运动加速度大小为 <span class="tex" data-tex="\frac { M - m } { M } g"></span></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BC</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="10" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">10.</b> 如图甲，质量为M的滑块A放在气垫导轨B上，C为位移传感器，它能将滑块A到传感器C的距离数据实时传送到计算机上，经计算机处理后在屏幕上显示滑块A的位移-时间（s-t）图象和速率-时间（v-t）图象.整个装置置于高度可调节的斜面上，斜面的长度为l、高度为h.（结果可保留一位有效数字）
+
+<img class="qimg" src="img/L19/p-25.jpg">
+
+甲
+
+<img class="qimg" src="img/L19/p-26.jpg">
+
+乙
+
+现给滑块A一沿气垫导轨向上的初速度，A的v-t图线如图乙所示.从图线可得滑块A下滑时的加速度大小a =. <span class="tex" data-tex="\mathbf { m } / \mathbf { s } ^ { 2 }"></span> ，摩擦力对滑块A运动的影响\_（填“明显，不可忽略”或“不明显可忽略”）.</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>6；不明显，可忽略</b></p><p class="aexp">下滑时滑块速度越来越大，v一t图线的斜率表示加速度，则</p><p class="aexp">$<span class="tex" data-tex="
+a_{1} = \frac{\Delta v}{\Delta t} = \frac{3.0}{0.98 - 0.48}  m/s ^{2} = 6  m/s ^{2}
+"></span>$</p><p class="aexp">由图可知，滑块沿导轨上滑与下滑的加速度大小基本相等.这说明摩擦力对滑块运动的影响不明显，可忽略.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+</div></section>
+<div id="fabs"><button class="fab ghost" id="fab-note"><span class="dot"></span><span class="t">讲授要点</span></button></div>
+<script src="../lib/katex.min.js"></script>
+<script>/* 课件：滚动阅读 + 三维演示开关 + 备注 */
+(function () {
+  'use strict';
+
+  /* ---------- 滚动出现 ---------- */
+  const io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) {
+        e.target.classList.add('on');
+        io.unobserve(e.target);
+      }
+    });
+  }, { rootMargin: '0px 0px -10% 0px', threshold: 0.05 });
+  document.querySelectorAll('.r').forEach(function (el) { io.observe(el); });
+
+  /* ---------- 题目图：按顺序一张一张加载（前面的先来） ---------- */
+  const qimgs = Array.prototype.slice.call(document.querySelectorAll('img.lazy-q'));
+  let busy = false;
+
+  function pickNext() {
+    const vh = window.innerHeight || 800;
+    // 视口附近优先，其余按文档顺序（从头往后）
+    const near = qimgs.find(function (im) {
+      if (im.dataset.loaded) return false;
+      const r = im.getBoundingClientRect();
+      return r.top < vh + 700 && r.bottom > -400;
+    });
+    if (near) return near;
+    return qimgs.find(function (im) { return !im.dataset.loaded; });
+  }
+
+  function pump() {
+    if (busy) return;
+    const im = pickNext();
+    if (!im) return;
+    busy = true;
+    im.dataset.loaded = '1';
+    im.addEventListener('load', function () {
+      busy = false;
+      im.classList.add('ready');
+      setTimeout(pump, 35);
+    }, { once: true });
+    im.addEventListener('error', function () {
+      busy = false;
+      setTimeout(pump, 500);
+    }, { once: true });
+    im.src = im.dataset.src;
+  }
+
+  let tick = 0;
+  window.addEventListener('scroll', function () {
+    if (++tick % 5) return;
+    if (!busy) pump();
+  }, { passive: true });
+
+  if (qimgs.length) {
+    if (document.readyState === 'complete') setTimeout(pump, 120);
+    else window.addEventListener('load', function () { setTimeout(pump, 120); });
+  }
+
+
+  /* ---------- 顶部进度 ---------- */
+  const bar = document.getElementById('progress');
+  function onScroll() {
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0).toFixed(2) + '%';
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+
+  /* ---------- 备注 ---------- */
+  const noteBtn = document.getElementById('fab-note');
+  function toggleNotes() {
+    const on = document.body.classList.toggle('show-notes');
+    if (noteBtn) noteBtn.querySelector('.t').textContent = on ? '隐藏要点' : '讲授要点';
+  }
+
+  if (noteBtn) noteBtn.addEventListener('click', toggleNotes);
+
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'n' || e.key === 'N') toggleNotes();
+  });
+
+  /* ---------- 题目卡：点一下出答案 ---------- */
+  document.querySelectorAll('.figure.q').forEach(function (fig) {
+    function toggle() {
+      const open = fig.classList.toggle('open');
+      const img = fig.querySelector('.ans img');
+      if (open && img && !img.getAttribute('src')) img.setAttribute('src', img.getAttribute('data-src'));
+      const hint = fig.querySelector('.qhint');
+      if (hint) hint.textContent = open ? '收起答案' : '点一下看答案';
+    }
+    fig.addEventListener('click', toggle);
+    fig.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    });
+  });
+
+  /* ---------- 给验收脚本用 ---------- */
+  window.__deck = {
+    count: document.querySelectorAll('.page').length,
+    notes: toggleNotes,
+    labUrl: (document.getElementById('fab-lab') || {}).href || '',
+    state: function () {
+      return { notes: document.body.classList.contains('show-notes') };
+    }
+  };
+})();
+
+
+/* ---------- 公式渲染（KaTeX） ---------- */
+(function () {
+  if (typeof katex === 'undefined') return;
+  var list = document.querySelectorAll('.tex');
+  for (var i = 0; i < list.length; i++) {
+    var el = list[i];
+    var src = el.getAttribute('data-tex') || '';
+    if (!src) continue;
+    try {
+      katex.render(src, el, { throwOnError: true, displayMode: false, strict: false });
+    } catch (e) {
+      el.textContent = src;
+      el.classList.add('tex-raw');
+    }
+  }
+})();
+</script></body></html>

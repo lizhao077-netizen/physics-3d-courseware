@@ -1,0 +1,464 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>匀变速直线运动规律的推论 · 网页课件</title>
+<link rel="stylesheet" href="../lib/katex.min.css">
+<style>:root{
+  --bg:#f7f8fb; --panel:#ffffff; --ink:#16202f; --ink2:#33415a; --dim:#5f6f86;
+  --line:#e2e7f0; --line2:#cfd7e4;
+  --cyan:#0d9c84; --cyan-d:#0a7d6a; --soft-cyan:#e9f7f4;
+  --amber:#d07a1c; --amber-d:#a85f10; --soft-amber:#fdf3e6;
+  --blue:#2f6fd0; --soft-blue:#ecf2fc;
+  --red:#c9433c; --violet:#6b4ec9;
+  --shadow:0 10px 30px rgba(22,32,47,.07);
+  --shadow-lg:0 22px 60px rgba(22,32,47,.16);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);line-height:1.72;
+  font-family:"Microsoft YaHei","PingFang SC","Source Han Sans SC",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+img,svg,canvas{max-width:100%}
+
+/* ---------- 进度条 ---------- */
+#progress{position:fixed;left:0;top:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,var(--cyan),var(--blue));transition:width .12s linear}
+
+/* ---------- 页面 ---------- */
+.page{padding:72px 0 64px;position:relative}
+.page .wrap{max-width:1040px;margin:0 auto;padding:0 48px;position:relative}
+.page.fresh{border-top:1px solid var(--line)}
+
+.cover{padding:0;min-height:92vh;display:flex;align-items:center;
+  background:linear-gradient(160deg,#ffffff 0%,#f2f6fc 55%,#eaf3f8 100%)}
+.cover .wrap{padding-top:40px;padding-bottom:40px}
+.cover .eyebrow{font-size:15px;letter-spacing:4px;color:var(--cyan-d);font-weight:700}
+.cover h1{font-size:76px;line-height:1.12;margin:18px 0 18px;letter-spacing:2px;font-weight:800}
+.cover .lead{font-size:22px;color:var(--ink2);max-width:760px}
+.cover .rule{width:92px;height:5px;border-radius:3px;margin:26px 0 0;
+  background:linear-gradient(90deg,var(--cyan),var(--blue))}
+
+.divider .bignum{font-size:120px;font-weight:900;line-height:.92;color:#e9eef7;
+  letter-spacing:-2px;margin-bottom:-6px}
+.divider h2{font-size:46px;margin-bottom:12px}
+.divider .lead{font-size:20px;color:var(--dim);max-width:720px}
+
+/* ---------- 标题层级 ---------- */
+.tag{display:inline-block;font-size:13px;letter-spacing:3px;color:var(--cyan-d);
+  font-weight:700;margin-bottom:10px}
+h2{font-size:38px;line-height:1.28;font-weight:800;letter-spacing:.3px;margin-bottom:22px}
+h3{font-size:19px;font-weight:700;color:var(--ink);margin-bottom:8px}
+p{font-size:18px;color:var(--ink2);margin-bottom:14px}
+.lead{font-size:21px;color:var(--ink2)}
+.small{font-size:15.5px;color:var(--dim);line-height:1.85}
+.hl{color:var(--cyan-d);font-weight:700}
+.hl2{color:var(--amber-d);font-weight:700}
+.hl3{color:var(--blue);font-weight:700}
+.warn{color:var(--red);font-weight:700}
+b{font-weight:700;color:var(--ink)}
+
+/* ---------- 版式 ---------- */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.cols.w6{grid-template-columns:1.05fr .95fr}
+.cols.w3{grid-template-columns:repeat(3,1fr)}
+.cols>*{min-width:0}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.stack{display:flex;flex-direction:column;gap:14px}
+.mt{margin-top:20px}.mt2{margin-top:32px}
+.ctr{display:flex;align-items:center;justify-content:center}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;
+  padding:20px 22px;box-shadow:var(--shadow)}
+.card.cy{background:var(--soft-cyan);border-color:#c7e9e2}
+.card.am{background:var(--soft-amber);border-color:#f0dcc0}
+.card p,.card li{font-size:16px;line-height:1.72;color:var(--ink2);margin-bottom:0}
+.card p+p{margin-top:8px}
+
+.figure{background:var(--panel);border:1px solid var(--line);border-radius:18px;
+  padding:14px 16px 8px;box-shadow:var(--shadow)}
+.figure figcaption{font-size:14px;color:var(--dim);text-align:center;padding:8px 0 6px}
+
+/* ---------- 题目卡（点击出答案） ---------- */
+.figure.q{cursor:pointer;padding:0;overflow:hidden;transition:border-color .18s,box-shadow .18s}
+.figure.q:hover{border-color:var(--cyan);box-shadow:0 12px 30px rgba(13,156,132,.13)}
+.figure.q:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.figure.q .qimg{padding:14px 16px 4px}
+.figure.q .qimg img{width:100%;display:block}
+.figure.q .ans{display:none;border-top:1px dashed var(--line2);background:#fbfcfe;padding:12px 16px 14px}
+.figure.q .ans img{width:100%;display:block}
+
+/* 题目图：加载中占位（宽高已由属性占好，不会跳动） */
+.figure.q img.lazy-q{background:linear-gradient(100deg,#f1f4f9 25%,#e6edf6 45%,#f1f4f9 65%);
+  background-size:220% 100%;animation:qload 1.5s linear infinite;border-radius:6px}
+.figure.q img.lazy-q.ready{background:none;animation:none}
+@keyframes qload{0%{background-position:120% 0}100%{background-position:-40% 0}}
+
+.figure.q.open .ans{display:block}
+.figure.q .qhint{font-size:13.5px;font-weight:700;color:var(--cyan-d);text-align:right;
+  padding:4px 16px 12px}
+.figure.q .qhint::after{content:" ↓"}
+.figure.q.open .qhint::after{content:" ↑"}
+
+/* ---------- 列表 ---------- */
+ul.dot{list-style:none;display:flex;flex-direction:column;gap:11px}
+ul.dot>li{font-size:17.5px;line-height:1.7;color:var(--ink2);padding-left:24px;position:relative}
+ul.dot>li::before{content:"";position:absolute;left:2px;top:.66em;width:8px;height:8px;
+  border-radius:2px;background:var(--cyan);transform:rotate(45deg)}
+ul.num{list-style:none;counter-reset:n;display:flex;flex-direction:column;gap:13px}
+ul.num>li{counter-increment:n;position:relative;padding-left:50px;font-size:17.5px;
+  line-height:1.7;color:var(--ink2)}
+ul.num>li::before{content:counter(n);position:absolute;left:0;top:2px;width:30px;height:30px;
+  border-radius:9px;background:var(--soft-cyan);border:1px solid #bfe4dc;color:var(--cyan-d);
+  font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center}
+
+/* ---------- 公式 ---------- */
+.fml{font-family:"Cambria Math",Georgia,"Times New Roman",serif;font-size:30px;line-height:1.7;
+  text-align:center;color:var(--ink);background:var(--soft-cyan);border:1px solid #c7e9e2;
+  border-radius:14px;padding:14px 20px;margin:16px 0;overflow-x:auto}
+.fml i{font-style:italic;color:var(--cyan-d);padding:0 1px}
+.fml.big{font-size:38px;padding:18px 22px;background:var(--panel);border-color:#cfe9e4;
+  box-shadow:var(--shadow)}
+.fml.am{background:var(--soft-amber);border-color:#f0dcc0}
+.fml.am i{color:var(--amber-d)}
+.fml .op{color:var(--dim);padding:0 6px;font-style:normal}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.72em;line-height:1.18;margin:0 4px}
+.frac>span:first-child{border-bottom:1.5px solid rgba(22,32,47,.5);padding:0 6px 2px}
+
+/* ---------- 表格 ---------- */
+.tbl{width:100%;border-collapse:collapse;font-size:16.5px;background:var(--panel);
+  border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:10px}
+.tbl th{text-align:left;font-weight:700;color:var(--ink);padding:13px 14px;
+  background:#f1f4fa;border-bottom:1px solid var(--line);font-size:15.5px}
+.tbl td{padding:13px 14px;border-bottom:1px solid var(--line);color:var(--ink2);line-height:1.6}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .k{color:var(--amber-d);font-weight:700}
+.tbl.center td,.tbl.center th{text-align:center}
+
+/* ---------- 滚动出现 ---------- */
+.r{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.3,1)}
+.r.on{opacity:1;transform:none}
+
+/* ---------- 备注 ---------- */
+.note{display:none;margin-top:26px;padding:16px 18px;border-radius:12px;
+  background:#fffbe9;border:1px dashed #e8d9a8;font-size:15px;line-height:1.8;color:#6b5c2e}
+.note::before{content:"讲授要点";display:block;font-size:11.5px;letter-spacing:2px;
+  color:#a8873a;font-weight:700;margin-bottom:6px}
+body.show-notes .note{display:block}
+
+/* ---------- 浮动按钮 ---------- */
+#fabs{position:fixed;right:26px;bottom:26px;z-index:55;display:flex;flex-direction:column;
+  gap:10px;align-items:flex-end}
+a.fab{text-decoration:none}
+.fab{display:inline-flex;align-items:center;gap:9px;font-size:14.5px;font-weight:700;
+  color:#fff;background:linear-gradient(180deg,#12a88e,#0b8f79);border:none;border-radius:999px;
+  padding:12px 20px;cursor:pointer;box-shadow:0 10px 26px rgba(11,143,121,.32);
+  transition:transform .15s,box-shadow .15s;font-family:inherit}
+.fab:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(11,143,121,.4)}
+.fab.ghost{background:#fff;color:var(--ink2);border:1px solid var(--line2);
+  box-shadow:0 8px 22px rgba(22,32,47,.1);font-weight:600}
+.fab .dot{width:8px;height:8px;border-radius:50%;background:#fff;opacity:.9}
+.fab.ghost .dot{background:var(--line2)}
+
+/* ---------- 三维演示浮层 ---------- */
+
+/* ---------- 小按钮 ---------- */
+.ctl{display:inline-flex;align-items:center;gap:9px;font-family:inherit;font-size:15px;
+  color:var(--ink2);background:var(--panel);border:1px solid var(--line2);border-radius:10px;
+  padding:9px 16px;cursor:pointer;transition:.15s;margin-top:6px}
+.ctl:hover{border-color:var(--cyan);color:var(--cyan-d)}
+.ctl .dot{width:8px;height:8px;border-radius:50%;background:var(--cyan)}
+.ck{color:var(--cyan-d);font-weight:700}
+
+/* ---------- 打印 ---------- */
+@media print{
+  #fabs,#progress{display:none}
+  .page{page-break-after:always;padding:24px 0}
+  .r{opacity:1;transform:none}
+}
+
+@media (max-width:860px){
+  .page .wrap{padding:0 26px}
+  .cols,.cols.w6,.cols.w3{grid-template-columns:1fr}
+  .cover h1{font-size:48px}
+  h2{font-size:28px}
+  .fml{font-size:23px}
+  .fml.big{font-size:27px}
+  #fabs{right:14px;bottom:14px}
+}
+
+/* ---------- 表格（对比 / 步骤） ---------- */
+table{width:100%;border-collapse:separate;border-spacing:0 9px;margin:4px 0 2px}
+thead th{font-size:13.5px;color:var(--dim);font-weight:700;text-align:left;padding:2px 16px 0}
+tbody td{padding:14px 16px;background:var(--panel);font-size:19px;color:var(--ink2);
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);vertical-align:middle}
+tbody td:first-child{border-left:1px solid var(--line);border-radius:13px 0 0 13px;
+  font-weight:700;color:var(--cyan-d);white-space:nowrap}
+tbody td:last-child{border-right:1px solid var(--line);border-radius:0 13px 13px 0}
+tbody tr{box-shadow:var(--shadow)}
+
+/* ---------- 题目正文（文字 + 裁剪配图） ---------- */
+.figure.q .qtext{font-size:17.5px;line-height:1.85;color:var(--ink)}
+.figure.q .qline{margin:0 0 8px;text-align:justify}
+.figure.q .qline .qno{color:var(--cyan-d);margin-right:2px}
+.figure.q .qopt{display:inline-block;width:48%;vertical-align:top;margin:0 0 2px;font-size:17.5px}
+.figure.q .qfigs{margin:12px 0 10px;display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end}
+.figure.q .qfigs img{display:block;max-width:100%;height:auto}
+
+.figure.q .qfigs .cap{font-size:14px;color:var(--dim);text-align:center;margin-top:4px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.86em;line-height:1.15;margin:0 .18em}
+.fr>span:first-child{border-bottom:1px solid currentColor;padding:0 .18em}
+.fr>span:last-child{padding:0 .18em}
+.rt{border-top:1px solid currentColor;padding:0 1px;margin-right:-1px}
+
+/* ---------- 文字版答案 ---------- */
+.figure.q .atext{font-size:16.5px;line-height:1.9;color:var(--ink2)}
+.figure.q .atext .alab{color:var(--blue);font-weight:700;margin:0 0 8px}
+.figure.q .atext .alab b{color:var(--cyan-d)}
+.figure.q .atext .aexp{margin:0 0 6px;text-align:justify}
+.figure.q .atext .aexp:last-child{margin-bottom:0}
+
+/* ---------- 题目卡内边距（别贴着边框） ---------- */
+.figure.q .qtext{padding:22px clamp(18px,2.4vw,30px) 6px}
+.figure.q .qhint{padding-right:clamp(18px,2.4vw,30px)}
+.figure.q .atext{padding:4px 2px}
+
+/* ---------- 不同屏幕适配 ---------- */
+.page .wrap{padding:0 clamp(18px,4vw,52px)}
+h2{font-size:clamp(26px,3.1vw,38px)}
+.cover h1{font-size:clamp(36px,6.4vw,76px)}
+.cover .lead{font-size:clamp(17px,1.6vw,22px)}
+.figure.q .qtext{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .qopt{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .atext{font-size:clamp(15px,.4vw + 13px,17.5px)}
+
+.figure.q .qfigs{gap:clamp(10px,1.6vw,22px)}
+.fml{overflow-x:auto;overflow-y:hidden}
+table{display:table;width:100%}
+.tblwrap{overflow-x:auto}
+
+@media (max-width:760px){
+  .page{padding:48px 0 44px}
+  .figure.q .qopt{display:block;width:100%}
+  .figure.q .qfigs{justify-content:flex-start}
+  
+  tbody td{font-size:16px;padding:11px 12px}
+  thead th{padding:2px 12px 0}
+  .note{font-size:14px}
+}
+@media (max-width:480px){
+  .figure.q .qtext{padding:16px 14px 4px}
+  .figure.q .qhint{padding-right:14px}
+  
+}
+
+.m_img img{max-width:100%}
+.qtext img.qimg{max-width:100%;display:block;margin:10px 0}
+.tex-raw{font-family:ui-monospace,Consolas,monospace;font-size:.92em;color:#33415a;background:#f1f5fa;border-radius:4px;padding:0 3px}
+</style></head><body>
+<div id="progress"></div>
+<section class="page cover"><div class="wrap"><div class="tag">高中物理</div><h1>匀变速直线运动规律的推论</h1><div class="rule"></div></section><section class="page fresh"><div class="wrap"><p># 2匀变速直线运动规律的推论</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>学习目标</h2></div><p>1.掌握匀变速直线运动推论的推导过程2.利用推论解决复杂计算问题3.掌握探究匀变速直线运动的实验方法</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>一、匀变速直线运动推论</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>1. 平均速度</h2></div><p>(1)公式推导:</p>
+<p>联立 <span class="tex" data-tex="\mathrm { i } x = \frac { v _ { 0 } + v _ { t } } { 2 } t ,   x = \overline { { v } } t"></span> ，得平均速度公式: <span class="tex" data-tex="\overline { { v } } = \frac { v _ { 0 } + v _ { t } } { 2 }"></span></p>
+<p>同时， <span class="tex" data-tex="v_{\frac{t}{2}} = v_{0} + \frac{at}{2} = v_{0} + \frac{v_{t} - v_{0}}{2} = \frac{v_{0} + v_{t}}{2} = \overline{v}"></span></p>
+<p>综上，可知 <span class="tex" data-tex="\overline { { \overline { { v } } } } = v _ { \frac { t } { 2 } } = \frac { v _ { 0 } + v _ { t } } { 2 }"></span> ，即匀变速直线运动在某段时间的平均速度等于该段时间中间时刻的瞬时速度.</p>
+<p>(2)图像推导:</p>
+<p><img class="qimg" src="img/L02/p-01.jpg"></p>
+<p>如图，根据梯形面积=中位线×高，以及相似三角形相关知识，可得相同结论</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><h2>习题</h2></div><figure class="figure q r" data-q="01" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">1.</b> 一辆汽车由静止开始运动，其v-t图像如图所示，则汽车在0～1s内和1s～3s内相比（）
+
+<img class="qimg" src="img/L02/p-02.jpg"></p><p class="qopt">A. 位移相等</p><p class="qopt">B. 平均速度相等</p><p class="qopt">C. 速度变化相同</p><p class="qopt">D. 加速度相同</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">A.汽车在0～1s内和1s～3s内图线围成的面积不等，则位移不等.故A错误；B.根据匀变速直线运动的推论知，0～1s内的平均速度 <span class="tex" data-tex="\bar{\imath}=\frac{5}{2}\mathrm{m/s}=2.5\mathrm{m/s}"></span> ，1s ～ 3s内的平均速度 <span class="tex" data-tex="\overline{v}=\frac{5}{2} m/s =2.5 m/s"></span> .故B正确；C.0～1s内速度的变化量为 <span class="tex" data-tex="1 5 \mathbf { m } / \mathbf { s }"></span> ，1s ～3s内速度的变化量为 <span class="tex" data-tex="- 5 \mathrm { m } / \mathrm { s }"></span> .故C错误；D.两段时间内图线的斜率不同，则加速度不同.故D错误故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="02" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">2.</b> 一物体做匀减速直线运动，初速度为 <span class="tex" data-tex="1 0 \mathrm { { m } / \mathrm { { s } } }"></span> ，加速度大小为 <span class="tex" data-tex="\mathtt { 1 m / s ^ { 2 } }"></span> ，则物体在停止运动前1s内的平均速度为（)</p><p class="qopt">A. <span class="tex" data-tex="0 . 5 \mathrm { { m } / \mathrm { { s } } }"></span></p><p class="qopt">B. <span class="tex" data-tex="\mathbf { 1 m } / \mathbf { s }"></span></p><p class="qopt">C. <span class="tex" data-tex="\mathtt { 5 m / s }"></span></p><p class="qopt">D. <span class="tex" data-tex="5 . 5 \mathrm { { m } / s }"></span></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p><p class="aexp">对于一直减速到零的匀减速直线运动，可以逆向看成是初速度为零的匀加速直线运动，故在停止前1s内的平均速度为 <span class="tex" data-tex="v = \frac{v_{0} + v_{t}}{2} = \frac{0 + at}{2} = 0.5 m/s ^{2}"></span>故选A.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="03" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">3.</b> 摩托车在做匀加速直线运动时，第2s末的速度为 <span class="tex" data-tex="\mathtt { 3 m / s }"></span> ，第5s内的位移为8m，则（）</p><p class="qopt">A. 摩托车的加速度大小为1. <span class="tex" data-tex="\mathtt { 0 m / s ^ { 2 } }"></span></p><p class="qopt">B. 摩托车的加速度大小为1. <span class="tex" data-tex="7 \mathrm { { m } / \mathrm { { s } ^ { 2 } } }"></span></p><p class="qopt">C. 摩托车的加速度大小为2. <span class="tex" data-tex="\mathtt { . 0 m / s ^ { 2 } }"></span></p><p class="qopt">D. 摩托车的加速度大小为2 <span class="tex" data-tex="\mathtt { . 5 m / s ^ { 2 } }"></span></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">由题可知第5s内即是4s-5s之间，位移为8m.所以平均速度是 <span class="tex" data-tex="\mathtt { 8 m / s }"></span> 1 <span class="tex" data-tex="\bar { v }   = v _ { 4 . 5 } = \frac { x } { t } = 8 \mathrm { m / s }"></span> 即4.5s的瞬时速度是 <span class="tex" data-tex="\mathbf { : } 8 \mathbf { m } / \mathbf { s }"></span> .2s末到4.5s，<span class="tex" data-tex="v_{4.5}=v_{2}+at=3\mathrm{m/s}+a\times2.5\mathrm{s}=8\mathrm{m/s}"></span> 经过2.5s速度变化为 <span class="tex" data-tex="\mathtt { 5 m / s }"></span> .故答案为 <span class="tex" data-tex="1 2 . 0 \mathrm { m } / \mathrm { s } ^ { 2 }"></span>故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="04" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">4.</b> 竖直矿井里的升降机，由静止开始匀加速上升，经过 <span class="tex" data-tex="t _ { 1 } = 4 \mathbf { s }"></span> ，速度达到 <span class="tex" data-tex="v = 5 \mathrm { m / s }"></span> ；之后以这个速度匀速上升 <span class="tex" data-tex="t _ { 2 } = 1 0 \mathbf { s }"></span> ；最后匀减速上升，经过 <span class="tex" data-tex="t _ { 3 } = 6 \mathrm { s } \mathrm { I }"></span> 正好停在井口处.求:
+
+（1）升降机在加速、匀速、减速过程中的位移 <span class="tex" data-tex="x _ { 1 } , x _ { 2 } , x _ { 3 }"></span> 分别为多少.
+
+(2）升降机在整个上升过程中的平均速度v为多少.</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）</b></p><p class="aexp">（1） <span class="tex" data-tex="x _ { 1 } = \bar { v } _ { 1 } t _ { 1 } = \frac { 5 } { 2 } \times 4 = 1 0 \mathrm { m } , x _ { 2 } = v _ { 2 } t _ { 2 } = 5 \times 1 0 = 5 0 \mathrm { m } ."></span> 1</p><p class="aexp">$<span class="tex" data-tex="
+x _ { 3 } = \bar { v } _ { 3 } t _ { 3 } = \frac { 5 } { 2 } \times 6 = 1 5 \mathrm { m } .
+"></span>$</p><p class="aexp"><span class="tex" data-tex="\bar{v} = \frac{x_{1} + x_{2} + x_{3}}{t_{1} + t_{2} + t_{3}} = \frac{75}{20} = 3.75  m/s"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="05" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">5.</b> 做匀变速直线运动的物体，在时间t内的位移为x，设这段时间的中间时刻的瞬时速度为 <span class="tex" data-tex="| v _ { 1 } |"></span> ，这段位移的中间位置的瞬时速度为 <span class="tex" data-tex="| v _ { 2 } |"></span> ，则() A. 无论是匀加速运动还是匀减速运动， <span class="tex" data-tex="v _ { 1 }  v _ { 2 }"></span> C. 无论是匀加速运动还是匀减速运动， <span class="tex" data-tex="v _ { 1 } = v _ { 2 }"></span> D. 匀加速运动时 <span class="tex" data-tex="v _ { 1 }  v _ { 2 }
+"></span>$</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p><p class="aexp">画匀加速与匀减速的v一t图象，如图甲、乙所示，由图知 <span class="tex" data-tex="| v _ { 1 }  v_{ 乙 }"></span> 时，甲、乙之间的距离怎么变？当v甲 <span class="tex" data-tex=" v_{ 乙 }"></span> 时，二者间距变小； <span class="tex" data-tex="v_{ 甲 }  x _ { 2 } - x   ,"></span></p><p class="aexp"><span class="tex" data-tex="\Delta x &gt; 1 . 5 \mathrm { m }"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="29" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">29.</b> 汽车正以20m/s的速度在平直公路上匀速行驶，司机发现正前方一大货车正以5m/s的速度同向匀速行驶，于是立即刹车.关闭发动机后，汽车开始做匀减速直线运动，当速度减为10m/s时，通过的位移为30m，求:
+
+(1）汽车关闭发动机后的加速度大小
+
+(2）汽车关闭发动机后5s内通过的位移.
+
+(3）若汽车恰好不碰上大货车，求关闭油门时汽车离大货车多远</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）汽车关闭发动机后的加速度大小为</b></p><p class="aexp">（1）设加速度为a，由 <span class="tex" data-tex="2 a x = v ^ { 2 } - v _ { 0 } ^ { 2 }"></span></p><p class="aexp">得 <span class="tex" data-tex="a = \frac{v^{2} - v_{0}^{2}}{2x} = \frac{100 - 400}{60} = - 5 m/s ^{2}"></span></p><p class="aexp">所以汽车的加速度大小为 <span class="tex" data-tex="\mathtt { 5 m / s ^ { 2 } }"></span></p><p class="aexp">（2）设汽车关闭发动机后经t₀时间停下，则: <span class="tex" data-tex="t_{0}=\frac{0-v_{0}}{a}=\frac{-20}{-5}\mathbf{s}=4\mathbf{s}"></span>由于 <span class="tex" data-tex="\bar { \bf \Phi } t &gt; t _ { 0 } ]"></span> 车早已停下</p><p class="aexp">5s内的位移由: <span class="tex" data-tex="s = \frac { 0 - v _ { 0 } ^ { 2 } } { 2 a }"></span> 得 <span class="tex" data-tex="s = \frac{0 - 20^{2}}{2 \times (-5)}  m  = 40  m ."></span></p><p class="aexp">（3）当汽车即将追上货车时，若两者速度相等则恰好不碰</p><p class="aexp">$<span class="tex" data-tex="
+\frac { v _ { t } ^ { 2 } - v _ { 0 } ^ { 2 } } { 2 a } = v t + x _ { 0 } ,
+"></span>$</p><p class="aexp">由速度关系 <span class="tex" data-tex="v _ { 0 } + a t = v"></span> 得 <span class="tex" data-tex="t = 3 \mathbf { s }"></span> 1</p><p class="aexp">由位移关系，得 <span class="tex" data-tex="x _ { 0 } = 2 2 . 5 \mathrm { m }"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="31" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">31.</b> 打点计时器用频率为50Hz的交流电打出的纸带，关于计数点的下列说法中，正确的是(）</p><p class="qopt">A. 每隔五个点取一个计数点，则计数点间的时间间隔为0.1秒</p><p class="qopt">B. 每五个点取一个计数点，则计数点间的时间间隔为0.1秒</p><p class="qopt">C. 相邻计数点间的时间间隔应是相等的</p><p class="qopt">D. 计数点是从计时器打出的实际点中选出来的，相邻计数点间点痕的个数相等</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BCD</b></p><p class="aexp">计算计数点间的时间间隔，应数清两计数点之间有几个打点间隔.因为打点的时间间隔<span class="tex" data-tex="T = { \frac { 1 } { 5 0 } } \mathrm { s } = 0 . 0 2 \mathrm { s } ."></span> ，故每隔五个点取一计数点，则两相邻计数点有六个打点间隔，即<span class="tex" data-tex="t = 6 T = 0 . 1 2 \mathrm { s }"></span> ，而每五个点取一个计数点，则相邻两计数点间有五个打点间隔，即<span class="tex" data-tex="t = 5 T = 0 . 1 \mathrm { s }"></span> ，B、C、D正确.故选BCD.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="32" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">32.</b> 某同学在研究小车运动实验中，获得一条点迹清楚的纸带，已知打点计时器每隔0.02秒打一个计时点，该同学选择A、B、C、D、E、F六个计数点，对计数点进行测量的结果记录在图中，单位是cm，(下列计算结果均保留三位有效数字)
+
+<img class="qimg" src="img/L02/p-16.jpg">
+
+(1）则在打下E点时小车的瞬时速度 <span class="tex" data-tex="v _ { E } = \underline { { \hphantom { v _ { E } } } } \hphantom { v _ { E } } \mathbf { m / s }"></span> I
+
+(2)小车的加速度大小为. <span class="tex" data-tex="\mathbf { m } / \mathbf { s } ^ { 2 }"></span></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）0.655（2）2.00</b></p><p class="aexp">（1）每个计数点中间还有一个点，因此两个计数点的时间间隔为0.04s，根据匀变速直线运动中时间中点的速度等于该过程中的平均速度:</p><p class="aexp">$<span class="tex" data-tex="
+v_{E}=\frac{0.1070-0.0546}{2\times0.04}=0.655\mathrm{m/s}
+"></span>$</p><p class="aexp">（2）设AB间的距离为 <span class="tex" data-tex="| \mathbf { \boldsymbol { x } _ { 1 } } |"></span> ，后面各段分别为 <span class="tex" data-tex="x _ { 2 } , x _ { 3 } , x _ { 4 }"></span></p><p class="aexp">根据匀变速直线运动的推论:连续相等时间位移之差为常数: <span class="tex" data-tex="x _ { 3 } - x _ { 1 } = 2 a _ { 1 } T ^ { 2 }"></span></p><p class="aexp">$<span class="tex" data-tex="
+x _ { 4 } - x _ { 2 } = 2 a _ { 2 } T ^ { 2 }
+"></span>$</p><p class="aexp">则 <span class="tex" data-tex="a = { \frac { 1 } { 2 } } ( a _ { 1 } + a _ { 2 } )"></span> 解得 <span class="tex" data-tex="a = 2.00 m/s ^2"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+</div></section>
+<div id="fabs"><button class="fab ghost" id="fab-note"><span class="dot"></span><span class="t">讲授要点</span></button></div>
+<script src="../lib/katex.min.js"></script>
+<script>/* 课件：滚动阅读 + 三维演示开关 + 备注 */
+(function () {
+  'use strict';
+
+  /* ---------- 滚动出现 ---------- */
+  const io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) {
+        e.target.classList.add('on');
+        io.unobserve(e.target);
+      }
+    });
+  }, { rootMargin: '0px 0px -10% 0px', threshold: 0.05 });
+  document.querySelectorAll('.r').forEach(function (el) { io.observe(el); });
+
+  /* ---------- 题目图：按顺序一张一张加载（前面的先来） ---------- */
+  const qimgs = Array.prototype.slice.call(document.querySelectorAll('img.lazy-q'));
+  let busy = false;
+
+  function pickNext() {
+    const vh = window.innerHeight || 800;
+    // 视口附近优先，其余按文档顺序（从头往后）
+    const near = qimgs.find(function (im) {
+      if (im.dataset.loaded) return false;
+      const r = im.getBoundingClientRect();
+      return r.top < vh + 700 && r.bottom > -400;
+    });
+    if (near) return near;
+    return qimgs.find(function (im) { return !im.dataset.loaded; });
+  }
+
+  function pump() {
+    if (busy) return;
+    const im = pickNext();
+    if (!im) return;
+    busy = true;
+    im.dataset.loaded = '1';
+    im.addEventListener('load', function () {
+      busy = false;
+      im.classList.add('ready');
+      setTimeout(pump, 35);
+    }, { once: true });
+    im.addEventListener('error', function () {
+      busy = false;
+      setTimeout(pump, 500);
+    }, { once: true });
+    im.src = im.dataset.src;
+  }
+
+  let tick = 0;
+  window.addEventListener('scroll', function () {
+    if (++tick % 5) return;
+    if (!busy) pump();
+  }, { passive: true });
+
+  if (qimgs.length) {
+    if (document.readyState === 'complete') setTimeout(pump, 120);
+    else window.addEventListener('load', function () { setTimeout(pump, 120); });
+  }
+
+
+  /* ---------- 顶部进度 ---------- */
+  const bar = document.getElementById('progress');
+  function onScroll() {
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0).toFixed(2) + '%';
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+
+  /* ---------- 备注 ---------- */
+  const noteBtn = document.getElementById('fab-note');
+  function toggleNotes() {
+    const on = document.body.classList.toggle('show-notes');
+    if (noteBtn) noteBtn.querySelector('.t').textContent = on ? '隐藏要点' : '讲授要点';
+  }
+
+  if (noteBtn) noteBtn.addEventListener('click', toggleNotes);
+
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'n' || e.key === 'N') toggleNotes();
+  });
+
+  /* ---------- 题目卡：点一下出答案 ---------- */
+  document.querySelectorAll('.figure.q').forEach(function (fig) {
+    function toggle() {
+      const open = fig.classList.toggle('open');
+      const img = fig.querySelector('.ans img');
+      if (open && img && !img.getAttribute('src')) img.setAttribute('src', img.getAttribute('data-src'));
+      const hint = fig.querySelector('.qhint');
+      if (hint) hint.textContent = open ? '收起答案' : '点一下看答案';
+    }
+    fig.addEventListener('click', toggle);
+    fig.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    });
+  });
+
+  /* ---------- 给验收脚本用 ---------- */
+  window.__deck = {
+    count: document.querySelectorAll('.page').length,
+    notes: toggleNotes,
+    labUrl: (document.getElementById('fab-lab') || {}).href || '',
+    state: function () {
+      return { notes: document.body.classList.contains('show-notes') };
+    }
+  };
+})();
+
+
+/* ---------- 公式渲染（KaTeX） ---------- */
+(function () {
+  if (typeof katex === 'undefined') return;
+  var list = document.querySelectorAll('.tex');
+  for (var i = 0; i < list.length; i++) {
+    var el = list[i];
+    var src = el.getAttribute('data-tex') || '';
+    if (!src) continue;
+    try {
+      katex.render(src, el, { throwOnError: true, displayMode: false, strict: false });
+    } catch (e) {
+      el.textContent = src;
+      el.classList.add('tex-raw');
+    }
+  }
+})();
+</script></body></html>
