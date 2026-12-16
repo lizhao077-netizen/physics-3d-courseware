@@ -1,0 +1,535 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第14讲 电磁感应定律与感应电动势 · 网页课件</title>
+<link rel="stylesheet" href="../lib/katex.min.css">
+<style>:root{
+  --bg:#f7f8fb; --panel:#ffffff; --ink:#16202f; --ink2:#33415a; --dim:#5f6f86;
+  --line:#e2e7f0; --line2:#cfd7e4;
+  --cyan:#0d9c84; --cyan-d:#0a7d6a; --soft-cyan:#e9f7f4;
+  --amber:#d07a1c; --amber-d:#a85f10; --soft-amber:#fdf3e6;
+  --blue:#2f6fd0; --soft-blue:#ecf2fc;
+  --red:#c9433c; --violet:#6b4ec9;
+  --shadow:0 10px 30px rgba(22,32,47,.07);
+  --shadow-lg:0 22px 60px rgba(22,32,47,.16);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);line-height:1.72;
+  font-family:"Microsoft YaHei","PingFang SC","Source Han Sans SC",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+img,svg,canvas{max-width:100%}
+
+/* ---------- 进度条 ---------- */
+#progress{position:fixed;left:0;top:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,var(--cyan),var(--blue));transition:width .12s linear}
+
+/* ---------- 页面 ---------- */
+.page{padding:72px 0 64px;position:relative}
+.page .wrap{max-width:1040px;margin:0 auto;padding:0 48px;position:relative}
+.page.fresh{border-top:1px solid var(--line)}
+
+.cover{padding:0;min-height:92vh;display:flex;align-items:center;
+  background:linear-gradient(160deg,#ffffff 0%,#f2f6fc 55%,#eaf3f8 100%)}
+.cover .wrap{padding-top:40px;padding-bottom:40px}
+.cover .eyebrow{font-size:15px;letter-spacing:4px;color:var(--cyan-d);font-weight:700}
+.cover h1{font-size:76px;line-height:1.12;margin:18px 0 18px;letter-spacing:2px;font-weight:800}
+.cover .lead{font-size:22px;color:var(--ink2);max-width:760px}
+.cover .rule{width:92px;height:5px;border-radius:3px;margin:26px 0 0;
+  background:linear-gradient(90deg,var(--cyan),var(--blue))}
+
+.divider .bignum{font-size:120px;font-weight:900;line-height:.92;color:#e9eef7;
+  letter-spacing:-2px;margin-bottom:-6px}
+.divider h2{font-size:46px;margin-bottom:12px}
+.divider .lead{font-size:20px;color:var(--dim);max-width:720px}
+
+/* ---------- 标题层级 ---------- */
+.tag{display:inline-block;font-size:13px;letter-spacing:3px;color:var(--cyan-d);
+  font-weight:700;margin-bottom:10px}
+h2{font-size:38px;line-height:1.28;font-weight:800;letter-spacing:.3px;margin-bottom:22px}
+h3{font-size:19px;font-weight:700;color:var(--ink);margin-bottom:8px}
+p{font-size:18px;color:var(--ink2);margin-bottom:14px}
+.lead{font-size:21px;color:var(--ink2)}
+.small{font-size:15.5px;color:var(--dim);line-height:1.85}
+.hl{color:var(--cyan-d);font-weight:700}
+.hl2{color:var(--amber-d);font-weight:700}
+.hl3{color:var(--blue);font-weight:700}
+.warn{color:var(--red);font-weight:700}
+b{font-weight:700;color:var(--ink)}
+
+/* ---------- 版式 ---------- */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.cols.w6{grid-template-columns:1.05fr .95fr}
+.cols.w3{grid-template-columns:repeat(3,1fr)}
+.cols>*{min-width:0}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.stack{display:flex;flex-direction:column;gap:14px}
+.mt{margin-top:20px}.mt2{margin-top:32px}
+.ctr{display:flex;align-items:center;justify-content:center}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;
+  padding:20px 22px;box-shadow:var(--shadow)}
+.card.cy{background:var(--soft-cyan);border-color:#c7e9e2}
+.card.am{background:var(--soft-amber);border-color:#f0dcc0}
+.card p,.card li{font-size:16px;line-height:1.72;color:var(--ink2);margin-bottom:0}
+.card p+p{margin-top:8px}
+
+.figure{background:var(--panel);border:1px solid var(--line);border-radius:18px;
+  padding:14px 16px 8px;box-shadow:var(--shadow)}
+.figure figcaption{font-size:14px;color:var(--dim);text-align:center;padding:8px 0 6px}
+
+/* ---------- 题目卡（点击出答案） ---------- */
+.figure.q{cursor:pointer;padding:0;overflow:hidden;transition:border-color .18s,box-shadow .18s}
+.figure.q:hover{border-color:var(--cyan);box-shadow:0 12px 30px rgba(13,156,132,.13)}
+.figure.q:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.figure.q .qimg{padding:14px 16px 4px}
+.figure.q .qimg img{width:100%;display:block}
+.figure.q .ans{display:none;border-top:1px dashed var(--line2);background:#fbfcfe;padding:12px 16px 14px}
+.figure.q .ans img{width:100%;display:block}
+
+/* 题目图：加载中占位（宽高已由属性占好，不会跳动） */
+.figure.q img.lazy-q{background:linear-gradient(100deg,#f1f4f9 25%,#e6edf6 45%,#f1f4f9 65%);
+  background-size:220% 100%;animation:qload 1.5s linear infinite;border-radius:6px}
+.figure.q img.lazy-q.ready{background:none;animation:none}
+@keyframes qload{0%{background-position:120% 0}100%{background-position:-40% 0}}
+
+.figure.q.open .ans{display:block}
+.figure.q .qhint{font-size:13.5px;font-weight:700;color:var(--cyan-d);text-align:right;
+  padding:4px 16px 12px}
+.figure.q .qhint::after{content:" ↓"}
+.figure.q.open .qhint::after{content:" ↑"}
+
+/* ---------- 列表 ---------- */
+ul.dot{list-style:none;display:flex;flex-direction:column;gap:11px}
+ul.dot>li{font-size:17.5px;line-height:1.7;color:var(--ink2);padding-left:24px;position:relative}
+ul.dot>li::before{content:"";position:absolute;left:2px;top:.66em;width:8px;height:8px;
+  border-radius:2px;background:var(--cyan);transform:rotate(45deg)}
+ul.num{list-style:none;counter-reset:n;display:flex;flex-direction:column;gap:13px}
+ul.num>li{counter-increment:n;position:relative;padding-left:50px;font-size:17.5px;
+  line-height:1.7;color:var(--ink2)}
+ul.num>li::before{content:counter(n);position:absolute;left:0;top:2px;width:30px;height:30px;
+  border-radius:9px;background:var(--soft-cyan);border:1px solid #bfe4dc;color:var(--cyan-d);
+  font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center}
+
+/* ---------- 公式 ---------- */
+.fml{font-family:"Cambria Math",Georgia,"Times New Roman",serif;font-size:30px;line-height:1.7;
+  text-align:center;color:var(--ink);background:var(--soft-cyan);border:1px solid #c7e9e2;
+  border-radius:14px;padding:14px 20px;margin:16px 0;overflow-x:auto}
+.fml i{font-style:italic;color:var(--cyan-d);padding:0 1px}
+.fml.big{font-size:38px;padding:18px 22px;background:var(--panel);border-color:#cfe9e4;
+  box-shadow:var(--shadow)}
+.fml.am{background:var(--soft-amber);border-color:#f0dcc0}
+.fml.am i{color:var(--amber-d)}
+.fml .op{color:var(--dim);padding:0 6px;font-style:normal}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.72em;line-height:1.18;margin:0 4px}
+.frac>span:first-child{border-bottom:1.5px solid rgba(22,32,47,.5);padding:0 6px 2px}
+
+/* ---------- 表格 ---------- */
+.tbl{width:100%;border-collapse:collapse;font-size:16.5px;background:var(--panel);
+  border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:10px}
+.tbl th{text-align:left;font-weight:700;color:var(--ink);padding:13px 14px;
+  background:#f1f4fa;border-bottom:1px solid var(--line);font-size:15.5px}
+.tbl td{padding:13px 14px;border-bottom:1px solid var(--line);color:var(--ink2);line-height:1.6}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .k{color:var(--amber-d);font-weight:700}
+.tbl.center td,.tbl.center th{text-align:center}
+
+/* ---------- 滚动出现 ---------- */
+.r{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.3,1)}
+.r.on{opacity:1;transform:none}
+
+/* ---------- 备注 ---------- */
+.note{display:none;margin-top:26px;padding:16px 18px;border-radius:12px;
+  background:#fffbe9;border:1px dashed #e8d9a8;font-size:15px;line-height:1.8;color:#6b5c2e}
+.note::before{content:"讲授要点";display:block;font-size:11.5px;letter-spacing:2px;
+  color:#a8873a;font-weight:700;margin-bottom:6px}
+body.show-notes .note{display:block}
+
+/* ---------- 浮动按钮 ---------- */
+#fabs{position:fixed;right:26px;bottom:26px;z-index:55;display:flex;flex-direction:column;
+  gap:10px;align-items:flex-end}
+a.fab{text-decoration:none}
+.fab{display:inline-flex;align-items:center;gap:9px;font-size:14.5px;font-weight:700;
+  color:#fff;background:linear-gradient(180deg,#12a88e,#0b8f79);border:none;border-radius:999px;
+  padding:12px 20px;cursor:pointer;box-shadow:0 10px 26px rgba(11,143,121,.32);
+  transition:transform .15s,box-shadow .15s;font-family:inherit}
+.fab:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(11,143,121,.4)}
+.fab.ghost{background:#fff;color:var(--ink2);border:1px solid var(--line2);
+  box-shadow:0 8px 22px rgba(22,32,47,.1);font-weight:600}
+.fab .dot{width:8px;height:8px;border-radius:50%;background:#fff;opacity:.9}
+.fab.ghost .dot{background:var(--line2)}
+
+/* ---------- 三维演示浮层 ---------- */
+
+/* ---------- 小按钮 ---------- */
+.ctl{display:inline-flex;align-items:center;gap:9px;font-family:inherit;font-size:15px;
+  color:var(--ink2);background:var(--panel);border:1px solid var(--line2);border-radius:10px;
+  padding:9px 16px;cursor:pointer;transition:.15s;margin-top:6px}
+.ctl:hover{border-color:var(--cyan);color:var(--cyan-d)}
+.ctl .dot{width:8px;height:8px;border-radius:50%;background:var(--cyan)}
+.ck{color:var(--cyan-d);font-weight:700}
+
+/* ---------- 打印 ---------- */
+@media print{
+  #fabs,#progress{display:none}
+  .page{page-break-after:always;padding:24px 0}
+  .r{opacity:1;transform:none}
+}
+
+@media (max-width:860px){
+  .page .wrap{padding:0 26px}
+  .cols,.cols.w6,.cols.w3{grid-template-columns:1fr}
+  .cover h1{font-size:48px}
+  h2{font-size:28px}
+  .fml{font-size:23px}
+  .fml.big{font-size:27px}
+  #fabs{right:14px;bottom:14px}
+}
+
+/* ---------- 表格（对比 / 步骤） ---------- */
+table{width:100%;border-collapse:separate;border-spacing:0 9px;margin:4px 0 2px}
+thead th{font-size:13.5px;color:var(--dim);font-weight:700;text-align:left;padding:2px 16px 0}
+tbody td{padding:14px 16px;background:var(--panel);font-size:19px;color:var(--ink2);
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);vertical-align:middle}
+tbody td:first-child{border-left:1px solid var(--line);border-radius:13px 0 0 13px;
+  font-weight:700;color:var(--cyan-d);white-space:nowrap}
+tbody td:last-child{border-right:1px solid var(--line);border-radius:0 13px 13px 0}
+tbody tr{box-shadow:var(--shadow)}
+
+/* ---------- 题目正文（文字 + 裁剪配图） ---------- */
+.figure.q .qtext{font-size:17.5px;line-height:1.85;color:var(--ink)}
+.figure.q .qline{margin:0 0 8px;text-align:justify}
+.figure.q .qline .qno{color:var(--cyan-d);margin-right:2px}
+.figure.q .qopt{display:inline-block;width:48%;vertical-align:top;margin:0 0 2px;font-size:17.5px}
+.figure.q .qfigs{margin:12px 0 10px;display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end}
+.figure.q .qfigs img{display:block;max-width:100%;height:auto}
+
+.figure.q .qfigs .cap{font-size:14px;color:var(--dim);text-align:center;margin-top:4px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.86em;line-height:1.15;margin:0 .18em}
+.fr>span:first-child{border-bottom:1px solid currentColor;padding:0 .18em}
+.fr>span:last-child{padding:0 .18em}
+.rt{border-top:1px solid currentColor;padding:0 1px;margin-right:-1px}
+
+/* ---------- 文字版答案 ---------- */
+.figure.q .atext{font-size:16.5px;line-height:1.9;color:var(--ink2)}
+.figure.q .atext .alab{color:var(--blue);font-weight:700;margin:0 0 8px}
+.figure.q .atext .alab b{color:var(--cyan-d)}
+.figure.q .atext .aexp{margin:0 0 6px;text-align:justify}
+.figure.q .atext .aexp:last-child{margin-bottom:0}
+
+/* ---------- 题目卡内边距（别贴着边框） ---------- */
+.figure.q .qtext{padding:22px clamp(18px,2.4vw,30px) 6px}
+.figure.q .qhint{padding-right:clamp(18px,2.4vw,30px)}
+.figure.q .atext{padding:4px 2px}
+
+/* ---------- 不同屏幕适配 ---------- */
+.page .wrap{padding:0 clamp(18px,4vw,52px)}
+h2{font-size:clamp(26px,3.1vw,38px)}
+.cover h1{font-size:clamp(36px,6.4vw,76px)}
+.cover .lead{font-size:clamp(17px,1.6vw,22px)}
+.figure.q .qtext{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .qopt{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .atext{font-size:clamp(15px,.4vw + 13px,17.5px)}
+
+.figure.q .qfigs{gap:clamp(10px,1.6vw,22px)}
+.fml{overflow-x:auto;overflow-y:hidden}
+table{display:table;width:100%}
+.tblwrap{overflow-x:auto}
+
+@media (max-width:760px){
+  .page{padding:48px 0 44px}
+  .figure.q .qopt{display:block;width:100%}
+  .figure.q .qfigs{justify-content:flex-start}
+  
+  tbody td{font-size:16px;padding:11px 12px}
+  thead th{padding:2px 12px 0}
+  .note{font-size:14px}
+}
+@media (max-width:480px){
+  .figure.q .qtext{padding:16px 14px 4px}
+  .figure.q .qhint{padding-right:14px}
+  
+}
+
+.m_img img{max-width:100%}
+.qtext img.qimg{max-width:100%;display:block;margin:10px 0}
+.tex-raw{font-family:ui-monospace,Consolas,monospace;font-size:.92em;color:#33415a;background:#f1f5fa;border-radius:4px;padding:0 3px}
+</style></head><body>
+<div id="progress"></div>
+<section class="page cover"><div class="wrap"><div class="tag">高中物理</div><h1>第14讲 电磁感应定律与感应电动势</h1><div class="rule"></div></section><section class="page fresh"><div class="wrap"><p><img class="qimg" src="img/L14/p-01.jpg"></p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>第十四讲:电磁感应定律与感应电动势</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>学习目标</h2></div><p>1.掌握法拉第电磁感应定律及感生和动生两种变化</p>
+<p>2.感生和动生电动势的简单应用</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>一、一、电磁感应定律</h2></div><p>我们发现磁铁穿过线圈时灯泡会发光，是因为电路中存在电流，此时条形磁铁和线圈的作用类似于电源，产生的电动势称为感应电动势，其方向我们可以由楞次定律判断出来。那么感应电动势的大小是多少呢？我们应该怎么定量的计算呢？让我们看看如下的实验</p>
+<p><img class="qimg" src="img/L14/p-02.jpg"></p>
+<p>甲</p>
+<p><img class="qimg" src="img/L14/p-03.jpg"></p>
+<p>乙</p>
+<p><img class="qimg" src="img/L14/p-04.jpg"></p>
+<p><img class="qimg" src="img/L14/p-05.jpg"></p>
+<p>相同的时间里磁铁多的产生的感应电流大，也可说成感应电动势越大</p>
+<p><img class="qimg" src="img/L14/p-06.jpg"></p>
+<p><img class="qimg" src="img/L14/p-07.jpg"></p>
+<p>同一个磁铁在同一个高度下落速度越快的，产生的感应电流越大</p>
+<p>通过上面的实验可知感应电流或感应电动势的大小与磁感应强度的变化快慢有关</p>
+<p><img class="qimg" src="img/L14/p-08.jpg"></p>
+<p>通过右手定则可以判断上面的金属导棒D端的电势高；并且磁感应强度不变时，速度越快感应电流或电动势越大，这说明感应电流或电动势与闭合回路的面积变化快慢有关。</p>
+<p>电路中感应电动势的大小 <span class="tex" data-tex=". E"></span> ，既和磁感应强度变化快慢成正比，又和闭合面积的变化快慢成正比。这二者结合起来考虑，我们很容易想到感应电动势E的大小应该与磁通量的变化有关。纽曼、韦伯在对理论和实验资料进行严格分析后提出，闭合回路中的感应电动势的大小和穿过这一回路的磁通量的变化率成正比，即 <span class="tex" data-tex="E = \frac { \Delta \phi } { \Delta t }"></span> 。这一定律又被后人称为法拉第电磁感应定律</p>
+<p>对于一个匝数为n的线圈，若穿过它的磁通量发生变化，则感应电动势 <span class="tex" data-tex="E = n { \frac { \Delta \phi } { \Delta t } } ."></span></p>
+<p>在高中阶段，我们利用以上公式只要求计算感应电动势的大小，不涉及它的正负，所以 <span class="tex" data-tex="\Delta \phi"></span> 应取绝对值。至于感应电流的方向，我们用楞次定律去判断。</p>
+<p>$<span class="tex" data-tex=" \varPhi  、 \Delta \varPhi  、 \frac{\Delta \Phi}{\Delta t} 的比较 "></span>$</p>
+<p>物理量 | 单位 | 物理意义表示在某一时刻穿过某一面积的磁感线条数表示在某一过程中穿过某一面积磁通量变化的多少 | 磁通量 <span class="tex" data-tex="\varPhi"></span>  | Wb | 磁通量的变化量 <span class="tex" data-tex="\Delta \varPhi"></span>  | Wb | 磁通量的变化率 <span class="tex" data-tex="\frac { \Delta \phi } { \Delta t }"></span>  | Wb/s | 表示穿过某一面积的磁通量变化的快慢 |</p>
+<p>不管电路是否闭合，只要穿过电路的磁通量发生变化，都产生感应电动势；若电路闭合，就会产生感应电流， <span class="tex" data-tex="\overline { { E } } = \frac { \Delta \phi } { \Delta t }"></span> 为 <span class="tex" data-tex="\Delta"></span> t时间内的平均电动势。</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><h2>习题</h2></div><figure class="figure q r" data-q="01" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">1.</b> 穿过一个单匝线圈的磁通量始终保持每秒钟均匀地增加1Wb，则(）</p><p class="qopt">A. 线圈中感应电动势每秒增加1V</p><p class="qopt">B. 线圈中感应电动势每秒减少1V</p><p class="qopt">C. 线圈中感应电动势大小不变</p><p class="qopt">D. 线圈中无感应电动势</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">磁通量始终保持每秒钟均匀地增加1Wb，则 <span class="tex" data-tex="\frac { \Delta \bar { \boldsymbol { \Phi } } } { \Delta t } = 1 \mathrm { W } \mathrm { b } / \mathrm { s }"></span> ，根据法拉第电磁感应定律<span class="tex" data-tex="E = n { \frac { \Delta \varPhi } { \Delta t } }"></span> ，知E = 1V保持不变.故C正确，ABD错误故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="02" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">2.</b> 闭合线圈中的感应电流的大小与穿过线圈的磁通量之间的关系，以下几种说法中，不可能的是(）</p><p class="qopt">A. 线圈中的磁通量很大，感应电流为零</p><p class="qopt">B. 线圈中的磁通量为零，感应电流很大</p><p class="qopt">C. 线圈中的磁通量改变，感应电流不变</p><p class="qopt">D. 线圈中的磁通量改变，感应电流为零</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D解析】A.如果穿过线圈的磁通量变化，且电路闭合，则感应电流不为零，故A错误；B.穿过线圈的磁通量很小，但如果磁通量的变化率很大，产生的感应电动势很大，感应电流很大，故B正确；C.穿过线圈的磁通量变化，而磁通量的变化率不变，感应电动势不变，感应电流不变，故C正确；D.如果穿过线圈的磁通量很大，但磁通量的变化率为零，不产生感应电动势，感应电流为零故D正确.故选D.</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="03" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">3.</b> 关于感应电动势的大小，下列说法中正确的是（）</p><p class="qopt">A. 穿过某闭合电路的磁通量越多，感应电动势越大</p><p class="qopt">B. 穿过某闭合电路的磁通量变化较大，感应电动势可能不大</p><p class="qopt">C. 穿过某闭合电路的磁通量变化较快，感应电动势一定较大</p><p class="qopt">D. 只要这个闭合电路的电阻较小，感应电动势较大</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BC</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="04" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">4.</b> 一边长为L = 1m、匝数n = 10的正方形闭合线圈.其总电阻为r = 1Ω. 在线圈的正中间位置以下区域分布着磁场，如图甲所示，磁场方向垂直线圈向里，磁感应强度大小随时间变化关系如图乙所示，则（）
+
+<img class="qimg" src="img/L14/p-09.jpg">
+
+甲
+
+<img class="qimg" src="img/L14/p-10.jpg">
+
+乙</p><p class="qopt">A. 线圈中的感应电流为顺时针</p><p class="qopt">B. 线圈中的感应电流为逆时针</p><p class="qopt">C. 感应电流为0.67A</p><p class="qopt">D. 感应电流为0.5A</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BD</b></p><p class="aexp">由图可知: <span class="tex" data-tex="\frac{\Delta B}{\Delta t}=\frac{0.8\mathrm{T}-0.2\mathrm{T}}{6\mathrm{s}-0}=0.1\mathrm{T/s}"></span> 1</p><p class="aexp">A选项、B选项:由于B增大，根据楞次定律可知，感应电流产生的磁场应垂直纸面向外，则电流为逆时针方向，故A错误；故B正确；</p><p class="aexp">C选项、D选项:由电磁感应定律可知: <span class="tex" data-tex="E = { \frac { n \Delta \phi } { \Delta t _ { - } } } = { \frac { n \Delta B S } { \rho   \Delta t } }"></span>则 <span class="tex" data-tex="E = 1 0 \times 0 . 1 \mathrm { T } \times 1 \mathrm { m } \times 0 . 5 \mathrm { m } = 0 . 5 \mathrm { V }"></span> I <span class="tex" data-tex="I = { \frac { \overline { { E } } } { r } } = { \frac { 0 . 5 \mathrm { V } } { 1 \Omega } } = 0 . 5 \mathrm { A }"></span> 故C错误；故D正确故选BD.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="05" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">5.</b> 一矩形线框置于匀强磁场中，线框平面与磁场方向垂直，先保持线框的面积不变，将磁感应强度在1s时间内均匀地增大到原来的两倍；接着保持增大后的磁感应强度不变，在1s时间内，再将线框的面积均匀地减小到原来的一半.先后两个过程线框中感应电动势的比值为（）</p><p class="qopt">A. <span class="tex" data-tex="\frac { 1 } { 2 }"></span></p><p class="qopt">B. 1</p><p class="qopt">C. 2</p><p class="qopt">D. 4</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">方法一:一矩形线框置于匀强磁场中，线框平面与磁场方向垂直.先保持线框面积不变，将磁感应强度在1s时间内均匀地增大到原来的2倍时，产生的感应电动势为: <span class="tex" data-tex="E _ { 1 } = \frac { \Delta \varPhi } { \Delta t }"></span> 1 <span class="tex" data-tex="\Delta \varPhi = ( 2 B - B ) S = B S"></span> .所以 <span class="tex" data-tex="E _ { 1 } = \frac { B S } { \Delta t }"></span>接着保持增大后的磁感应强度不变，在1s内再将线框的面积均匀地减小到原来的一半时，产生的感应电动势为: <span class="tex" data-tex="E _ { 2 } = \frac { \Delta \varPhi } { \Delta t } , \: \Delta \varPhi = 2 B \frac { S } { 2 } = B S ,"></span> ，所以 <span class="tex" data-tex="E _ { 2 } = \frac { B S } { \Delta t }"></span> ，因为 <span class="tex" data-tex="\Delta"></span> t相等，所以<span class="tex" data-tex="E _ { 1 } = E _ { 2 }"></span>方法二:设原磁感应强度为B，线框面积为S.第一个过程 <span class="tex" data-tex="\Delta \varPhi _ { 1 } = 2 B S - B S = B S"></span>第二个过程 <span class="tex" data-tex="\Delta \varPhi _ { 2 } = 2 B \cdot \frac { 1 } { 2 } S - 2 B S = - B S ."></span>两个过程时间均为t，可知两次感应电动势的大小相同故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="06" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">6.</b> 如图所示，匀强磁场中有两个导体环a、b，磁场方向与圆环所在平面垂直.磁感应强度B随时间均匀增大.两圆环半径之比为2:1，圆环中产生的感应电动势分别为 <span class="tex" data-tex="E_{a}  和  E_{b}"></span> .不考虑两环间的相互影响.下列说法正确的是(）
+
+<img class="qimg" src="img/L14/p-20.jpg"></p><p class="qopt">A. <span class="tex" data-tex="E _ { a } : E _ { b } = 4 : 1"></span> ，感应电流均沿逆时针方向</p><p class="qopt">B. <span class="tex" data-tex="E _ { a } : E _ { b } = 4 : 1"></span> ，感应电流均沿顺时针方向</p><p class="qopt">C. <span class="tex" data-tex="E _ { a } : E _ { b } = 2 : 1"></span> ，感应电流均沿逆时针方向</p><p class="qopt">D. <span class="tex" data-tex="E _ { a } : E _ { b } = 2 : 1"></span> ，感应电流均沿顺时针方向</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">由 <span class="tex" data-tex="E = n \frac { \Delta \varPhi } { \Delta t } = \frac { \Delta B } { \Delta t } S \; , \; S _ { a } : S _ { b } = 4 : 1"></span> ，可得 <span class="tex" data-tex="E _ { a } : E _ { b } = 4 : 1"></span> 由楞次定律可得，感应电流产生的磁场垂直于纸面向里，由右手螺旋定则可知，电流沿顺时针方向.故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="07" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">7.</b> 如图所示，半径为r的n匝线圈套在边长为L的正方形abcd之外，匀强磁场局限在正方形区域内且垂直穿过正方形面积.当磁感应强度以 <span class="tex" data-tex="\frac { \Delta B } { \Delta t }"></span> 的变化率均匀变化时，求线圈中产生的感应电动势
+
+<img class="qimg" src="img/L14/p-21.jpg"></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>$n</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="08" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">8.</b> 如图所示，一正方形线圈的匝数为n，边长为a，线圈平面与匀强磁场垂直，且一半处在磁场中.在Δt时间内，磁感应强度的方向不变，大小由B均匀地增大到2B.在此过程中，线圈中产生的感应电动势为()
+
+× × × ×| B × ×××| a ×××× ××××| × × × ×</p><p class="qopt">A. <span class="tex" data-tex="\frac { B a ^ { 2 } } { 2 \Delta t }"></span></p><p class="qopt">B. <span class="tex" data-tex="\frac { n B a ^ { 2 } } { 2 \Delta t }"></span></p><p class="qopt">C. <span class="tex" data-tex="\frac { n B a ^ { 2 } } { \Delta t }"></span></p><p class="qopt">D. <span class="tex" data-tex="\frac { 2 n B a ^ { 2 } } { \Delta t }"></span>
+
+<img class="qimg" src="img/L14/p-22.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">注意到线框在磁场中的有效面积 <span class="tex" data-tex="S = { \frac { a ^ { 2 } } { 2 } }"></span> .根据法拉第电磁感应定律，线圈中产生的感应电动势 <span class="tex" data-tex="t E = n \frac{\Delta \varPhi}{\Delta t} = n \frac{\Delta B}{\Delta t} S = n \frac{B}{\Delta t} \frac{1}{2} a^2 = \frac{n B a^2}{2 \Delta t}"></span> ，故B正确.故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="09" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">9.</b> 在垂直于纸面方向的匀强磁场中有一细金属圆环，圆环平面位于纸面内.如图所示，现使匀强磁感应强度发生变化，规定垂直于纸面向里的方向为正方向，B随时间t变化情况如图所示 <span class="tex" data-tex="E _ { 1 } , E _ { 2 }"></span> <span class="tex" data-tex="E _ { 3 }"></span> 分别表示oa段、bc段、cd段变化过程中感应电动势的大小，下列说法中正确的是（）
+
+<img class="qimg" src="img/L14/p-23.jpg">
+
+<img class="qimg" src="img/L14/p-24.jpg">
+
+<img class="qimg" src="img/L14/p-25.jpg"></p><p class="qopt">A. <span class="tex" data-tex="E _ { 1 } &gt; E _ { 2 }"></span></p><p class="qopt">B. <span class="tex" data-tex="E _ { 1 } &lt; E _ { 2 }"></span></p><p class="qopt">C. <span class="tex" data-tex="E _ { 1 } = E _ { 2 }"></span></p><p class="qopt">D. <span class="tex" data-tex="E _ { 2 } = E _ { 3 }"></span></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BD</b></p><p class="aexp">0～1s内，B变大，根据楞次定律，电流方向应该是顺时针方向，B-图当中斜率不变. 1～2s内，B变小且方向改变，根据楞次定律，电流方向是逆时针方向，B-图当中斜率不变故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="11" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">11.</b> 下图中画出的是穿过一个闭合线圈的磁通量随时间的变化规律，以下哪些认识是正确的（)
+
+<img class="qimg" src="img/L14/p-28.jpg"></p><p class="qopt">A. 第0.6s末线圈中的感应电动势是4V</p><p class="qopt">B. 第0.9s末线圈中的瞬时电动势比0.2s末的大</p><p class="qopt">C. 第1s末线圈中的瞬时电动势为0</p><p class="qopt">D. 第0.2s末和0.4s末的瞬时电动势的方向相同</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>AB</b></p><p class="aexp">由法拉第电磁感应定律知:感应电动势 <span class="tex" data-tex="E = N { \frac { \Delta \varphi } { \Delta t } }"></span> A . 0.3 - 0.8s : <span class="tex" data-tex="E = { \frac { \Delta \varphi } { \Delta t } } = { \frac { 6 - 8 } { 0 . 8 - 0 . 3 } } = - 4 \mathrm { V }"></span> ，负号表示方向与正方向相反，故A正确；B.图象的斜率表示电动势的大小，由图象知第0.9s末线圈中的瞬时电动势比0.2s末的大，故B正确；C.第1s末线圈的磁感强度为零，但磁通量的变化率不为零，电动势不为零，故C错误；D.第0.2s末和0.4s末的图象斜率一正一负，瞬时电动势的方向相反，故D错误.故选AB.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="12" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">12.</b> 如图所示，平行导轨间有一矩形的匀强磁场区域，金属棒PQ沿导轨从MN处匀速运动到 <span class="tex" data-tex="M ^ { \prime } N ^ { \prime }"></span> 处的过程中，棒上的感应电动势E随时间t变化的规律，下列图中正确的是（)
+
+<img class="qimg" src="img/L14/p-29.jpg">
+
+A.
+
+<img class="qimg" src="img/L14/p-30.jpg">
+
+C.
+
+B.
+
+<img class="qimg" src="img/L14/p-31.jpg">
+
+D.
+
+<img class="qimg" src="img/L14/p-32.jpg">
+
+<img class="qimg" src="img/L14/p-33.jpg"></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p><p class="aexp">本题考查电磁感应产生的条件、感应电动势大小的计算.意在考查考生的理解能力、分析综合能力，金属棒匀速运动，进入磁场前和经过磁场后感应电动势均为零，经过磁场过程中产生的感应电动势大小恒定，故A正确.故选A.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="13" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">13.</b> 一根直导线长0.1m，在磁感应强度为0.1T的匀强磁场中以10m/s的速度匀速运动，则导线中产生的感应电动势（)</p><p class="qopt">A. 一定为0.1V</p><p class="qopt">B. 可能为零</p><p class="qopt">C. 可能为0.01V</p><p class="qopt">D. 最大值为0.1V</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BCD</b></p><p class="aexp">ACD.当B与v的夹角不同则产生的电动势不同，由E= Blv sinθ可知，电动势E最大为: <span class="tex" data-tex="E = B l v = 0 . 1 \times 0 . 1 \times 1 0 = 0 . 1 \mathrm { V }"></span> ，当速度方向与磁场方向平行时，感应电动势的最小为0V；故A错误，CD正确；B.感应电动势大小在0到0.1V之间，故B正确.故选BCD.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="15" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">15.</b> 如图所示，一导线弯成半径为a的半圆形闭合回路.虚线MN右侧有磁感强度为B的匀强磁场.方向垂直于回路所在的平面，回路以速度v向右匀速进入磁场，直径CD始终与MN垂直，从D点到达边界开始到C点进入磁场为止，下列结论正确的是()
+
+<img class="qimg" src="img/L14/p-38.jpg"></p><p class="qopt">A. 感应电流方向不变</p><p class="qopt">B. CD段直线始终不受安培力</p><p class="qopt">C. 感应电动势最大值E = Bav</p><p class="qopt">D. 感应电动势平均值 <span class="tex" data-tex="\overline { { E } } = \frac { 1 } { 4 } \pi B a v"></span></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>ACD</b></p><p class="aexp">A选项:在闭合回路进入磁场的过程中，通过闭合回路的磁通量逐渐增大，根据楞次定律可知感应电流的方向为逆时针方向不变，故A正确；</p><p class="aexp">B选项:根据左手定则可以判断，CD受安培力向下，故B错误；</p><p class="aexp">C选项:当闭合回路进入磁场一半时，等效长度最大为a，这时感应电动势最大E=Bav，故C正确；</p><p class="aexp">D选项:感应电动势平均值 <span class="tex" data-tex="\mathrm { i } \overline { { E } } = \frac { \Delta \Phi } { \Delta t } = \frac { B \cdot \frac { 1 } { 2 } \pi a ^ { 2 } } { \frac { 2 a } { v } } = \frac { 1 } { 4 } \pi B a v ."></span> ，故D正确；</p><p class="aexp">(提示:感应电动势公式 <span class="tex" data-tex="i E = \frac { \Delta \Phi } { \Delta t }"></span> 只能来计算平均值，利用感应电动势公式E=Blv计算时，l应是等效长度，即垂直切割磁感线的长度.）</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="16" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">16.</b> 如图所示，只有在两平行虚线间的区域内存在着匀强磁场B，闭合直角三角形线圈abc的ab边与磁场的边界平行，而且bc边的长度恰好和两平行边界之间的距离相等.当线圈以速度v匀速地向右穿过该区域时，下列四幅图中可以定性地表示线圈中的感应电流随时间变化的规律的是（）
+
+<img class="qimg" src="img/L14/p-39.jpg"></p><p class="qopt">A.
+
+<img class="qimg" src="img/L14/p-40.jpg"></p><p class="qopt">B.
+
+<img class="qimg" src="img/L14/p-41.jpg"></p><p class="qopt">C.
+
+<img class="qimg" src="img/L14/p-42.jpg"></p><p class="qopt">D.
+
+<img class="qimg" src="img/L14/p-43.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">进入磁场时，磁通量增加.穿出磁场时，线圈的磁通量减小，根据楞次定律判断可以知道，两个过程中线圈产生的感应电流方向相反</p><p class="aexp">进入磁场过程，线圈的有效切割长度增大，感应电动势增大，感应电流也增大穿出磁场过程，线圈有效切割长度也均匀增大，感应电动势增大，电流增大</p><p class="aexp">故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+</div></section>
+<div id="fabs"><button class="fab ghost" id="fab-note"><span class="dot"></span><span class="t">讲授要点</span></button></div>
+<script src="../lib/katex.min.js"></script>
+<script>/* 课件：滚动阅读 + 三维演示开关 + 备注 */
+(function () {
+  'use strict';
+
+  /* ---------- 滚动出现 ---------- */
+  const io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) {
+        e.target.classList.add('on');
+        io.unobserve(e.target);
+      }
+    });
+  }, { rootMargin: '0px 0px -10% 0px', threshold: 0.05 });
+  document.querySelectorAll('.r').forEach(function (el) { io.observe(el); });
+
+  /* ---------- 题目图：按顺序一张一张加载（前面的先来） ---------- */
+  const qimgs = Array.prototype.slice.call(document.querySelectorAll('img.lazy-q'));
+  let busy = false;
+
+  function pickNext() {
+    const vh = window.innerHeight || 800;
+    // 视口附近优先，其余按文档顺序（从头往后）
+    const near = qimgs.find(function (im) {
+      if (im.dataset.loaded) return false;
+      const r = im.getBoundingClientRect();
+      return r.top < vh + 700 && r.bottom > -400;
+    });
+    if (near) return near;
+    return qimgs.find(function (im) { return !im.dataset.loaded; });
+  }
+
+  function pump() {
+    if (busy) return;
+    const im = pickNext();
+    if (!im) return;
+    busy = true;
+    im.dataset.loaded = '1';
+    im.addEventListener('load', function () {
+      busy = false;
+      im.classList.add('ready');
+      setTimeout(pump, 35);
+    }, { once: true });
+    im.addEventListener('error', function () {
+      busy = false;
+      setTimeout(pump, 500);
+    }, { once: true });
+    im.src = im.dataset.src;
+  }
+
+  let tick = 0;
+  window.addEventListener('scroll', function () {
+    if (++tick % 5) return;
+    if (!busy) pump();
+  }, { passive: true });
+
+  if (qimgs.length) {
+    if (document.readyState === 'complete') setTimeout(pump, 120);
+    else window.addEventListener('load', function () { setTimeout(pump, 120); });
+  }
+
+
+  /* ---------- 顶部进度 ---------- */
+  const bar = document.getElementById('progress');
+  function onScroll() {
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0).toFixed(2) + '%';
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+
+  /* ---------- 备注 ---------- */
+  const noteBtn = document.getElementById('fab-note');
+  function toggleNotes() {
+    const on = document.body.classList.toggle('show-notes');
+    if (noteBtn) noteBtn.querySelector('.t').textContent = on ? '隐藏要点' : '讲授要点';
+  }
+
+  if (noteBtn) noteBtn.addEventListener('click', toggleNotes);
+
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'n' || e.key === 'N') toggleNotes();
+  });
+
+  /* ---------- 题目卡：点一下出答案 ---------- */
+  document.querySelectorAll('.figure.q').forEach(function (fig) {
+    function toggle() {
+      const open = fig.classList.toggle('open');
+      const img = fig.querySelector('.ans img');
+      if (open && img && !img.getAttribute('src')) img.setAttribute('src', img.getAttribute('data-src'));
+      const hint = fig.querySelector('.qhint');
+      if (hint) hint.textContent = open ? '收起答案' : '点一下看答案';
+    }
+    fig.addEventListener('click', toggle);
+    fig.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    });
+  });
+
+  /* ---------- 给验收脚本用 ---------- */
+  window.__deck = {
+    count: document.querySelectorAll('.page').length,
+    notes: toggleNotes,
+    labUrl: (document.getElementById('fab-lab') || {}).href || '',
+    state: function () {
+      return { notes: document.body.classList.contains('show-notes') };
+    }
+  };
+})();
+
+
+/* ---------- 公式渲染（KaTeX） ---------- */
+(function () {
+  if (typeof katex === 'undefined') return;
+  var list = document.querySelectorAll('.tex');
+  for (var i = 0; i < list.length; i++) {
+    var el = list[i];
+    var src = el.getAttribute('data-tex') || '';
+    if (!src) continue;
+    try {
+      katex.render(src, el, { throwOnError: true, displayMode: false, strict: false });
+    } catch (e) {
+      el.textContent = src;
+      el.classList.add('tex-raw');
+    }
+  }
+})();
+</script></body></html>

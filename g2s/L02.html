@@ -1,0 +1,579 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第2讲 电场中能的性质 · 网页课件</title>
+<link rel="stylesheet" href="../lib/katex.min.css">
+<style>:root{
+  --bg:#f7f8fb; --panel:#ffffff; --ink:#16202f; --ink2:#33415a; --dim:#5f6f86;
+  --line:#e2e7f0; --line2:#cfd7e4;
+  --cyan:#0d9c84; --cyan-d:#0a7d6a; --soft-cyan:#e9f7f4;
+  --amber:#d07a1c; --amber-d:#a85f10; --soft-amber:#fdf3e6;
+  --blue:#2f6fd0; --soft-blue:#ecf2fc;
+  --red:#c9433c; --violet:#6b4ec9;
+  --shadow:0 10px 30px rgba(22,32,47,.07);
+  --shadow-lg:0 22px 60px rgba(22,32,47,.16);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);line-height:1.72;
+  font-family:"Microsoft YaHei","PingFang SC","Source Han Sans SC",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+img,svg,canvas{max-width:100%}
+
+/* ---------- 进度条 ---------- */
+#progress{position:fixed;left:0;top:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,var(--cyan),var(--blue));transition:width .12s linear}
+
+/* ---------- 页面 ---------- */
+.page{padding:72px 0 64px;position:relative}
+.page .wrap{max-width:1040px;margin:0 auto;padding:0 48px;position:relative}
+.page.fresh{border-top:1px solid var(--line)}
+
+.cover{padding:0;min-height:92vh;display:flex;align-items:center;
+  background:linear-gradient(160deg,#ffffff 0%,#f2f6fc 55%,#eaf3f8 100%)}
+.cover .wrap{padding-top:40px;padding-bottom:40px}
+.cover .eyebrow{font-size:15px;letter-spacing:4px;color:var(--cyan-d);font-weight:700}
+.cover h1{font-size:76px;line-height:1.12;margin:18px 0 18px;letter-spacing:2px;font-weight:800}
+.cover .lead{font-size:22px;color:var(--ink2);max-width:760px}
+.cover .rule{width:92px;height:5px;border-radius:3px;margin:26px 0 0;
+  background:linear-gradient(90deg,var(--cyan),var(--blue))}
+
+.divider .bignum{font-size:120px;font-weight:900;line-height:.92;color:#e9eef7;
+  letter-spacing:-2px;margin-bottom:-6px}
+.divider h2{font-size:46px;margin-bottom:12px}
+.divider .lead{font-size:20px;color:var(--dim);max-width:720px}
+
+/* ---------- 标题层级 ---------- */
+.tag{display:inline-block;font-size:13px;letter-spacing:3px;color:var(--cyan-d);
+  font-weight:700;margin-bottom:10px}
+h2{font-size:38px;line-height:1.28;font-weight:800;letter-spacing:.3px;margin-bottom:22px}
+h3{font-size:19px;font-weight:700;color:var(--ink);margin-bottom:8px}
+p{font-size:18px;color:var(--ink2);margin-bottom:14px}
+.lead{font-size:21px;color:var(--ink2)}
+.small{font-size:15.5px;color:var(--dim);line-height:1.85}
+.hl{color:var(--cyan-d);font-weight:700}
+.hl2{color:var(--amber-d);font-weight:700}
+.hl3{color:var(--blue);font-weight:700}
+.warn{color:var(--red);font-weight:700}
+b{font-weight:700;color:var(--ink)}
+
+/* ---------- 版式 ---------- */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.cols.w6{grid-template-columns:1.05fr .95fr}
+.cols.w3{grid-template-columns:repeat(3,1fr)}
+.cols>*{min-width:0}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.stack{display:flex;flex-direction:column;gap:14px}
+.mt{margin-top:20px}.mt2{margin-top:32px}
+.ctr{display:flex;align-items:center;justify-content:center}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;
+  padding:20px 22px;box-shadow:var(--shadow)}
+.card.cy{background:var(--soft-cyan);border-color:#c7e9e2}
+.card.am{background:var(--soft-amber);border-color:#f0dcc0}
+.card p,.card li{font-size:16px;line-height:1.72;color:var(--ink2);margin-bottom:0}
+.card p+p{margin-top:8px}
+
+.figure{background:var(--panel);border:1px solid var(--line);border-radius:18px;
+  padding:14px 16px 8px;box-shadow:var(--shadow)}
+.figure figcaption{font-size:14px;color:var(--dim);text-align:center;padding:8px 0 6px}
+
+/* ---------- 题目卡（点击出答案） ---------- */
+.figure.q{cursor:pointer;padding:0;overflow:hidden;transition:border-color .18s,box-shadow .18s}
+.figure.q:hover{border-color:var(--cyan);box-shadow:0 12px 30px rgba(13,156,132,.13)}
+.figure.q:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.figure.q .qimg{padding:14px 16px 4px}
+.figure.q .qimg img{width:100%;display:block}
+.figure.q .ans{display:none;border-top:1px dashed var(--line2);background:#fbfcfe;padding:12px 16px 14px}
+.figure.q .ans img{width:100%;display:block}
+
+/* 题目图：加载中占位（宽高已由属性占好，不会跳动） */
+.figure.q img.lazy-q{background:linear-gradient(100deg,#f1f4f9 25%,#e6edf6 45%,#f1f4f9 65%);
+  background-size:220% 100%;animation:qload 1.5s linear infinite;border-radius:6px}
+.figure.q img.lazy-q.ready{background:none;animation:none}
+@keyframes qload{0%{background-position:120% 0}100%{background-position:-40% 0}}
+
+.figure.q.open .ans{display:block}
+.figure.q .qhint{font-size:13.5px;font-weight:700;color:var(--cyan-d);text-align:right;
+  padding:4px 16px 12px}
+.figure.q .qhint::after{content:" ↓"}
+.figure.q.open .qhint::after{content:" ↑"}
+
+/* ---------- 列表 ---------- */
+ul.dot{list-style:none;display:flex;flex-direction:column;gap:11px}
+ul.dot>li{font-size:17.5px;line-height:1.7;color:var(--ink2);padding-left:24px;position:relative}
+ul.dot>li::before{content:"";position:absolute;left:2px;top:.66em;width:8px;height:8px;
+  border-radius:2px;background:var(--cyan);transform:rotate(45deg)}
+ul.num{list-style:none;counter-reset:n;display:flex;flex-direction:column;gap:13px}
+ul.num>li{counter-increment:n;position:relative;padding-left:50px;font-size:17.5px;
+  line-height:1.7;color:var(--ink2)}
+ul.num>li::before{content:counter(n);position:absolute;left:0;top:2px;width:30px;height:30px;
+  border-radius:9px;background:var(--soft-cyan);border:1px solid #bfe4dc;color:var(--cyan-d);
+  font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center}
+
+/* ---------- 公式 ---------- */
+.fml{font-family:"Cambria Math",Georgia,"Times New Roman",serif;font-size:30px;line-height:1.7;
+  text-align:center;color:var(--ink);background:var(--soft-cyan);border:1px solid #c7e9e2;
+  border-radius:14px;padding:14px 20px;margin:16px 0;overflow-x:auto}
+.fml i{font-style:italic;color:var(--cyan-d);padding:0 1px}
+.fml.big{font-size:38px;padding:18px 22px;background:var(--panel);border-color:#cfe9e4;
+  box-shadow:var(--shadow)}
+.fml.am{background:var(--soft-amber);border-color:#f0dcc0}
+.fml.am i{color:var(--amber-d)}
+.fml .op{color:var(--dim);padding:0 6px;font-style:normal}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.72em;line-height:1.18;margin:0 4px}
+.frac>span:first-child{border-bottom:1.5px solid rgba(22,32,47,.5);padding:0 6px 2px}
+
+/* ---------- 表格 ---------- */
+.tbl{width:100%;border-collapse:collapse;font-size:16.5px;background:var(--panel);
+  border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:10px}
+.tbl th{text-align:left;font-weight:700;color:var(--ink);padding:13px 14px;
+  background:#f1f4fa;border-bottom:1px solid var(--line);font-size:15.5px}
+.tbl td{padding:13px 14px;border-bottom:1px solid var(--line);color:var(--ink2);line-height:1.6}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .k{color:var(--amber-d);font-weight:700}
+.tbl.center td,.tbl.center th{text-align:center}
+
+/* ---------- 滚动出现 ---------- */
+.r{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.3,1)}
+.r.on{opacity:1;transform:none}
+
+/* ---------- 备注 ---------- */
+.note{display:none;margin-top:26px;padding:16px 18px;border-radius:12px;
+  background:#fffbe9;border:1px dashed #e8d9a8;font-size:15px;line-height:1.8;color:#6b5c2e}
+.note::before{content:"讲授要点";display:block;font-size:11.5px;letter-spacing:2px;
+  color:#a8873a;font-weight:700;margin-bottom:6px}
+body.show-notes .note{display:block}
+
+/* ---------- 浮动按钮 ---------- */
+#fabs{position:fixed;right:26px;bottom:26px;z-index:55;display:flex;flex-direction:column;
+  gap:10px;align-items:flex-end}
+a.fab{text-decoration:none}
+.fab{display:inline-flex;align-items:center;gap:9px;font-size:14.5px;font-weight:700;
+  color:#fff;background:linear-gradient(180deg,#12a88e,#0b8f79);border:none;border-radius:999px;
+  padding:12px 20px;cursor:pointer;box-shadow:0 10px 26px rgba(11,143,121,.32);
+  transition:transform .15s,box-shadow .15s;font-family:inherit}
+.fab:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(11,143,121,.4)}
+.fab.ghost{background:#fff;color:var(--ink2);border:1px solid var(--line2);
+  box-shadow:0 8px 22px rgba(22,32,47,.1);font-weight:600}
+.fab .dot{width:8px;height:8px;border-radius:50%;background:#fff;opacity:.9}
+.fab.ghost .dot{background:var(--line2)}
+
+/* ---------- 三维演示浮层 ---------- */
+
+/* ---------- 小按钮 ---------- */
+.ctl{display:inline-flex;align-items:center;gap:9px;font-family:inherit;font-size:15px;
+  color:var(--ink2);background:var(--panel);border:1px solid var(--line2);border-radius:10px;
+  padding:9px 16px;cursor:pointer;transition:.15s;margin-top:6px}
+.ctl:hover{border-color:var(--cyan);color:var(--cyan-d)}
+.ctl .dot{width:8px;height:8px;border-radius:50%;background:var(--cyan)}
+.ck{color:var(--cyan-d);font-weight:700}
+
+/* ---------- 打印 ---------- */
+@media print{
+  #fabs,#progress{display:none}
+  .page{page-break-after:always;padding:24px 0}
+  .r{opacity:1;transform:none}
+}
+
+@media (max-width:860px){
+  .page .wrap{padding:0 26px}
+  .cols,.cols.w6,.cols.w3{grid-template-columns:1fr}
+  .cover h1{font-size:48px}
+  h2{font-size:28px}
+  .fml{font-size:23px}
+  .fml.big{font-size:27px}
+  #fabs{right:14px;bottom:14px}
+}
+
+/* ---------- 表格（对比 / 步骤） ---------- */
+table{width:100%;border-collapse:separate;border-spacing:0 9px;margin:4px 0 2px}
+thead th{font-size:13.5px;color:var(--dim);font-weight:700;text-align:left;padding:2px 16px 0}
+tbody td{padding:14px 16px;background:var(--panel);font-size:19px;color:var(--ink2);
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);vertical-align:middle}
+tbody td:first-child{border-left:1px solid var(--line);border-radius:13px 0 0 13px;
+  font-weight:700;color:var(--cyan-d);white-space:nowrap}
+tbody td:last-child{border-right:1px solid var(--line);border-radius:0 13px 13px 0}
+tbody tr{box-shadow:var(--shadow)}
+
+/* ---------- 题目正文（文字 + 裁剪配图） ---------- */
+.figure.q .qtext{font-size:17.5px;line-height:1.85;color:var(--ink)}
+.figure.q .qline{margin:0 0 8px;text-align:justify}
+.figure.q .qline .qno{color:var(--cyan-d);margin-right:2px}
+.figure.q .qopt{display:inline-block;width:48%;vertical-align:top;margin:0 0 2px;font-size:17.5px}
+.figure.q .qfigs{margin:12px 0 10px;display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end}
+.figure.q .qfigs img{display:block;max-width:100%;height:auto}
+
+.figure.q .qfigs .cap{font-size:14px;color:var(--dim);text-align:center;margin-top:4px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.86em;line-height:1.15;margin:0 .18em}
+.fr>span:first-child{border-bottom:1px solid currentColor;padding:0 .18em}
+.fr>span:last-child{padding:0 .18em}
+.rt{border-top:1px solid currentColor;padding:0 1px;margin-right:-1px}
+
+/* ---------- 文字版答案 ---------- */
+.figure.q .atext{font-size:16.5px;line-height:1.9;color:var(--ink2)}
+.figure.q .atext .alab{color:var(--blue);font-weight:700;margin:0 0 8px}
+.figure.q .atext .alab b{color:var(--cyan-d)}
+.figure.q .atext .aexp{margin:0 0 6px;text-align:justify}
+.figure.q .atext .aexp:last-child{margin-bottom:0}
+
+/* ---------- 题目卡内边距（别贴着边框） ---------- */
+.figure.q .qtext{padding:22px clamp(18px,2.4vw,30px) 6px}
+.figure.q .qhint{padding-right:clamp(18px,2.4vw,30px)}
+.figure.q .atext{padding:4px 2px}
+
+/* ---------- 不同屏幕适配 ---------- */
+.page .wrap{padding:0 clamp(18px,4vw,52px)}
+h2{font-size:clamp(26px,3.1vw,38px)}
+.cover h1{font-size:clamp(36px,6.4vw,76px)}
+.cover .lead{font-size:clamp(17px,1.6vw,22px)}
+.figure.q .qtext{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .qopt{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .atext{font-size:clamp(15px,.4vw + 13px,17.5px)}
+
+.figure.q .qfigs{gap:clamp(10px,1.6vw,22px)}
+.fml{overflow-x:auto;overflow-y:hidden}
+table{display:table;width:100%}
+.tblwrap{overflow-x:auto}
+
+@media (max-width:760px){
+  .page{padding:48px 0 44px}
+  .figure.q .qopt{display:block;width:100%}
+  .figure.q .qfigs{justify-content:flex-start}
+  
+  tbody td{font-size:16px;padding:11px 12px}
+  thead th{padding:2px 12px 0}
+  .note{font-size:14px}
+}
+@media (max-width:480px){
+  .figure.q .qtext{padding:16px 14px 4px}
+  .figure.q .qhint{padding-right:14px}
+  
+}
+
+.m_img img{max-width:100%}
+.qtext img.qimg{max-width:100%;display:block;margin:10px 0}
+.tex-raw{font-family:ui-monospace,Consolas,monospace;font-size:.92em;color:#33415a;background:#f1f5fa;border-radius:4px;padding:0 3px}
+</style></head><body>
+<div id="progress"></div>
+<section class="page cover"><div class="wrap"><div class="tag">高中物理</div><h1>第2讲 电场中能的性质</h1><div class="rule"></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>第二讲:电场中能的性质</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>学习目标</h2></div><p>1.理解电势能的概念</p>
+<p>2.区分电势能、电势、电势差，理解之间的关系</p>
+<p>3.从能量角度解决电学问题</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>一、电场力做功与电势能</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>静电力做功的特点</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>1.静电力做功的推导</h2></div><p>如图所示，试探电荷q在电场强度为E的匀强电场中沿几条不同路径从A点移动到B点，求静电力对电荷所做的功.</p>
+<p><img class="qimg" src="img/L02/p-01.jpg"></p>
+<p><img class="qimg" src="img/L02/p-02.jpg"></p>
+<p>①q沿直线从A点移动到B点，所受的静电力 <span class="tex" data-tex="F = q E"></span> 静电力与位移的夹角始终为θ，故静电力对电荷所做的功为 <span class="tex" data-tex="W = F \cdot \mid AB \mid \cos \theta = qE"></span> AM</p>
+<p>②q沿折线AMB从A点移动到B点，在线段AM上静电力对电荷做的功 <span class="tex" data-tex="W _ { 1 } = q E \cdot A M"></span> ，在线段MB上静电力不做功， <span class="tex" data-tex="W _ { 2 } = 0"></span> 在整个过程中，静电力对电荷所做的功为<span class="tex" data-tex="W = W_{1} + W_{2} = qE \cdot \mid AM"></span> 一</p>
+<p>③q沿任意曲线ANB从A点移动到B点，与静电力平行的短折线的长度之和等于AM，故静电力对电荷所做的功为 <span class="tex" data-tex="W = q E \cdot \mid A M \mid"></span></p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>2. 静电力做功的特点</h2></div><p>静电力对电荷所做的功与电荷的起始位置和终止位置有关，而与电荷经过的路径无关</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>【特別提醒】</h2></div><p>①这个结论虽然是从匀强电场中推导出来的，但对非匀强电场也是适用的</p>
+<p>②在同一电场中，只要初、末位置A、B确定了，在这两点间移动电荷q，电场力所做的功 <span class="tex" data-tex="W _ { A B }"></span> 就是确定值，这一点与重力做功的情况很相似</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>【想一想】</h2></div><p>我们学过的什么物理量做功与路径无关，只与初、末位置有关？与静电力做功进行对比</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>电势能</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>1. 定义</h2></div><p>类比重力势能，电荷在电场中也具有势能，我们称这种形式的能为电势能（electric potential energy)，用符号 <span class="tex" data-tex="E _ { \mathbf { p } }"></span> 表示.</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>2. 静电力做的功与电势能变化的关系</h2></div><p>如果用 <span class="tex" data-tex="W _ { A B }"></span> 表示电荷由A点运动到B点静电力所做的功， <span class="tex" data-tex="E _ { \mathbf { p } A }"></span> 和 <span class="tex" data-tex="E _ { \mathbf { p } B }"></span> 分别表示电荷在A点和B点的电势能，它们之间的关系为 <span class="tex" data-tex="W _ { A B } = E _ { \mathtt { p } A } - E _ { \mathtt { p } B }"></span></p>
+<p>(1)当 <span class="tex" data-tex="W _ { A B }"></span> 为正值时， <span class="tex" data-tex="E _ { \mathrm { p } A } &gt; E _ { \mathrm { p } B }"></span> 表明静电力做正功 ，电势能减少</p>
+<p>(2)当 <span class="tex" data-tex="W _ { A B }"></span> 为负值时， <span class="tex" data-tex="E _ { \mathrm { p } A }  E _ { N } \; , \; \varphi _ { M } &gt; \varphi _ { N }"></span> B. <span class="tex" data-tex="E _ { M } &gt; E _ { N } \; , \; \varphi _ { M }  \varphi _ { N }"></span> D. <span class="tex" data-tex="E _ { M } = E _ { N } \; , \; \varphi _ { M }  E _ { N }"></span> ，等量异号电荷的中垂线上各点电势为零，N点电势大于零，故 <span class="tex" data-tex="\langle \varphi _ { M }   \leq   \varphi _ { N }"></span></p>
+<p>故选B.</p>
+<p>【标注】【知识点】电势能的概念和计算</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><h2>习题</h2></div><figure class="figure q r" data-q="09" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">9.</b> 如图所示，一圆环上均匀分布着正电荷，轴垂直于环面且过圆心O，下列关于x轴上的电场强度和电势的说法中正确的是（）
+
+<img class="qimg" src="img/L02/p-11.jpg"></p><p class="qopt">A. O点的电场强度为零，电势最低</p><p class="qopt">B. O点的电场强度为零，电势最高</p><p class="qopt">C. 从O点沿x轴正方向，电场强度减小，电势升高</p><p class="qopt">D. 从O点沿x轴正方向，电场强度增大，电势降低</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">A.B.圆环上均匀分布着正电荷，根据对称性可知，圆环上各电荷在O点产生的场强抵消，合场强为零.圆环上各电荷产生的电场强度在x轴有向右的分量，根据电场的叠加原理可知，x轴上电场强度方向向右，根据顺着电场线方向电势降低，可知在x轴上O点的电势最高，故A错误，B正确；C.D.O点的场强为零，无穷远处场强也为零，所以从O点沿x轴正方向，场强应先增大后减小.x轴上电场强度方向向右，电势降低，故CD错误故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="10" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">10.</b> 如图所示，在x轴上的O、M两点上，放有两个电量分别为 <span class="tex" data-tex="| q _ { 1 } |"></span> 和 <span class="tex" data-tex="| q _ { 2 } |"></span> 的点电荷，x轴上个点电势φ随x变化的关系如图曲线所示.其中A、N两点的电势均为零，ND段中的电势最低点为C点，则（）
+
+<img class="qimg" src="img/L02/p-13.jpg"></p><p class="qopt">A. N点的电场强度大小为零</p><p class="qopt">B. A点的电场强度大小为零</p><p class="qopt">C. 将一正电荷从N点移到D点，电场力先做负功后做正功</p><p class="qopt">D. 将一正电荷从N点移到D点，电场力先做正功后做负功</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">AB.该图象的斜率等于场强E，则知，A、N两点电场强度不为零，故AB错误；CD.从N点移到D点，电势先减小后增大，所以正点电荷从N点移到D点，电场力先做正功后做负功，故C错误，D正确.故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="11" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">11.</b> 两个点电荷 <span class="tex" data-tex="Q_{1}  和  Q_{2}"></span> 固定在x轴上，其中 <span class="tex" data-tex="Q _ { 2 } ."></span> 所在位置为坐标原点.将一电子放在x正半轴上，该电子的电势能随位置变化的曲线如图所示，其中 <span class="tex" data-tex="x _ { 0 }"></span> 是电势能为零的点的坐标， <span class="tex" data-tex="x _ { 1 }"></span> 是电势能为极值的点的坐标.由图像可知（）
+
+<img class="qimg" src="img/L02/p-14.jpg"></p><p class="qopt">A. <span class="tex" data-tex="Q _ { 2 }"></span> 一定带负电</p><p class="qopt">B. 两个点电荷可能为同种电荷</p><p class="qopt">C. 两个点电荷在 <span class="tex" data-tex="\scriptstyle { \mathbf { \dot { x } } } _ { 0 }"></span> 处的合场强为零</p><p class="qopt">D. <span class="tex" data-tex="Q _ { 1 }"></span> 带电量的绝对值必大于 <span class="tex" data-tex="Q _ { 2 }"></span> 带电量的绝对值</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>AD</b></p><p class="aexp"><img class="qimg" src="img/L02/p-15.jpg"></p><p class="aexp">A选项:据 <span class="tex" data-tex="E _ { \mathtt { p } } - x"></span> 可画出 <span class="tex" data-tex="\varphi - x"></span> 图像，可知 <span class="tex" data-tex="| Q _ { 2 } |"></span> 带负电，故A正确；B选项，D选项: <span class="tex" data-tex="\pmb { x } _ { 0 }"></span> 处电势为零，则 <span class="tex" data-tex="\frac { k Q _ { 2 } } { x _ { 0 } } = \frac { k Q _ { 1 } } { x - x _ { 0 } }"></span> <span class="tex" data-tex="\pmb { x _ { 1 } }"></span> 处场强为0，则 <span class="tex" data-tex="\frac { k Q _ { 2 } } { x _ { 1 } ^ { 2 } } = \frac { k Q _ { 1 } } { \left( x - x _ { 1 } \right) ^ { 2 } }"></span> 可知 <span class="tex" data-tex="| Q _ { 1 } , Q _ { 2 }"></span> 为异种电荷， <span class="tex" data-tex="| Q _ { 1 } | &gt; | Q _ { 2 } |"></span> ，故B错误，故D正确；C选项: <span class="tex" data-tex="x _ { 0 }"></span> 处 <span class="tex" data-tex="E _ { \mathrm { P } } - x"></span> 图像斜率不为0，故C错误；故选AD.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="12" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">12.</b> 空间有一沿x轴对称分布的电场，其电场强度E随x变化的图像如图所示.下列说法正确的是（）
+
+<img class="qimg" src="img/L02/p-16.jpg"></p><p class="qopt">A. O点的电势最低</p><p class="qopt">B. <span class="tex" data-tex="x _ { 2 } ."></span> 点的电势最高</p><p class="qopt">C. <span class="tex" data-tex="x_{1}  和  -x_{1}"></span> 两点的电势相等</p><p class="qopt">D. <span class="tex" data-tex="\pmb { x _ { 1 } }"></span> 和 <span class="tex" data-tex="| x _ { 3 } |"></span> 两点的电势相等</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">方法一:A选项，B选项:从图像可以看出，电场强度的大小和方向都沿x轴对称分布，沿着电场强度的方向，电势一定降低，故根据其电场强度E随x变化的图像容易判断， <span class="tex" data-tex="O _ { \downarrow }"></span> 点的电势最高，故AB错误；C选项:由于 <span class="tex" data-tex="x_{1}  和  -x_{1}"></span> 两点关于 <span class="tex" data-tex="- y ^ { 2 }"></span> 轴对称，且电场强度的大小也相等，故从 <span class="tex" data-tex="| O \rangle"></span> 点到 <span class="tex" data-tex="x _ { 1 }"></span> 和从 <span class="tex" data-tex="\langle O \rangle"></span> 点到<span class="tex" data-tex="- x _ { 1 }"></span> 电势降落相等，故 <span class="tex" data-tex="\mathbf { \dot { x } _ { 1 } }"></span> 和 <span class="tex" data-tex="- x _ { 1 }"></span> 两点的电势相等，故C正确；D选项:由于沿着电场强度的方向，电势一定降低，故从 <span class="tex" data-tex="\cdot ^ { O } ,"></span> 点到 <span class="tex" data-tex="| \mathbf { \boldsymbol { x } _ { 1 } } |"></span> 和从 <span class="tex" data-tex="[ O ]"></span> 点到 <span class="tex" data-tex="| \mathbf { \boldsymbol { x } _ { 3 } } |"></span> 电势都是一直降落，故 <span class="tex" data-tex="\scriptstyle { \overline { { x } } } _ { 1 }"></span> 和 <span class="tex" data-tex="| x _ { 3 } |"></span> 两点的电势不相等，故D错误；故选C.方法二:图中y轴右侧电场为正的，则电场线为向右的，且在 <span class="tex" data-tex="0 \sim x _ { 2 }"></span> 内电场增强，在 <span class="tex" data-tex="x _ { 2 } \sim + \infty"></span> 内电场减弱，左侧与右侧对称，则可画出电场线的分布，如图.由图中可以看出这实际是等量同种电荷的电场分布.</p><p class="aexp"><img class="qimg" src="img/L02/p-17.jpg"></p><p class="aexp">沿电场线方向电势降低，则O点的电势最高， <span class="tex" data-tex="x _ { 1 }"></span> 、、 <span class="tex" data-tex="x _ { 2 }"></span> <span class="tex" data-tex="x _ { 3 }"></span> 电势逐渐降低，由对称性可知左侧 <span class="tex" data-tex="- x _ { 1 }"></span> <span class="tex" data-tex="\begin{aligned} 、  - \boldsymbol{x}_{2} 、 - \boldsymbol{x}_{3}\end{aligned}"></span> 也是电势逐渐降低，且对应点的电势相同，故C正确；故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="13" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">13.</b> 两电荷量分别为 <span class="tex" data-tex="| q _ { 1 } |"></span> 和 <span class="tex" data-tex="| q _ { 2 } |"></span> 的点电荷固定在x轴上的O、M两点，两电荷连线上各点电势 <span class="tex" data-tex="\varphi"></span> 随x变化的关系如图所示，其中C为ND段电势最低的点，则下列说法正确的是（)
+
+<img class="qimg" src="img/L02/p-18.jpg"></p><p class="qopt">A. 两点电荷为等量异种电荷</p><p class="qopt">B. N、C两点间场强方向沿x轴负方向</p><p class="qopt">C. N、D两点间的电场强度大小沿x轴正方向先减小后增大</p><p class="qopt">D. 将一正点电荷从N点移到D点，电势能先增大后减小</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">A.若是异种电荷，由正电荷到负电荷，沿两电荷沿线电势应该逐渐减小，则由图像可以看出，应该是等量的同种正电荷，故A错误；B.沿x轴正方向从N到C的过程，电势降低，N、C两点间场强方向沿x轴正方向，故B错误；C.φx图线的斜率表示电场强度，由图可得N、D两点间的电场强度大小沿x轴正方向先减小后增大，故C正确；D.NC段电场线向右，CD段电场线向左，将一正点电荷从N点移到D点，电场力先做正功后做负功，电势能先减小后增大，故D错误.故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="01" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">1.</b> 定义
+
+在电场中，两点之间电势的差值叫作电势差（electric potential difference），电势差也叫作电压(voltage).</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="02" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">2.</b> 公式
+
+<span class="tex" data-tex="U _ { A B } = \varphi _ { A } - \varphi _ { B }"></span> .式中 <span class="tex" data-tex="\varphi_{A}  和  \varphi_{B}"></span> 表示电场中A点和B点的电势， <span class="tex" data-tex="U _ { A B }"></span> 表示A、B两点间的电势差.</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="03" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">3.</b> 单位
+
+伏特 <span class="tex" data-tex="\mathrm { ~  ~ ( ~ V ~ ) ~ } \; , \; 1 \mathrm { V = 1 J / C }"></span>
+
+说明:也可以利用从A到B电场力所做的功 <span class="tex" data-tex="W _ { A B ^ { \prime } }"></span> 与电荷量q的比值定义电势差，即 <span class="tex" data-tex="U _ { A B } = \frac { W _ { A B } } { q }"></span>
+
+## 4.理解
+
+①电场中两点间的电势差，由电场本身的性质及两点的位置决定.在确定的电场中，即便不放入电荷，任意两点间的电势差也有确定的值
+
+②讲到电势差时，必须明确所指的是哪两点间的电势差，同时要注意电势差的下标及下标顺序.如A、B间的电势差记为 <span class="tex" data-tex="U _ { A B }"></span> ，而B、A间的电势差记为 <span class="tex" data-tex="| U _ { B A }"></span> ，且 <span class="tex" data-tex="U _ { A B } = - U _ { B A }"></span> 该结论同学们可自己动手推导一下.
+
+③电势差等于两点间的电势之差，所以电场中，某点的电势可以看成是该点与零电势点的电势差即 <span class="tex" data-tex="\varphi _ { A } = U _ { A O } , \varphi _ { 0 } = 0"></span>
+
+④电势差是标量，但电势差有正、负，且电势差的正、负表示电场中两点电势的高低，如<span class="tex" data-tex="U _ { A B } = - 6 \mathrm { V }"></span> 表示A点的电势比B点的电势低6V
+
+## 【辨析比较】
+
+电势差与电势的区别和联系
+
+ | 电势 | 电势差 | 
+区别 | 定义 | 电势能与电荷量的比值， <span class="tex" data-tex="\varphi = { \frac { E _ { \mathtt { p } } } { q } }"></span>  | 静电力做的功与电荷量的比值 <span class="tex" data-tex="U _ { A B } = { \frac { W _ { A B } } { q } } = \varphi _ { A } - \varphi _ { B }"></span>  | 
+决定因素 | 由电场和在电场中的位置决定. | 由电场和场内两点的位置决定. | 
+相对性 | 有，与零电势点的选取有关. | 无，与零电势点的选取无关. | 
+联系 | 数值关系 |  <span class="tex" data-tex="U _ { A B } = \varphi _ { A } - \varphi _ { B }"></span>       <span class="tex" data-tex="\varphi_{B}=0"></span>    <span class="tex" data-tex="U _ { A B } = \varphi _ { A }"></span>  | 
+标矢性 | 都是标量，但均有正、负. | 
+单位 | 都为伏特（V）. | 
+物理意义 | 都是描述电场的能的性质的物理量. | 
+
+
+## 电势差与静电力做功的关系
+
+## 【关系推导】
+
+点电荷q在电场中从A点移动到B点时，静电力做的功 <span class="tex" data-tex="W _ { A B }"></span> 等于电荷在A、B两点的电势能之差由此得 <span class="tex" data-tex="W _ { A B } = E _ { \mathrm { p } A } - E _ { \mathrm { p } B } = q \varphi _ { B } - q \varphi _ { B } = q \left( \varphi _ { A } - \varphi _ { B } \right) = q U _ { A B }   ."></span>所以有 <span class="tex" data-tex="W _ { A B } = q U _ { A B }"></span> 或 <span class="tex" data-tex="\frac{UAB = - U_{AB} = \frac{W_{AB}}{q}}{}"></span>
+
+【特別提醒】
+
+①静电力做功与路径无关，只与初、末位置的电势差有关
+
+② <span class="tex" data-tex="W _ { A B }"></span> 为点电荷从初位置A移到末位置B的过程中电场力做的功， <span class="tex" data-tex="W _ { A B }"></span> 可为正值，也可为负值.q为点电荷所带电荷量，正电荷取正值，负电荷取负值
+
+【对公式 <span class="tex" data-tex="U _ { A B } = \frac { W _ { A B } } { q }"></span> 及 <span class="tex" data-tex="W _ { A B } = q U _ { A I }"></span> B的理解】
+
+① <span class="tex" data-tex=") U _ { A B } = \frac { { W _ { A B } } ^ { 2 } } { q }"></span> 中， <span class="tex" data-tex="U _ { A B }  、 W _ { A B } ."></span> 及g都有正、负之分.计算 <span class="tex" data-tex="U _ { A B }"></span> 时， <span class="tex" data-tex="W _ { A B }"></span> 和g的正负可直接带入结果为正说明 <span class="tex" data-tex="\varphi _ { A } &gt; \varphi _ { B }"></span> ，为负说明 $\varphi _ { A } 名称 | 等势面的描述 | 分布 | 
+孤立点电荷 | 以点电荷为球心的一簇球面，以正点电荷为例，越靠近点电荷，电势越高；越远离点电荷，电势越低. |  | 
+等量异种点电荷 | 两簇对称的曲面(含中垂面) (1)两电荷连线上由正电荷到负电荷，电势逐渐降低，以中垂面为界，取无穷远处电势为零，含正电荷一边的电场中每点电势都为正，含负电荷一边的电场中每点电势都为负.（2)中垂面无限大，与无穷远处等势，故中垂面上电势处处相等，若取无穷远处电势为零，则中垂面上各点电势都为零两簇对称的曲面（以等量正点电 |  | 
+等量同种点电荷 | 荷为例）.（1）在两点电荷连线上:中点电势最低，但不为零；关于中点对称的任意两点电势相等.（2)连线的中垂线上:由连线中点向两边到无穷远处电势逐渐降低，无穷远处电势为零；中垂线上关于中点对称的任意两点电势相等. |  | 
+匀强电场 | 垂直于电场线的一簇平行平面. | 电场线等势面 | 
+不规则带电导体 | 垂直于电场线的一簇不规则曲面. |  | 
+
+
+## 典题精炼</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="14" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">14.</b> 如图所示，竖直实线表示某匀强电场中的一簇等势面，一带电微粒在电场中从A到B做直线运动(如图中虚线所示).则该微粒()
+
+<img class="qimg" src="img/L02/p-20.jpg"></p><p class="qopt">A. 一定带正电</p><p class="qopt">B. 从A到B的过程中做匀速直线运动</p><p class="qopt">C. 从A到B的过程中电势能增加</p><p class="qopt">D. 从A到B的过程中机械能守恒</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">A.根据等势面得，电场沿水平方向可能向左或向右；由于电场方向不确定，带电微粒的电性也不能确定，故A错误；B.带电微粒受到竖直向下的重力，根据带电微粒做直线的运动方向得，带电微粒受到的电场力沿水平方向向左，且微粒受到的合外力一定与运动方向相反，因此微粒做匀减速直线运动，故B错误；C.结合B项分析可知，带电微粒从A到B做直线运动时电场力做负功，电势能增加，故C正确；D.带电微粒受到除重力外的电场力做功，机械能不守恒，故D错误故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="15" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">15.</b> 静电场中，带电粒子在电场力作用下从电势为 <span class="tex" data-tex="\varphi _ { a }"></span> 的a点运动至电势为 <span class="tex" data-tex="\varphi _ { b }"></span> 的b点.若带电粒子在a、b两点的速率分别为 <span class="tex" data-tex="v _ { a } , v _ { b }"></span> ，不计重力，则带电粒子的比荷 <span class="tex" data-tex="\frac { q } { m }"></span> 为（）</p><p class="qopt">A. <span class="tex" data-tex="v _ { a } ^ { 2 } - v _ { b } ^ { 2 }"></span></p><p class="qopt">B. <span class="tex" data-tex="v _ { b } ^ { 2 } - v _ { a } ^ { 2 }"></span></p><p class="qopt">C. <span class="tex" data-tex="v _ { a } ^ { m }   -   v _ { b } ^ { 2 }"></span></p><p class="qopt">D. <span class="tex" data-tex="\frac { v _ { b } ^ { 2 } - v _ { a } ^ { 2 } } { 2 ( \varphi _ { b } - \varphi _ { a } ) }"></span> <span class="tex" data-tex="\varphi _ { b } - \varphi _ { a }"></span> <span class="tex" data-tex="\varphi _ { b } - \varphi _ { a }"></span> <span class="tex" data-tex="\overline { { 2 ( \varphi _ { b } - \varphi _ { a } ) } }"></span></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">方法一:带电粒子在a、6两点的速率分别为 <span class="tex" data-tex="v _ { a } , v _ { b }"></span> ，带电粒子在a、6两点动能的变化<span class="tex" data-tex="\Delta E _ { \mathrm { k } } = \frac { 1 } { 2 } m { v _ { b } } ^ { 2 } - \frac { 1 } { 2 } m { v _ { a } } ^ { 2 }"></span> ，带电粒子在电场力作用下从电势为 <span class="tex" data-tex="\varphi _ { a }"></span> 的a点运动至电势为 <span class="tex" data-tex="| \varphi _ { b }"></span> 的b点电势能的变化为 <span class="tex" data-tex="\Delta E _ { \mathrm { p } } = q \varphi _ { b } - q \varphi _ { a }"></span> 根据能量守恒得， <span class="tex" data-tex="\Delta E _ { \mathrm { k } } = - \Delta E _ { \mathrm { p } }"></span> ，解得 <span class="tex" data-tex="\frac { q } { m } = \frac { v _ { a } ^ { 2 } - v _ { b } ^ { 2 } } { 2 ( \varphi _ { b } - \varphi _ { a } ) }"></span>故选C.</p><p class="aexp">方法二:由于带电粒子只受电场力作用，因此根据动能定理和电场力做功与电势能改变的关系可知，带电粒子运动过程中，动能与电势能的总和保持一定， <span class="tex" data-tex="q \varphi _ { a } + { \frac { 1 } { 2 } } m v _ { a } ^ { 2 } = q \varphi _ { b } + { \frac { 1 } { 2 } } m v _ { b } ^ { 2 }"></span> ，得到: <span class="tex" data-tex="\frac { q } { m } = \frac { v _ { a } ^ { 2 } - v _ { b } ^ { 2 } } { 2 ( \varphi _ { a } - \varphi _ { b } ) }"></span> ，C对.</p><p class="aexp">故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="16" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">16.</b> 图中虚线所示为某一静电场的等势面.一点电荷仅在静电力作用下先后经过A、B、C三点，在经过A、C点时，其动能分别为5eV和25eV.当这一点电荷经过到B点时，其动能应为（）
+
+6V 8V 10V-B</p><p class="qopt">A. 10eV</p><p class="qopt">B. 15eV</p><p class="qopt">C. 40eV</p><p class="qopt">D. 55eV
+
+<img class="qimg" src="img/L02/p-21.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">由图可知 <span class="tex" data-tex="U _ { A B } = U _ { B C } = { \frac { 1 } { 2 } } U _ { A C }"></span> 根据动能定理得 <span class="tex" data-tex="E _ { \mathrm { k } C } - E _ { \mathrm { k } A } = U _ { A C } q"></span> <span class="tex" data-tex="E _ { \mathrm { k } B } - E _ { \mathrm { k } A } = U _ { A B } q"></span> ，解得 <span class="tex" data-tex="E _ { \mathrm { k } B } = 1 5 \mathrm { e V }"></span> ，B正确.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="17" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">17.</b> 如图为某匀强电场的等势面分布图（等势面竖直分布)，已知每两个相邻等势面相距2cm，则该匀强电场的电场强度大小和方向分别为() 0V 2V 4V 6V 8V</p><p class="qopt">A. E = 100V/m，竖直向下</p><p class="qopt">B. <span class="tex" data-tex="E = 1 0 0 \mathrm { V / m }"></span> ，竖直向上</p><p class="qopt">C. <span class="tex" data-tex="E = 1 0 0 \mathrm { V / m }"></span> ，水平向左</p><p class="qopt">D. <span class="tex" data-tex="E = 1 0 0 \mathrm { V / m }"></span> ，水平向右
+
+<img class="qimg" src="img/L02/p-22.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">根据电场线总是与等势面垂直，而且由高电势指向低电势可知，电场强度方向水平向左.两个相邻等势面相距d = 2cm，电势差U = 2V，则电场强度 <span class="tex" data-tex="E = { \frac { U } { d } } = { \frac { 2 } { 2 \times 1 0 ^ { - 2 } } } \mathrm { V / m } = 1 0 0 \mathrm { V / m } ."></span>故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="18" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">18.</b> 如图所示，在平面直角坐标系中，有方向平行于坐标平面的匀强电场，其中坐标原点O处的电势为0，A点处的电势为6V，B点处的电势为3V，则电场强度的大小为（) ↑y/cm B(0,√3) A(6,0) 0 x/cm</p><p class="qopt">A. 200V/m</p><p class="qopt">B. <span class="tex" data-tex="2 0 0 \sqrt { 3 } \mathrm { V / m }"></span></p><p class="qopt">C. 100V/m</p><p class="qopt">D. <span class="tex" data-tex="1 0 0 \sqrt { 3 } \mathrm { V / m }"></span>
+
+<img class="qimg" src="img/L02/p-23.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p><p class="aexp">设OA的中点为C点，由题意可得C点的电势为3V，即B、C的电势相等，连接BC，因BC的电势相等，所以匀强电场的方向垂直于BC，过O点作BC的垂线相交于D点，由几何关系得: <span class="tex" data-tex="OD = OC \cdot \sin \angle BCO = 1.5  cm  = 1.5 \times 10^{-2}  m"></span></p><p class="aexp"><img class="qimg" src="img/L02/p-24.jpg"></p><p class="aexp">1则电场强度为: <span class="tex" data-tex="E = \frac{U_{OD}}{OD} = \frac{3}{1.5 \times 10^{-2}} = 200 V/m"></span> ，选项BCD错误，A正确故选A.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="19" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">19.</b> 一匀强电场的方向平行于xOy平面，平面内a、b、c三点的位置如图所示，三点的电势分别为10V、17V、26V.下列说法正确的是（）
+
+<img class="qimg" src="img/L02/p-25.jpg"></p><p class="qopt">A. 电场强度的大小为2.5V/cm</p><p class="qopt">B. 坐标原点处的电势为1V</p><p class="qopt">C. 电子在a点的电势能比在b点的低7eV</p><p class="qopt">D. 电子从b点运动到c点，电场力做功为9eV</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>ABD</b></p><p class="aexp">A选项:如图所示，在ac连线上确定b′点，电势为17V，将bb连线即为等势线，那么垂直66'连线则为电场线，再依据沿着电场线方向，电势降低，则电场线方向如图，</p><p class="aexp"><img class="qimg" src="img/L02/p-26.jpg"></p><p class="aexp">因为电场是匀强电场，则有: <span class="tex" data-tex="E = \frac { U _ { c b } } { d }"></span>依据几何关系，则 <span class="tex" data-tex="d = \frac{b^{\prime}c \times bc}{bb^{\prime}} = \frac{4.5 \times 6}{\sqrt{4.5^{2} + 6^{2}}}  cm  = 3.6  cm"></span>因此电场强度大小为 <span class="tex" data-tex="E=\frac{26-17}{3.6} V/cm =2.5 V/cm"></span> ，故A正确；B选项:根据 <span class="tex" data-tex="i \varphi _ { c } - \varphi _ { a } = \varphi _ { b } - \varphi _ { o }"></span> ，因a、b、c三点电势分别为 <span class="tex" data-tex="\varphi _ { a } = 1 0 \mathbf { V }"></span> <span class="tex" data-tex="\varphi _ { b } = 1 7 \mathrm { V }"></span> <span class="tex" data-tex="\varphi _ { c } = 2 6 \mathrm { V }"></span>，解得:原点处的电势 <span class="tex" data-tex="\boldsymbol { \varphi } _ { o } = 1 \mathbf { V }"></span> ，故B正确；C选项:因 <span class="tex" data-tex="U _ { a b } = \varphi _ { a } - \varphi _ { b } = ( 1 0 - 1 7 ) \mathrm { V } = - 7 \mathrm { V }"></span> ，电子从a点到b点电场力做功为<span class="tex" data-tex="W = q U_{ab} = 7  eV"></span> ，因电场力做正功，则电势能减小，那么电子在a点的电势能比在b点的高7eV，故C错误；D选项:同理， <span class="tex" data-tex="U _ { b c } = \varphi _ { b } - \varphi _ { c } = ( 1 7 - 2 6 ) \mathrm { V } = - 9 \mathrm { V }"></span> ，电子从b点运动到c点，电场力做功为<span class="tex" data-tex="W = q U_{bc} = 9 \mathrm{eV}"></span> ，故D正确；故选ABD.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="20" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">20.</b> 如图所示，电场中的一簇电场线关于y轴对称分布，O点是坐标原点，M、N、P、Q是以O为圆心的一个圆周上的四个点，其中M、N在y轴上，Q点在x轴上，则（）
+
+<img class="qimg" src="img/L02/p-27.jpg"></p><p class="qopt">A. M点电势比P点电势高</p><p class="qopt">B. OM间的电势差等于NO间的电势差</p><p class="qopt">C. 将一负电荷从M点移到P点，电场力做正功</p><p class="qopt">D. 正电荷在O点和Q点的电势能相等</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">A、根据电场线与等势线垂直特点，在M点所在电场线上找到P点的等势点，根据沿电场线电势降低可知，P点的电势比M点的电势高，故A错误；B、根据电场分布可知，OM间的平均电场强度比NO之间的平均电场强度小，故由公式U=Ed可知，OM间的电势差小于NO间的电势差，故B错误；C、M点的电势比P点的电势低，负电荷从低电势移动到高电势电场力做正功，故C正确；D、O点电势高于Q点，根据 <span class="tex" data-tex="E_{\mathrm{p}} = \varphi q"></span> 知，正电荷在O点时的电势能大于在Q点时的电势能，故D错误.故选:C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="21" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">21.</b> 如图所示，实线表示某电场的电场线（方向未标出），虚线是一带负电的粒子只在电场力作用下的运动轨迹，设M点和N点的电势分别为 <span class="tex" data-tex="\varphi _ { M } , \varphi _ { N }"></span> ，粒子在M和N的加速度大小分别为 <span class="tex" data-tex="\left| a_{M} 、 a_{N} \right."></span> ，速度大小分别为 <span class="tex" data-tex="| v _ { M } , v _ { N }"></span> ，电势能分别为 <span class="tex" data-tex="E _ { \mathtt { p } M } , E _ { \mathtt { p } N }"></span> ，下列判断正确的是（）
+
+A. <span class="tex" data-tex="v _ { M }  \varphi _ { N }"></span> ，N点电场线较密，故 <span class="tex" data-tex="\left[ a _ { M }  E _ { \mathrm { k } a } &gt; E _ { \mathrm { k } c }"></span></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">A选项:图中表示电场中三个等势面平行且等间距，相邻等势面间的电势差相等，由此可判断电场是匀强电场，所以带电粒子在电场中各点受到的电场力相等，故A错误；C选项:根据电场线与等势面垂直，且由电势高的等势面指向电势低的等势面，可知电场的方向向上，带电粒子受到向下的电场力作用，粒子无论是依次沿a、b、c运动，还是依次沿c、b、 <span class="tex" data-tex="a  运"></span>动，都会得到如图的轨迹，所以不能确定带电粒子的运动方向，故C错误；BD选项:由上分析知，粒子带负电，带电粒子在电场中运动时，存在电势能与动能之间的相互转化，b点的电势最低，由 <span class="tex" data-tex="E _ { \mathrm { p } } = q \varphi"></span> 知，带电粒子在b点时的电势能最大，在c点的电势能最小，由能量守恒定律知粒子在c点的动能最大，在b点的动能最小，即有 <span class="tex" data-tex="E _ { \mathrm { k } b }  R _ { b }"></span> ，且点电荷的电场中等势面是以场源电荷为圆心的同心圆，沿着电场线方向，电势逐渐降低，故a点的电势高于b点电势，故B错误；</p><p class="aexp">C选项:从a到b，电场力对带正电的粒子做正功，系统的电势能减小，故C正确；</p><p class="aexp">D选项:由上图可知， <span class="tex" data-tex="R _ { a } &gt; R _ { b }"></span> ，且根据 <span class="tex" data-tex="E = k { \frac { Q } { R ^ { 2 } } }"></span> 可知粒子在a点的场强小于在b点的场强，故粒子在a点的加速度小于在b点的加速度，故D错误；</p><p class="aexp">故选AC.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="25" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">25.</b> 两个固定的等量异种点电荷所形成电场的等势面如图中虚线所示，一带电粒子以某一速度从图中a点进入电场，其运动轨迹为图中实线所示，若粒子只受静电力作用，则下列关于带电粒子的判断正确的是()
+
+<img class="qimg" src="img/L02/p-33.jpg"></p><p class="qopt">A. 粒子带正电</p><p class="qopt">B. b点和d点的电场强度相同</p><p class="qopt">C. 动能先减小后增大</p><p class="qopt">D. 在a点的电势能大于在c点的电势能</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">A选项:根据两个固定的等量异种点电荷所形成电场的等势面的特点可得，该图中的等势面中，正电荷在上方，负电荷在下方；从粒子运动轨迹看出，轨迹向上弯曲，可知带电粒子受到了向上的力的作用，所以粒子带负电，故A错误；B选项:在电场中等势面与电场线是垂直的，由图可知，b、d两点弯曲的方向不同，则过b、d两点，与一5V的等势面垂直的电场线的方向是不同的，所以b、d两点电场强度是不同的，故B错误；C 选项:粒子从a → b → c过程中，电场力做负功，c → d → e过程中，电场力做正功.粒子在静电场中电场力先做负功后做正功，电势能先增大后减小，动能先减小后增大，故C正确；D 选项:粒子从a → b → c过程中，电场力做负功，电势能增大，故D错误故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="26" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">26.</b> 如图所示，A，B是真空中的两个等量异种点电荷，M、N、O是AB连线的垂线上的点，且<span class="tex" data-tex="AO &gt; OB"></span> .一带负电的试探电荷仅受电场力作用，运动轨迹如图中实线所示，M、N为轨迹和垂线的交点，设M、N两点的场强大小分别为 <span class="tex" data-tex="E _ { M }"></span> 、 <span class="tex" data-tex="E _ { N }"></span> ，电势分别为 <span class="tex" data-tex="l \varphi _ { M }"></span> 、 <span class="tex" data-tex="\varphi _ { N }"></span> .下列说法中正确的是（）
+
+<img class="qimg" src="img/L02/p-34.jpg"></p><p class="qopt">A. <span class="tex" data-tex="E_{M^{\prime}}"></span> 于 <span class="tex" data-tex="E _ { N }"></span></p><p class="qopt">B. 点电荷A一定带正电</p><p class="qopt">C. <span class="tex" data-tex="\varphi _ { M }"></span> 大于 <span class="tex" data-tex="\dot { \varphi } _ { N }"></span></p><p class="qopt">D. 此试探电荷在M处的电势能小于N处的电势能</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p><p class="aexp">A.根据等量异种点电荷电场线分布情况可知，M处电场线较疏，故 <span class="tex" data-tex="E_{M} 小"></span> 于 <span class="tex" data-tex="\cdot E _ { N }"></span> ，故A正确；</p><p class="aexp">B.试探电荷受到的电场力指向轨迹弯曲的内侧，可知该负电荷所受电场力大致向右，则电场的方向向左，所以点电荷B带的是正电，点电荷A带负电，故B错误；</p><p class="aexp">C.等量异种点电荷连线的中垂线是一条等势线.MN连线与AB连线垂直，则M、N到该中垂线的距离相等，由U=Ed，d相等，而 <span class="tex" data-tex="E _ { M ^ { \prime } \mathrm { J } }"></span> 于 <span class="tex" data-tex="\cdot E _ { N }"></span> ，则M与中垂线的电势差大小小于N与中垂线电势差的大小，而M、N两点的电势均大于中垂线的电势，所以 <span class="tex" data-tex="\varphi _ { M }"></span> 小于 <span class="tex" data-tex="\varphi _ { N }"></span> ，故C错误；D.负电荷在电势较低的M处的电势能大于在N处的电势能，故D错误</p><p class="aexp">故选A.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+</div></section>
+<div id="fabs"><button class="fab ghost" id="fab-note"><span class="dot"></span><span class="t">讲授要点</span></button></div>
+<script src="../lib/katex.min.js"></script>
+<script>/* 课件：滚动阅读 + 三维演示开关 + 备注 */
+(function () {
+  'use strict';
+
+  /* ---------- 滚动出现 ---------- */
+  const io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) {
+        e.target.classList.add('on');
+        io.unobserve(e.target);
+      }
+    });
+  }, { rootMargin: '0px 0px -10% 0px', threshold: 0.05 });
+  document.querySelectorAll('.r').forEach(function (el) { io.observe(el); });
+
+  /* ---------- 题目图：按顺序一张一张加载（前面的先来） ---------- */
+  const qimgs = Array.prototype.slice.call(document.querySelectorAll('img.lazy-q'));
+  let busy = false;
+
+  function pickNext() {
+    const vh = window.innerHeight || 800;
+    // 视口附近优先，其余按文档顺序（从头往后）
+    const near = qimgs.find(function (im) {
+      if (im.dataset.loaded) return false;
+      const r = im.getBoundingClientRect();
+      return r.top < vh + 700 && r.bottom > -400;
+    });
+    if (near) return near;
+    return qimgs.find(function (im) { return !im.dataset.loaded; });
+  }
+
+  function pump() {
+    if (busy) return;
+    const im = pickNext();
+    if (!im) return;
+    busy = true;
+    im.dataset.loaded = '1';
+    im.addEventListener('load', function () {
+      busy = false;
+      im.classList.add('ready');
+      setTimeout(pump, 35);
+    }, { once: true });
+    im.addEventListener('error', function () {
+      busy = false;
+      setTimeout(pump, 500);
+    }, { once: true });
+    im.src = im.dataset.src;
+  }
+
+  let tick = 0;
+  window.addEventListener('scroll', function () {
+    if (++tick % 5) return;
+    if (!busy) pump();
+  }, { passive: true });
+
+  if (qimgs.length) {
+    if (document.readyState === 'complete') setTimeout(pump, 120);
+    else window.addEventListener('load', function () { setTimeout(pump, 120); });
+  }
+
+
+  /* ---------- 顶部进度 ---------- */
+  const bar = document.getElementById('progress');
+  function onScroll() {
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0).toFixed(2) + '%';
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+
+  /* ---------- 备注 ---------- */
+  const noteBtn = document.getElementById('fab-note');
+  function toggleNotes() {
+    const on = document.body.classList.toggle('show-notes');
+    if (noteBtn) noteBtn.querySelector('.t').textContent = on ? '隐藏要点' : '讲授要点';
+  }
+
+  if (noteBtn) noteBtn.addEventListener('click', toggleNotes);
+
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'n' || e.key === 'N') toggleNotes();
+  });
+
+  /* ---------- 题目卡：点一下出答案 ---------- */
+  document.querySelectorAll('.figure.q').forEach(function (fig) {
+    function toggle() {
+      const open = fig.classList.toggle('open');
+      const img = fig.querySelector('.ans img');
+      if (open && img && !img.getAttribute('src')) img.setAttribute('src', img.getAttribute('data-src'));
+      const hint = fig.querySelector('.qhint');
+      if (hint) hint.textContent = open ? '收起答案' : '点一下看答案';
+    }
+    fig.addEventListener('click', toggle);
+    fig.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    });
+  });
+
+  /* ---------- 给验收脚本用 ---------- */
+  window.__deck = {
+    count: document.querySelectorAll('.page').length,
+    notes: toggleNotes,
+    labUrl: (document.getElementById('fab-lab') || {}).href || '',
+    state: function () {
+      return { notes: document.body.classList.contains('show-notes') };
+    }
+  };
+})();
+
+
+/* ---------- 公式渲染（KaTeX） ---------- */
+(function () {
+  if (typeof katex === 'undefined') return;
+  var list = document.querySelectorAll('.tex');
+  for (var i = 0; i < list.length; i++) {
+    var el = list[i];
+    var src = el.getAttribute('data-tex') || '';
+    if (!src) continue;
+    try {
+      katex.render(src, el, { throwOnError: true, displayMode: false, strict: false });
+    } catch (e) {
+      el.textContent = src;
+      el.classList.add('tex-raw');
+    }
+  }
+})();
+</script></body></html>

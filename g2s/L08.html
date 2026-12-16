@@ -1,0 +1,605 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第8讲 串并联电路、电表改装 · 网页课件</title>
+<link rel="stylesheet" href="../lib/katex.min.css">
+<style>:root{
+  --bg:#f7f8fb; --panel:#ffffff; --ink:#16202f; --ink2:#33415a; --dim:#5f6f86;
+  --line:#e2e7f0; --line2:#cfd7e4;
+  --cyan:#0d9c84; --cyan-d:#0a7d6a; --soft-cyan:#e9f7f4;
+  --amber:#d07a1c; --amber-d:#a85f10; --soft-amber:#fdf3e6;
+  --blue:#2f6fd0; --soft-blue:#ecf2fc;
+  --red:#c9433c; --violet:#6b4ec9;
+  --shadow:0 10px 30px rgba(22,32,47,.07);
+  --shadow-lg:0 22px 60px rgba(22,32,47,.16);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);line-height:1.72;
+  font-family:"Microsoft YaHei","PingFang SC","Source Han Sans SC",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+img,svg,canvas{max-width:100%}
+
+/* ---------- 进度条 ---------- */
+#progress{position:fixed;left:0;top:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,var(--cyan),var(--blue));transition:width .12s linear}
+
+/* ---------- 页面 ---------- */
+.page{padding:72px 0 64px;position:relative}
+.page .wrap{max-width:1040px;margin:0 auto;padding:0 48px;position:relative}
+.page.fresh{border-top:1px solid var(--line)}
+
+.cover{padding:0;min-height:92vh;display:flex;align-items:center;
+  background:linear-gradient(160deg,#ffffff 0%,#f2f6fc 55%,#eaf3f8 100%)}
+.cover .wrap{padding-top:40px;padding-bottom:40px}
+.cover .eyebrow{font-size:15px;letter-spacing:4px;color:var(--cyan-d);font-weight:700}
+.cover h1{font-size:76px;line-height:1.12;margin:18px 0 18px;letter-spacing:2px;font-weight:800}
+.cover .lead{font-size:22px;color:var(--ink2);max-width:760px}
+.cover .rule{width:92px;height:5px;border-radius:3px;margin:26px 0 0;
+  background:linear-gradient(90deg,var(--cyan),var(--blue))}
+
+.divider .bignum{font-size:120px;font-weight:900;line-height:.92;color:#e9eef7;
+  letter-spacing:-2px;margin-bottom:-6px}
+.divider h2{font-size:46px;margin-bottom:12px}
+.divider .lead{font-size:20px;color:var(--dim);max-width:720px}
+
+/* ---------- 标题层级 ---------- */
+.tag{display:inline-block;font-size:13px;letter-spacing:3px;color:var(--cyan-d);
+  font-weight:700;margin-bottom:10px}
+h2{font-size:38px;line-height:1.28;font-weight:800;letter-spacing:.3px;margin-bottom:22px}
+h3{font-size:19px;font-weight:700;color:var(--ink);margin-bottom:8px}
+p{font-size:18px;color:var(--ink2);margin-bottom:14px}
+.lead{font-size:21px;color:var(--ink2)}
+.small{font-size:15.5px;color:var(--dim);line-height:1.85}
+.hl{color:var(--cyan-d);font-weight:700}
+.hl2{color:var(--amber-d);font-weight:700}
+.hl3{color:var(--blue);font-weight:700}
+.warn{color:var(--red);font-weight:700}
+b{font-weight:700;color:var(--ink)}
+
+/* ---------- 版式 ---------- */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.cols.w6{grid-template-columns:1.05fr .95fr}
+.cols.w3{grid-template-columns:repeat(3,1fr)}
+.cols>*{min-width:0}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.stack{display:flex;flex-direction:column;gap:14px}
+.mt{margin-top:20px}.mt2{margin-top:32px}
+.ctr{display:flex;align-items:center;justify-content:center}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;
+  padding:20px 22px;box-shadow:var(--shadow)}
+.card.cy{background:var(--soft-cyan);border-color:#c7e9e2}
+.card.am{background:var(--soft-amber);border-color:#f0dcc0}
+.card p,.card li{font-size:16px;line-height:1.72;color:var(--ink2);margin-bottom:0}
+.card p+p{margin-top:8px}
+
+.figure{background:var(--panel);border:1px solid var(--line);border-radius:18px;
+  padding:14px 16px 8px;box-shadow:var(--shadow)}
+.figure figcaption{font-size:14px;color:var(--dim);text-align:center;padding:8px 0 6px}
+
+/* ---------- 题目卡（点击出答案） ---------- */
+.figure.q{cursor:pointer;padding:0;overflow:hidden;transition:border-color .18s,box-shadow .18s}
+.figure.q:hover{border-color:var(--cyan);box-shadow:0 12px 30px rgba(13,156,132,.13)}
+.figure.q:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.figure.q .qimg{padding:14px 16px 4px}
+.figure.q .qimg img{width:100%;display:block}
+.figure.q .ans{display:none;border-top:1px dashed var(--line2);background:#fbfcfe;padding:12px 16px 14px}
+.figure.q .ans img{width:100%;display:block}
+
+/* 题目图：加载中占位（宽高已由属性占好，不会跳动） */
+.figure.q img.lazy-q{background:linear-gradient(100deg,#f1f4f9 25%,#e6edf6 45%,#f1f4f9 65%);
+  background-size:220% 100%;animation:qload 1.5s linear infinite;border-radius:6px}
+.figure.q img.lazy-q.ready{background:none;animation:none}
+@keyframes qload{0%{background-position:120% 0}100%{background-position:-40% 0}}
+
+.figure.q.open .ans{display:block}
+.figure.q .qhint{font-size:13.5px;font-weight:700;color:var(--cyan-d);text-align:right;
+  padding:4px 16px 12px}
+.figure.q .qhint::after{content:" ↓"}
+.figure.q.open .qhint::after{content:" ↑"}
+
+/* ---------- 列表 ---------- */
+ul.dot{list-style:none;display:flex;flex-direction:column;gap:11px}
+ul.dot>li{font-size:17.5px;line-height:1.7;color:var(--ink2);padding-left:24px;position:relative}
+ul.dot>li::before{content:"";position:absolute;left:2px;top:.66em;width:8px;height:8px;
+  border-radius:2px;background:var(--cyan);transform:rotate(45deg)}
+ul.num{list-style:none;counter-reset:n;display:flex;flex-direction:column;gap:13px}
+ul.num>li{counter-increment:n;position:relative;padding-left:50px;font-size:17.5px;
+  line-height:1.7;color:var(--ink2)}
+ul.num>li::before{content:counter(n);position:absolute;left:0;top:2px;width:30px;height:30px;
+  border-radius:9px;background:var(--soft-cyan);border:1px solid #bfe4dc;color:var(--cyan-d);
+  font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center}
+
+/* ---------- 公式 ---------- */
+.fml{font-family:"Cambria Math",Georgia,"Times New Roman",serif;font-size:30px;line-height:1.7;
+  text-align:center;color:var(--ink);background:var(--soft-cyan);border:1px solid #c7e9e2;
+  border-radius:14px;padding:14px 20px;margin:16px 0;overflow-x:auto}
+.fml i{font-style:italic;color:var(--cyan-d);padding:0 1px}
+.fml.big{font-size:38px;padding:18px 22px;background:var(--panel);border-color:#cfe9e4;
+  box-shadow:var(--shadow)}
+.fml.am{background:var(--soft-amber);border-color:#f0dcc0}
+.fml.am i{color:var(--amber-d)}
+.fml .op{color:var(--dim);padding:0 6px;font-style:normal}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.72em;line-height:1.18;margin:0 4px}
+.frac>span:first-child{border-bottom:1.5px solid rgba(22,32,47,.5);padding:0 6px 2px}
+
+/* ---------- 表格 ---------- */
+.tbl{width:100%;border-collapse:collapse;font-size:16.5px;background:var(--panel);
+  border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:10px}
+.tbl th{text-align:left;font-weight:700;color:var(--ink);padding:13px 14px;
+  background:#f1f4fa;border-bottom:1px solid var(--line);font-size:15.5px}
+.tbl td{padding:13px 14px;border-bottom:1px solid var(--line);color:var(--ink2);line-height:1.6}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .k{color:var(--amber-d);font-weight:700}
+.tbl.center td,.tbl.center th{text-align:center}
+
+/* ---------- 滚动出现 ---------- */
+.r{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.3,1)}
+.r.on{opacity:1;transform:none}
+
+/* ---------- 备注 ---------- */
+.note{display:none;margin-top:26px;padding:16px 18px;border-radius:12px;
+  background:#fffbe9;border:1px dashed #e8d9a8;font-size:15px;line-height:1.8;color:#6b5c2e}
+.note::before{content:"讲授要点";display:block;font-size:11.5px;letter-spacing:2px;
+  color:#a8873a;font-weight:700;margin-bottom:6px}
+body.show-notes .note{display:block}
+
+/* ---------- 浮动按钮 ---------- */
+#fabs{position:fixed;right:26px;bottom:26px;z-index:55;display:flex;flex-direction:column;
+  gap:10px;align-items:flex-end}
+a.fab{text-decoration:none}
+.fab{display:inline-flex;align-items:center;gap:9px;font-size:14.5px;font-weight:700;
+  color:#fff;background:linear-gradient(180deg,#12a88e,#0b8f79);border:none;border-radius:999px;
+  padding:12px 20px;cursor:pointer;box-shadow:0 10px 26px rgba(11,143,121,.32);
+  transition:transform .15s,box-shadow .15s;font-family:inherit}
+.fab:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(11,143,121,.4)}
+.fab.ghost{background:#fff;color:var(--ink2);border:1px solid var(--line2);
+  box-shadow:0 8px 22px rgba(22,32,47,.1);font-weight:600}
+.fab .dot{width:8px;height:8px;border-radius:50%;background:#fff;opacity:.9}
+.fab.ghost .dot{background:var(--line2)}
+
+/* ---------- 三维演示浮层 ---------- */
+
+/* ---------- 小按钮 ---------- */
+.ctl{display:inline-flex;align-items:center;gap:9px;font-family:inherit;font-size:15px;
+  color:var(--ink2);background:var(--panel);border:1px solid var(--line2);border-radius:10px;
+  padding:9px 16px;cursor:pointer;transition:.15s;margin-top:6px}
+.ctl:hover{border-color:var(--cyan);color:var(--cyan-d)}
+.ctl .dot{width:8px;height:8px;border-radius:50%;background:var(--cyan)}
+.ck{color:var(--cyan-d);font-weight:700}
+
+/* ---------- 打印 ---------- */
+@media print{
+  #fabs,#progress{display:none}
+  .page{page-break-after:always;padding:24px 0}
+  .r{opacity:1;transform:none}
+}
+
+@media (max-width:860px){
+  .page .wrap{padding:0 26px}
+  .cols,.cols.w6,.cols.w3{grid-template-columns:1fr}
+  .cover h1{font-size:48px}
+  h2{font-size:28px}
+  .fml{font-size:23px}
+  .fml.big{font-size:27px}
+  #fabs{right:14px;bottom:14px}
+}
+
+/* ---------- 表格（对比 / 步骤） ---------- */
+table{width:100%;border-collapse:separate;border-spacing:0 9px;margin:4px 0 2px}
+thead th{font-size:13.5px;color:var(--dim);font-weight:700;text-align:left;padding:2px 16px 0}
+tbody td{padding:14px 16px;background:var(--panel);font-size:19px;color:var(--ink2);
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);vertical-align:middle}
+tbody td:first-child{border-left:1px solid var(--line);border-radius:13px 0 0 13px;
+  font-weight:700;color:var(--cyan-d);white-space:nowrap}
+tbody td:last-child{border-right:1px solid var(--line);border-radius:0 13px 13px 0}
+tbody tr{box-shadow:var(--shadow)}
+
+/* ---------- 题目正文（文字 + 裁剪配图） ---------- */
+.figure.q .qtext{font-size:17.5px;line-height:1.85;color:var(--ink)}
+.figure.q .qline{margin:0 0 8px;text-align:justify}
+.figure.q .qline .qno{color:var(--cyan-d);margin-right:2px}
+.figure.q .qopt{display:inline-block;width:48%;vertical-align:top;margin:0 0 2px;font-size:17.5px}
+.figure.q .qfigs{margin:12px 0 10px;display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end}
+.figure.q .qfigs img{display:block;max-width:100%;height:auto}
+
+.figure.q .qfigs .cap{font-size:14px;color:var(--dim);text-align:center;margin-top:4px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.86em;line-height:1.15;margin:0 .18em}
+.fr>span:first-child{border-bottom:1px solid currentColor;padding:0 .18em}
+.fr>span:last-child{padding:0 .18em}
+.rt{border-top:1px solid currentColor;padding:0 1px;margin-right:-1px}
+
+/* ---------- 文字版答案 ---------- */
+.figure.q .atext{font-size:16.5px;line-height:1.9;color:var(--ink2)}
+.figure.q .atext .alab{color:var(--blue);font-weight:700;margin:0 0 8px}
+.figure.q .atext .alab b{color:var(--cyan-d)}
+.figure.q .atext .aexp{margin:0 0 6px;text-align:justify}
+.figure.q .atext .aexp:last-child{margin-bottom:0}
+
+/* ---------- 题目卡内边距（别贴着边框） ---------- */
+.figure.q .qtext{padding:22px clamp(18px,2.4vw,30px) 6px}
+.figure.q .qhint{padding-right:clamp(18px,2.4vw,30px)}
+.figure.q .atext{padding:4px 2px}
+
+/* ---------- 不同屏幕适配 ---------- */
+.page .wrap{padding:0 clamp(18px,4vw,52px)}
+h2{font-size:clamp(26px,3.1vw,38px)}
+.cover h1{font-size:clamp(36px,6.4vw,76px)}
+.cover .lead{font-size:clamp(17px,1.6vw,22px)}
+.figure.q .qtext{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .qopt{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .atext{font-size:clamp(15px,.4vw + 13px,17.5px)}
+
+.figure.q .qfigs{gap:clamp(10px,1.6vw,22px)}
+.fml{overflow-x:auto;overflow-y:hidden}
+table{display:table;width:100%}
+.tblwrap{overflow-x:auto}
+
+@media (max-width:760px){
+  .page{padding:48px 0 44px}
+  .figure.q .qopt{display:block;width:100%}
+  .figure.q .qfigs{justify-content:flex-start}
+  
+  tbody td{font-size:16px;padding:11px 12px}
+  thead th{padding:2px 12px 0}
+  .note{font-size:14px}
+}
+@media (max-width:480px){
+  .figure.q .qtext{padding:16px 14px 4px}
+  .figure.q .qhint{padding-right:14px}
+  
+}
+
+.m_img img{max-width:100%}
+.qtext img.qimg{max-width:100%;display:block;margin:10px 0}
+.tex-raw{font-family:ui-monospace,Consolas,monospace;font-size:.92em;color:#33415a;background:#f1f5fa;border-radius:4px;padding:0 3px}
+</style></head><body>
+<div id="progress"></div>
+<section class="page cover"><div class="wrap"><div class="tag">高中物理</div><h1>第8讲 串并联电路、电表改装</h1><div class="rule"></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>第八讲:串并联电路、电表改装</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>学习目标</h2></div><p>1.回顾串并联电路的基本关系</p>
+<p>2.分析分压和限流式接法的区别</p>
+<p>3.理解改装电表的原理</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>一、一、串并联电路</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>串联电路及分压作用</h2></div><p>①电路中各处电流相等，即 <span class="tex" data-tex="I = I _ { 1 } = I _ { 2 }"></span> 1</p>
+<p>②电路两端的电压等于各部分电压之和，即 <span class="tex" data-tex="U = U _ { 1 } + U _ { 2 }"></span></p>
+<p>③总电阻等于各串联电阻之和，即 <span class="tex" data-tex="R = R _ { 1 } + R _ { 2 }"></span></p>
+<p>④串联电路中电压、电功率分配规律: <span class="tex" data-tex="\frac{U_{1}}{U_{2}}=\frac{R_{1}}{R_{2}} 、 \frac{P_{1}}{P_{2}}=\frac{R_{1}}{R_{2}}"></span></p>
+<p><img class="qimg" src="img/L08/p-01.jpg"></p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>并联电路及分流作用</h2></div><p>①总电流等于各支路电流之和，即 <span class="tex" data-tex="I = I _ { 1 } + I _ { 2 }"></span> 1</p>
+<p>②各并联支路电压相等，即 <span class="tex" data-tex="\mathbf { U } = \mathbf { U _ { 1 } } = \mathbf { U _ { 2 } }"></span> 1</p>
+<p>③并联总电阻的倒数等于各并联电阻的倒数之和，即 <span class="tex" data-tex="R = \left( \frac { 1 } { R _ { 1 } } + \frac { 1 } { R _ { 2 } } \right) ^ { - 1 }"></span></p>
+<p>④并联电路各支路的电流、电功率分配规律: <span class="tex" data-tex="\frac { I _ { 1 } } { I _ { 2 } } = \frac { R _ { 2 } } { R _ { 1 } }  、 \frac { \dot { P } _ { 1 } } { P _ { 2 } } = \frac { R _ { 2 } } { R _ { 1 } }"></span></p>
+<p><img class="qimg" src="img/L08/p-02.jpg"></p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>知识拓展</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>【几个常用的推论】</h2></div><p>①串联电路的总电阻大于其中任一部分电路的电阻</p>
+<p>②并联电路的总电阻小于其中任一支路的电阻</p>
+<p>③n个相同的电阻并联，总电阻等于一个电阻的n分之一: <span class="tex" data-tex="R_{ 总 } = \frac{1}{n} R"></span></p>
+<p>④多个电阻并联时，其中任一个电阻增大或减小，总电阻也随之增大或减小</p>
+<p>⑤并联支路增多，并联电路总电阻减小.</p>
+<p>⑥大电阻和小电阻并联，总电阻近似等于小电阻的阻值</p>
+<p>大电阻和小电阻串联，总电阻近似等于大电阻的阻值</p>
+<p>⑦如图所示分压电路中，总电阻与串联段电阻变化单调性相同</p>
+<p><img class="qimg" src="img/L08/p-03.jpg"></p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><h2>习题</h2></div><figure class="figure q r" data-q="01" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">1.</b> 如图所示，在A、B两端加一恒定不变的电压U，电阻 <span class="tex" data-tex="R _ { 1 }"></span> 为60Ω，若将 <span class="tex" data-tex="\cdot R _ { 1 }"></span> 短路， <span class="tex" data-tex="R _ { 2 }"></span> 中的电流增大到原来的4倍；则 <span class="tex" data-tex="R _ { 2 }"></span> 为（）
+
+R1 令A U →|B</p><p class="qopt">A. 40Ω</p><p class="qopt">B. 20Ω</p><p class="qopt">C. 120Ω</p><p class="qopt">D. 6Ω
+
+<img class="qimg" src="img/L08/p-04.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="02" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">2.</b> 如图所示电路中，电压表 <span class="tex" data-tex="\mathbf { V _ { 1 } }"></span> 和 <span class="tex" data-tex="\mathbf { V _ { 2 } }"></span> 的内阻都远远大于 <span class="tex" data-tex="R _ { 1 }"></span> <span class="tex" data-tex="R _ { 2 }"></span> <span class="tex" data-tex="R _ { 3 }"></span> 和 <span class="tex" data-tex="R _ { 4 }"></span> 的电阻， <span class="tex" data-tex="R _ { 1 }"></span> 和 <span class="tex" data-tex="R _ { 3 }"></span> 电阻未知，<span class="tex" data-tex="R _ { 2 } = R _ { 4 } = 2 0 \Omega"></span> ，电压表 <span class="tex" data-tex="\mathbf { V } _ { 1 }"></span> 和 <span class="tex" data-tex="\mathbf { V _ { 2 } }"></span> 的读数分别为15V和10V，则a、6两点间的电压为（）O o a R1 R2 R3 R4 b</p><p class="qopt">A. 23V</p><p class="qopt">B. 24V</p><p class="qopt">C. 25V</p><p class="qopt">D. 26V</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">因为 <span class="tex" data-tex="R _ { 1 }"></span> 、 <span class="tex" data-tex="R _ { 2 }"></span> 、 <span class="tex" data-tex="R _ { 3 }"></span> 和 <span class="tex" data-tex="R _ { 4 }"></span> 串联，且 <span class="tex" data-tex="R _ { 2 } + R _ { 3 } = R _ { 3 } + R _ { 4 }"></span> ，故 <span class="tex" data-tex="R _ { 3 }"></span> 和 <span class="tex" data-tex="R _ { 4 } ."></span> 上的电压也为10V，a 6两点间电压是 <span class="tex" data-tex="R _ { 1 }"></span> 和 <span class="tex" data-tex="R _ { 2 }"></span> 上电压与 <span class="tex" data-tex="R _ { 3 }"></span> 和 <span class="tex" data-tex="R _ { 4 }"></span> 上电压之和，即 <span class="tex" data-tex="( 1 5 + 1 0 ) \mathrm { V } = 2 5 \mathrm { V } ."></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="03" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">3.</b> 如图所示电路为一无限长网络电路，每个竖放的电阻都为2Ω（除了最后一个为1Ω），每一个横放的电阻都为1Ω，则 <span class="tex" data-tex="R _ { A B } ="></span>
+
+<img class="qimg" src="img/L08/p-06.jpg"></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>1Ω</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="04" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">4.</b> 教室里装有多盏日光灯，每多开一盏灯，则教室电路的()</p><p class="qopt">A. 总电阻增大</p><p class="qopt">B. 总电阻减小</p><p class="qopt">C. 总电流减小</p><p class="qopt">D. 总电压增大</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">解:因为教室里多盏日光灯是并联连接，每多开一盏灯，相当于在并联电路中增加一条支路，支路越多，总电流会越大，总电阻会越小，电路两端的电压不变。故选:B。</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="05" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">5.</b> 如图所示的电路中，U = 120V，滑动变阻器 <span class="tex" data-tex="| R _ { 2 } |"></span> 的最大值为200Ω， <span class="tex" data-tex="R _ { 1 } = 1 0 0 \Omega"></span> .当滑片P滑至 <span class="tex" data-tex="R _ { 2 }"></span> 的中点时，a、6两端的电压为（）O P R2 o a U R1 o b</p><p class="qopt">A. 40V</p><p class="qopt">B. 60V</p><p class="qopt">C. 80V</p><p class="qopt">D. 120V
+
+<img class="qimg" src="img/L08/p-07.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p><p class="aexp">由题，滑片P滑至 <span class="tex" data-tex="R _ { 2 }"></span> 的中点时，变阻器下半部分电阻为100Ω，下半部分电阻与 <span class="tex" data-tex="R _ { 1 }"></span> 并联的阻值为: <span class="tex" data-tex="R_{ 并 } = \frac{1}{2}R_{1} = 50\Omega"></span>则a、6两端的电压为: <span class="tex" data-tex="U_{ab} = \frac{R_{并}}{R_{并} + \frac{1}{2}R_{2}}U = \frac{50}{50 + 100} \times 120 V  = 40 V"></span> ，故A正确，故BCD错误；故选A.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="06" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">6.</b> 如图所示，电路中三个电阻的阻值分别为 <span class="tex" data-tex="R _ { 1 } = 2 \Omega"></span> <span class="tex" data-tex="R_{2}=4\Omega  和  R_{3}=9\Omega"></span> ，若在A、B间加上恒定电压，则通过 <span class="tex" data-tex="R _ { 1 }"></span> 和 <span class="tex" data-tex="R _ { 3 }"></span> 的电流之比为 <span class="tex" data-tex="I _ { 1 } : I _ { 3 }"></span> 为（）
+
+<img class="qimg" src="img/L08/p-08.jpg"></p><p class="qopt">A. 2:3</p><p class="qopt">B. 3:2</p><p class="qopt">C. 1:1</p><p class="qopt">D.9:2</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">由电路图可知: <span class="tex" data-tex="R _ { 1 }"></span> 与 <span class="tex" data-tex="R _ { 2 }"></span> 串联， <span class="tex" data-tex="R _ { 1 }"></span> 与 <span class="tex" data-tex="R _ { 2 }"></span> 串联后与 <span class="tex" data-tex="R _ { 3 }"></span> 并联，两支路电阻之比为2:3，所以电流之比为3:2，故B正确.故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="07" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">7.</b> 如图所示，有三个电阻，已知 <span class="tex" data-tex="R _ { 1 } : R _ { 2 } : R _ { 3 } = 1 : 3 : 6"></span> ，则电路工作时，电压 <span class="tex" data-tex="U _ { 1 } : U _ { 2 }"></span> 为（）
+
+R2 R1 R3 ←U1 U2</p><p class="qopt">A. 1:2</p><p class="qopt">B. 1:3</p><p class="qopt">C. 1:6</p><p class="qopt">D.1:9
+
+<img class="qimg" src="img/L08/p-09.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p><p class="aexp">已知 <span class="tex" data-tex="R _ { 1 } : R _ { 2 } : R _ { 3 } = 1 : 3 : 6"></span> 设流过 <span class="tex" data-tex="R _ { 1 }"></span> 的电流为I，则流为 <span class="tex" data-tex="R _ { 2 }"></span> 的电流为 <span class="tex" data-tex="I _ { 2 } = \frac { 2 I } { 3 }"></span> 1则由欧姆定律可知；电压之比为 <span class="tex" data-tex="U _ { 1 } : U _ { 2 } = I R _ { 1 } : \frac { 2 I } { 3 } R _ { 2 } = 1 : 2"></span>故选A.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="08" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">8.</b> 如图为某控制电路的一部分，已知AA'的输入电压为24V，如果电阻R = 6kΩ， <span class="tex" data-tex="R _ { 1 } = 6 \mathrm { k } \Omega"></span> <span class="tex" data-tex="R _ { 2 } = 3 \mathrm { k } \Omega"></span> ，则从BB'不可能输出的电压是（）
+
+<img class="qimg" src="img/L08/p-10.jpg"></p><p class="qopt">A. 12V</p><p class="qopt">B. 8V</p><p class="qopt">C. 6V</p><p class="qopt">D. 3V</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">由图可知，BB输出的是下半部分电阻两端的电压，则可知，当两电阻均不接入时，输出电压为了24V；当只有 <span class="tex" data-tex="R _ { 1 }"></span> 接入时，输出电压 <span class="tex" data-tex="U = \frac{24}{6 + 6} \times 6 = 12 V"></span> ，当只有 <span class="tex" data-tex="R _ { 2 }"></span> 接入时，输出电压 <span class="tex" data-tex="U = { \frac { 2 4 } { 6 + 3 } } \times 3 = 8 \mathrm { V }"></span> ；当两电阻均接入时， <span class="tex" data-tex="U=\frac{24}{6+\frac{6\times3}{6+3}}\times\frac{6\times3}{6+3}=6 V"></span> ，故可能的为ABC，不可能的为D.故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="09" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">9.</b> 如图所示的电路中，各个电阻都是2Ω，电流表内阻不计，在B、C两点间加6V电压时，则电流表的示数为（)
+
+<img class="qimg" src="img/L08/p-11.jpg"></p><p class="qopt">A. 1A</p><p class="qopt">B. 0.5A</p><p class="qopt">C. 1.5A</p><p class="qopt">D. 2A</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p><p class="aexp">如下图所示，</p><p class="aexp"><img class="qimg" src="img/L08/p-12.jpg"></p><p class="aexp">电阻 <span class="tex" data-tex="R _ { 2 }"></span> 与 <span class="tex" data-tex="R _ { 3 }"></span> 并联后与 <span class="tex" data-tex="R _ { 1 }"></span> 串联，电路的总电阻为: <span class="tex" data-tex="R = 2 + { \frac { 1 } { 2 } } \times 2 = 3 \Omega"></span>根据欧姆定律得干路电流为: <span class="tex" data-tex="I = { \frac { U } { R } } = { \frac { 6 } { 3 } } \mathrm { A } = 2 \mathrm { A }"></span> I由于并联电路的电流与电阻成反比，故电流表的示数为: <span class="tex" data-tex="I _ { R _ { 2 } } = \frac { I } { 2 } = 1 \mathrm { A }"></span>故选A.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="10" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">10.</b> 如图，已知 <span class="tex" data-tex="R _ { 1 } = 1 0 0 \Omega"></span> ，右方虚线框内为黑盒，电阻连接不知，今用电压表测得 <span class="tex" data-tex="U _ { A C } = 1 0 \mathrm { V }"></span> <span class="tex" data-tex="U _ { B C } = 4 0 \mathrm { V }"></span> ，则AB间的总电阻为（)
+
+<img class="qimg" src="img/L08/p-13.jpg"></p><p class="qopt">A. 200Ω</p><p class="qopt">B. 300Ω</p><p class="qopt">C. 450Ω</p><p class="qopt">D. 500Ω</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">设CB间的总电阻为 <span class="tex" data-tex="R _ { C B }"></span> .由于电阻 <span class="tex" data-tex="R _ { 1 }"></span> 与CB间的总电阻串联则根据串联电路的特点有 <span class="tex" data-tex="\frac{R_{1}}{R_{CB}}=\frac{U_{AC}}{U_{BC}}=\frac{10}{40}"></span> 1</p><p class="aexp"><img class="qimg" src="img/L08/p-14.jpg"></p><p class="aexp">代入解得， <span class="tex" data-tex="R _ { C B } = 4 0 0 \Omega"></span> ，故 <span class="tex" data-tex="R _ { A B } = R _ { 1 } + R _ { C B } = 5 0 0 \Omega"></span></p><p class="aexp">故ABC错误，D正确.</p><p class="aexp">故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="11" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">11.</b> 如图所示，a、6分别表示由相同材料制成的两条长度相同、粗细均匀电阻丝的伏安特性曲线，下列判断中正确的是()
+
+<img class="qimg" src="img/L08/p-15.jpg"></p><p class="qopt">A. a代表的电阻丝较粗</p><p class="qopt">B. 6代表的电阻丝较粗</p><p class="qopt">C. 将两条电阻丝并联后，其I-U图线位于a、b之间</p><p class="qopt">D. 将两条电阻丝串联后接入电路，a的热功率比b的小</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="12" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">12.</b> 关于下列甲、乙两电路图说法正确的是（)
+
+<img class="qimg" src="img/L08/p-17.jpg">
+
+甲
+
+<img class="qimg" src="img/L08/p-18.jpg">
+
+乙</p><p class="qopt">A. 甲图中滑动变阻器 <span class="tex" data-tex="R _ { 0 } ."></span> 属分压式接法</p><p class="qopt">B. 甲图中电阻R两端的电压能从零开始调节</p><p class="qopt">C. 乙图中滑动变阻器 <span class="tex" data-tex="R _ { 0 } ,"></span> 属限流式接法</p><p class="qopt">D. 乙图中电阻R两端的电压能从零开始调节</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">A选项:当滑片P连线上不连接电阻时，为限流式接法，当滑片P上连接电阻时，为分压式接法，其中分压式接法中电阻R两端的电压能从零开始调节甲图中滑动变阻器的滑片P上没有连接电阻，所以为限流接法，故A错误；</p><p class="aexp">B选项:只有采用分压式接法时，电阻R两端的电压才可以从零开始调节，故B错误；C选项，D选项:乙图中滑动变阻器的滑片P上联有电阻，所以为分压式接法，电阻R两端的电压可以从零开始调节，故C错误，故D正确故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="13" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">13.</b> 某实验小组为测量电压表 <span class="tex" data-tex="\mathbf { V } _ { 1 }"></span> 的内阻，先用多用电表的欧姆挡进行了一次测量，为进一步准确测量电压表 <span class="tex" data-tex="\mathbf { : V _ { 1 } }"></span> 的内阻，设计了如图甲所示的电路，请根据电路图连接实物图乙
+
+<img class="qimg" src="img/L08/p-19.jpg">
+
+甲
+
+<img class="qimg" src="img/L08/p-20.jpg">
+
+乙
+
+<img class="qimg" src="img/L08/p-21.jpg">
+
+解析】由原理图可知，滑动变阻器采用分压接法，待测电压表与定值电阻串联后与电压表 <span class="tex" data-tex="\mathbf { V _ { 2 } }"></span> 并联.
+
+故答案为:
+
+<img class="qimg" src="img/L08/p-22.jpg">
+
+【标注】【知识点】滑动变阻器的接法（分压法、限流法）</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="14" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">14.</b> 在测定金属丝的电阻率的实验中，待测电阻只有几欧，给定的滑动变阻器的阻值在0～20Ω范围内连续可变，那么在测金属丝的电阻时，应选电路图中的\_.在上述选定的电路中使用滑动变阻器R的接法在电路中起\_\_作用.（填“限流”或“分压”）
+
+<img class="qimg" src="img/L08/p-23.jpg"></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A；限流</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="15" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">15.</b> 一个电流表的满偏电流 <span class="tex" data-tex="I _ { \mathrm { g } } = 1 \mathrm { m A }"></span> ，内阻为100Ω，要把它改装成一个量程为3.0V的电压表，则应在电流表上()</p><p class="qopt">A. 串联一个3000Ω的电阻</p><p class="qopt">B. 串联一个2900Ω的电阻</p><p class="qopt">C. 并联一个3000Ω的电阻</p><p class="qopt">D. 并联一个2900Ω的电阻</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">将电流表改装成电压表，只需串联一个大阻值电阻.设所需电阻为R，则 <span class="tex" data-tex="I _ { \mathrm { g } } ( r + R ) = 3"></span>，解得:R= 2900Ω，故B正确；故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="16" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">16.</b> 有一个电流表G，内阻 <span class="tex" data-tex="R _ { \mathrm { g } } = 2 5 \Omega"></span> ，满偏电流 <span class="tex" data-tex="I _ { \mathrm { g } } = 4 \mathrm { m A }"></span> .要把它改装为量程为0～3V的电压表，要（)</p><p class="qopt">A. 串联一个725Ω的电阻</p><p class="qopt">B. 并联一个725Ω的电阻</p><p class="qopt">C. 并联一个750Ω的电阻</p><p class="qopt">D. 串联一个750Ω的电阻</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p><p class="aexp">把电流表改装成3V的电压表需要串联分压电阻，满偏电流串联电阻阻值:<span class="tex" data-tex="R = \frac{U}{I_{\mathrm{g}}} - R_{\mathrm{g}} = \frac{3}{0.004} \Omega - 25 \Omega = 725 \Omega"></span> ，故A正确，BCD错误；</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="17" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">17.</b> 一个电流表，刻度盘上每1小格代表 <span class="tex" data-tex="1 \mu   \mathbf { A }"></span> ，内阻为 <span class="tex" data-tex="R _ { \mathtt { g } }"></span> ，如果把它改装成量程较大的电流表，刻度盘的每一小格代表nμA，则()</p><p class="qopt">A. 给它串联一个电阻，阻值为 <span class="tex" data-tex="n R _ { \mathtt { g } }"></span></p><p class="qopt">B. 给它串联一个电阻，阻值为 <span class="tex" data-tex="( n - 1 ) R _ { \mathbf { g } }"></span></p><p class="qopt">C. 给它并联一个电阻，阻值为 <span class="tex" data-tex="\frac { R _ { \mathsf { g } } } { n }"></span></p><p class="qopt">D. 给它并联一个电阻，阻值为 <span class="tex" data-tex="\frac { R _ { \mathbf { g } } } { \left( n - 1 \right) }"></span></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">扩大量程的倍数 <span class="tex" data-tex="m = \frac { I } { I _ { \mathrm { g } } }"></span> ，由并联电路的特点得: <span class="tex" data-tex="I _ { \mathrm { g } } R _ { \mathrm { g } } = ( I - I _ { \mathrm { g } } ) R"></span> ，所以<span class="tex" data-tex="R = { \frac { I _ { \mathrm { g } } R _ { \mathrm { g } } } { I - I _ { \mathrm { g } } } } = { \frac { R _ { \mathrm { g } } } { n - 1 } }"></span> 即电流扩大量程的倍数为n时，需并联的分流电阻为 <span class="tex" data-tex="R = { \frac { R _ { \mathrm { g } } } { n - 1 } }"></span>故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="18" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">18.</b> 一微安电表的满偏电流为500μA，若一个100Ω的电阻与此表并联，成为一个量程为1mA的毫安表，此微安表的内阻为\_\_Ω.若将这个毫安表改装成量程为10V的电压表，应\_联一个阻值为\_Ω的电阻</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>100；串；19900</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="19" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">19.</b> 如图所示为有两个量程的电压表，当使用a、6两个端点时，量程为0～10V，当使用a、c两个端点时，量程为0～100V.已知表头内阻 <span class="tex" data-tex="R _ { g }"></span> 为100Ω，满偏电流 <span class="tex" data-tex="I _ { \mathtt { g } } ."></span> 为1mA，则关于 <span class="tex" data-tex="R _ { \mathtt { g } } ."></span> <span class="tex" data-tex="R _ { 1 }"></span> <span class="tex" data-tex="R _ { 2 }"></span> 的关系正确的是()
+
+<img class="qimg" src="img/L08/p-29.jpg">
+
+$<span class="tex" data-tex="
+R _ { 1 } = 1 0 0 R _ { \mathrm { g } }
+"></span><span class="tex" data-tex="
+
+"></span><span class="tex" data-tex="
+R _ { 1 } = 1 0 0 0 R _ { \mathrm { g } }
+"></span><span class="tex" data-tex="
+
+"></span><span class="tex" data-tex="
+R _ { 1 } = 9 9 R _ { \mathrm { g } }
+"></span><span class="tex" data-tex="
+
+"></span><span class="tex" data-tex="
+R _ { 2 } = 9 9 9 R _ { \mathrm { g } }
+"></span>$</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="20" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">20.</b> 如图所示，将一个电流表G和另一个电阻连接可以改装成伏特表或安培表，则甲图对应的是\_\_\_表，要使它的量程加大，应使 <span class="tex" data-tex="R _ { 1 }"></span> \_\_（填“增大”或“减小”）；乙图是. 表，要使它的量程加大，应使 <span class="tex" data-tex="R _ { 2 }"></span> （填“增大”或“减小”）
+
+<img class="qimg" src="img/L08/p-30.jpg">
+
+甲
+
+<img class="qimg" src="img/L08/p-31.jpg">
+
+乙</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>安培；减小；伏特；增大</b></p><p class="aexp">甲图为安培表， <span class="tex" data-tex="R _ { 1 }"></span> 起分流作用，要使量程增加，需增加 <span class="tex" data-tex="R _ { 1 }"></span> 的分流，即减小 <span class="tex" data-tex=". R _ { 1 }"></span> 的电阻乙图为伏特表， <span class="tex" data-tex="R _ { 2 }"></span> 起分压作用，要使量程增加，需增加 <span class="tex" data-tex="R _ { 2 }"></span> 的分压，即增加 <span class="tex" data-tex="R _ { 2 }"></span> 的电阻</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="21" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">21.</b> 用两个相同的小量程电流表，分别改装成立两个量程不同的大量程电流表 <span class="tex" data-tex="\mathbf { A _ { 1 } }"></span> 、 <span class="tex" data-tex="\mathbf { A _ { 2 } }"></span> ，若把 <span class="tex" data-tex="\mathbf { A _ { 1 } }"></span> <span class="tex" data-tex="\mathbf { A _ { 2 } }"></span> 分别采用串联或并联的方式接入电路.如图所示，则闭合开关后，下列有关电表的示数和电表指针偏转角度的说法正确的是()
+
+<img class="qimg" src="img/L08/p-32.jpg">
+
+(a)
+
+<img class="qimg" src="img/L08/p-33.jpg">
+
+(b)</p><p class="qopt">A. 图（a)中的 <span class="tex" data-tex="| \mathbf { A } _ { 1 } |"></span> 1 <span class="tex" data-tex="\mathbf { A _ { 2 } }"></span> 的指针示数相同</p><p class="qopt">B. 图（a)中的 <span class="tex" data-tex="\mathbf { A _ { 1 } }"></span> 1 <span class="tex" data-tex="\mathbf { A _ { 2 } }"></span> 的示数和偏角都不同</p><p class="qopt">C. 图（b）中的 <span class="tex" data-tex="\mathbf { A _ { 1 } }"></span> 1 <span class="tex" data-tex="\mathbf { A _ { 2 } }"></span> 的示数和偏角都相同</p><p class="qopt">D. 图（b)中的 <span class="tex" data-tex="\mathbf { A _ { 1 } }"></span> 1 <span class="tex" data-tex="\mathbf { A _ { 2 } }"></span> 的指针示数相同</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">AB.图（a）中的 <span class="tex" data-tex="\mathbf { A _ { 1 } }"></span> 、 <span class="tex" data-tex="\mathbf { A _ { 2 } }"></span> 并联，表头的电压相等，电流相等，指针偏转的角度相同，量程不同的电流表读数不同，量程大的电流表示数大，故AB错误；CD.图（b)中的 <span class="tex" data-tex="\mathbf { A _ { 1 } }"></span> 、 <span class="tex" data-tex="\mathbf { A _ { 2 } }"></span> 串联，流过两电表的电流相同，故 <span class="tex" data-tex="\mathbf { A } _ { 1 }"></span> 、 <span class="tex" data-tex="\mathbf { A _ { 2 } }"></span> 的示数相同.由于量程不同，内阻不同，电表两端的电压不同，流过表头的电流不同，指针偏转的角度不同，量程越大电流表内阻越小，电流表两端电压越小，指针偏角越小， <span class="tex" data-tex="\mathbf { A _ { 1 } }"></span> 的指针偏角小于 <span class="tex" data-tex="| \mathbf { A _ { 2 } } |"></span> 的指针偏角，故C错误，D正确.故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="22" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">22.</b> 如图，某同学用量程 <span class="tex" data-tex="I _ { g } = 1 0 0 \mathrm { m A }"></span> 、内阻 <span class="tex" data-tex="r _ { g } = 1 0 \Omega"></span> 的表头改装成量程分别为3V和0.6A的多用电表.其中 <span class="tex" data-tex="R _ { 1 }"></span> 和 <span class="tex" data-tex="R _ { 2 }"></span> 为定值电阻，S为开关.下列说法正确的是（）
+
+<img class="qimg" src="img/L08/p-34.jpg"></p><p class="qopt">A. 定值电阻的阻值 <span class="tex" data-tex="R _ { 1 } = 2 0 \Omega"></span> <span class="tex" data-tex="R _ { 2 } = 3 0 \Omega"></span></p><p class="qopt">B. 定值电阻的阻值 <span class="tex" data-tex="R _ { 1 } = 6 . 0 \Omega"></span> <span class="tex" data-tex="R _ { 2 } = 2 0 \Omega"></span></p><p class="qopt">C. 表笔A为红表笔，表笔B为黑表笔</p><p class="qopt">D. 开关S闭合时，多用电表用于测电流</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BD</b></p><p class="aexp">ABD.根据电路图可知，当开关S断开时，内部结构内表头与 <span class="tex" data-tex="R _ { 2 }"></span> 串联，可以用于测电压，故 <span class="tex" data-tex="R _ { 2 } = \frac { I } { I _ { g } } - r _ { g } = 2 0 \Omega ."></span> ；当开关S闭合时，内部结构内表头先与 <span class="tex" data-tex="R _ { 2 }"></span> 串联再跟 <span class="tex" data-tex="R _ { 1 }"></span> 并联，可以用于测电流，故 <span class="tex" data-tex="R_{1}=\frac{I_{g}(r_{g}+R_{2})}{I-I_{g}}=6\Omega"></span> ；故BD正确；</p><p class="aexp">C.根据表头的正负接线柱可得表笔B为红表笔，故C错误.</p><p class="aexp">故选BD.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+</div></section>
+<div id="fabs"><button class="fab ghost" id="fab-note"><span class="dot"></span><span class="t">讲授要点</span></button></div>
+<script src="../lib/katex.min.js"></script>
+<script>/* 课件：滚动阅读 + 三维演示开关 + 备注 */
+(function () {
+  'use strict';
+
+  /* ---------- 滚动出现 ---------- */
+  const io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) {
+        e.target.classList.add('on');
+        io.unobserve(e.target);
+      }
+    });
+  }, { rootMargin: '0px 0px -10% 0px', threshold: 0.05 });
+  document.querySelectorAll('.r').forEach(function (el) { io.observe(el); });
+
+  /* ---------- 题目图：按顺序一张一张加载（前面的先来） ---------- */
+  const qimgs = Array.prototype.slice.call(document.querySelectorAll('img.lazy-q'));
+  let busy = false;
+
+  function pickNext() {
+    const vh = window.innerHeight || 800;
+    // 视口附近优先，其余按文档顺序（从头往后）
+    const near = qimgs.find(function (im) {
+      if (im.dataset.loaded) return false;
+      const r = im.getBoundingClientRect();
+      return r.top < vh + 700 && r.bottom > -400;
+    });
+    if (near) return near;
+    return qimgs.find(function (im) { return !im.dataset.loaded; });
+  }
+
+  function pump() {
+    if (busy) return;
+    const im = pickNext();
+    if (!im) return;
+    busy = true;
+    im.dataset.loaded = '1';
+    im.addEventListener('load', function () {
+      busy = false;
+      im.classList.add('ready');
+      setTimeout(pump, 35);
+    }, { once: true });
+    im.addEventListener('error', function () {
+      busy = false;
+      setTimeout(pump, 500);
+    }, { once: true });
+    im.src = im.dataset.src;
+  }
+
+  let tick = 0;
+  window.addEventListener('scroll', function () {
+    if (++tick % 5) return;
+    if (!busy) pump();
+  }, { passive: true });
+
+  if (qimgs.length) {
+    if (document.readyState === 'complete') setTimeout(pump, 120);
+    else window.addEventListener('load', function () { setTimeout(pump, 120); });
+  }
+
+
+  /* ---------- 顶部进度 ---------- */
+  const bar = document.getElementById('progress');
+  function onScroll() {
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0).toFixed(2) + '%';
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+
+  /* ---------- 备注 ---------- */
+  const noteBtn = document.getElementById('fab-note');
+  function toggleNotes() {
+    const on = document.body.classList.toggle('show-notes');
+    if (noteBtn) noteBtn.querySelector('.t').textContent = on ? '隐藏要点' : '讲授要点';
+  }
+
+  if (noteBtn) noteBtn.addEventListener('click', toggleNotes);
+
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'n' || e.key === 'N') toggleNotes();
+  });
+
+  /* ---------- 题目卡：点一下出答案 ---------- */
+  document.querySelectorAll('.figure.q').forEach(function (fig) {
+    function toggle() {
+      const open = fig.classList.toggle('open');
+      const img = fig.querySelector('.ans img');
+      if (open && img && !img.getAttribute('src')) img.setAttribute('src', img.getAttribute('data-src'));
+      const hint = fig.querySelector('.qhint');
+      if (hint) hint.textContent = open ? '收起答案' : '点一下看答案';
+    }
+    fig.addEventListener('click', toggle);
+    fig.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    });
+  });
+
+  /* ---------- 给验收脚本用 ---------- */
+  window.__deck = {
+    count: document.querySelectorAll('.page').length,
+    notes: toggleNotes,
+    labUrl: (document.getElementById('fab-lab') || {}).href || '',
+    state: function () {
+      return { notes: document.body.classList.contains('show-notes') };
+    }
+  };
+})();
+
+
+/* ---------- 公式渲染（KaTeX） ---------- */
+(function () {
+  if (typeof katex === 'undefined') return;
+  var list = document.querySelectorAll('.tex');
+  for (var i = 0; i < list.length; i++) {
+    var el = list[i];
+    var src = el.getAttribute('data-tex') || '';
+    if (!src) continue;
+    try {
+      katex.render(src, el, { throwOnError: true, displayMode: false, strict: false });
+    } catch (e) {
+      el.textContent = src;
+      el.classList.add('tex-raw');
+    }
+  }
+})();
+</script></body></html>

@@ -1,0 +1,649 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第13讲 磁通量与楞次定律 · 网页课件</title>
+<link rel="stylesheet" href="../lib/katex.min.css">
+<style>:root{
+  --bg:#f7f8fb; --panel:#ffffff; --ink:#16202f; --ink2:#33415a; --dim:#5f6f86;
+  --line:#e2e7f0; --line2:#cfd7e4;
+  --cyan:#0d9c84; --cyan-d:#0a7d6a; --soft-cyan:#e9f7f4;
+  --amber:#d07a1c; --amber-d:#a85f10; --soft-amber:#fdf3e6;
+  --blue:#2f6fd0; --soft-blue:#ecf2fc;
+  --red:#c9433c; --violet:#6b4ec9;
+  --shadow:0 10px 30px rgba(22,32,47,.07);
+  --shadow-lg:0 22px 60px rgba(22,32,47,.16);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);line-height:1.72;
+  font-family:"Microsoft YaHei","PingFang SC","Source Han Sans SC",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+img,svg,canvas{max-width:100%}
+
+/* ---------- 进度条 ---------- */
+#progress{position:fixed;left:0;top:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,var(--cyan),var(--blue));transition:width .12s linear}
+
+/* ---------- 页面 ---------- */
+.page{padding:72px 0 64px;position:relative}
+.page .wrap{max-width:1040px;margin:0 auto;padding:0 48px;position:relative}
+.page.fresh{border-top:1px solid var(--line)}
+
+.cover{padding:0;min-height:92vh;display:flex;align-items:center;
+  background:linear-gradient(160deg,#ffffff 0%,#f2f6fc 55%,#eaf3f8 100%)}
+.cover .wrap{padding-top:40px;padding-bottom:40px}
+.cover .eyebrow{font-size:15px;letter-spacing:4px;color:var(--cyan-d);font-weight:700}
+.cover h1{font-size:76px;line-height:1.12;margin:18px 0 18px;letter-spacing:2px;font-weight:800}
+.cover .lead{font-size:22px;color:var(--ink2);max-width:760px}
+.cover .rule{width:92px;height:5px;border-radius:3px;margin:26px 0 0;
+  background:linear-gradient(90deg,var(--cyan),var(--blue))}
+
+.divider .bignum{font-size:120px;font-weight:900;line-height:.92;color:#e9eef7;
+  letter-spacing:-2px;margin-bottom:-6px}
+.divider h2{font-size:46px;margin-bottom:12px}
+.divider .lead{font-size:20px;color:var(--dim);max-width:720px}
+
+/* ---------- 标题层级 ---------- */
+.tag{display:inline-block;font-size:13px;letter-spacing:3px;color:var(--cyan-d);
+  font-weight:700;margin-bottom:10px}
+h2{font-size:38px;line-height:1.28;font-weight:800;letter-spacing:.3px;margin-bottom:22px}
+h3{font-size:19px;font-weight:700;color:var(--ink);margin-bottom:8px}
+p{font-size:18px;color:var(--ink2);margin-bottom:14px}
+.lead{font-size:21px;color:var(--ink2)}
+.small{font-size:15.5px;color:var(--dim);line-height:1.85}
+.hl{color:var(--cyan-d);font-weight:700}
+.hl2{color:var(--amber-d);font-weight:700}
+.hl3{color:var(--blue);font-weight:700}
+.warn{color:var(--red);font-weight:700}
+b{font-weight:700;color:var(--ink)}
+
+/* ---------- 版式 ---------- */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.cols.w6{grid-template-columns:1.05fr .95fr}
+.cols.w3{grid-template-columns:repeat(3,1fr)}
+.cols>*{min-width:0}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.stack{display:flex;flex-direction:column;gap:14px}
+.mt{margin-top:20px}.mt2{margin-top:32px}
+.ctr{display:flex;align-items:center;justify-content:center}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;
+  padding:20px 22px;box-shadow:var(--shadow)}
+.card.cy{background:var(--soft-cyan);border-color:#c7e9e2}
+.card.am{background:var(--soft-amber);border-color:#f0dcc0}
+.card p,.card li{font-size:16px;line-height:1.72;color:var(--ink2);margin-bottom:0}
+.card p+p{margin-top:8px}
+
+.figure{background:var(--panel);border:1px solid var(--line);border-radius:18px;
+  padding:14px 16px 8px;box-shadow:var(--shadow)}
+.figure figcaption{font-size:14px;color:var(--dim);text-align:center;padding:8px 0 6px}
+
+/* ---------- 题目卡（点击出答案） ---------- */
+.figure.q{cursor:pointer;padding:0;overflow:hidden;transition:border-color .18s,box-shadow .18s}
+.figure.q:hover{border-color:var(--cyan);box-shadow:0 12px 30px rgba(13,156,132,.13)}
+.figure.q:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.figure.q .qimg{padding:14px 16px 4px}
+.figure.q .qimg img{width:100%;display:block}
+.figure.q .ans{display:none;border-top:1px dashed var(--line2);background:#fbfcfe;padding:12px 16px 14px}
+.figure.q .ans img{width:100%;display:block}
+
+/* 题目图：加载中占位（宽高已由属性占好，不会跳动） */
+.figure.q img.lazy-q{background:linear-gradient(100deg,#f1f4f9 25%,#e6edf6 45%,#f1f4f9 65%);
+  background-size:220% 100%;animation:qload 1.5s linear infinite;border-radius:6px}
+.figure.q img.lazy-q.ready{background:none;animation:none}
+@keyframes qload{0%{background-position:120% 0}100%{background-position:-40% 0}}
+
+.figure.q.open .ans{display:block}
+.figure.q .qhint{font-size:13.5px;font-weight:700;color:var(--cyan-d);text-align:right;
+  padding:4px 16px 12px}
+.figure.q .qhint::after{content:" ↓"}
+.figure.q.open .qhint::after{content:" ↑"}
+
+/* ---------- 列表 ---------- */
+ul.dot{list-style:none;display:flex;flex-direction:column;gap:11px}
+ul.dot>li{font-size:17.5px;line-height:1.7;color:var(--ink2);padding-left:24px;position:relative}
+ul.dot>li::before{content:"";position:absolute;left:2px;top:.66em;width:8px;height:8px;
+  border-radius:2px;background:var(--cyan);transform:rotate(45deg)}
+ul.num{list-style:none;counter-reset:n;display:flex;flex-direction:column;gap:13px}
+ul.num>li{counter-increment:n;position:relative;padding-left:50px;font-size:17.5px;
+  line-height:1.7;color:var(--ink2)}
+ul.num>li::before{content:counter(n);position:absolute;left:0;top:2px;width:30px;height:30px;
+  border-radius:9px;background:var(--soft-cyan);border:1px solid #bfe4dc;color:var(--cyan-d);
+  font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center}
+
+/* ---------- 公式 ---------- */
+.fml{font-family:"Cambria Math",Georgia,"Times New Roman",serif;font-size:30px;line-height:1.7;
+  text-align:center;color:var(--ink);background:var(--soft-cyan);border:1px solid #c7e9e2;
+  border-radius:14px;padding:14px 20px;margin:16px 0;overflow-x:auto}
+.fml i{font-style:italic;color:var(--cyan-d);padding:0 1px}
+.fml.big{font-size:38px;padding:18px 22px;background:var(--panel);border-color:#cfe9e4;
+  box-shadow:var(--shadow)}
+.fml.am{background:var(--soft-amber);border-color:#f0dcc0}
+.fml.am i{color:var(--amber-d)}
+.fml .op{color:var(--dim);padding:0 6px;font-style:normal}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.72em;line-height:1.18;margin:0 4px}
+.frac>span:first-child{border-bottom:1.5px solid rgba(22,32,47,.5);padding:0 6px 2px}
+
+/* ---------- 表格 ---------- */
+.tbl{width:100%;border-collapse:collapse;font-size:16.5px;background:var(--panel);
+  border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:10px}
+.tbl th{text-align:left;font-weight:700;color:var(--ink);padding:13px 14px;
+  background:#f1f4fa;border-bottom:1px solid var(--line);font-size:15.5px}
+.tbl td{padding:13px 14px;border-bottom:1px solid var(--line);color:var(--ink2);line-height:1.6}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .k{color:var(--amber-d);font-weight:700}
+.tbl.center td,.tbl.center th{text-align:center}
+
+/* ---------- 滚动出现 ---------- */
+.r{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.3,1)}
+.r.on{opacity:1;transform:none}
+
+/* ---------- 备注 ---------- */
+.note{display:none;margin-top:26px;padding:16px 18px;border-radius:12px;
+  background:#fffbe9;border:1px dashed #e8d9a8;font-size:15px;line-height:1.8;color:#6b5c2e}
+.note::before{content:"讲授要点";display:block;font-size:11.5px;letter-spacing:2px;
+  color:#a8873a;font-weight:700;margin-bottom:6px}
+body.show-notes .note{display:block}
+
+/* ---------- 浮动按钮 ---------- */
+#fabs{position:fixed;right:26px;bottom:26px;z-index:55;display:flex;flex-direction:column;
+  gap:10px;align-items:flex-end}
+a.fab{text-decoration:none}
+.fab{display:inline-flex;align-items:center;gap:9px;font-size:14.5px;font-weight:700;
+  color:#fff;background:linear-gradient(180deg,#12a88e,#0b8f79);border:none;border-radius:999px;
+  padding:12px 20px;cursor:pointer;box-shadow:0 10px 26px rgba(11,143,121,.32);
+  transition:transform .15s,box-shadow .15s;font-family:inherit}
+.fab:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(11,143,121,.4)}
+.fab.ghost{background:#fff;color:var(--ink2);border:1px solid var(--line2);
+  box-shadow:0 8px 22px rgba(22,32,47,.1);font-weight:600}
+.fab .dot{width:8px;height:8px;border-radius:50%;background:#fff;opacity:.9}
+.fab.ghost .dot{background:var(--line2)}
+
+/* ---------- 三维演示浮层 ---------- */
+
+/* ---------- 小按钮 ---------- */
+.ctl{display:inline-flex;align-items:center;gap:9px;font-family:inherit;font-size:15px;
+  color:var(--ink2);background:var(--panel);border:1px solid var(--line2);border-radius:10px;
+  padding:9px 16px;cursor:pointer;transition:.15s;margin-top:6px}
+.ctl:hover{border-color:var(--cyan);color:var(--cyan-d)}
+.ctl .dot{width:8px;height:8px;border-radius:50%;background:var(--cyan)}
+.ck{color:var(--cyan-d);font-weight:700}
+
+/* ---------- 打印 ---------- */
+@media print{
+  #fabs,#progress{display:none}
+  .page{page-break-after:always;padding:24px 0}
+  .r{opacity:1;transform:none}
+}
+
+@media (max-width:860px){
+  .page .wrap{padding:0 26px}
+  .cols,.cols.w6,.cols.w3{grid-template-columns:1fr}
+  .cover h1{font-size:48px}
+  h2{font-size:28px}
+  .fml{font-size:23px}
+  .fml.big{font-size:27px}
+  #fabs{right:14px;bottom:14px}
+}
+
+/* ---------- 表格（对比 / 步骤） ---------- */
+table{width:100%;border-collapse:separate;border-spacing:0 9px;margin:4px 0 2px}
+thead th{font-size:13.5px;color:var(--dim);font-weight:700;text-align:left;padding:2px 16px 0}
+tbody td{padding:14px 16px;background:var(--panel);font-size:19px;color:var(--ink2);
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);vertical-align:middle}
+tbody td:first-child{border-left:1px solid var(--line);border-radius:13px 0 0 13px;
+  font-weight:700;color:var(--cyan-d);white-space:nowrap}
+tbody td:last-child{border-right:1px solid var(--line);border-radius:0 13px 13px 0}
+tbody tr{box-shadow:var(--shadow)}
+
+/* ---------- 题目正文（文字 + 裁剪配图） ---------- */
+.figure.q .qtext{font-size:17.5px;line-height:1.85;color:var(--ink)}
+.figure.q .qline{margin:0 0 8px;text-align:justify}
+.figure.q .qline .qno{color:var(--cyan-d);margin-right:2px}
+.figure.q .qopt{display:inline-block;width:48%;vertical-align:top;margin:0 0 2px;font-size:17.5px}
+.figure.q .qfigs{margin:12px 0 10px;display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end}
+.figure.q .qfigs img{display:block;max-width:100%;height:auto}
+
+.figure.q .qfigs .cap{font-size:14px;color:var(--dim);text-align:center;margin-top:4px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.86em;line-height:1.15;margin:0 .18em}
+.fr>span:first-child{border-bottom:1px solid currentColor;padding:0 .18em}
+.fr>span:last-child{padding:0 .18em}
+.rt{border-top:1px solid currentColor;padding:0 1px;margin-right:-1px}
+
+/* ---------- 文字版答案 ---------- */
+.figure.q .atext{font-size:16.5px;line-height:1.9;color:var(--ink2)}
+.figure.q .atext .alab{color:var(--blue);font-weight:700;margin:0 0 8px}
+.figure.q .atext .alab b{color:var(--cyan-d)}
+.figure.q .atext .aexp{margin:0 0 6px;text-align:justify}
+.figure.q .atext .aexp:last-child{margin-bottom:0}
+
+/* ---------- 题目卡内边距（别贴着边框） ---------- */
+.figure.q .qtext{padding:22px clamp(18px,2.4vw,30px) 6px}
+.figure.q .qhint{padding-right:clamp(18px,2.4vw,30px)}
+.figure.q .atext{padding:4px 2px}
+
+/* ---------- 不同屏幕适配 ---------- */
+.page .wrap{padding:0 clamp(18px,4vw,52px)}
+h2{font-size:clamp(26px,3.1vw,38px)}
+.cover h1{font-size:clamp(36px,6.4vw,76px)}
+.cover .lead{font-size:clamp(17px,1.6vw,22px)}
+.figure.q .qtext{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .qopt{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .atext{font-size:clamp(15px,.4vw + 13px,17.5px)}
+
+.figure.q .qfigs{gap:clamp(10px,1.6vw,22px)}
+.fml{overflow-x:auto;overflow-y:hidden}
+table{display:table;width:100%}
+.tblwrap{overflow-x:auto}
+
+@media (max-width:760px){
+  .page{padding:48px 0 44px}
+  .figure.q .qopt{display:block;width:100%}
+  .figure.q .qfigs{justify-content:flex-start}
+  
+  tbody td{font-size:16px;padding:11px 12px}
+  thead th{padding:2px 12px 0}
+  .note{font-size:14px}
+}
+@media (max-width:480px){
+  .figure.q .qtext{padding:16px 14px 4px}
+  .figure.q .qhint{padding-right:14px}
+  
+}
+
+.m_img img{max-width:100%}
+.qtext img.qimg{max-width:100%;display:block;margin:10px 0}
+.tex-raw{font-family:ui-monospace,Consolas,monospace;font-size:.92em;color:#33415a;background:#f1f5fa;border-radius:4px;padding:0 3px}
+</style></head><body>
+<div id="progress"></div>
+<section class="page cover"><div class="wrap"><div class="tag">高中物理</div><h1>第13讲 磁通量与楞次定律</h1><div class="rule"></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>第十三讲:磁通量与楞次定律</h2></div><p><img class="qimg" src="img/L13/p-01.jpg"></p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>学习目标</h2></div><p>1.认识产生电磁感应现象的条件</p>
+<p>2.掌握楞次定律并理解其物理意义</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>一、一、磁通量</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>电磁感应现象的发现</h2></div><p>我们从奥斯特“电流使小磁针偏转”的实验得到启发，认为电流可以产生磁，那么磁，是否能产生电流呢？法拉第坚信磁能生电，因为他相信自然力是统一的，任何一种物理关系即因果关系，都应存在它的反作用即对称性，自然界应该是和谐统一的。</p>
+<p><img class="qimg" src="img/L13/p-02.jpg"></p>
+<p><img class="qimg" src="img/L13/p-03.jpg"></p>
+<p>为了避免做实验时磁棒对电流表的干扰，法拉第特意把电流表放到隔壁的房间里，然后在使磁棒插入或拔出线圈之后，一次次的跑到隔壁的房间观察是否有电流的产生，但是都失败了。(后来他发现失败的主要原因在于受传统观念的影响，他一直注意寻找静态和稳定的感应电流，而忽略了对动态过程的观察）</p>
+<p>虽然实验失败了，但是法拉第并没有气馁，他依然坚信“磁能生电”他把两个线圈绕在同一个铁环上如图所示，一个线圈接到电源上，另一个线圈接入“电流表”，在给一个线圈通电或断电的瞬间，另一个线圈中出现了电流。前后经过10年之久“电流效应”的逆效应---“磁生电”现象终于被发现了。法拉第认识到“磁生电”是一种在变化和运动过程中才能出现的效应。</p>
+<p><img class="qimg" src="img/L13/p-04.jpg"></p>
+<p>法拉第用过的线圈</p>
+<p><img class="qimg" src="img/L13/p-05.jpg"></p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>产生感应电流的条件</h2></div><p>“磁生电”是一种变化、运动的过程中才能出现的效应，我们把这种现象称为电磁感应现象，产生的电流叫做感应电流。为了找到产生感应电流的条件，我们做了如下实验:</p>
+<p><img class="qimg" src="img/L13/p-06.jpg"></p>
+<p><img class="qimg" src="img/L13/p-07.jpg"></p>
+<p>在实验室中我们发现条形磁铁与线圈相对运动时，会产生感应电流，而一个通电线圈和一个磁棒相当，那么当通线线圈和另一个线圈相对运动时是否也会产生感应电流呢？</p>
+<p><img class="qimg" src="img/L13/p-08.jpg"></p>
+<p><img class="qimg" src="img/L13/p-09.jpg"></p>
+<p>我们看到，在上述实验中，由于线圈A处在变化的磁场中，所以产生了感应电流</p>
+<p><img class="qimg" src="img/L13/p-10.jpg"></p>
+<p><img class="qimg" src="img/L13/p-11.jpg"></p>
+<p>在这个实验中磁感应强度是恒定的，依然产生了感应电流，原因是由于导体棒的运动导致了闭合回路的面积发生了变化。</p>
+<p>只要穿过闭合电路的磁感应强度发生变化或闭合电路的面积变化就可以产生感应电流。</p>
+<p>但是这样的结论并不是很完美，因为我们每次都得说“磁感应强度”和“面积”的变化这两件事情，所以这里有必要定义一个新的物理量，可以同时包含“磁感应强度”和“面积”两种变化，这个物理量就是磁通量。经实验发现，感应电动势分别与磁感应强度和面积成正比，所以可以写成乘积的形式。</p>
+<p>(1) 磁通量 (⊥ノ啮纽里</p>
+<p>如图，设在磁感应强度为B的匀强磁场中，有一个与磁场方向垂直的平面，其面积为S，我们把B与S的乘积叫做穿过这个面积的磁通量，简称磁通。 B用Φ表示磁通量，则有Φ=BS。在国际单位制中，磁通量的单位是韦伯，符号是Wb。</p>
+<p><img class="qimg" src="img/L13/p-12.jpg"></p>
+<p>如果研究的平面S与磁场B不垂直，那么磁通量的计算公式应为<span class="tex" data-tex="\varPhi = B S ^ { \prime }"></span> 。其中 <span class="tex" data-tex="S ^ { \prime }"></span> 是S在垂直于磁感线方向上的投影面积，如图所示。由 <span class="tex" data-tex="\varPhi   =   B S"></span> 可以得到 <span class="tex" data-tex="B = { \frac { \phi } { S } }"></span> ，这表示磁感应强度等于穿过单位面积的磁通量，因此工程技术人员常把磁感应强度叫做磁通密度。</p>
+<p><img class="qimg" src="img/L13/p-13.jpg"></p>
+<p>(2)磁通量的“正负”</p>
+<p>磁通量是标量，数值有正负，拿平面来说，它有上下两个面，我们可将其任意一面规定为“正面”，则另一面即为“反面”。人为规定:如果磁感线从平面的正面穿过，磁通量记为“+”；如果磁感线从平面的反面穿过，磁通量记为“-”。</p>
+<p>(3)磁通量的变化量</p>
+<p>末态时的磁通量 <span class="tex" data-tex="\varPhi _ { 2 }"></span> 减去初态时的磁通量 <span class="tex" data-tex="\varPhi _ { 1 }"></span> ，称为磁通量的变化量，即 <span class="tex" data-tex="\Delta \pmb { \varPhi } = \pmb { \varPhi } _ { 2 } - \pmb { \varPhi } _ { 1 }"></span>引起磁通量变化的几种可能:①磁感应强度B发生了变化②面积S发生了变化③面与磁感线的夹角θ发生了变化</p>
+<p>(4) 净磁通</p>
+<p>有些时候，穿过一个平面的磁通量可能由多个磁场共同组成。此时我们需要把每个磁场产生的磁通量分别计算，再算出它们的代数和，叫做穿过这个平面的净磁通。</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>磁链数</h2></div><p>如果一段闭合导体由N匝导线构成，那么通过这个导体的磁链数ψ（简称，磁链）等于匝数乘以通过导体的磁通量，即ψ = Nφ</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>典题精炼</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><h2>习题</h2></div><figure class="figure q r" data-q="01" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">1.</b> 下列现象中属于电磁感应现象的是()</p><p class="qopt">A. 磁场对电流产生力的作用</p><p class="qopt">B. 变化的磁场使闭合电路中产生电流</p><p class="qopt">C. 插在通电螺线管中的软铁棒被磁化</p><p class="qopt">D. 电流周围产生磁场</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">电磁感应指闭合回路中部分导体做切割磁线运动，或者穿过闭合线圈的磁通量变化，则回路中即可产生感应电流，A、C、D错误.故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="02" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">2.</b> 关于磁通量，正确的说法有()</p><p class="qopt">A. 磁通量不仅有大小而且有方向，是矢量</p><p class="qopt">B. 当闭合线圈平面跟磁场方向平行时，穿过这个线圈平面的磁通量一定为零</p><p class="qopt">C. 在匀强磁场中，穿过某平面的磁通量等于磁感应强度与该面面积的乘积</p><p class="qopt">D. 在匀强磁场中a线圈面积比b线圈面积大，则穿过a线圈的磁通量一定比穿过b线圈的大E. 磁通量大磁感强度不一定大</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BE</b></p><p class="aexp">A选项:磁通量是标量，故A错误；B选项:磁通量 <span class="tex" data-tex="\Phi = B \cdot S"></span> ，S表示与磁场方向垂直的平面面积，故当线圈平面与磁场方向平行时，穿过这个线圈平面的磁通量为0，故B正确；C选项:磁通量所乘的面积一定要是垂直方面的面积，并不一定等于该平面的面积，故C错误；D选项:同C，面积大，磁通量不一定大，故D错误；E选项:Φ=B·S，Φ大，但B不一定大，故E正确.综上，故选BE.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="03" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">3.</b> 如图所示，a、b分别是两个金属圆环，它们的半径之比是1: <span class="tex" data-tex="\sqrt { 2 }"></span> ，仅在a环所围区域内有垂直于纸面向里的匀强磁场，则穿过两环的磁通量之比为()
+
+<img class="qimg" src="img/L13/p-14.jpg">
+
+$<span class="tex" data-tex="
+\sqrt { 2 }
+"></span>$
+
+D. 1:(√2−1)</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">根据磁通量的定义可知，两个金属圆环磁场强度存在的区域面积都是相同的，所以磁通量相同.故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="04" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">4.</b> 如图所示，在水平匀强磁场中放置一矩形线圈，线圈平面与磁场垂直，线圈由开始位置（实线位置）绕其底边转过90°至水平位置（虚线位置）的过程中，穿过线圈的磁通量的变化情况是（）
+
+<img class="qimg" src="img/L13/p-15.jpg"></p><p class="qopt">A. 逐渐变大</p><p class="qopt">B. 逐渐变小</p><p class="qopt">C. 先变大后变小</p><p class="qopt">D. 先变小后变大</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">线圈在实线位置时，线圈与磁场垂直，穿过线圈的磁通量最大；线圈在虚线位置时，磁感线与线圈平行，没有磁感线穿过线圈，穿过线圈的磁通量为零，则当线圈由实线位置绕其底边转过90°至水平位置的过程中，穿过线圈的磁通量逐渐变小故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="05" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">5.</b> 如图，竖直长直导线通以恒定电流I，闭合线圈abcd与直导线在同一平面内，导致圈内磁通量发生变化的线圈运动是() a b I d C</p><p class="qopt">A. 水平向右平移</p><p class="qopt">B. 竖直向下平移</p><p class="qopt">C. 竖直向上平移</p><p class="qopt">D. 以竖直长直导线为轴转动
+
+<img class="qimg" src="img/L13/p-16.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p><p class="aexp">A.通电直导线的磁场为以导线为中心的环形磁场，离开导线越远，磁感应强度越小，因此，闭合线圈abcd离开通电直导线，水平向右移动时，磁通量变小，故A正确；BC.闭合线圈abcd竖直向上或竖直向下移动时，对应的磁场强度不变，故磁通量不变，BC错误；</p><p class="aexp">D.闭合线圈abcd以竖直长直导线为轴转动时，恰好顺着磁感应强度的方向转动，磁通量保持不变，D错误.故选A.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="06" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">6.</b> 如图所示是等腰直角三棱柱，其中底面ABCD为正方形，边长为L，它们按图示位置放置处于竖直向下的匀强磁场中，磁感应强度为B.则下列说法正确的是（)
+
+<img class="qimg" src="img/L13/p-17.jpg"></p><p class="qopt">A. 通过ABCD平面的磁通量大小为 <span class="tex" data-tex="L ^ { 2 } B"></span></p><p class="qopt">B. 通过BCFE平面的磁通量大小为 <span class="tex" data-tex="\frac { \sqrt { 2 } L ^ { 2 } B } { 2 }"></span></p><p class="qopt">C. 通过ADFE平面的磁通量大小为零</p><p class="qopt">D. 通过整个三棱柱的磁通量为零</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BCD</b></p><p class="aexp">A.通过ABCD平面的磁通量大小等于通过BEFC平面的磁通量，为<span class="tex" data-tex="\varphi = B S \sin 4 5 ^ { \circ } = { \frac { \sqrt { 2 } } { 2 } } B L ^ { 2 }"></span> ，故A错误，B正确；C.ADFE平面BCF平面和磁场平面平行，所以磁通量为零，故C正确；D.因整个三棱柱是封闭的，故整个三棱柱的磁通量为零，故D正确故选BCD.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="07" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">7.</b> 如图所示，矩形线框水平放置，面积为S，磁感应强度B竖直向上.若将线框以 <span class="tex" data-tex="O O ^ { \prime }"></span> 为轴顺时针转过<span class="tex" data-tex="6 0 ^ { \circ }"></span> ，则此时穿过线框的磁通量为\_；若顺时针转过 <span class="tex" data-tex="1 8 0 ^ { \circ }"></span> ，则磁通量的改变量为\_.（设开始时穿过线框的磁通量为正）
+
+<img class="qimg" src="img/L13/p-18.jpg"></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>$\frac{1}{2}BS</b></p><p class="aexp">（1）线框转过 <span class="tex" data-tex="1 6 0 ^ { \circ }"></span> ，S在垂直B的方向上的分量 <span class="tex" data-tex="\cdot S ^ { \prime } = S \cdot \cos 6 0 ^ { \circ } = { \frac { 1 } { 2 } } S ^ { \prime }"></span> ，所以<span class="tex" data-tex="\Phi = { \frac { 1 } { 2 } } B S"></span></p><p class="aexp">（2）初态磁通量 <span class="tex" data-tex="\Phi _ { 1 } = B S"></span> 转过1 <span class="tex" data-tex="1 8 0 ^ { \circ }"></span> 时磁通量 <span class="tex" data-tex="\Phi _ { 2 } = - B S"></span> ，所以 <span class="tex" data-tex="\Delta \Phi = \Phi _ { 2 } - \Phi _ { 1 } = - 2 B S"></span>故答案为: <span class="tex" data-tex="\frac{1}{2}BS \; ; \; -2BS"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="08" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">8.</b> 如图所示，竖直向上的通电导线处在金属线框正中间
+
+<img class="qimg" src="img/L13/p-19.jpg">
+
+(1)下面有关线框的磁通量的方向的说法正确的是（)</p><p class="qopt">A. 垂直纸面向上</p><p class="qopt">B. 垂直纸面向下</p><p class="qopt">C. 因为没有磁通量，所以没有方向可言</p><p class="qopt">D. 无法确定
+
+(2)如果中间的通电导线向左移动一点，那么线框的磁通量的方向() A. 垂直纸面向上 B. 垂直纸面向下C. 因为没有磁通量，所以没有方向可言 D. 无法确定</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）C（2）B</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="09" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">9.</b> 如图所示，一个矩形线圈与通有相同大小的电流的平行直导线处在同一平面，而且线框处在两导线的中央，则（)
+
+<img class="qimg" src="img/L13/p-20.jpg"></p><p class="qopt">A. 两电流同向时，穿过线圈的磁通量为零</p><p class="qopt">B. 两电流反向时，穿过线圈的磁通量为零</p><p class="qopt">C. 无论电流同向还是反向，穿过线圈的磁通量都为零</p><p class="qopt">D. 因两电流产生的磁场是不均匀的，因此不能判定穿过线圈的磁通量是否为零</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p><p class="aexp">A选项:如题两电流大小一样，当两电流同面向上时，左边的电流在中心线处产生磁场垂直纸面向外，右边的电流产生的磁场垂直纸面向量，故相互抵消，磁通量为0，故A正确；BCD选项:当反向的时候，两导线产生的磁场相加强，故磁通量不为0，故BCD错误故选A.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="10" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">10.</b> 如图所示，水平环形金属轻弹簧套在竖直条形磁铁中心位置，条形磁铁上面是N极、下面是S极，求:
+
+<img class="qimg" src="img/L13/p-21.jpg">
+
+(1）弹簧平面的磁通量的方向
+
+(2）若将弹簧沿半径向外拉，使其面积增大，则穿过弹簧所包围面积的磁通量将（)</p><p class="qopt">A. 增大</p><p class="qopt">B. 减小</p><p class="qopt">C. 不变</p><p class="qopt">D. 无法确定变化情况</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）向上（2)</b></p><p class="aexp">（1）弹簧平面的磁通量的方向向上</p><p class="aexp">(2）由于磁感线是闭合的曲线，在磁体内部是由S极指向N极，在磁体外部是由N极指向S极，且在磁体外部的磁感线分布在磁体四周很大的空间内:穿过弹簧的磁感线有磁体内部向上的，也有磁体外部向下的，实际穿过弹簧所包围面积的磁通量是合磁通量，即向上的磁感线条数与向下的磁感线条数之差，当弹簧所包围面积增大后，穿过此面向上的磁感线条数没有变化，而向下的磁感线条数增多，合磁通量减小故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="11" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">11.</b> 关于感应电流的产生，下列说法中正确的是(）</p><p class="qopt">A. 只要闭合电路内有磁通量，闭合电路中就有感应电流</p><p class="qopt">B. 穿过螺线管的磁通量发生变化时，螺线管就一定有感应电流的产生</p><p class="qopt">C. 线圈不闭合时，即使穿过线圈的磁通量发生变化，线圈中也没有感应电流</p><p class="qopt">D. 只要闭合电路的一部分做切割磁感线运动，电路中就一定有感应电流</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">A.满足闭合电路，但是磁通量没有变化，没有感应电流，故A错误；B.满足磁通量变化，但是没有满足闭合电路这个条件，故B错误；C.线框不闭合时，即使穿过线圈的磁通量发生变化，线圈中也没有感应电流.故C正确；D.闭合电路的一部分做切割磁感线运动时，闭合电路中磁通量不一定变化，不一定有感应电流.故D错误</p><p class="aexp">故选C.</p><p class="aexp">##</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="12" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">12.</b> 下列关于产生感应电流条件的说法，正确的是（）</p><p class="qopt">A. 位于磁场中的闭合线圈，一定能产生感应电流</p><p class="qopt">B. 闭合线圈在磁场中运动，一定能产生感应电流</p><p class="qopt">C. 闭合线圈做切割磁感线运动，一定能产生感应电流</p><p class="qopt">D. 穿过闭合线圈的磁通量发生变化，一定能产生感应电流</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">穿过闭合线圈的磁通量发生变化，一定能产生感应电流选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="13" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">13.</b> 如图所示，有一个正方形闭合线圈，在分布范围足够大的匀强磁场中做如图所示的运动.下列四个图中，能产生感应电流的是（）</p><p class="qopt">A.
+
+<img class="qimg" src="img/L13/p-22.jpg">
+
+V线圈沿磁场方向平移</p><p class="qopt">B.
+
+<img class="qimg" src="img/L13/p-23.jpg">
+
+线圈沿垂直于磁场的方向平移</p><p class="qopt">C.
+
+<img class="qimg" src="img/L13/p-24.jpg">
+
+线圈绕平行磁场的一边转动</p><p class="qopt">D.
+
+<img class="qimg" src="img/L13/p-25.jpg">
+
+线圈绕垂直磁场的一边转动</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="14" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">14.</b> 如图所示的情况都是线框在磁场中做切割磁感线运动，其中线框中有感应电流的是（）</p><p class="qopt">A.
+
+<img class="qimg" src="img/L13/p-26.jpg">
+
+<img class="qimg" src="img/L13/p-27.jpg">
+
+$<span class="tex" data-tex="
+\times \times \times \times \times
+"></span>$</p><p class="qopt">B. × × ×:磁场边界
+
+<img class="qimg" src="img/L13/p-28.jpg">
+
+$<span class="tex" data-tex="
+\times \times \times
+"></span>$</p><p class="qopt">C.
+
+<img class="qimg" src="img/L13/p-29.jpg"></p><p class="qopt">D. × × x:磁场边界
+
+XXXXXXXXX
+
+<img class="qimg" src="img/L13/p-30.jpg">
+
+<span class="tex" data-tex="\times \times \times"></span></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BC</b></p><p class="aexp">A.当线圈做垂直于匀强磁场的磁感线的平行运动时，磁通量一直不发生变化，无感应电流，故A错误；B.当线圈从磁场中穿出时，磁通量减小，能产生感应电流，故B正确；C.当线圈做垂直于磁场方向，由较弱的磁场进入较强的磁场中时，磁通量增大，能产生感应电流，故C正确；D.当线圈在图示的位置垂直于磁感线的运动时，磁通量一直不变，无感应电流，故D错误故选BC.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="15" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">15.</b> 如图所示，金属线框中能产生感应电流的是（）</p><p class="qopt">A.
+
+<img class="qimg" src="img/L13/p-31.jpg"></p><p class="qopt">B.
+
+<img class="qimg" src="img/L13/p-32.jpg"></p><p class="qopt">C.
+
+<img class="qimg" src="img/L13/p-33.jpg"></p><p class="qopt">D.
+
+<img class="qimg" src="img/L13/p-34.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">A.由于线圈没有闭合，故线圈中不会产生感应电流；故A错误；B.在两导线向两边运动时，闭合回路中的磁通量发生变化，故产生了感应电流；故B正确C.线圈在移动中，磁通量不变，故不会产生感应电流；故C错误；D.由于线圈始终和磁场平行，故穿过的磁通量为零，不会产生感应电流；故D错误故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="16" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">16.</b> 如图，通有恒定电流的直导线右侧有一矩形线圈abcd，导线与线圈共面.如果线圈运动时不产生感应电流，线圈可能的运动是()
+
+<img class="qimg" src="img/L13/p-35.jpg"></p><p class="qopt">A. 向上平移</p><p class="qopt">B. 向右平移</p><p class="qopt">C. 向左平移</p><p class="qopt">D. 以ab为轴转动</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p><p class="aexp">A选项:导线中电流强度不变时，产生的磁场不变，线圈向上移动时，穿过线框的磁通量不变，故不可以产生感应电流，故A正确；B选项:线框向右运动时，线框中的磁感应强度减小，穿过线框的磁通量减小，可以产生感应电流，故B错误；C选项:线框向左运动时，线框中的磁感应强度增大，穿过线框的磁通量增大，可以产生感应电流，故C错误；D选项:线框以ab为轴转动，线框的磁通量发生变化，可以产生感应电流，故D错误.所以A正确，BCD错误.故选 A.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="18" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">18.</b> 由楞次定律可知，感应电流的磁场一定（）</p><p class="qopt">A. 阻碍感应电流的磁场的磁通量的变化</p><p class="qopt">B. 阻碍引起感应电流的磁场的磁通量的变化</p><p class="qopt">C. 与引起感应电流的磁场方向相同</p><p class="qopt">D. 与引起感应电流的磁场方向相反</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B解析】根据楞次定律，感应电流的磁场总是阻碍引起感应电流的磁通量的变化.原磁场减小时，感应电流的磁场与原磁场的方向相同，原磁场增大时，感应电流的磁场与原磁场的方向相反.故选B.</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="19" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">19.</b> 如图，圆圈代表闭合线圈的部分导线的横截面，速度都在纸面内，关于感应电流的有无及方向的判断正确的是()
+
+<img class="qimg" src="img/L13/p-42.jpg">
+
+甲
+
+<img class="qimg" src="img/L13/p-43.jpg">
+
+乙
+
+<img class="qimg" src="img/L13/p-44.jpg">
+
+丙
+
+<img class="qimg" src="img/L13/p-45.jpg">
+
+丁
+
+<img class="qimg" src="img/L13/p-46.jpg"></p><p class="qopt">A. 甲图中有感应电流，方向垂直于纸面向里</p><p class="qopt">B. 乙图中有感应电流，方向垂直于纸面向外</p><p class="qopt">C. 丙图中无感应电流</p><p class="qopt">D. 丁图中的四个位置均有感应电流</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>AC</b></p><p class="aexp">A.甲图中导线切割磁感线，有感应电流产生，由右手定则判断可知，感应电流方向向里.故A正确；B.图乙中导线不切割磁感线，没有感应电流产生，故B错误；C.图丙中导线不切割磁感线，没有感应电流产生，故C正确；D.在a、c两个位置没有感应电流，而在d、6两个位置有感应电流.故D错误故选AC.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="20" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">20.</b> 如图所示，一闭合矩形线框从左向右匀速地通过垂直于运动方向的匀强有界磁场，关于线框中感应电流的说法中正确的是()
+
+<img class="qimg" src="img/L13/p-47.jpg"></p><p class="qopt">A. 线框进入磁场时感应电流为顺时针方向</p><p class="qopt">B. 线框进入磁场时感应电流为逆时针方向</p><p class="qopt">C. 线框出磁场时感应电流为顺时针方向</p><p class="qopt">D. 从线框左边进入磁场到右边出磁场前没有感应电流</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BCD</b></p><p class="aexp">根据右手定则可知，线框进入磁场时感应电流为逆时针方向，线框出磁场时感应电流为顺时针方向，线框出磁场时感应电流为顺时针方向；当线框全部进入磁场后，由于不再有磁通量的变化，所以没有感应电流；综上BCD正确故选BCD.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="21" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">21.</b> 如图所示，磁铁做以下运动时，对线圈中电流方向的判断正确的是（从左往右看）（）
+
+<img class="qimg" src="img/L13/p-48.jpg"></p><p class="qopt">A. 磁铁靠近线圈时，电流方向是逆时针的</p><p class="qopt">B. 磁铁远离线圈时，电流方向是顺时针的</p><p class="qopt">C. 磁铁向上平动时，电流方向是逆时针的</p><p class="qopt">D. 磁铁向下平动时，电流方向是顺时针的</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="22" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">22.</b> 如图所示，一水平放置的矩形闭合线圈abcd在条形磁铁的N极附近竖直下落，由图中位置Ⅰ经过位置Ⅱ到位置Ⅲ，位置Ⅰ和位置Ⅲ都很靠近位置Ⅱ.在这个过程中，线圈中的感生电流（）
+
+<img class="qimg" src="img/L13/p-49.jpg"></p><p class="qopt">A. 始终沿abcd流动</p><p class="qopt">B. 始终沿dcba流动</p><p class="qopt">C. 由位置Ⅰ到位置Ⅱ是沿abcd流动，由位置Ⅱ到位置Ⅲ沿dcba流动</p><p class="qopt">D. 由位置Ⅰ到位置Ⅱ是沿dcba流动，由位置Ⅱ到位置Ⅲ沿abcd流动</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p><p class="aexp">磁感线如解析图所示.从位置Ⅰ到位置Ⅱ，线圈中向上的磁通量减少，位置Ⅱ到位置Ⅲ线圈中向下的磁通量增加，由楞次定律可判断，感应电流始终沿abcd流动故选A.</p><p class="aexp"><img class="qimg" src="img/L13/p-50.jpg"></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="23" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">23.</b> 如图所示，粗糙水平桌面上有一质量为m的铜质矩形线圈，当一竖直放置的条形磁铁从线圈中线AB的正上方等高快速经过时，线圈始终静止不动.此过程中，关于线圈受到的支持力N及在水平方向上的运动趋势，下列判断中正确的是(）
+
+<img class="qimg" src="img/L13/p-51.jpg"></p><p class="qopt">A. N先小于mg后大于mg，运动趋势向左</p><p class="qopt">B. N先大于mg后小于mg，运动趋势向左</p><p class="qopt">C. N先小于mg后大于mg，运动趋势向右</p><p class="qopt">D. N先大于mg后小于mg，运动趋势向右</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">当条形磁铁从线圈上方等高快速经过时，线圈中的磁通量先增大后减小，由楞次定律可知，当磁铁靠近线圈时，线圈有向减小磁通量方向运动的趋势，即有向下向右运动的趋势；当磁铁远离线圈时，线圈有向上向右运动的趋势；线圈在整个过程中处于静止状态，所以线圈受到的支持力 <span class="tex" data-tex="F _ { N }"></span> 先大于mg后小于mg，运动趋势向右，D正确.故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="24" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">24.</b> 水平桌面上放一闭合铝环，在铝环轴线上方有一条形磁铁，如图所示.当条形磁铁沿轴线竖直向下迅速运动时，下列判断正确的是（)
+
+<img class="qimg" src="img/L13/p-52.jpg"></p><p class="qopt">A. 铝环有收缩的趋势，对桌面的压力增大</p><p class="qopt">B. 铝环有扩张的趋势，对桌面的压力增大</p><p class="qopt">C. 铝环有收缩的趋势，对桌面的压力减小</p><p class="qopt">D. 铝环有扩张的趋势，对桌面的压力减小</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p><p class="aexp">由楞次定律可知，来拒去留，增缩减扩，所以当磁铁靠近时，磁感应强度增强，铝环有收缩的趋势，对桌面的压力增大.故选A.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="25" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">25.</b> 如图所示，A、B都是很轻的铝环，分别固定在绝缘细杆的两端，杆可绕中间竖直轴在水平面内转动，环A是闭合的，环B是断开的.若用磁铁分别接近这两个圆环，下列说法中正确的是()
+
+<img class="qimg" src="img/L13/p-53.jpg"></p><p class="qopt">A. 磁铁N极接近A环时，A环被吸引</p><p class="qopt">B. 磁铁N极远离A环时，A环被吸引</p><p class="qopt">C. 磁铁N极接近B环时，B环被排斥</p><p class="qopt">D. 磁铁N极远离B环时，B环被排斥</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">A.当靠近A环时，A环中的磁通量发生变化，会产生感应电流，根据楞次定律，A环被排斥，故A错误；B.同理可得，远离A环时，A环被吸引，故B正确；CD.由于B环不是闭合的，所以不会产生感应电流，故CD错误.故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+</div></section>
+<div id="fabs"><button class="fab ghost" id="fab-note"><span class="dot"></span><span class="t">讲授要点</span></button></div>
+<script src="../lib/katex.min.js"></script>
+<script>/* 课件：滚动阅读 + 三维演示开关 + 备注 */
+(function () {
+  'use strict';
+
+  /* ---------- 滚动出现 ---------- */
+  const io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) {
+        e.target.classList.add('on');
+        io.unobserve(e.target);
+      }
+    });
+  }, { rootMargin: '0px 0px -10% 0px', threshold: 0.05 });
+  document.querySelectorAll('.r').forEach(function (el) { io.observe(el); });
+
+  /* ---------- 题目图：按顺序一张一张加载（前面的先来） ---------- */
+  const qimgs = Array.prototype.slice.call(document.querySelectorAll('img.lazy-q'));
+  let busy = false;
+
+  function pickNext() {
+    const vh = window.innerHeight || 800;
+    // 视口附近优先，其余按文档顺序（从头往后）
+    const near = qimgs.find(function (im) {
+      if (im.dataset.loaded) return false;
+      const r = im.getBoundingClientRect();
+      return r.top < vh + 700 && r.bottom > -400;
+    });
+    if (near) return near;
+    return qimgs.find(function (im) { return !im.dataset.loaded; });
+  }
+
+  function pump() {
+    if (busy) return;
+    const im = pickNext();
+    if (!im) return;
+    busy = true;
+    im.dataset.loaded = '1';
+    im.addEventListener('load', function () {
+      busy = false;
+      im.classList.add('ready');
+      setTimeout(pump, 35);
+    }, { once: true });
+    im.addEventListener('error', function () {
+      busy = false;
+      setTimeout(pump, 500);
+    }, { once: true });
+    im.src = im.dataset.src;
+  }
+
+  let tick = 0;
+  window.addEventListener('scroll', function () {
+    if (++tick % 5) return;
+    if (!busy) pump();
+  }, { passive: true });
+
+  if (qimgs.length) {
+    if (document.readyState === 'complete') setTimeout(pump, 120);
+    else window.addEventListener('load', function () { setTimeout(pump, 120); });
+  }
+
+
+  /* ---------- 顶部进度 ---------- */
+  const bar = document.getElementById('progress');
+  function onScroll() {
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0).toFixed(2) + '%';
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+
+  /* ---------- 备注 ---------- */
+  const noteBtn = document.getElementById('fab-note');
+  function toggleNotes() {
+    const on = document.body.classList.toggle('show-notes');
+    if (noteBtn) noteBtn.querySelector('.t').textContent = on ? '隐藏要点' : '讲授要点';
+  }
+
+  if (noteBtn) noteBtn.addEventListener('click', toggleNotes);
+
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'n' || e.key === 'N') toggleNotes();
+  });
+
+  /* ---------- 题目卡：点一下出答案 ---------- */
+  document.querySelectorAll('.figure.q').forEach(function (fig) {
+    function toggle() {
+      const open = fig.classList.toggle('open');
+      const img = fig.querySelector('.ans img');
+      if (open && img && !img.getAttribute('src')) img.setAttribute('src', img.getAttribute('data-src'));
+      const hint = fig.querySelector('.qhint');
+      if (hint) hint.textContent = open ? '收起答案' : '点一下看答案';
+    }
+    fig.addEventListener('click', toggle);
+    fig.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    });
+  });
+
+  /* ---------- 给验收脚本用 ---------- */
+  window.__deck = {
+    count: document.querySelectorAll('.page').length,
+    notes: toggleNotes,
+    labUrl: (document.getElementById('fab-lab') || {}).href || '',
+    state: function () {
+      return { notes: document.body.classList.contains('show-notes') };
+    }
+  };
+})();
+
+
+/* ---------- 公式渲染（KaTeX） ---------- */
+(function () {
+  if (typeof katex === 'undefined') return;
+  var list = document.querySelectorAll('.tex');
+  for (var i = 0; i < list.length; i++) {
+    var el = list[i];
+    var src = el.getAttribute('data-tex') || '';
+    if (!src) continue;
+    try {
+      katex.render(src, el, { throwOnError: true, displayMode: false, strict: false });
+    } catch (e) {
+      el.textContent = src;
+      el.classList.add('tex-raw');
+    }
+  }
+})();
+</script></body></html>

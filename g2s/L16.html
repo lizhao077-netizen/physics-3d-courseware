@@ -1,0 +1,649 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第16讲 动量、冲量与动量定理 · 网页课件</title>
+<link rel="stylesheet" href="../lib/katex.min.css">
+<style>:root{
+  --bg:#f7f8fb; --panel:#ffffff; --ink:#16202f; --ink2:#33415a; --dim:#5f6f86;
+  --line:#e2e7f0; --line2:#cfd7e4;
+  --cyan:#0d9c84; --cyan-d:#0a7d6a; --soft-cyan:#e9f7f4;
+  --amber:#d07a1c; --amber-d:#a85f10; --soft-amber:#fdf3e6;
+  --blue:#2f6fd0; --soft-blue:#ecf2fc;
+  --red:#c9433c; --violet:#6b4ec9;
+  --shadow:0 10px 30px rgba(22,32,47,.07);
+  --shadow-lg:0 22px 60px rgba(22,32,47,.16);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);line-height:1.72;
+  font-family:"Microsoft YaHei","PingFang SC","Source Han Sans SC",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+img,svg,canvas{max-width:100%}
+
+/* ---------- 进度条 ---------- */
+#progress{position:fixed;left:0;top:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,var(--cyan),var(--blue));transition:width .12s linear}
+
+/* ---------- 页面 ---------- */
+.page{padding:72px 0 64px;position:relative}
+.page .wrap{max-width:1040px;margin:0 auto;padding:0 48px;position:relative}
+.page.fresh{border-top:1px solid var(--line)}
+
+.cover{padding:0;min-height:92vh;display:flex;align-items:center;
+  background:linear-gradient(160deg,#ffffff 0%,#f2f6fc 55%,#eaf3f8 100%)}
+.cover .wrap{padding-top:40px;padding-bottom:40px}
+.cover .eyebrow{font-size:15px;letter-spacing:4px;color:var(--cyan-d);font-weight:700}
+.cover h1{font-size:76px;line-height:1.12;margin:18px 0 18px;letter-spacing:2px;font-weight:800}
+.cover .lead{font-size:22px;color:var(--ink2);max-width:760px}
+.cover .rule{width:92px;height:5px;border-radius:3px;margin:26px 0 0;
+  background:linear-gradient(90deg,var(--cyan),var(--blue))}
+
+.divider .bignum{font-size:120px;font-weight:900;line-height:.92;color:#e9eef7;
+  letter-spacing:-2px;margin-bottom:-6px}
+.divider h2{font-size:46px;margin-bottom:12px}
+.divider .lead{font-size:20px;color:var(--dim);max-width:720px}
+
+/* ---------- 标题层级 ---------- */
+.tag{display:inline-block;font-size:13px;letter-spacing:3px;color:var(--cyan-d);
+  font-weight:700;margin-bottom:10px}
+h2{font-size:38px;line-height:1.28;font-weight:800;letter-spacing:.3px;margin-bottom:22px}
+h3{font-size:19px;font-weight:700;color:var(--ink);margin-bottom:8px}
+p{font-size:18px;color:var(--ink2);margin-bottom:14px}
+.lead{font-size:21px;color:var(--ink2)}
+.small{font-size:15.5px;color:var(--dim);line-height:1.85}
+.hl{color:var(--cyan-d);font-weight:700}
+.hl2{color:var(--amber-d);font-weight:700}
+.hl3{color:var(--blue);font-weight:700}
+.warn{color:var(--red);font-weight:700}
+b{font-weight:700;color:var(--ink)}
+
+/* ---------- 版式 ---------- */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.cols.w6{grid-template-columns:1.05fr .95fr}
+.cols.w3{grid-template-columns:repeat(3,1fr)}
+.cols>*{min-width:0}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.stack{display:flex;flex-direction:column;gap:14px}
+.mt{margin-top:20px}.mt2{margin-top:32px}
+.ctr{display:flex;align-items:center;justify-content:center}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;
+  padding:20px 22px;box-shadow:var(--shadow)}
+.card.cy{background:var(--soft-cyan);border-color:#c7e9e2}
+.card.am{background:var(--soft-amber);border-color:#f0dcc0}
+.card p,.card li{font-size:16px;line-height:1.72;color:var(--ink2);margin-bottom:0}
+.card p+p{margin-top:8px}
+
+.figure{background:var(--panel);border:1px solid var(--line);border-radius:18px;
+  padding:14px 16px 8px;box-shadow:var(--shadow)}
+.figure figcaption{font-size:14px;color:var(--dim);text-align:center;padding:8px 0 6px}
+
+/* ---------- 题目卡（点击出答案） ---------- */
+.figure.q{cursor:pointer;padding:0;overflow:hidden;transition:border-color .18s,box-shadow .18s}
+.figure.q:hover{border-color:var(--cyan);box-shadow:0 12px 30px rgba(13,156,132,.13)}
+.figure.q:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.figure.q .qimg{padding:14px 16px 4px}
+.figure.q .qimg img{width:100%;display:block}
+.figure.q .ans{display:none;border-top:1px dashed var(--line2);background:#fbfcfe;padding:12px 16px 14px}
+.figure.q .ans img{width:100%;display:block}
+
+/* 题目图：加载中占位（宽高已由属性占好，不会跳动） */
+.figure.q img.lazy-q{background:linear-gradient(100deg,#f1f4f9 25%,#e6edf6 45%,#f1f4f9 65%);
+  background-size:220% 100%;animation:qload 1.5s linear infinite;border-radius:6px}
+.figure.q img.lazy-q.ready{background:none;animation:none}
+@keyframes qload{0%{background-position:120% 0}100%{background-position:-40% 0}}
+
+.figure.q.open .ans{display:block}
+.figure.q .qhint{font-size:13.5px;font-weight:700;color:var(--cyan-d);text-align:right;
+  padding:4px 16px 12px}
+.figure.q .qhint::after{content:" ↓"}
+.figure.q.open .qhint::after{content:" ↑"}
+
+/* ---------- 列表 ---------- */
+ul.dot{list-style:none;display:flex;flex-direction:column;gap:11px}
+ul.dot>li{font-size:17.5px;line-height:1.7;color:var(--ink2);padding-left:24px;position:relative}
+ul.dot>li::before{content:"";position:absolute;left:2px;top:.66em;width:8px;height:8px;
+  border-radius:2px;background:var(--cyan);transform:rotate(45deg)}
+ul.num{list-style:none;counter-reset:n;display:flex;flex-direction:column;gap:13px}
+ul.num>li{counter-increment:n;position:relative;padding-left:50px;font-size:17.5px;
+  line-height:1.7;color:var(--ink2)}
+ul.num>li::before{content:counter(n);position:absolute;left:0;top:2px;width:30px;height:30px;
+  border-radius:9px;background:var(--soft-cyan);border:1px solid #bfe4dc;color:var(--cyan-d);
+  font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center}
+
+/* ---------- 公式 ---------- */
+.fml{font-family:"Cambria Math",Georgia,"Times New Roman",serif;font-size:30px;line-height:1.7;
+  text-align:center;color:var(--ink);background:var(--soft-cyan);border:1px solid #c7e9e2;
+  border-radius:14px;padding:14px 20px;margin:16px 0;overflow-x:auto}
+.fml i{font-style:italic;color:var(--cyan-d);padding:0 1px}
+.fml.big{font-size:38px;padding:18px 22px;background:var(--panel);border-color:#cfe9e4;
+  box-shadow:var(--shadow)}
+.fml.am{background:var(--soft-amber);border-color:#f0dcc0}
+.fml.am i{color:var(--amber-d)}
+.fml .op{color:var(--dim);padding:0 6px;font-style:normal}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.72em;line-height:1.18;margin:0 4px}
+.frac>span:first-child{border-bottom:1.5px solid rgba(22,32,47,.5);padding:0 6px 2px}
+
+/* ---------- 表格 ---------- */
+.tbl{width:100%;border-collapse:collapse;font-size:16.5px;background:var(--panel);
+  border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:10px}
+.tbl th{text-align:left;font-weight:700;color:var(--ink);padding:13px 14px;
+  background:#f1f4fa;border-bottom:1px solid var(--line);font-size:15.5px}
+.tbl td{padding:13px 14px;border-bottom:1px solid var(--line);color:var(--ink2);line-height:1.6}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .k{color:var(--amber-d);font-weight:700}
+.tbl.center td,.tbl.center th{text-align:center}
+
+/* ---------- 滚动出现 ---------- */
+.r{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.3,1)}
+.r.on{opacity:1;transform:none}
+
+/* ---------- 备注 ---------- */
+.note{display:none;margin-top:26px;padding:16px 18px;border-radius:12px;
+  background:#fffbe9;border:1px dashed #e8d9a8;font-size:15px;line-height:1.8;color:#6b5c2e}
+.note::before{content:"讲授要点";display:block;font-size:11.5px;letter-spacing:2px;
+  color:#a8873a;font-weight:700;margin-bottom:6px}
+body.show-notes .note{display:block}
+
+/* ---------- 浮动按钮 ---------- */
+#fabs{position:fixed;right:26px;bottom:26px;z-index:55;display:flex;flex-direction:column;
+  gap:10px;align-items:flex-end}
+a.fab{text-decoration:none}
+.fab{display:inline-flex;align-items:center;gap:9px;font-size:14.5px;font-weight:700;
+  color:#fff;background:linear-gradient(180deg,#12a88e,#0b8f79);border:none;border-radius:999px;
+  padding:12px 20px;cursor:pointer;box-shadow:0 10px 26px rgba(11,143,121,.32);
+  transition:transform .15s,box-shadow .15s;font-family:inherit}
+.fab:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(11,143,121,.4)}
+.fab.ghost{background:#fff;color:var(--ink2);border:1px solid var(--line2);
+  box-shadow:0 8px 22px rgba(22,32,47,.1);font-weight:600}
+.fab .dot{width:8px;height:8px;border-radius:50%;background:#fff;opacity:.9}
+.fab.ghost .dot{background:var(--line2)}
+
+/* ---------- 三维演示浮层 ---------- */
+
+/* ---------- 小按钮 ---------- */
+.ctl{display:inline-flex;align-items:center;gap:9px;font-family:inherit;font-size:15px;
+  color:var(--ink2);background:var(--panel);border:1px solid var(--line2);border-radius:10px;
+  padding:9px 16px;cursor:pointer;transition:.15s;margin-top:6px}
+.ctl:hover{border-color:var(--cyan);color:var(--cyan-d)}
+.ctl .dot{width:8px;height:8px;border-radius:50%;background:var(--cyan)}
+.ck{color:var(--cyan-d);font-weight:700}
+
+/* ---------- 打印 ---------- */
+@media print{
+  #fabs,#progress{display:none}
+  .page{page-break-after:always;padding:24px 0}
+  .r{opacity:1;transform:none}
+}
+
+@media (max-width:860px){
+  .page .wrap{padding:0 26px}
+  .cols,.cols.w6,.cols.w3{grid-template-columns:1fr}
+  .cover h1{font-size:48px}
+  h2{font-size:28px}
+  .fml{font-size:23px}
+  .fml.big{font-size:27px}
+  #fabs{right:14px;bottom:14px}
+}
+
+/* ---------- 表格（对比 / 步骤） ---------- */
+table{width:100%;border-collapse:separate;border-spacing:0 9px;margin:4px 0 2px}
+thead th{font-size:13.5px;color:var(--dim);font-weight:700;text-align:left;padding:2px 16px 0}
+tbody td{padding:14px 16px;background:var(--panel);font-size:19px;color:var(--ink2);
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);vertical-align:middle}
+tbody td:first-child{border-left:1px solid var(--line);border-radius:13px 0 0 13px;
+  font-weight:700;color:var(--cyan-d);white-space:nowrap}
+tbody td:last-child{border-right:1px solid var(--line);border-radius:0 13px 13px 0}
+tbody tr{box-shadow:var(--shadow)}
+
+/* ---------- 题目正文（文字 + 裁剪配图） ---------- */
+.figure.q .qtext{font-size:17.5px;line-height:1.85;color:var(--ink)}
+.figure.q .qline{margin:0 0 8px;text-align:justify}
+.figure.q .qline .qno{color:var(--cyan-d);margin-right:2px}
+.figure.q .qopt{display:inline-block;width:48%;vertical-align:top;margin:0 0 2px;font-size:17.5px}
+.figure.q .qfigs{margin:12px 0 10px;display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end}
+.figure.q .qfigs img{display:block;max-width:100%;height:auto}
+
+.figure.q .qfigs .cap{font-size:14px;color:var(--dim);text-align:center;margin-top:4px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.86em;line-height:1.15;margin:0 .18em}
+.fr>span:first-child{border-bottom:1px solid currentColor;padding:0 .18em}
+.fr>span:last-child{padding:0 .18em}
+.rt{border-top:1px solid currentColor;padding:0 1px;margin-right:-1px}
+
+/* ---------- 文字版答案 ---------- */
+.figure.q .atext{font-size:16.5px;line-height:1.9;color:var(--ink2)}
+.figure.q .atext .alab{color:var(--blue);font-weight:700;margin:0 0 8px}
+.figure.q .atext .alab b{color:var(--cyan-d)}
+.figure.q .atext .aexp{margin:0 0 6px;text-align:justify}
+.figure.q .atext .aexp:last-child{margin-bottom:0}
+
+/* ---------- 题目卡内边距（别贴着边框） ---------- */
+.figure.q .qtext{padding:22px clamp(18px,2.4vw,30px) 6px}
+.figure.q .qhint{padding-right:clamp(18px,2.4vw,30px)}
+.figure.q .atext{padding:4px 2px}
+
+/* ---------- 不同屏幕适配 ---------- */
+.page .wrap{padding:0 clamp(18px,4vw,52px)}
+h2{font-size:clamp(26px,3.1vw,38px)}
+.cover h1{font-size:clamp(36px,6.4vw,76px)}
+.cover .lead{font-size:clamp(17px,1.6vw,22px)}
+.figure.q .qtext{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .qopt{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .atext{font-size:clamp(15px,.4vw + 13px,17.5px)}
+
+.figure.q .qfigs{gap:clamp(10px,1.6vw,22px)}
+.fml{overflow-x:auto;overflow-y:hidden}
+table{display:table;width:100%}
+.tblwrap{overflow-x:auto}
+
+@media (max-width:760px){
+  .page{padding:48px 0 44px}
+  .figure.q .qopt{display:block;width:100%}
+  .figure.q .qfigs{justify-content:flex-start}
+  
+  tbody td{font-size:16px;padding:11px 12px}
+  thead th{padding:2px 12px 0}
+  .note{font-size:14px}
+}
+@media (max-width:480px){
+  .figure.q .qtext{padding:16px 14px 4px}
+  .figure.q .qhint{padding-right:14px}
+  
+}
+
+.m_img img{max-width:100%}
+.qtext img.qimg{max-width:100%;display:block;margin:10px 0}
+.tex-raw{font-family:ui-monospace,Consolas,monospace;font-size:.92em;color:#33415a;background:#f1f5fa;border-radius:4px;padding:0 3px}
+</style></head><body>
+<div id="progress"></div>
+<section class="page cover"><div class="wrap"><div class="tag">高中物理</div><h1>第16讲 动量、冲量与动量定理</h1><div class="rule"></div></section><section class="page fresh"><div class="wrap"><p># 第十六讲:动量、冲量与动量定理</p>
+<p><img class="qimg" src="img/L16/p-01.jpg"></p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>学习目标</h2></div><p>1.理解动量和冲量的概念</p>
+<p>2.掌握动量定理并解决实际问题</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>一、动量</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>1. 动量的起源</h2></div><p><img class="qimg" src="img/L16/p-02.jpg"></p>
+<p>笛卡尔</p>
+<p><img class="qimg" src="img/L16/p-03.jpg"></p>
+<p>牛顿</p>
+<p>动量守恒定律是最早发现的一条守恒定律，它起源于16\~17世纪西欧的哲学家们对宇宙运动的哲学思考.</p>
+<p>观察周围运动着的物体，我们看到它们中的大多数，例如跳动的皮球、飞行的子弹、走动的时钟、运转的机器，都会停下来.看来宇宙间运动的总量似乎在减少.整个宇宙是不是也像一架机器那样，总有一天会停下来呢?但是，千百年来对天体运动的观测，并没有发现宇宙运动有减少的迹象.生活在16、17世纪的许多哲学家认为，宇宙间运动的总量是不会减少的，只要能找到一个合适的物理量来量度运动，就会看到运动的总量是守恒的.这个合适的物理量到底是什么呢？</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>笛卡儿的定义</h2></div><p>法国哲学家兼数学家、物理学家笛卡儿提出，质量和速率的乘积是一个合适的物理量.但是后来，荷兰数学家、物理学家惠更斯(1629\~1695)在研究碰撞问题时发现:按照笛卡儿的定义，两个物体运动的总量在碰撞前后不一定守恒</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>牛顿的动量定义</h2></div><p>牛顿在总结这些人工作的基础上，把笛卡儿的定义作了重要的修改，即不用质量和速率的乘积而用质量和速度的乘积，这样就找到了量度运动的合适的物理量.牛顿把它叫做“运动量”，就是现在说的动量.1687年，牛顿在他的《自然哲学的数学原理》一书中指出:某一方向的运动的总和减去相反方向的运动的总和所得的运动量，不因物体间的相互作用而发生变化；还指出了两个或两个以上相互作用的物体的共同重心的运动状态，也不因这些物体间的相互作用而改变，总是保持静止或做匀速直线运动.</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>2. 动量的概念</h2></div><p><img class="qimg" src="img/L16/p-04.jpg"></p>
+<p>1.定义:如上图随所示，运动物体的质量和速度的乘积叫做动量， <span class="tex" data-tex="p = m v"></span> ，单位:千克米每秒（<span class="tex" data-tex="\mathbf { k g } \cdot \mathbf { m } / \mathbf { s } )"></span></p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><h2>习题</h2></div><figure class="figure q r" data-q="02" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">2.</b> 性质:
+
+①矢量性:方向与速度的方向相同；
+
+②瞬时性:动量是描述物体运动状态的物理量，是一个状态量，动量定义中的速度是瞬时速度，是针对某一时刻而言；
+
+③相对性:大小与参考系的选择有关，通常情况是指相对地面的动量
+
+3.动量与动能的区别和联系:
+
+动量、动能和速度都是描述物体运动的状态量；
+
+动量是矢量，动能是标量；
+
+动量和动能的关系是 <span class="tex" data-tex="E _ { k } = { \frac { p ^ { 2 } } { 2 m } }"></span>
+
+4.动量的改变量:动量是矢量，因此关于动量改变量的表达式也是矢量表达式:
+
+$<span class="tex" data-tex="
+\Delta \vec { p } = m \vec { v } _ { t } - m \vec { v } _ { 0 }
+"></span><span class="tex" data-tex="
+
+由于动量是矢量，求动量变化时，应利用矢量运算定则一平行四边形定则，如果物体在同一直线上运动，那么选定正方向后，动量的方向可以用正、负号表示，将矢量运算化为代数运算
+
+思考1:分析下列情景中物体动量的改变量.
+
+ |  | 
+质量为m小球以初速度撞击墙壁后以原速弹回  "></span>[ v _ { 0 } ]$  | 做匀速圆周运动、质量为m的小球从A点运动到B点 | 
+
+
+思考2:通过分析上述两种情况，动能变化和动量变化是否有直接联系？为什么？</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="01" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">1.</b> 关于动量，以下说法正确的是()</p><p class="qopt">A. 质量大的物体，动量一定大</p><p class="qopt">B. 速度大的物体，动量一定大</p><p class="qopt">C. 做曲线运动的物体动量时刻在变化</p><p class="qopt">D. 质量和速率都相同的物体，动量一定相同</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">方法一:动量大小和质量大小以及速度大小都有关系；动量是矢量，速度方向变化时动量方向也变化.方法二:物体的动量等于质量与其速度的乘积，p= mv；A.质量m大，如果速度较小，则动量不一定大，故A错误；B.如果速度v大而质量m很小，则动量不一定大，故B错误；C.动量是矢量，方向与速度的方向相同，做曲线运动的物体速度方向不断变化，所以动量时刻在变化，故C正确；D.动量是矢量，质量和速度都相同的物体，运动的方向一定相同，所以动量一定相同，故D错误.故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="02" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">2.</b> 下列关于动量的说法中，正确的是()</p><p class="qopt">A. 物体的动量越大，其惯性也越大</p><p class="qopt">B. 做匀速圆周运动的物体，其动量不变</p><p class="qopt">C. 一个物体的速率改变，它的动量一定改变</p><p class="qopt">D. 一个物体的运动状态变化，它的动量一定改变</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>CD</b></p><p class="aexp">A.因为p= mv，所以动量越大，质量不一定越大，故其惯性也不一定越大，故A错误；B.做匀速圆周运动的物体速度的方向时刻变化，所以其动量时刻变化，故B错误；C.速度的大小、方向有一个量发生变化都认为速度变化，动量也变化，故C正确；D.运动状态变化即速度发生变化，故D正确.故选CD.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="03" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">3.</b> 关于动量和动能以下说法正确的是()</p><p class="qopt">A. 做自由落体运动的物体，其动能不断增大</p><p class="qopt">B. 做匀速圆周运动的物体，其动量保持不变</p><p class="qopt">C. 做平抛运动的物体，其机械能不断变大</p><p class="qopt">D. 做匀加速直线运动的物体，其动量大小不断增大</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>AD</b></p><p class="aexp">做自由落体的物体，速度增加，故动能变大，动量变大，做匀速圆周运动的物体速度大小不变，故动能不变，而速度方向改变，所以动量改变，做平抛运动的物体，只有重力在做功，所以机械能守恒.做匀加速直线运动的物体，速度大小增大，所以动量大小不断增大故选AD.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="04" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">4.</b> 质量为5kg的小球以5m/s的速度竖直落到地板上，随后以3m/s的速度反向弹回去，若取竖直向下的方向为正方向，则小球动量的变化为（）</p><p class="qopt">A. 10kg·m/s</p><p class="qopt">B. −10kg·m/s</p><p class="qopt">C. 40kg·m/s</p><p class="qopt">D. −40kg·m/s</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">因向下为正，则小球与地面相碰前的动量为: <span class="tex" data-tex="p _ { 1 } = m v _ { 1 } = 5 \times 5 \mathrm { k g } \cdot \mathrm { m } / \mathrm { s } = 2 5 \mathrm { k g } \cdot \mathrm { m } / \mathrm { s }"></span>碰后的动量为: <span class="tex" data-tex="p_{2}=mv_{2}=5\times(-3)\mathrm{kg\cdot m/s}=-15\mathrm{kg\cdot m/s}"></span> 1则小球的动量变化为: <span class="tex" data-tex="\Delta { \it p } = { \it p } _ { 2 } - { \it p } _ { 1 } = - 1 5 \mathrm { k g } \cdot \mathrm { m } / \mathrm { s } - 2 5 \mathrm { k g } \cdot \mathrm { m } / \mathrm { s } = - 4 0 \mathrm { k g } \cdot \mathrm { m } / \mathrm { s }"></span>故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="05" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">5.</b> 动量大小相等的两个物体，其质量之比为2:3，则其动能之比为（）</p><p class="qopt">A.2:3</p><p class="qopt">B. 3:2</p><p class="qopt">C. 4:9</p><p class="qopt">D.9:4</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">动量相等，质量之比等于速度的反比，所以有: <span class="tex" data-tex="\frac { v _ { 1 } } { v _ { 2 } } = \frac { m _ { 2 } } { m _ { 1 } } = 3 : 2"></span> ，所以动能之比为:<span class="tex" data-tex="\frac { \frac { 1 } { 2 } m _ { 1 } v _ { 1 } ^ { 2 } } { \frac { 1 } { 2 } m _ { 2 } v _ { 2 } ^ { 2 } } = 3 : 2"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="06" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">6.</b> 如图所示，将质量均为m的物体从高为h的位置以相同速率v0分别竖直向上、竖直向下、水平抛出，若不计空气阻力，则它们（）
+
+<img class="qimg" src="img/L16/p-05.jpg"></p><p class="qopt">A. 落地时的动能相同</p><p class="qopt">B. 落地时的动量相同</p><p class="qopt">C. 落地时重力的瞬时功率相同</p><p class="qopt">D. 从开始运动到落地的过程的动量变化量的方向相同</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>AD</b></p><p class="aexp">AB.由动能定理得 <span class="tex" data-tex="\mathrm { c } m g h = E _ { \mathrm { k } } - \frac { 1 } { 2 } m v _ { 0 } ^ { 2 }"></span> <span class="tex" data-tex="E _ { \mathrm { k } } = m g h + { \frac { 1 } { 2 } } m v _ { 0 } ^ { 2 }"></span> ，m、h、v0相同，因此落地动能相同，故落地速率相同，根据动量 <span class="tex" data-tex="P = m v"></span> 落地的动量大小相等，但动量的方向不同，故A正确，B错误；C.落地时，速度大小相等，方向不同，根据 <span class="tex" data-tex="P = m g v \cos \theta"></span> ，重力的瞬时功率不同，故C错误；D.根据动量定理，物体的动量变化量的方向等于合力的冲量的方向，只受重力，故物体的动量变化量的方向均为竖直向下，故D正确.故选AD.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="02" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">2.</b> 对冲量的理解:
+
+①矢量性:冲量的方向由力的方向决定，如果力的方向不变，则冲量的方向跟力的方向相同:如果力的方向是变化的，则要借助于动量定理来确定，为此段时间内平均作用力的方向.冲量的运算遵循矢量运算的平行四边形定则
+
+②冲量的时间性:冲量是描述力对作用时间的累积效果的，是一个过程量.有力且有作用时间就有冲量，与物体的运动状态无关</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="03" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">3.</b> 冲量的计算:
+
+①恒力的冲量:直接用定义式I=Ft计算；
+
+②变力的冲量:
+
+(a）方向不变的变力的冲量，若力的大小随时间均匀变化，即力为时间的一次函数，则力F在某段时间t内的冲量 <span class="tex" data-tex="I = \frac { F _ { 1 } + F _ { 2 } } { 2 } t"></span> ，其中 <span class="tex" data-tex="F _ { 1 }"></span> 、 <span class="tex" data-tex="F _ { 2 }"></span> 为该段时间内初、末时刻力的大小；
+
+(b）作出F-t变化图线，图线与t轴夹的面积即为变力的冲量.如图所示
+
+<img class="qimg" src="img/L16/p-06.jpg">
+
+区别冲量和功:冲量、功是两个重要的物理量，两者之间既有相似之处，又有相异之点
+
+相似之处:①都跟力有关，是过程量；②都能引起物体的机械运动状态发生变化
+
+相异之点:
+
+①冲量是力的时间积累I=Ft，功是力的空间积累 <span class="tex" data-tex="W = F s"></span> J
+
+②冲量是矢量，功是标量；
+
+③两者单位不同，冲量单位为N·s，功单位为J；
+
+④作用效果不同.冲量引起物体动量变化（动量定理），功引起物体动能变化（动能定理）只有深刻理解两者的异同，才能正确判断那些似有而非的问题
+
+要注意的是:恒力在一段时间内可能不做功，但一定有冲量</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="07" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">7.</b> 人从高处跳到低处时，为了安全，一般都让脚尖先着地，这样做是为了()</p><p class="qopt">A. 减小冲量</p><p class="qopt">B. 减小动量的变化量</p><p class="qopt">C. 增大与地面的作用时间，从而减小冲力</p><p class="qopt">D. 增大人对地面的压强，起到安全作用</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">从同一高度落下到站稳，人的动量改变量是相同，因此人受到的冲量也是相同的，脚尖先着地，是为了增大人与地面的作用时间，相同冲量情况下，作用时间长的冲击力更小，人与地面的作用力是相互的，此举也减小了人对地面的压力，故C项正确故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="08" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">8.</b> 如图所示，质量为m的木箱在光滑的水平地面上，在与水平方向成0角的恒定拉力F作用下由静止开始运动，经过时间t速度变为v，则在这段时间内拉力F与重力的冲量大小分别为()
+
+<img class="qimg" src="img/L16/p-07.jpg"></p><p class="qopt">A. Ft, 0</p><p class="qopt">B. Ftcos θ , 0</p><p class="qopt">C. mv , mgt</p><p class="qopt">D. Ft, mgt</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">冲量的大小只与作用力的大小和作用时间有关，与力的角度、物体的运动状态无关.拉力F对木箱的冲量大小为Ft，重力对木箱的冲量大小为mgt，故ABC错误，D正确.故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="09" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">9.</b> 质量是50kg的杂技演员在距弹簧网3.2m高的地方自由下落，着网后又被弹回网上0.8m高处，已知演员与网的接触时间为1.0s，则演员对网的平均冲击力的大小是 <span class="tex" data-tex="(g  取  10  m/s ^2"></span> ）（）</p><p class="qopt">A. 50N</p><p class="qopt">B. 600N</p><p class="qopt">C. 700N</p><p class="qopt">D. 1100N</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">取向上为正方向，以演员为研究对象，设演员刚接触弹簧网的速度为 <span class="tex" data-tex="v _ { 1 }"></span> ，根据动能定理得 <span class="tex" data-tex="\mathrm { t } m g h _ { 1 } = \frac { 1 } { 2 } m v _ { 1 } ^ { 2 }"></span>解得 <span class="tex" data-tex="v_{1}=-\sqrt{2gh_{1}}=-\sqrt{2\times10\times3.2}\mathrm{m/s}=-8\mathrm{m/s}"></span> ，其中负号表示演员的运动方向竖直向下；设演员脱离弹簧网的速度为 <span class="tex" data-tex="\vert v _ { 2 } \vert"></span> ，根据机械能守恒定律得 <span class="tex" data-tex="\cdot m g h _ { 2 } = \frac { 1 } { 2 } m v _ { 2 } ^ { 2 }"></span> ，解得<span class="tex" data-tex="v_{2}=\sqrt{2gh_{2}}=\sqrt{2\times10\times0.8}\mathrm{m/s}=4\mathrm{m/s}"></span>设演员触网过程中网对演员的作用力为 <span class="tex" data-tex="F"></span> ，由动量定理得 <span class="tex" data-tex="( F - m g ) t = m v _ { 2 } - m v _ { 1 }"></span> ，解得<span class="tex" data-tex="F = 1 1 0 0 \mathrm { N }"></span> ，根据牛顿第三定律可知演员对网的弹力 <span class="tex" data-tex="F ^ { \prime } = - F = - 1 1 0 0 \mathrm { N }"></span> ，故演员对网的平均冲击力大小为1100N，方向竖直向下故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="10" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">10.</b> 如图所示，一根轻质弹簧上端固定在天花板上，下端挂一重物（可视为质点），重物静止时处于B位置.现用手托重物使之缓慢上升至A位置，此时弹簧长度恢复至原长.之后放手，使重物从静止开始下落，沿竖直方向在A位置和C位置（图中未画出）之间做往复运动.重物运动过程中弹簧始终处于弹性限度内.关于上述过程(不计空气阻力)，下列说法中正确的是（)
+
+<img class="qimg" src="img/L16/p-08.jpg"></p><p class="qopt">A. 重物在C位置时，其加速度的大小等于当地重力加速度的值</p><p class="qopt">B. 在重物从A位置下落到C位置的过程中，重力的冲量大于弹簧弹力的冲量</p><p class="qopt">C. 在手托重物从B位置缓慢上升到A位置再返回B位置的过程中，手对重物所做的功等于重物往复运动过程中所具有的最大动能</p><p class="qopt">D. 在重物从A位置到B位置和从B位置到C位置的两个过程中，弹簧弹力对重物所做功之比是1:4</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>AC</b></p><p class="aexp">A.物体以B为平衡位置做简谐运动，根据对称性，最低点的加速度与最高点的加速度大小相等、方向相反，最高点只受重力，加速度为g，故最低点的加速度大小也为g，故A正确；B.在重物从A位置下落到C位置的过程中，动量的改变量为零，根据动量定理，有mgt一Ft =0，故重力的冲量等于弹簧弹力的冲量，故B错误；C.在手托重物从B位置缓慢上升到A位置再返回B位置过程中，重力做功为零，弹力做功为零故手对重物所做的功等于重物往复运动过程中所具有的最大动能，故C正确；D.根据胡克定律，有:F=kx作图如下:</p><p class="aexp"><img class="qimg" src="img/L16/p-09.jpg"></p><p class="aexp">图中图线与x轴包围的面积表示弹力的功，故在重物从A位置到B位置和从B位置到C位置的两个过程中，弹簧弹力对重物所做功之比是1:3，故D错误故选AC.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="11" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">11.</b> 物体的质量为 <span class="tex" data-tex="\mathsf { I m } = 2 . 5 \mathrm { k g }"></span> ，静止在水平地面上.物体与地面间动摩擦因数 <span class="tex" data-tex="\mu = 0 . 2"></span> ，物体受到与地面平行的拉力F作用，F方向不变，大小随时间变化规律如图所示，取 <span class="tex" data-tex="g = 10  m/s ^2"></span> ，认为最大静摩擦力等于滑动摩擦力的大小.下述判断正确的()
+
+<img class="qimg" src="img/L16/p-10.jpg"></p><p class="qopt">A. 前2s物体静止不动，摩擦力对物体的冲量等于0</p><p class="qopt">B. 6s内，拉力F对物体的冲量大小等于50N·s</p><p class="qopt">C. 6s内，摩擦力对物体的冲量大小等于30N·s</p><p class="qopt">D. 6s末物体的速度大小是 <span class="tex" data-tex="1 2 \mathrm { { m } / \mathrm { { s } } }"></span></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">A项，物体所受的最大静摩擦力 <span class="tex" data-tex="f _ { m } = \mu m g = 5 \mathrm { N }"></span> ，因为前2s内拉力F小于最大静摩擦力，等于当时的静摩擦力，所以物体静止不动，故A项错误；B项，F-t图像与时间轴围成的有向面积表征冲量，所以6s内拉力对物体的冲量 <span class="tex" data-tex="I = 5 8 \mathrm { N } \cdot \mathrm { s }"></span> ，故B项错误；C项，前2s内物体受静摩擦力，大小为3m，后4s则受滑动摩擦力，大小为 <span class="tex" data-tex="\mu m g = 5 \mathrm { N }"></span> ，摩擦力冲量为 <span class="tex" data-tex="I = 2 8 \mathbf { N } \cdot \mathbf { s }"></span> ，故C项错误；D项，2s末物体的加速度 <span class="tex" data-tex="i a _ { 1 } = { \frac { F - f } { m } } = 2 { \mathrm { m / s ^ { 2 } } }"></span> ，则4s末的速度 <span class="tex" data-tex="v = a_{1}t = 4\mathrm{m/s}"></span> ，在4\~6s内物体加速度 <span class="tex" data-tex="\mathrm{i}a = \frac{F^{\prime} - f^{\prime}}{m} = 4\mathrm{m/s^{2}}"></span> ，6s末速度为 <span class="tex" data-tex="v = 1 2 \mathrm { m / s }"></span> ，故D项正确.故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="12" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">12.</b> 如图所示，一物体从光滑固定斜面顶端由静止开始下滑.已知物体的质量 <span class="tex" data-tex="m = 0 . 5 0 \mathrm { k g }"></span> ，斜面的倾角 <span class="tex" data-tex="| \theta = 3 0 ^ { \circ }"></span> ，斜面长度 <span class="tex" data-tex="L = 2 . 5 \mathrm { m }"></span> ，取重力加速度 <span class="tex" data-tex="g = 10  m/s ^2"></span> .求:
+
+<img class="qimg" src="img/L16/p-11.jpg">
+
+（1）物体沿斜面由顶端滑到底端所用的时间.
+
+（2）物体滑到斜面底端时的动能
+
+(3）在物体下滑的全过程中支持力对物体的冲量大小.</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（</b></p><p class="aexp">（1）设物体沿光滑斜面下滑的加速度大小为a，</p><p class="aexp">根据牛顿第二定律: <span class="tex" data-tex="mg\sin\theta = ma"></span></p><p class="aexp">根据运动学公式 <span class="tex" data-tex="L = { \frac { 1 } { 2 } } a t ^ { 2 }"></span></p><p class="aexp">解得: <span class="tex" data-tex="t = 1 . 0 \mathrm { s }"></span></p><p class="aexp">（2）设物体滑到斜面底端时的速度大小为v，则有 <span class="tex" data-tex="v ^ { 2 } = 2 a L"></span> 解得: <span class="tex" data-tex="v = 5.0  m/s"></span>滑到斜面底端时的动能 <span class="tex" data-tex="i E _ { \mathrm { k } } = { \frac { 1 } { 2 } } m v ^ { 2 } = 6 . 2 5 \mathrm { J }"></span></p><p class="aexp">(3）设物体沿斜面下滑过程中所受到的支持力为N，则 <span class="tex" data-tex="N = m g \cos \theta"></span>在此过程中支持力对物体的冲量大小为 <span class="tex" data-tex="| I _ { N } = N t"></span>解得: <span class="tex" data-tex="I _ { N } = 2 . 5 \sqrt { 3 } \mathrm { N } \cdot \mathbf { s }"></span> (或4.33N·s)</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="13" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">13.</b> 物体在运动过程中加速度不为零，则下列说法正确的是()</p><p class="qopt">A. 物体速度的大小一定随时间变化</p><p class="qopt">B. 物体速度的方向一定随时间变化</p><p class="qopt">C. 物体动能一定随时间变化</p><p class="qopt">D. 物体动量一定随时间变化</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">物体在运动过程中加速度不为零，物体受到的合力不为零A.如果物体做匀速圆周运动，物体所受合力不为零，则物体的速度大小不变，速度方向时刻变化，故A错误；B.如果物体做直线运动，物体所受合力不为零，则物体的速度方向不变，速度大小不断变化故B错误；C.如果物体做匀速圆周运动，物体所受合力不为零，物体动能不变，故C错误；D.物体所受合力不为零，则物体所受的冲量不为零，由动量定理可以知道，物体的动量一定随时间变化，故D正确.故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="14" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">14.</b> 跳高时在横杆的后下方要放置厚海绵垫，其原因是()</p><p class="qopt">A. 延长人体与垫的接触时间，使人受到的冲力减小</p><p class="qopt">B. 减少人体与垫的接触时间，使人受力的冲力减小</p><p class="qopt">C. 延长人体与垫的接触时间，使人受到的冲力增大</p><p class="qopt">D. 减少人体与垫的接触时间，使人受力的冲力增大</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p><p class="aexp">海绵垫形变明显，即与垫子接触时间长，根据动量定理， <span class="tex" data-tex="F t = \triangle ( m v )"></span> ，动量变化相同，时间长则冲力小故选A.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="15" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">15.</b> 如图所示为甲、乙两质量不同的物体分别受到恒力作用后，其动量p与时间的关系图像.则甲、乙所受合外力 <span class="tex" data-tex="F_{ 甲 }"></span> 与 <span class="tex" data-tex="F_{ 乙 }"></span> 的关系是(图中两线平行)（）P乙甲0 t A. <span class="tex" data-tex="F_{ 甲 }  F_{ 乙 }"></span> D. 无法比较 <span class="tex" data-tex="F_{ 甲 }"></span> 与 <span class="tex" data-tex="F_{ 乙 }"></span> 的大小
+
+<img class="qimg" src="img/L16/p-13.jpg"></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">根据动量定理可知， <span class="tex" data-tex="I = \Delta p"></span> ，则有: <span class="tex" data-tex="p - p _ { 0 } = F t"></span> 可知，图像的斜率表示合外力的大小，由图可知，两图像的斜率相同，则说明物体受到的恒力相等，即 <span class="tex" data-tex="F_{ 甲 } = F_{ 乙 }"></span> ，故B正确，ACD错误.故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="16" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">16.</b> 一质量为m的物体静止在光滑的水平面上.现用恒力F沿水平方向推该物体，在相同的时间间隔内（）</p><p class="qopt">A. 物体的位移相等</p><p class="qopt">B. 物体动量的变化量相等</p><p class="qopt">C. 力F对物体做的功相等</p><p class="qopt">D. 物体动能的变化量相等</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">物体由静止受恒力开始做匀加速直线运动. A.相同时间位移之比为1:3:5，故A错误；B.Ft = Δp，F恒定，相同时间，动量变化量相等，故B正确；C.W= F·x，位移之比1:3:5，力恒定功不相等，故C错误D.合外力做的功等于动能变化量，动能变化不等，故D错误故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="17" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">17.</b> 玻璃杯从同一高度落下，落在水泥地面上比落在地毯上容易碎，以下关于玻璃杯与地面撞击的说法中正确的是()</p><p class="qopt">A. 玻璃杯落在水泥地上时的动量较大</p><p class="qopt">B. 玻璃杯落在水泥地上的过程动量变化量较大</p><p class="qopt">C. 玻璃杯落在水泥地面上和落在地毯上所受合力的冲量一样大</p><p class="qopt">D. 玻璃杯落在水泥地上所受冲力较大</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>CD</b></p><p class="aexp">AB.由于同一高度，故落地速度相同，动量相同，碰撞后速度为零，故动量变化相同，A，B都错误；C.冲量等于动量变化，故所受合力的冲量相同，C正确；D.水泥地上时间更短，冲量相同，故玻璃杯落在水泥地上所受冲力较大，D正确.故选CD.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="01" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">1.</b> 动量定理应用:
+
+①根据 <span class="tex" data-tex="F = { \frac { \Delta p } { \Delta t } }"></span> ，分析三者关系；
+
+②应用 <span class="tex" data-tex="I = \Delta p ."></span> 求变力冲量；
+
+③求平均冲击力；
+
+④应用 <span class="tex" data-tex="\Delta p = F i"></span> 求恒力作用下曲线运动中物体动量的变化</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="02" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">2.</b> 利用动量定理处理问题的一般过程:
+
+①选取研究对象；
+
+②确定研究过程的初末状态；
+
+③进行受力分析；
+
+④规定正方向，写出研究对象的初、末动量和合外力的冲量，根据动量定理列方程求解</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="18" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">18.</b> 有一宇宙飞船以 <span class="tex" data-tex="v = 10  km/s"></span> 在太空中飞行，突然进入一密度为 <span class="tex" data-tex="\rho = 1 0 ^ { - 7 } \mathrm { k g / m ^ { 3 } }"></span> 的微陨石尘区，假设微陨石与飞船碰撞后即附着在飞船上.若飞船的正面横截面积 <span class="tex" data-tex="\mathbf { \mathit { S } } = \mathbf { 2 m ^ { 2 } }"></span> ，欲使飞船保持原速度不变，飞船的助推器的助推力应增大为（)</p><p class="qopt">A. 10N</p><p class="qopt">B. 20N</p><p class="qopt">C. 30N</p><p class="qopt">D. 40N</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">选在时间 <span class="tex" data-tex="\triangle t"></span> 内与飞船碰撞的微陨石为研究对象，其质量应等于底面积为 <span class="tex" data-tex="1 S"></span> ，高为 <span class="tex" data-tex="v \Delta t"></span> 的直柱体内微陨石尘的质量；即 <span class="tex" data-tex="\boldsymbol { m } = \rho S \boldsymbol { v } \triangle t"></span> ，初动量为0，末动量为mv；设飞船对微陨石的作用力为 <span class="tex" data-tex="F"></span> ，由动量定理得: <span class="tex" data-tex="F \cdot \triangle t = m v - 0"></span>则 <span class="tex" data-tex="\mathrm{I}F=\frac{mv}{\triangle t}=\rho S v^{2}=10^{-7}\times2\times\left(10^{4}\right)^{2}\mathrm{N}=20\mathrm{N}"></span>根据牛顿第三定律可知，微陨石对飞船的撞击力大小也等于20N.故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="19" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">19.</b> 如图所示，一个质量为m的铁锤，以速度v竖直打在木桩上，经 <span class="tex" data-tex="\Delta t"></span> 时间而停止，在击打时间内，铁锤所受到的平均冲力大小为（铁锤重力较大，不可忽略，已知重力加速度为g)(）
+
+A. mg B. <span class="tex" data-tex="\frac { m v } { \Delta t } + m g"></span> C <span class="tex" data-tex="\frac { m v } { \Delta t }"></span> D. <span class="tex" data-tex="\left| \frac { m v } { \Delta t } - m g \right|"></span>
+
+<img class="qimg" src="img/L16/p-14.jpg"></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">对铁锤应用动量定理，设木桩对铁锤的平均作用力为 <span class="tex" data-tex="F"></span> ，则<span class="tex" data-tex="( F - m g ) \cdot \Delta t = 0 - ( - m v )"></span> ，解得 <span class="tex" data-tex="\cdot F = { \frac { m v } { \Delta t } } + m g"></span> ，所以由牛顿第三定律知，铁锤对木桩的平均冲力 <span class="tex" data-tex="F ^ { \prime } = F = { \frac { m v } { \Delta t } } + m g"></span>故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="20" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">20.</b> 质量为1.0kg的小车静止在光滑的水平面上，有一水平力F作用在小车上随时间变化规律如图所示，则1.5s末车的速度大小应为() AF/N 20 10 0 1.0 :2.0 t/s -10 -20</p><p class="qopt">A. <span class="tex" data-tex="1 0 \mathrm { { m } / \mathrm { { s } } }"></span></p><p class="qopt">B. <span class="tex" data-tex="2 0 \mathrm { { \tt m } / \tt s }"></span></p><p class="qopt">C. <span class="tex" data-tex="\mathtt { 3 0 m / s }"></span></p><p class="qopt">D. <span class="tex" data-tex="4 0 \mathrm { { m } / \mathrm { { s } } }"></span>
+
+<img class="qimg" src="img/L16/p-15.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p><p class="aexp">力F在1.5s内的冲量 <span class="tex" data-tex="I = (20 \times 1 - 20 \times 0.5)  N  \cdot  s  = 10  N  \cdot  s  , I = \Delta p = m v"></span> <span class="tex" data-tex="v = 1 0 \mathrm { m / s }"></span>故选A.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="21" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">21.</b> 质量为m的物体放在水平面上，在与水平方向成θ角的恒定拉力F作用下由静止开始运动，经过时间t速度达到v，重力加速度为g，在这段时间内拉力F和重力的冲量大小分别为()</p><p class="qopt">A. Ft, 0</p><p class="qopt">B. Ft cosθ, mgt</p><p class="qopt">C. mv , 0</p><p class="qopt">D. Ft, mgt</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">某一个力的冲量就是该力和时间的乘积故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="23" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">23.</b> 质量相等的A、B两物体放在同一水平面上，分别受到水平拉力 <span class="tex" data-tex="F _ { 1 }"></span> 、 <span class="tex" data-tex="F _ { 2 }"></span> 的作用而从静止开始做匀加速直线运动.经过时间 <span class="tex" data-tex="| t _ { 0 } |"></span> 和4 <span class="tex" data-tex="t _ { 0 }"></span> 速度分别达到 <span class="tex" data-tex="\mathbf { 2 } v _ { 0 } \mathrm { i }"></span> 和 <span class="tex" data-tex="v _ { 0 }"></span> 时，分别撤去 <span class="tex" data-tex="F _ { 1 }"></span> 和 <span class="tex" data-tex="F _ { 2 }"></span> ，以后物体继续做匀减速直线运动直至停止.两物体速度随时间变化的图像如图所示.设 <span class="tex" data-tex="F _ { 1 }"></span> 和 <span class="tex" data-tex="F _ { 2 }"></span> 对A、B的冲量分别为 <span class="tex" data-tex="I _ { 1 }"></span> 和 <span class="tex" data-tex="\vert I _ { 2 }"></span> <span class="tex" data-tex="F _ { 1 }"></span> 和 <span class="tex" data-tex="F _ { 2 }"></span> 对A、B做的功分别为 <span class="tex" data-tex="W _ { 1 }"></span> 和 <span class="tex" data-tex="W _ { 2 }"></span> ，则下列结论正确的是(）
+
+<img class="qimg" src="img/L16/p-16.jpg">
+
+A. <span class="tex" data-tex="I _ { 1 } &gt; I _ { 2 } , W _ { 1 } &gt; W _ { 2 }"></span> B. <span class="tex" data-tex="I _ { 1 }  W _ { 2 }"></span> C. <span class="tex" data-tex="I _ { 1 }  I _ { 2 }"></span> J <span class="tex" data-tex="W _ { 1 }  W _ { 2 }"></span>故选B.
+
+【标注】【知识点】动量定理的应用</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="24" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">24.</b> 如图所示，一个质量为 <span class="tex" data-tex="m = 0 . 2 0 \mathrm { k g }"></span> 的小球，从距水平面高为h=1.25m的A点自由下落，到达地面上B点后又陷入泥土中，到达C点停止运动.已知进入泥土中所用时间为 <span class="tex" data-tex="t = 0 . 2 0 \mathrm { s }"></span> ，重力加速度g取<span class="tex" data-tex="1 0 \mathrm { { m } / \mathrm { { s } ^ { 2 } } }"></span> ，求
+
+(1)小球到达地面上B点速度的大小.
+
+（2）泥土对小球的平均冲力的大小.</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）</b></p><p class="aexp">（1）从A到B是自由落体故到B点速度的大小 <span class="tex" data-tex="\lambda v = \sqrt{2gh} = 5\mathrm{m/s}"></span></p><p class="aexp">（2）以向下为正方向由 <span class="tex" data-tex="I = \Delta p  得  0 - m v = (m g + F) t"></span>解得F = -7N故平均冲力大小为7N</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+</div></section>
+<div id="fabs"><button class="fab ghost" id="fab-note"><span class="dot"></span><span class="t">讲授要点</span></button></div>
+<script src="../lib/katex.min.js"></script>
+<script>/* 课件：滚动阅读 + 三维演示开关 + 备注 */
+(function () {
+  'use strict';
+
+  /* ---------- 滚动出现 ---------- */
+  const io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) {
+        e.target.classList.add('on');
+        io.unobserve(e.target);
+      }
+    });
+  }, { rootMargin: '0px 0px -10% 0px', threshold: 0.05 });
+  document.querySelectorAll('.r').forEach(function (el) { io.observe(el); });
+
+  /* ---------- 题目图：按顺序一张一张加载（前面的先来） ---------- */
+  const qimgs = Array.prototype.slice.call(document.querySelectorAll('img.lazy-q'));
+  let busy = false;
+
+  function pickNext() {
+    const vh = window.innerHeight || 800;
+    // 视口附近优先，其余按文档顺序（从头往后）
+    const near = qimgs.find(function (im) {
+      if (im.dataset.loaded) return false;
+      const r = im.getBoundingClientRect();
+      return r.top < vh + 700 && r.bottom > -400;
+    });
+    if (near) return near;
+    return qimgs.find(function (im) { return !im.dataset.loaded; });
+  }
+
+  function pump() {
+    if (busy) return;
+    const im = pickNext();
+    if (!im) return;
+    busy = true;
+    im.dataset.loaded = '1';
+    im.addEventListener('load', function () {
+      busy = false;
+      im.classList.add('ready');
+      setTimeout(pump, 35);
+    }, { once: true });
+    im.addEventListener('error', function () {
+      busy = false;
+      setTimeout(pump, 500);
+    }, { once: true });
+    im.src = im.dataset.src;
+  }
+
+  let tick = 0;
+  window.addEventListener('scroll', function () {
+    if (++tick % 5) return;
+    if (!busy) pump();
+  }, { passive: true });
+
+  if (qimgs.length) {
+    if (document.readyState === 'complete') setTimeout(pump, 120);
+    else window.addEventListener('load', function () { setTimeout(pump, 120); });
+  }
+
+
+  /* ---------- 顶部进度 ---------- */
+  const bar = document.getElementById('progress');
+  function onScroll() {
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0).toFixed(2) + '%';
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+
+  /* ---------- 备注 ---------- */
+  const noteBtn = document.getElementById('fab-note');
+  function toggleNotes() {
+    const on = document.body.classList.toggle('show-notes');
+    if (noteBtn) noteBtn.querySelector('.t').textContent = on ? '隐藏要点' : '讲授要点';
+  }
+
+  if (noteBtn) noteBtn.addEventListener('click', toggleNotes);
+
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'n' || e.key === 'N') toggleNotes();
+  });
+
+  /* ---------- 题目卡：点一下出答案 ---------- */
+  document.querySelectorAll('.figure.q').forEach(function (fig) {
+    function toggle() {
+      const open = fig.classList.toggle('open');
+      const img = fig.querySelector('.ans img');
+      if (open && img && !img.getAttribute('src')) img.setAttribute('src', img.getAttribute('data-src'));
+      const hint = fig.querySelector('.qhint');
+      if (hint) hint.textContent = open ? '收起答案' : '点一下看答案';
+    }
+    fig.addEventListener('click', toggle);
+    fig.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    });
+  });
+
+  /* ---------- 给验收脚本用 ---------- */
+  window.__deck = {
+    count: document.querySelectorAll('.page').length,
+    notes: toggleNotes,
+    labUrl: (document.getElementById('fab-lab') || {}).href || '',
+    state: function () {
+      return { notes: document.body.classList.contains('show-notes') };
+    }
+  };
+})();
+
+
+/* ---------- 公式渲染（KaTeX） ---------- */
+(function () {
+  if (typeof katex === 'undefined') return;
+  var list = document.querySelectorAll('.tex');
+  for (var i = 0; i < list.length; i++) {
+    var el = list[i];
+    var src = el.getAttribute('data-tex') || '';
+    if (!src) continue;
+    try {
+      katex.render(src, el, { throwOnError: true, displayMode: false, strict: false });
+    } catch (e) {
+      el.textContent = src;
+      el.classList.add('tex-raw');
+    }
+  }
+})();
+</script></body></html>

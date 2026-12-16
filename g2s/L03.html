@@ -1,0 +1,631 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第3讲 静电现象和电容器 · 网页课件</title>
+<link rel="stylesheet" href="../lib/katex.min.css">
+<style>:root{
+  --bg:#f7f8fb; --panel:#ffffff; --ink:#16202f; --ink2:#33415a; --dim:#5f6f86;
+  --line:#e2e7f0; --line2:#cfd7e4;
+  --cyan:#0d9c84; --cyan-d:#0a7d6a; --soft-cyan:#e9f7f4;
+  --amber:#d07a1c; --amber-d:#a85f10; --soft-amber:#fdf3e6;
+  --blue:#2f6fd0; --soft-blue:#ecf2fc;
+  --red:#c9433c; --violet:#6b4ec9;
+  --shadow:0 10px 30px rgba(22,32,47,.07);
+  --shadow-lg:0 22px 60px rgba(22,32,47,.16);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);line-height:1.72;
+  font-family:"Microsoft YaHei","PingFang SC","Source Han Sans SC",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+img,svg,canvas{max-width:100%}
+
+/* ---------- 进度条 ---------- */
+#progress{position:fixed;left:0;top:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,var(--cyan),var(--blue));transition:width .12s linear}
+
+/* ---------- 页面 ---------- */
+.page{padding:72px 0 64px;position:relative}
+.page .wrap{max-width:1040px;margin:0 auto;padding:0 48px;position:relative}
+.page.fresh{border-top:1px solid var(--line)}
+
+.cover{padding:0;min-height:92vh;display:flex;align-items:center;
+  background:linear-gradient(160deg,#ffffff 0%,#f2f6fc 55%,#eaf3f8 100%)}
+.cover .wrap{padding-top:40px;padding-bottom:40px}
+.cover .eyebrow{font-size:15px;letter-spacing:4px;color:var(--cyan-d);font-weight:700}
+.cover h1{font-size:76px;line-height:1.12;margin:18px 0 18px;letter-spacing:2px;font-weight:800}
+.cover .lead{font-size:22px;color:var(--ink2);max-width:760px}
+.cover .rule{width:92px;height:5px;border-radius:3px;margin:26px 0 0;
+  background:linear-gradient(90deg,var(--cyan),var(--blue))}
+
+.divider .bignum{font-size:120px;font-weight:900;line-height:.92;color:#e9eef7;
+  letter-spacing:-2px;margin-bottom:-6px}
+.divider h2{font-size:46px;margin-bottom:12px}
+.divider .lead{font-size:20px;color:var(--dim);max-width:720px}
+
+/* ---------- 标题层级 ---------- */
+.tag{display:inline-block;font-size:13px;letter-spacing:3px;color:var(--cyan-d);
+  font-weight:700;margin-bottom:10px}
+h2{font-size:38px;line-height:1.28;font-weight:800;letter-spacing:.3px;margin-bottom:22px}
+h3{font-size:19px;font-weight:700;color:var(--ink);margin-bottom:8px}
+p{font-size:18px;color:var(--ink2);margin-bottom:14px}
+.lead{font-size:21px;color:var(--ink2)}
+.small{font-size:15.5px;color:var(--dim);line-height:1.85}
+.hl{color:var(--cyan-d);font-weight:700}
+.hl2{color:var(--amber-d);font-weight:700}
+.hl3{color:var(--blue);font-weight:700}
+.warn{color:var(--red);font-weight:700}
+b{font-weight:700;color:var(--ink)}
+
+/* ---------- 版式 ---------- */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.cols.w6{grid-template-columns:1.05fr .95fr}
+.cols.w3{grid-template-columns:repeat(3,1fr)}
+.cols>*{min-width:0}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.stack{display:flex;flex-direction:column;gap:14px}
+.mt{margin-top:20px}.mt2{margin-top:32px}
+.ctr{display:flex;align-items:center;justify-content:center}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;
+  padding:20px 22px;box-shadow:var(--shadow)}
+.card.cy{background:var(--soft-cyan);border-color:#c7e9e2}
+.card.am{background:var(--soft-amber);border-color:#f0dcc0}
+.card p,.card li{font-size:16px;line-height:1.72;color:var(--ink2);margin-bottom:0}
+.card p+p{margin-top:8px}
+
+.figure{background:var(--panel);border:1px solid var(--line);border-radius:18px;
+  padding:14px 16px 8px;box-shadow:var(--shadow)}
+.figure figcaption{font-size:14px;color:var(--dim);text-align:center;padding:8px 0 6px}
+
+/* ---------- 题目卡（点击出答案） ---------- */
+.figure.q{cursor:pointer;padding:0;overflow:hidden;transition:border-color .18s,box-shadow .18s}
+.figure.q:hover{border-color:var(--cyan);box-shadow:0 12px 30px rgba(13,156,132,.13)}
+.figure.q:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.figure.q .qimg{padding:14px 16px 4px}
+.figure.q .qimg img{width:100%;display:block}
+.figure.q .ans{display:none;border-top:1px dashed var(--line2);background:#fbfcfe;padding:12px 16px 14px}
+.figure.q .ans img{width:100%;display:block}
+
+/* 题目图：加载中占位（宽高已由属性占好，不会跳动） */
+.figure.q img.lazy-q{background:linear-gradient(100deg,#f1f4f9 25%,#e6edf6 45%,#f1f4f9 65%);
+  background-size:220% 100%;animation:qload 1.5s linear infinite;border-radius:6px}
+.figure.q img.lazy-q.ready{background:none;animation:none}
+@keyframes qload{0%{background-position:120% 0}100%{background-position:-40% 0}}
+
+.figure.q.open .ans{display:block}
+.figure.q .qhint{font-size:13.5px;font-weight:700;color:var(--cyan-d);text-align:right;
+  padding:4px 16px 12px}
+.figure.q .qhint::after{content:" ↓"}
+.figure.q.open .qhint::after{content:" ↑"}
+
+/* ---------- 列表 ---------- */
+ul.dot{list-style:none;display:flex;flex-direction:column;gap:11px}
+ul.dot>li{font-size:17.5px;line-height:1.7;color:var(--ink2);padding-left:24px;position:relative}
+ul.dot>li::before{content:"";position:absolute;left:2px;top:.66em;width:8px;height:8px;
+  border-radius:2px;background:var(--cyan);transform:rotate(45deg)}
+ul.num{list-style:none;counter-reset:n;display:flex;flex-direction:column;gap:13px}
+ul.num>li{counter-increment:n;position:relative;padding-left:50px;font-size:17.5px;
+  line-height:1.7;color:var(--ink2)}
+ul.num>li::before{content:counter(n);position:absolute;left:0;top:2px;width:30px;height:30px;
+  border-radius:9px;background:var(--soft-cyan);border:1px solid #bfe4dc;color:var(--cyan-d);
+  font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center}
+
+/* ---------- 公式 ---------- */
+.fml{font-family:"Cambria Math",Georgia,"Times New Roman",serif;font-size:30px;line-height:1.7;
+  text-align:center;color:var(--ink);background:var(--soft-cyan);border:1px solid #c7e9e2;
+  border-radius:14px;padding:14px 20px;margin:16px 0;overflow-x:auto}
+.fml i{font-style:italic;color:var(--cyan-d);padding:0 1px}
+.fml.big{font-size:38px;padding:18px 22px;background:var(--panel);border-color:#cfe9e4;
+  box-shadow:var(--shadow)}
+.fml.am{background:var(--soft-amber);border-color:#f0dcc0}
+.fml.am i{color:var(--amber-d)}
+.fml .op{color:var(--dim);padding:0 6px;font-style:normal}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.72em;line-height:1.18;margin:0 4px}
+.frac>span:first-child{border-bottom:1.5px solid rgba(22,32,47,.5);padding:0 6px 2px}
+
+/* ---------- 表格 ---------- */
+.tbl{width:100%;border-collapse:collapse;font-size:16.5px;background:var(--panel);
+  border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:10px}
+.tbl th{text-align:left;font-weight:700;color:var(--ink);padding:13px 14px;
+  background:#f1f4fa;border-bottom:1px solid var(--line);font-size:15.5px}
+.tbl td{padding:13px 14px;border-bottom:1px solid var(--line);color:var(--ink2);line-height:1.6}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .k{color:var(--amber-d);font-weight:700}
+.tbl.center td,.tbl.center th{text-align:center}
+
+/* ---------- 滚动出现 ---------- */
+.r{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.3,1)}
+.r.on{opacity:1;transform:none}
+
+/* ---------- 备注 ---------- */
+.note{display:none;margin-top:26px;padding:16px 18px;border-radius:12px;
+  background:#fffbe9;border:1px dashed #e8d9a8;font-size:15px;line-height:1.8;color:#6b5c2e}
+.note::before{content:"讲授要点";display:block;font-size:11.5px;letter-spacing:2px;
+  color:#a8873a;font-weight:700;margin-bottom:6px}
+body.show-notes .note{display:block}
+
+/* ---------- 浮动按钮 ---------- */
+#fabs{position:fixed;right:26px;bottom:26px;z-index:55;display:flex;flex-direction:column;
+  gap:10px;align-items:flex-end}
+a.fab{text-decoration:none}
+.fab{display:inline-flex;align-items:center;gap:9px;font-size:14.5px;font-weight:700;
+  color:#fff;background:linear-gradient(180deg,#12a88e,#0b8f79);border:none;border-radius:999px;
+  padding:12px 20px;cursor:pointer;box-shadow:0 10px 26px rgba(11,143,121,.32);
+  transition:transform .15s,box-shadow .15s;font-family:inherit}
+.fab:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(11,143,121,.4)}
+.fab.ghost{background:#fff;color:var(--ink2);border:1px solid var(--line2);
+  box-shadow:0 8px 22px rgba(22,32,47,.1);font-weight:600}
+.fab .dot{width:8px;height:8px;border-radius:50%;background:#fff;opacity:.9}
+.fab.ghost .dot{background:var(--line2)}
+
+/* ---------- 三维演示浮层 ---------- */
+
+/* ---------- 小按钮 ---------- */
+.ctl{display:inline-flex;align-items:center;gap:9px;font-family:inherit;font-size:15px;
+  color:var(--ink2);background:var(--panel);border:1px solid var(--line2);border-radius:10px;
+  padding:9px 16px;cursor:pointer;transition:.15s;margin-top:6px}
+.ctl:hover{border-color:var(--cyan);color:var(--cyan-d)}
+.ctl .dot{width:8px;height:8px;border-radius:50%;background:var(--cyan)}
+.ck{color:var(--cyan-d);font-weight:700}
+
+/* ---------- 打印 ---------- */
+@media print{
+  #fabs,#progress{display:none}
+  .page{page-break-after:always;padding:24px 0}
+  .r{opacity:1;transform:none}
+}
+
+@media (max-width:860px){
+  .page .wrap{padding:0 26px}
+  .cols,.cols.w6,.cols.w3{grid-template-columns:1fr}
+  .cover h1{font-size:48px}
+  h2{font-size:28px}
+  .fml{font-size:23px}
+  .fml.big{font-size:27px}
+  #fabs{right:14px;bottom:14px}
+}
+
+/* ---------- 表格（对比 / 步骤） ---------- */
+table{width:100%;border-collapse:separate;border-spacing:0 9px;margin:4px 0 2px}
+thead th{font-size:13.5px;color:var(--dim);font-weight:700;text-align:left;padding:2px 16px 0}
+tbody td{padding:14px 16px;background:var(--panel);font-size:19px;color:var(--ink2);
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);vertical-align:middle}
+tbody td:first-child{border-left:1px solid var(--line);border-radius:13px 0 0 13px;
+  font-weight:700;color:var(--cyan-d);white-space:nowrap}
+tbody td:last-child{border-right:1px solid var(--line);border-radius:0 13px 13px 0}
+tbody tr{box-shadow:var(--shadow)}
+
+/* ---------- 题目正文（文字 + 裁剪配图） ---------- */
+.figure.q .qtext{font-size:17.5px;line-height:1.85;color:var(--ink)}
+.figure.q .qline{margin:0 0 8px;text-align:justify}
+.figure.q .qline .qno{color:var(--cyan-d);margin-right:2px}
+.figure.q .qopt{display:inline-block;width:48%;vertical-align:top;margin:0 0 2px;font-size:17.5px}
+.figure.q .qfigs{margin:12px 0 10px;display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end}
+.figure.q .qfigs img{display:block;max-width:100%;height:auto}
+
+.figure.q .qfigs .cap{font-size:14px;color:var(--dim);text-align:center;margin-top:4px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.86em;line-height:1.15;margin:0 .18em}
+.fr>span:first-child{border-bottom:1px solid currentColor;padding:0 .18em}
+.fr>span:last-child{padding:0 .18em}
+.rt{border-top:1px solid currentColor;padding:0 1px;margin-right:-1px}
+
+/* ---------- 文字版答案 ---------- */
+.figure.q .atext{font-size:16.5px;line-height:1.9;color:var(--ink2)}
+.figure.q .atext .alab{color:var(--blue);font-weight:700;margin:0 0 8px}
+.figure.q .atext .alab b{color:var(--cyan-d)}
+.figure.q .atext .aexp{margin:0 0 6px;text-align:justify}
+.figure.q .atext .aexp:last-child{margin-bottom:0}
+
+/* ---------- 题目卡内边距（别贴着边框） ---------- */
+.figure.q .qtext{padding:22px clamp(18px,2.4vw,30px) 6px}
+.figure.q .qhint{padding-right:clamp(18px,2.4vw,30px)}
+.figure.q .atext{padding:4px 2px}
+
+/* ---------- 不同屏幕适配 ---------- */
+.page .wrap{padding:0 clamp(18px,4vw,52px)}
+h2{font-size:clamp(26px,3.1vw,38px)}
+.cover h1{font-size:clamp(36px,6.4vw,76px)}
+.cover .lead{font-size:clamp(17px,1.6vw,22px)}
+.figure.q .qtext{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .qopt{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .atext{font-size:clamp(15px,.4vw + 13px,17.5px)}
+
+.figure.q .qfigs{gap:clamp(10px,1.6vw,22px)}
+.fml{overflow-x:auto;overflow-y:hidden}
+table{display:table;width:100%}
+.tblwrap{overflow-x:auto}
+
+@media (max-width:760px){
+  .page{padding:48px 0 44px}
+  .figure.q .qopt{display:block;width:100%}
+  .figure.q .qfigs{justify-content:flex-start}
+  
+  tbody td{font-size:16px;padding:11px 12px}
+  thead th{padding:2px 12px 0}
+  .note{font-size:14px}
+}
+@media (max-width:480px){
+  .figure.q .qtext{padding:16px 14px 4px}
+  .figure.q .qhint{padding-right:14px}
+  
+}
+
+.m_img img{max-width:100%}
+.qtext img.qimg{max-width:100%;display:block;margin:10px 0}
+.tex-raw{font-family:ui-monospace,Consolas,monospace;font-size:.92em;color:#33415a;background:#f1f5fa;border-radius:4px;padding:0 3px}
+</style></head><body>
+<div id="progress"></div>
+<section class="page cover"><div class="wrap"><div class="tag">高中物理</div><h1>第3讲 静电现象和电容器</h1><div class="rule"></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>第三讲:静电现象和电容器</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>学习目标</h2></div><p>1.静电现象及其原理</p>
+<p>2.电容器原理及应用</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>一、一、静电现象</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>静电平衡</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>1. 静电感应现象</h2></div><p>把一不带电的金属导体ABCD放到电场强度为 <span class="tex" data-tex="E _ { 0 }"></span> 的电场中.由于静电感应，导体内的自由电子在静电力的作用下向电场线的反方向移动，使导体的一侧聚集负电荷，导体另一侧聚集等量的正电荷</p>
+<p><img class="qimg" src="img/L03/p-01.jpg"></p>
+<p>甲</p>
+<p><img class="qimg" src="img/L03/p-02.jpg"></p>
+<p>乙</p>
+<p><img class="qimg" src="img/L03/p-03.jpg"></p>
+<p>丙</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>2. 静电平衡状态</h2></div><p>导体两侧正、负电荷在导体内部产生与原电场方向相反的电场，其电场强度为 <span class="tex" data-tex="E ^ { &#x27; }"></span> .因与原来的电场方向相反，叠加的结果是使导体内部的电场逐渐减弱，直到导体内部各点的电场强度E=0为止（图丙），导体内的自由电子不再发生定向移动.这时我们就说，导体达到了静电平衡（electrostatic equilibrium)状态</p>
+<p>说明 静电平衡是瞬间完成的.</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>3. 处于静电平衡状态的导体的特征</h2></div><p>①处于静电平衡的导体是一个等势体，导体表面是一个等势面；</p>
+<p>②导体内部没有自由电荷，自由电荷只分布在导体表面；</p>
+<p>③在导体表面，越尖锐的位置，电荷密度越大</p>
+<p>④导体内场强处处为0、导体表面场强垂直于表面</p>
+<p>【解释】</p>
+<p>①处于静电平衡状态的导体，内部的电场强度处处为0.</p>
+<p>如果导体内部某处的电场强度不为0，那么该处的自由电子必将在静电力的作用下继续发生定向移动直至达到静电平衡状态</p>
+<p>②导体内部没有净剩电荷，电荷只分布在导体的外表面.这是因为，假如导体内部有电荷，导体内部的场强就不可能为零，自由电荷就会发生定向移动，导体也就没有处于静电平衡状态</p>
+<p>③在导体外表面越尖锐的位置，电荷的蜜度（单位面积的电荷量）越大，周围的电场强度越大，而凹陷的位置几乎没有电荷</p>
+<p>④处于静电平衡状态的导体，其外部表面附近任何一点的电场强度方向必定与这点的表面垂直.如图所示，假如导体表面的电场强度方向与该点的表面不垂直，则沿表面有电场强度的切向分量，在导体表面的自由电荷将受到静电力作用而发生定向移动，这与静电平衡相互矛盾</p>
+<p><img class="qimg" src="img/L03/p-04.jpg"></p>
+<p><img class="qimg" src="img/L03/p-05.jpg"></p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>尖端放电</h2></div><p><img class="qimg" src="img/L03/p-06.jpg"></p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>1. 空气的电离</h2></div><p>在一定条件下，导体尖端周围的强电场足以使空气中残留的带电粒子发生剧烈的运动，并与空气分子碰撞从而使空气分子中的正负电荷分离，这个现象叫作空气的电离</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>2. 尖端放电</h2></div><p>中性的分子电离后变成带负电的自由电子和失去电子而带正电的离子.这些带电粒子在强电场的作用下加速，撞击空气中的分子，使它们进一步电离，产生更多的带电粒子.那些所带电荷与导体尖端的电荷符号相反的粒子，由于被吸引而奔向尖端，与尖端上的电荷中和，这相当于导体从尖端失去电荷，这个现象叫作尖端放电.</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>3.尖端放电的应用和防止</h2></div><p>应用:避雷针是利用尖端放电避免建筑物遭受雷击的设备；燃气灶中的电子打火器的放电电极做成针状，加上电压时容易产生电火花</p>
+<p>防止:尖端放电会导致高压设备上电能的损失，所以高压设备中导体的表面应做到尽可能平滑</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>静电屏蔽</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>1. 定义</h2></div><p>把一个电学仪器放在封闭的金属壳里，即使壳外有电场，由于壳内电场强度保持为0，外电场对壳内的仪器不会产生影响.金属壳的这种作用叫作静电屏蔽</p>
+<p>注意 实现静电屏蔽不一定要用密封的金属容器，金属网也可起到屏蔽作用</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>2. 静电屏蔽的实质</h2></div><p>静电屏蔽的实质是利用静电感应现象，使金属壳内感应电荷产生的电场和外加电场的矢量和为零，好像是金属壳将外电场“挡”在外面，即所谓的屏蔽作用，其实是壳内两种电场并存，矢量和为零</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>3. 静电屏蔽的应用和危害</h2></div><p>(1)应用</p>
+<p>①为防止外界电场的干扰，有些电子设备的外面套有金属壳，如通信电缆的外层包有一层金属线来进行静电屏蔽.</p>
+<p>②野外高压输电线上方还有两条导线，它们与大地相连，形成一个稀疏的金属“网”，把高压线屏蔽起来，免遭雷击.</p>
+<p>(2)危害</p>
+<p>航天飞机、飞船返回地球大气层时，由于飞船高速运动，与大气层摩擦产生高温，在飞船的周围形成一层等离子体，它对飞船产生静电屏蔽作用，导致地面控制中心与飞船的通信联系暂时中断.对航天员来说，这是一个危险较大的时间段</p>
+<p>生活中静电屏蔽的应用:</p>
+<p>1、通讯电缆外面包的铅皮</p>
+<p>2、电子仪器设备外面的金属罩</p>
+<p>3、高压带电作业(500千伏带电作业用的屏蔽服)</p>
+<p>4、很多电子仪器,比如示波器的接线都是这样的屏蔽线</p>
+<p>5、汽车外的天线</p>
+<p>6、有线电视信号线,外面就有一层金属丝,就为了静电屏蔽,使信号不受干扰</p>
+<p>7、手机不想扰，,又不能关机,找个金属盒子装进去,就变成了"您拨打的用户不在服务区”</p>
+<p><img class="qimg" src="img/L03/p-07.jpg"></p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>4、外屏蔽与内屏蔽</h2></div><p>①导体外部的电场影响不到导体内部（外屏蔽）</p>
+<p>甲</p>
+<p><img class="qimg" src="img/L03/p-08.jpg"></p>
+<p>乙</p>
+<p>静电屏蔽的本质是静电感应，导体外面的电场影响不到导体内部，是因为外加电场与导体的感应电场在导体内部任一点的合场强为零</p>
+<p>如图甲所示，把验电器靠近带电体，箔片会张开，但如果把验电器置于金属网罩内，如图乙所示再靠近带电体，箔片不再张开，说明网罩内不受外电场的影响</p>
+<p>②接地导体的内部电场影响不到导体外部（全屏蔽）</p>
+<p><img class="qimg" src="img/L03/p-09.jpg"></p>
+<p>甲</p>
+<p><img class="qimg" src="img/L03/p-10.jpg"></p>
+<p>乙</p>
+<p>接地导体的内部电场不影响导体外部，是因为导体外部的感应电荷都被导入大地，在只有源电荷和内壁感应出的异种电荷的情况下，两部分电荷在导体外部任何一点的场强叠加后为零</p>
+<p>如果一封闭的导体球壳内部空间球心处有一点电荷+q，由于静电感应，导体球壳内外表面感应出等量的异种电荷，其电场线分布如图甲所示.当把导体球壳接地后，点电荷+q在球壳内的电场对外部空间就没有影响了，此时的电场线分布如图乙所示</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>静电的危害与防止</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>1. 静电的危害</h2></div><p>①静电由于吸附空气中的尘埃，会给印染、制药、合成纤维等工业生产带来危害</p>
+<p>②静电对现代高精密度、高灵敏度电子设备影响很大，大量的静电不但会妨碍电子设备的正常运行，甚至会因火花放电而击穿电子仪器的某些器件.</p>
+<p>③静电的最大危害是放电火花会点燃某些易燃物质，引起爆炸.如煤矿里，静电火花会引起瓦斯爆炸.</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>2. 静电危害的防止</h2></div><p>防止静电危害的基本方法:尽快把静电导走，避免越积越多.油罐车的尾部装一条拖在地上的铁链；在地毯中夹杂0.05～0.07mm的不锈钢丝导电纤维；某些工厂里会调节空气的湿度，都是为了消除静电.</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>静电吸附 -选讲</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>1. 静电吸附原理</h2></div><p>在电场中，带电粒子受到电场力的作用，向着电极运动，最后被吸附在电极上，这个原理在生产技术上被广泛应用.</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>2.静电吸附应用实例</h2></div><p>(1)静电除尘</p>
+<p>①设法使空气中的尘埃带电，在静电力作用下，尘埃到达电极而被收集起来，这就是静电除尘.</p>
+<p>②如图所示，静电除尘器由板状收集器A和线状电离器B组成.</p>
+<p>③静电除尘用于粉尘较多的各种场所，除去有害的微粒，或者回收物资，如回收水泥粉尘.</p>
+<p><img class="qimg" src="img/L03/p-11.jpg"></p>
+<p>静电除尘原理</p>
+<p><img class="qimg" src="img/L03/p-12.jpg"></p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>（2）静电喷漆</h2></div><p>①接负高压的涂料雾化器喷出的油漆微粒带负电，在静电力作用下，这些微粒向着作为正极的工件运动，并沉积在工件的表面，完成喷漆工作</p>
+<p>②静电喷漆原理如图所示.</p>
+<p>③静电喷漆广泛应用于汽车、家电外壳喷涂等.</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>（3）静电复印</h2></div><p>复印机也应用了静电吸附.复印机的核心部件是有机光导体鼓，它是一个金属圆柱，表面涂覆有机光导体（OPC）.没有光照时，OPC是绝缘体，受到光照时变成导体.复印机复印的工作过程如图所示</p>
+<p><img class="qimg" src="img/L03/p-13.jpg"></p>
+<p>充电</p>
+<p><img class="qimg" src="img/L03/p-14.jpg"></p>
+<p>曝光</p>
+<p><img class="qimg" src="img/L03/p-15.jpg"></p>
+<p>显影</p>
+<p><img class="qimg" src="img/L03/p-16.jpg"></p>
+<p>转印</p>
+<p><img class="qimg" src="img/L03/p-17.jpg"></p>
+<p>放电</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><h2>习题</h2></div><figure class="figure q r" data-q="01" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">1.</b> 将一不带电的金属导体板放置到场强为 <span class="tex" data-tex="E _ { 0 }"></span> 的匀强电场中，由于静电感应，达到平衡时导体板两侧出现等量的异种电荷，过程如图a、b、C，下列说法错误的是（)
+
+<img class="qimg" src="img/L03/p-18.jpg">
+
+图a
+
+<img class="qimg" src="img/L03/p-19.jpg">
+
+图b
+
+<img class="qimg" src="img/L03/p-20.jpg">
+
+图c</p><p class="qopt">A. 静电平衡时导体表面上各点电场强度都为零</p><p class="qopt">B. 静电平衡时导体是等势体</p><p class="qopt">C. 静电平衡时导体内部感应电荷的电场E与原电场 <span class="tex" data-tex="E _ { 0 }"></span> 相抵消</p><p class="qopt">D. 静电平衡时导体外表面处电场方向垂直于导体表面</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p><p class="aexp">略</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="02" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">2.</b> 每到夏季，我省各地纷纷进入雨季雷雨等强对流天气频繁发生，当我们遇到雷雨天气时，一定要注意避防雷电，下列说法正确的是（）①不宜使用无防雷措施的电器或防雷措施不足的电器②不要接触天线、金属门窗、建筑物外墙，远离带电设备③固定电话和移动电话均可正常使用④在旷野，应远离树木和电线杆</p><p class="qopt">A. ①②③</p><p class="qopt">B. ①②④</p><p class="qopt">C. ①③④</p><p class="qopt">D. ②③④</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">①雷雨天，雷电容易通过电线被引入用电器中，所以不宜使用无防雷措施的电器或防雷措施不足的电器，故①正确. ②为了防止尖端放电，远离金属门窗、建筑物外墙和带电设备，故②正确. ③为了防止尖端放电，雷雨天避免使用手机，故③错误④由于潮湿的大树是导电的，为了防止尖端放电，不能躲在大树底下避雨，故④正确，故①②④正确ggx故选BB.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="03" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">3.</b> 如图所示，接地的金属板右侧有固定的点电荷+Q，a、b是金属板右侧表面的两点，其中a到+Q的距离较小，下列说法正确的是（)
+
+<img class="qimg" src="img/L03/p-21.jpg"></p><p class="qopt">A. 由于静电感应，金属板右侧表面带负电，左侧表面带正电</p><p class="qopt">B. 由于静电感应，金属板右侧表面带负电，左侧表面不带电</p><p class="qopt">C. 整个导体，包括表面上的a、6两点，是一个等势体，且电势等于零</p><p class="qopt">D.a、6两点的电场强度不为零，且a、6两点电场强度方向相同，但a点的电场强度比b点的电场强度要强（大)一些</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BCD</b></p><p class="aexp">金属板如果不接地，右侧表面将有感应的负电荷，左侧表面将有感应的等量正电荷，现将金属板接地，正电荷通过接地导线移向大地，静电平衡时左侧表面不带电，整个金属板的电势都为零，所以选项A错误，选项B，C正确.金属板接地时，右侧表面上仍有感应负电荷，而且a点附近的电荷面密度（单位面积上的电荷量）比b点附近的电荷面密度要大些，场强要大些，电场线也密一些；整个金属板是等势体，右侧表面是等势面，电场线与等势面垂直，可见ab两点的场强方向都垂直指向右侧面，方向相同.选项D也正确.</p><p class="aexp">故选BCD.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="04" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">4.</b> 如图所示，把原来不带电的金属球壳B的外表面接地，将一带正电的小球A从小孔中放入球壳内，但不与B发生接触，达到静电平衡后（）A B</p><p class="qopt">A. B的空腔内电场强度为零</p><p class="qopt">B. B不带电</p><p class="qopt">C. B的外表面带正电</p><p class="qopt">D. B的内表面带负电
+
+<img class="qimg" src="img/L03/p-22.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">由于静电感应，B的内表面带负电，外表面带正电.又由于B的外表面接地，则B外表面上的电荷被中和而不带电，但B的内表面带负电:故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="05" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">5.</b> 在两块带等量异性电荷的平行金属板M、N之间，垂直于金属板放置一个原来不带电的金属棒AB，如图所示.当达到静电平衡后，以下说法中正确的是（)
+
+<img class="qimg" src="img/L03/p-23.jpg"></p><p class="qopt">A. 金属棒上A端电势高于B端电势</p><p class="qopt">B. 金属棒上A、B两端电势相等</p><p class="qopt">C. 由于静电感应，金属棒的A端带正电荷</p><p class="qopt">D. 由于静电感应，金属棒的A端带负电荷</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BD</b></p><p class="aexp">根据静电平衡知识可知，金属棒A端感应负电荷，B端感应正电荷，整个导体是一个等势体，表面是一个等势面，故B、D正确，A、C错误；故选BD.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="06" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">6.</b> 一金属球，原来不带电.现沿球的直径的延长线放置一均匀带电的细杆MN，如图所示，金属球上感应电荷产生的电场在球内直径上a、b、c三点的场强大小分别为 <span class="tex" data-tex="E _ { a }"></span> 、 <span class="tex" data-tex="E _ { b } ."></span> <span class="tex" data-tex="E _ { c }"></span> ，三者相比（）M N b c</p><p class="qopt">A. <span class="tex" data-tex="E _ { a } ."></span> 最大</p><p class="qopt">B. <span class="tex" data-tex="E _ { b }"></span> 最大</p><p class="qopt">C. <span class="tex" data-tex="E _ { c }"></span> 最大</p><p class="qopt">D. <span class="tex" data-tex="E _ { a } = E _ { b } = E _ { c }"></span>
+
+<img class="qimg" src="img/L03/p-24.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">静电平衡后，金属球内的合场强处处为零，金属球上感应电荷产生的附加电场与带电的细杆M产生的场强大小相等，方向相反，相互抵消，c点离带电的细杆MN最近，带电的细杆MN在c点处产生的场强最大，则金属球上感应电荷在c点处产生的场强最大，即 <span class="tex" data-tex="E _ { c }"></span> 最大，C选项是正确的.故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="07" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">7.</b> 如图所示，在两个固定电荷+q和一q之间放入两个原来不带电的导体，1、2、3、4为导体上的四个点，在达到静电平衡后，各点的电势分别是 <span class="tex" data-tex=": \varphi _ { 1 }  、 \varphi _ { 2 }  、 \varphi _ { 3 }  、 \varphi _ { 4 }"></span> ，则（）
+
+<img class="qimg" src="img/L03/p-25.jpg">
+
+$<span class="tex" data-tex="
+"></span>\varphi _ { \mathtt { 4 } } &gt; \varphi _ { \mathtt { 3 } } &gt; \varphi _ { \mathtt { 2 } } &gt; \varphi _ { \mathtt { 1 } }<span class="tex" data-tex=" "></span>\textsf { B . } \varphi _ { \mathtt { 4 } } = \varphi _ { \mathtt { 3 } } &gt; \varphi _ { \mathtt { 2 } } = \varphi _ { \mathtt { 1 } }<span class="tex" data-tex=" "></span>\textsf { C . } \varphi _ { \mathtt { 4 } }  \varphi _ { 2 } = \varphi _ { 1 }$ ，所以B正确.故选B.
+
+【标注】【知识点】静电平衡及其特征</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="08" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">8.</b> 如图所示，在水平放置的光滑接地金属板中点的正上方，有带正电的点电荷Q，一表面绝缘带正电的金属球（可视为质点，且不影响原电场）以速度v开始在金属板上从左向右运动，在运动过程中（）
+
+<img class="qimg" src="img/L03/p-26.jpg"></p><p class="qopt">A. 小球做先减速后加速运动</p><p class="qopt">B. 小球做匀速直线运动</p><p class="qopt">C. 小球受的电场力不做功</p><p class="qopt">D. 电场力对小球先做正功后做负功</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BC</b></p><p class="aexp">正电荷在接近金属板处是一个向下的匀强电场，这个电场对小球不做功故选BC.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="09" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">9.</b> 关于静电的利用和防范，以下说法中正确的是()</p><p class="qopt">A. 静电复印是防范静电的</p><p class="qopt">B. 为了防止静电积聚，飞机起落架的轮胎必须用绝缘橡胶制成</p><p class="qopt">C. 油罐车行驶途中车尾有一条铁链拖在地上，可以避免产生电火花引起的爆炸</p><p class="qopt">D. 手术室的医生和护士都要穿戴绝缘性能良好的化纤制品，可以防止麻醉药的燃烧</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">A.静电复印是利用正负电荷之间的相互吸引的原理制成的，属于静电的防止.故A错误；B.飞机轮胎是用导电橡胶制成的，这是为了飞机在降落时，将飞行的过程中产生静电导走，避免对飞机造成危害.故B错误；C.油罐车行驶途中车尾有一条铁链拖在地上，可以将运输的过程中产生的静电及时导走，避免产生电火花引起的爆炸.故C正确；D.绝缘性能良好的化纤制品制品的衣服不能及时把静电导入大地，容易造成手术事故，选项说法错误.故D错误.故选C.</p><p class="aexp">## 二、二、电容器</p><p class="aexp">## 电容器</p><p class="aexp">## 1. 电容器的组成</p><p class="aexp">两个彼此绝缘又相距很近的导体，可以看成一个电容器（capacitor）.</p><p class="aexp">2.电容器所带的电荷量</p><p class="aexp">指电容器一个极板所带电荷量的绝对值，注意不是两个极板所带电荷量的绝对值之和</p><p class="aexp">3.观察电容器的充、放电现象</p><p class="aexp"><img class="qimg" src="img/L03/p-27.jpg"></p><p class="aexp">【教法备注】</p><p class="aexp">| 充电过程 | 放电过程 |
+| --- | --- |
+| ①电压表示数迅速增大，随后逐渐稳定在某一数值，电容器两极板间电势差增大；②充电电流由电源的正极流向电容器的正极板，同时，电流从电容器的负极板流向电源的负极，电流表示数逐渐变小，充电电流逐渐减小，最后为0；③电容器两极板所带电荷量增加；④电容器两极板间电场强度增大；⑤充电过程中，电容器从电源获取的能量转化为电能，不断地储存在电容器中. | ①电压表示数逐渐减小，最后为0，电容器两极板间电势差逐渐减小，最后为0；②放电电流由电容器的正极板经过电阻R流向电容器的负极板，放电电流逐渐减小，最后为0；③电容器两极板所带电荷量减少；④电容器两极板间电场强度减小；⑤电容器的电场能转化成电路中其他形式的能量. |</p><p class="aexp">【注意事项】</p><p class="aexp">①电压表和电流表正、负极不能接反，以免损坏.</p><p class="aexp">②连接电路时，开关要断开，避免短路.</p><p class="aexp">③合理选择各电子元器件的量程，避免充电电流超过量程</p><p class="aexp">## 【特別提醒】</p><p class="aexp">(1)电容器的充、放电是电容器的基本工作方式.</p><p class="aexp">(2)电容器的充、放电过程非常短暂，瞬间完成，即充、放电电流是极短暂的.</p><p class="aexp">(3)电容器的充电电流与放电电流的方向相反.</p><p class="aexp">## 电容</p><p class="aexp">## 1. 定义</p><p class="aexp">电容器所带的电荷量 <span class="tex" data-tex="\mathbf { Q } ."></span> 与电容器两极板之间的电势差U之比，叫作电容器的电容（capacitance）.</p><p class="aexp">## 2.定义式</p><p class="aexp">$<span class="tex" data-tex="
+C = { \frac { Q } { U } }
+"></span>$</p><p class="aexp">## 3. 物理意义</p><p class="aexp">电容是反映电容器容纳电荷（储存能量）本领大小的物理量.电容器的电容在数值上等于使两极板间的电势差为1V时电容器需要带的电荷量.</p><p class="aexp">## 4. 单位</p><p class="aexp">在国际单位制中，电容的单位是法拉（farad），简称法，符号是F <span class="tex" data-tex="\mathrm { 1 F = 1 C / V }"></span> . 实际中常用的单位还有微法 <span class="tex" data-tex="(   \mu F   )"></span> 和皮法 <span class="tex" data-tex="( \mathbf { \nabla } \mathbf { p } \mathbf { F } \mathbf { \nabla } )"></span> ，它们的换算关系为: <span class="tex" data-tex="1 \mu \mathrm { F } = 1 0 ^ { - 6 } \mathrm { F } , 1 \mathrm { p F } = 1 0 ^ { - 1 2 } \mathrm { F }"></span></p><p class="aexp">## 【深度理解】</p><p class="aexp">(1) <span class="tex" data-tex="C = { \frac { Q } { U } }"></span> 是电容的定义式，不能理解为电容C与Q成正比，与U成反比.电容器的电容由电容器本身的属性决定，跟电容器是否带电、带电荷量多少以及两极板间电势差的大小无关</p><p class="aexp">(2)对于一个确定的电容器，电容C是不变的，故当电容器所带电荷量分别为 <span class="tex" data-tex="Q _ { 1 }"></span> 和 <span class="tex" data-tex="Q _ { 2 }"></span> 时，有 <span class="tex" data-tex="i C = \frac { Q _ { 1 } } { U _ { 1 } }"></span> 1 <span class="tex" data-tex="C = \frac { Q _ { 2 } } { U _ { 2 } }"></span> ，则 <span class="tex" data-tex="C = \frac{Q_{1} - Q_{2}}{U_{1} - U_{2}} = \frac{\Delta Q}{\Delta U}"></span> 即电容的大小在数值上还等于电容器所带电荷量的变化量<span class="tex" data-tex="\Delta Q ."></span> 与电容器两极板间电压的变化量 <span class="tex" data-tex="i \Delta U"></span> 的比值.</p><p class="aexp">(3)电容器和电容是两个不同的概念:电容器是一个电子元件，电容是反映电容器容纳电荷本领的物理量.</p><p class="aexp">## 5.电容器的击穿电压和额定电压</p><p class="aexp">(1)击穿电压:电容器两极板间的电压超过某一数值时，电介质将被击穿，电容器损坏，这个极限电压称为电容器的击穿电压.电容器正常工作时的电压应低于击穿电压</p><p class="aexp">(2）额定电压:电容器长期正常工作时所能承受的电压，电容器外壳上标的就是额定电压.额定电压低于击穿电压.</p><p class="aexp">## 常用电容器及其应用</p><p class="aexp">## 1. 电容器的分类</p><p class="aexp">常用的电容器，从构造上看，可以分为固定电容器和可变电容器两类.</p><p class="aexp">（1）固定电容器的电容是固定不变的，如图甲所示.常用的有聚苯乙烯电容器和电解电容器.电解电容器的极性是固定的，使用时正、负极不能接错，不能接交变电流</p><p class="aexp">乙</p><p class="aexp"><img class="qimg" src="img/L03/p-28.jpg"></p><p class="aexp">聚苯乙烯电容器</p><p class="aexp"><img class="qimg" src="img/L03/p-29.jpg"></p><p class="aexp">电解电容器</p><p class="aexp">甲 固定电容器及其符号</p><p class="aexp"><img class="qimg" src="img/L03/p-30.jpg"></p><p class="aexp">可变电容器及其符号</p><p class="aexp">（2）可变电容器的电容可以改变，如图乙所示.可变电容器由两组铝片组成，固定的一组铝片叫定片，可以转动的一组铝片叫动片.使用时，转动动片，改变两组铝片的正对面积，从而改变电容</p><p class="aexp">## 2.超级电容器</p><p class="aexp">超级电容器是20世纪70年代根据电化学原理研发的一种新型电容器，它的出现使电容器的容量得到了巨大的提升.超级电容器的充电时间短，储存电能多，放电功率大，使用寿命长这些优点展现了它作为新型动力电源的广阔发展前景</p><p class="aexp">## 3.电容器的应用</p><p class="aexp">(1）照相机的电子闪光灯.利用电容器储存能量，这些能量释放时放电，导致电子闪光管内气体产生强烈的闪光.</p><p class="aexp">（2）利用电容器测量水位.水位变化引起电容变化，根据电容变化，可测出水位变化.</p><p class="aexp">## 平行板电容器的电容</p><p class="aexp">## 1. 平行板电容器</p><p class="aexp">(1）构造:在两个相距很近的平行金属板间夹上一层电介质，就组成了一个平行板电容器，它是最简单的电容器，也是最基本的电容器，几乎所有的电容器都是平行板电容器或其变形.</p><p class="aexp">(2）特点:两极板带等量异种电荷，电荷分布在两极板的内侧，两极板间的电场可认为是匀强电场，有 <span class="tex" data-tex="E = { \frac { U } { d } }"></span></p><p class="aexp">2.探究影响平行板电容器电容大小的因素</p><p class="aexp">(1)实验方法:控制变量法</p><p class="aexp">(2)实验仪器:静电计、电容器</p><p class="aexp">(3)实验过程</p><p class="aexp">①保持极板上的电荷量Q不变，两极板间的距离d也不变，改变两极板的正对面积S，通过静电计指针的变化得到两极板间电势差的变化根据 <span class="tex" data-tex="C = { \frac { Q } { U } }"></span> ，由电势差的变化判断电容的变化，从而得到电容C</p><p class="aexp">与正对面积S的关系.</p><p class="aexp"><img class="qimg" src="img/L03/p-31.jpg"></p><p class="aexp">保持Q和d不变，S越小，电势差U越大，这表示电容C越小</p><p class="aexp"><img class="qimg" src="img/L03/p-32.jpg"></p><p class="aexp">保持Q和S不变, d越大，电势差U越大，这表示电容C越小</p><p class="aexp"><img class="qimg" src="img/L03/p-33.jpg"></p><p class="aexp">插入电介质后，电势差U减小，这表示电容C增大</p><p class="aexp">②保持极板上的电荷量Q不变，两极板的正对面积S也不变，改变两极板间的距离d，通过静电计指针的变化得到两极板间电势差的变化.根据 <span class="tex" data-tex="\cdot C = { \frac { Q } { U } }"></span> ，由电势差的变化判断电容的变化，从而得到电容C与两极板间的距离d的关系</p><p class="aexp">③保持Q、S、d都不变，在两极板间插入电介质，例如有机玻璃板，通过静电计指针的变化得到两极板间电势差的变化.根据 <span class="tex" data-tex="C = { \frac { Q } { U } }"></span> ，由电势差的变化判断电容的变化，从而得到两极板间电介质的存在对电容C的影响.</p><p class="aexp">(4)实验结论</p><p class="aexp">平行板电容器的带电荷量Q不变时，减小两极板的正对面积、增大两极板之间的距离都能减小平行板电容器的电容；而在两极板之间插入电介质，却能增大平行板电容器的电容.反之亦然</p><p class="aexp">## 3.平行板电容器的电容</p><p class="aexp">公式: <span class="tex" data-tex="\frac{C = \frac{\varepsilon_{r}S}{4\pi kd}}{}"></span></p><p class="aexp"><span class="tex" data-tex="\varepsilon _ { r }"></span> 是一个常数，与电介质的性质有关，叫作电介质的相对介电常数</p><p class="aexp">说明此式为电容的决定式，由此式可以看出，电容C与其所带电荷量Q及两极板间电压U均无关，完全由电容器本身决定</p><p class="aexp">辨析比较</p><p class="aexp">公式  <span class="tex" data-tex="C = { \frac { \varepsilon _ { r } S } { 4 \pi k d } }"></span>  | 与  <span class="tex" data-tex="C = { \frac { Q } { U } }"></span>  的比较 | 
+ |  |  <span class="tex" data-tex="C = \frac{\varepsilon_{r}S}{4\pi kd} ( 决定式)"></span>  |  <span class="tex" data-tex="C = { \frac { Q } { U } }"></span>  （定义式） | 
+意义 | 对平行板电容器 <span class="tex" data-tex="C \propto S ~ , ~ C \propto \frac { 1 } { d }"></span> 电容大小的因素. |  <span class="tex" data-tex="C \propto \varepsilon _ { r }"></span> 反映了影响 | 电容的定义式，C与Q、U无关，不能认为  <span class="tex" data-tex="C \propto Q ~ , ~ C \propto \frac { 1 } { U }"></span>  | 
+联系 |  <span class="tex" data-tex="\frac { Q } { U }"></span>  电容器容纳电荷的本领由 来度量，由本身的结构（如平行板电容器的εr、S、d等因素）来决定. | </p><p class="aexp">## 验电器和静电计的比较</p><p class="aexp">项目 | 验电器 | 静电计 | 
+图示 |  |  | 
+结构 | 玻璃瓶内有两片金属箔，用金属丝挂在一根导体棒的下端，棒的上端通过瓶塞从瓶口伸出. | 验电器中的金属箔换成指针，并用金属制作外壳. | 
+作用 | 判断物体是否带电以及所带电荷的种类和相对数量. | 粗略测量两导体间电势差的大小. | 
+工作原理 | 静电计是通过改造验电器得来的，两者原理相同，都是根据同种电荷相互排斥、异种电荷相互吸引来工作的. | 
+验电器带电后，由于同种电荷相斥，带电的金属箔片会张开一定的角度，从金属箔片的张开程度可以看出验电器的带电情况 | 当静电计的金属杆与金属外壳间有电势差时（金属杆与外壳构成个电容器），指针偏转，电势差越大，指针的偏角越大，指针偏转的角度与刻度盘上的电势差刻度相对应，因此，静电计可以测电压. | </p><p class="aexp">## 平行板电容器两类动态变化问题分析</p><p class="aexp">## 【解题步骤】</p><p class="aexp">①确定不变量，分析是电压不变还是所带电荷量不变</p><p class="aexp">②用决定式 <span class="tex" data-tex="C = { \frac { \varepsilon _ { r } S } { 4 \pi k d } }"></span> 分析平行板电容器电容的变化</p><p class="aexp">③用定义式 <span class="tex" data-tex="\langle C = { \frac { Q } { U } }"></span> 分析电容器所带电荷量或两极板间电压的变化</p><p class="aexp">④用 <span class="tex" data-tex="E = { \frac { U } { d } }"></span> 分析平行板电容器两极板间电场强度的变化</p><p class="aexp">从具体情况来看，主要可分为两类题型:</p><p class="aexp">## ①两极板间电压U恒定不变</p><p class="aexp">平行板电容器充电后，继续保持电容器两极板与电源两极相连接，电容器两极板间的电压U不变.由于U不变，得 <span class="tex" data-tex="E = { \frac { U } { d } } \propto { \frac { 1 } { d } }"></span></p><p class="aexp">## ②电容器所带电荷量Q恒定不变</p><p class="aexp">平行板电容器充电后，切断与电源的连接，电容器所带电荷量Q不变.由 <span class="tex" data-tex="C = \frac{\varepsilon_{r}S}{4\pi k d} , U = \frac{Q}{C} , E = \frac{U}{d}  得  E = \frac{4\pi k Q}{\varepsilon_{r}S} \propto \frac{1}{\varepsilon_{r}S}"></span></p><p class="aexp">## 【深入理解】</p><p class="aexp">①电容器两极板间的场强大小完全取决于极板上电荷分布的密度，极板上电荷的密度越大，两极板间电场线的分布越密集，极板间的场强越大</p><p class="aexp">②若电荷量Q不变，当两极板正对面积S不变时，如果两极板间距离变化，场强不变，如图甲、乙所示.如果电荷量Q不变，当两极板正对面积S变化时，电场线的疏密程度发生改变，如图甲、丙所示，电容器的电荷量不变，正对面积减小，场强增大，</p><p class="aexp"><img class="qimg" src="img/L03/p-34.jpg"></p><p class="aexp">甲</p><p class="aexp"><img class="qimg" src="img/L03/p-35.jpg"></p><p class="aexp">乙</p><p class="aexp"><img class="qimg" src="img/L03/p-36.jpg"></p><p class="aexp">丙</p><p class="aexp">另外，还可以认为一定量的电荷对应着一定数目的电场线，若电荷量不变，则电场线数目不变，当两极板间距离变化时，场强不变；当两极板正对面积变化时，电场线疏密程度发生改变，如图甲、丙所示，正对面积减小，电场线变密，场强增大</p><p class="aexp">## 典题精炼</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="10" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">10.</b> 下列关于电容的说法正确的是()</p><p class="qopt">A. 电容器只有携带电荷时才有电容</p><p class="qopt">B. 电容器A的电容比B的大，说明A带的电荷量比B的多</p><p class="qopt">C. 电容在数值上等于使两极板间的电势差为1V时电容器需要带的电荷量</p><p class="qopt">D. 由公式 <span class="tex" data-tex="i C = { \frac { Q } { U } }"></span> 知，电容器的电容与电容器两极板间的电压成反比，与电容器所带的电荷量成正比</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">A.电容器和电容是两个不同的概念，故A错误；</p><p class="aexp">B.电容器A的电容比B的大，只能说明电容器A容纳电荷的本领比B强，与是否带电无关，故B错误；C.电容在数值上等于使两极板间的电势差为1V时电容器需要带的电荷量，故C正确；D.电容器的电容大小和它的两极板所带的电荷量、两极板间的电压、电容器的体积等无关，故D错误.故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="11" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">11.</b> 下面是某同学对电场中的一些概念及公式的理解，其中正确的是()</p><p class="qopt">A. 根据电场强度的定义式 <span class="tex" data-tex="E = { \frac { F } { q } }"></span> 可知，电场中某点的电场强度与试探电荷所带的电荷量成反比</p><p class="qopt">B. 根据电容的定义式 <span class="tex" data-tex="C = { \frac { Q } { U } }"></span> 可知，电容器的电容与其所带电荷量成正比，与两极板间的电压成反比</p><p class="qopt">C. 根据真空中点电荷的电场强度公式 <span class="tex" data-tex="E = k { \frac { Q } { r ^ { 2 } } }"></span> 可知，电场中某点的电场强度与场源电荷所带的电荷量无关</p><p class="qopt">D. 根据电势差的定义式 <span class="tex" data-tex="U _ { A B } = \frac { W _ { A B } } { q }"></span> 可知，带电荷量为1C的正电荷，从A点移动到B点克服电场力做功为1J，则A、B两点间的电势差为-1V</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">A选项:电场强度取决于电场本身，与有无试探电荷无关，所以不能理解成电场中某点的电场强度和试探电荷的电荷量成反比，故A错误；B选项:电容是描述电容器容纳电荷本领的物理量，取决于电容器本身，并不是电容器的电容与其所带电荷量成正比，与其两极板间的电压成反比，故B错误；C选项:根据点电荷的场强公式 <span class="tex" data-tex="E = k { \frac { Q } { r ^ { 2 } } }"></span> 知:Q是场源电荷，所以电场中某点电场强度与场源电荷的电荷量成正比，与该点到场源电荷距离的平方成反比，故C错误；D选项:据电势差的定义式 <span class="tex" data-tex="U _ { A B } = \frac { W _ { A B } } { q }"></span> 知，带电荷量为1C正电荷，从A点移动到B点克服电场力做功为1J，即电场力做功为-1J，则A、B点的电势差为-1V\$，故D正确；故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="12" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">12.</b> 板间距为d的平行板电容器所带电荷量为Q时，两极板间的电势差为 <span class="tex" data-tex="U _ { 1 }"></span> ，板间场强为 <span class="tex" data-tex="E _ { 1 }"></span> .现将电容器所带电荷量变为2Q，板间距变为 <span class="tex" data-tex="\frac { 1 } { 2 } d"></span> ，其他条件不变，这时两极板间电势差为 <span class="tex" data-tex="| U _ { 2 }"></span> ，板间场强为 <span class="tex" data-tex="E _ { 2 }"></span>，下列说法正确的是()</p><p class="qopt">A. <span class="tex" data-tex="U _ { 2 } = U _ { 1 } , E _ { 2 } = E _ { 1 }"></span></p><p class="qopt">B. <span class="tex" data-tex="U _ { 2 } = 2 U _ { 1 } , E _ { 2 } = 4 E _ { 1 }"></span></p><p class="qopt">C. <span class="tex" data-tex="U _ { 2 } = U _ { 1 } , E _ { 2 } = 2 E _ { 1 }"></span></p><p class="qopt">D. <span class="tex" data-tex="U _ { 2 } = 2 U _ { 1 } , E _ { 2 } = 2 E _ { 1 }"></span></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">考查平行板电容器的相关知识 <span class="tex" data-tex="U_{1}=\frac{Q}{C}=\frac{Q}{\varepsilon_{r}S}=\frac{4\pi k d Q}{\varepsilon_{r}S},E_{1}=\frac{U_{1}}{d}=\frac{4\pi k Q}{\varepsilon_{r}S}"></span>，当电荷量变为2Q时， <span class="tex" data-tex="U_{2}=\frac{2Q}{C^{\prime}}=\frac{2Q}{\frac{\varepsilon_{r}S}{2\pi kd}}=\frac{4\pi kd}{\varepsilon_{r}S}=U_{1},E_{2}=\frac{U_{2}}{\frac{d}{2}}=\frac{8\pi kQ}{\varepsilon_{r}S}=2E_{1}"></span>故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="13" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">13.</b> 1999年7月12日，日本原子能公司所属敦贺湾核电站由于水管破裂导致高辐射冷却剂外流，在检测此次重大事故中应用了电容传感器技术.右图是一种通过检测电容器电容的变化来检测液面高低的仪器原理图.容器中装有导电液体，是电容器的一个电极，中间的芯柱是电容器的另一个电极，芯柱外面套有绝缘管（塑料或橡皮）作为电介质.电容器的两个电极分别用导线接在指示器上，指示器可以测出电容的大小，从电容的大小就可知容器中液面位置的高低，为此，以下说法中正确的是（）
+
+<img class="qimg" src="img/L03/p-37.jpg"></p><p class="qopt">A. 如果指示器测出电容减小了，则两电极正对面积增大，表明液面升高了</p><p class="qopt">B. 如果指示器测出电容增大了，则两电极正对面积减小，表明液面降低了</p><p class="qopt">C. 如果指示器测出电容增大了，则两电极正对面积增大，表明液面升高了</p><p class="qopt">D. 如果指示器测出电容减小了，则两电极正对面积增大，表明液面降低了</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">由平行板电容器电容公式 <span class="tex" data-tex="C = { \frac { \varepsilon _ { r } S } { 4 \pi k d } }"></span>当C减小时， <span class="tex" data-tex="S ^ { - }"></span> 一定变小，液面变低当C增大时， <span class="tex" data-tex="S -"></span> 一定增加，液面变高故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="14" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">14.</b> 一平行板电容器充电后与电源断开，负极板接地.两板间有一正试探电荷固定在P点，如图所示以C表示电容器的电容、E表示两板间的场强、φ表示P点的电势，W表示正电荷在P点的电势能若正极板保持不动，将负极板缓慢向右平移一小段距离 <span class="tex" data-tex="| l _ { 0 } |"></span> 的过程中，各物理量与负极移动距离x的关系图像中正确的是()
+
+<img class="qimg" src="img/L03/p-38.jpg"></p><p class="qopt">A.
+
+<img class="qimg" src="img/L03/p-39.jpg"></p><p class="qopt">B.
+
+<img class="qimg" src="img/L03/p-40.jpg"></p><p class="qopt">C.
+
+<img class="qimg" src="img/L03/p-41.jpg"></p><p class="qopt">D.
+
+<img class="qimg" src="img/L03/p-42.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">A.当负极板右移时，d减小，由\<span class="tex" data-tex="\"></span>C=\dfrac{\varepsilon S}{4 \pi k(d-x)}\<span class="tex" data-tex="\"></span>可以知道C与x图像不能为一次函数图像，故A错误；B.由 <span class="tex" data-tex="U = { \frac { Q } { C } }"></span> 可以知道， <span class="tex" data-tex="U = { \frac { 4 \pi k d } { \varepsilon S } } Q ."></span> ，则 <span class="tex" data-tex="E = { \frac { U } { d } } = { \frac { 4 \pi k Q } { \varepsilon S } }"></span> 故E与d无关，故B错误；C.P点的电势等于P点与负极板（零极板）的电势差 <span class="tex" data-tex="\varphi = E d"></span> ，d减小，故 <span class="tex" data-tex="( \varphi )"></span> 减小，故选项C正确；D.正电荷在P点的电势能为φq，φ减小，电势能减小，故D错误；故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="15" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">15.</b> 电容器充电后就储存了能量，某同学研究电容器储存的能量E与电容器的电容C、电荷量Q及电容器两极板间电压U之间的关系.他从等效的思想出发，认为电容器储存的能量等于把电荷从一个极板搬运到另一个极板过程中克服电场力所做的功.为此他作出电容器两极板间的电压U随电荷量q变化的图像(如图所示).按照他的想法，下列说法正确的是()
+
+<img class="qimg" src="img/L03/p-43.jpg"></p><p class="qopt">A. U - q图线的斜率越大，电容C越大</p><p class="qopt">B. 搬运 <span class="tex" data-tex="\Delta q"></span> 的电荷量，克服电场力所做的功近似等于 <span class="tex" data-tex="\Delta q _ { - }"></span> 上方小矩形的面积</p><p class="qopt">C. 对同一电容器，电容器储存的能量E与两极板间电压U成正比</p><p class="qopt">D. 若电容器电荷量为Q时储存的能量为E，则电容器电荷量为 <span class="tex" data-tex="Q / 2"></span> 时储存的能量为 <span class="tex" data-tex="E / 2"></span></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">A.由图可知，U和q成正比，根据 <span class="tex" data-tex="C = { \frac { q } { U } }"></span> 可知， <span class="tex" data-tex="U = { \frac { q } { C } }"></span> ，故U - q图线的斜率越大电容越小，故A错误；BCD.根据v-t图像与t轴围成的面积代表位移，可知在U-Q图像中，图像与Q轴所围成的面积为 <span class="tex" data-tex="\frac { 1 } { 2 } Q U"></span> ，也就是克服电场力所做的功，即为 <span class="tex" data-tex="W = { \frac { 1 } { 2 } } Q U"></span> ，又由电容定义式 <span class="tex" data-tex="C = { \frac { Q } { U } }"></span> ，可知电容器储存的电能为 <span class="tex" data-tex="E = { \frac { 1 } { 2 } } C U ^ { 2 }"></span> ，所以对同一电容器，电容器储存的能量E与两极板间电压U的平方成正比，若电容器电荷量为Q时储存的能量为E，有 <span class="tex" data-tex="E = { \frac { 1 } { 2 } } C U ^ { 2 } = { \frac { Q ^ { 2 } } { 2 C } }"></span> ，则电容器电荷量为<span class="tex" data-tex="\frac { Q } { 2 }"></span> 时储存的能量为 <span class="tex" data-tex="\frac { E } { 4 }"></span> ，故B正确，CD错误故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="16" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">16.</b> 如图所示，平行板电容器的两极板A、B接于电池两极，一带正电的小球悬挂在电容器内部，闭合S，电容器充电，这时悬线偏离竖直方向的夹角为θ，下列说法中正确的是()
+
+<img class="qimg" src="img/L03/p-44.jpg"></p><p class="qopt">A. 保持S闭合，将A板向B板靠近，则θ增大</p><p class="qopt">B. 保持S闭合，将A板向B板靠近，则θ不变</p><p class="qopt">C. 断开S，将A板向B板靠近，则θ增大</p><p class="qopt">D. 断开S，将A板向B板靠近，则θ不变</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>AD</b></p><p class="aexp">方法一:保持S闭合，则电容器两极间的电压不变，由 <span class="tex" data-tex="E = { \frac { U } { d } }"></span> 可知，当A板向B板靠近时，E增大，θ增大，A正确，B错误；断开S，则两板带电荷量不变，则<span class="tex" data-tex="Q = C U = \frac { \varepsilon _ { r } S U } { 4 \pi k d } = \frac { \varepsilon _ { r } S } { 4 \pi k }"></span> E可知，将A板向B板靠近，并不改变板间电场强度，故θ不变，D正确，C错误.故选AD.方法二:AB.若保持开关S闭合，则电容器两端的电压U恒定，A极板向B极板靠近时，两极板间的距离d减小，由 <span class="tex" data-tex="E = { \frac { U } { d } }"></span> 可以知道两极板间的电场强度增大，带正电的小球受到的电场力增大，则θ增大，所以A项正确，B错误. CD.若开关S断开，则电容器所带的电荷量恒定，A极板向B极板靠近时，两极板间的电场强度不变，带正电的小球受到的电场力不变，则θ不变，所以C项错误，D正确.故选AD.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="17" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">17.</b> 如图所示:a、b为平行金属板，静电计的外壳接地，合上开关S后，静电计的指针张开一个较小的角度，能使角度增大的办法是（）
+
+<img class="qimg" src="img/L03/p-45.jpg"></p><p class="qopt">A. 使a、6板的距离增大一些</p><p class="qopt">B. 使a、6板的正对面积减小一些</p><p class="qopt">C. 断开S，使a、6板的距离增大一些</p><p class="qopt">D. 断开S，使a、6板的正对面积增大一些</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">AB.开关S闭合，电容器两端的电势差不变，则静电计指针的张角不变，故AB错误；C.断开S，电容器所带的电量不变，a、6板的距离增大，则电容减小，根据 <span class="tex" data-tex="U = { \frac { Q } { C } }"></span> 知，电势差增大，则指针张角增大，故C正确；D.断开S，电容器所带的电量不变，a、6板的正对面积增大，电容增大，根据 <span class="tex" data-tex="U = { \frac { Q } { C } }"></span> 知，电势差减小，则指针张角减小，故D错误故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="18" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">18.</b> 如图所示，平行板电容器带有等量异种电荷，与静电计相连，静电计金属外壳和电容器下极板都接地.在两极板间有一固定在P点的点电荷，以E表示两板间的电场强度， <span class="tex" data-tex="E _ { \mathbf { p } }"></span> 表示点电荷在P点的电势能，θ表示静电计指针的偏角.若保持下极板不动，将上极板向下移动一小段距离至图中虚线位置，则（）
+
+<img class="qimg" src="img/L03/p-46.jpg"></p><p class="qopt">A. θ增大，E增大</p><p class="qopt">B. 0增大， <span class="tex" data-tex="E _ { \mathbf { p } }"></span> 不变</p><p class="qopt">C. θ减小， <span class="tex" data-tex="E _ { \mathrm { p } }"></span> 增大</p><p class="qopt">D. θ减小，E不变</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">方法一:若保持下极板不动，将上极板向下移动一小段距离，则根据 <span class="tex" data-tex="C = { \frac { \varepsilon S } { 4 \pi k _ { \parallel } d } }"></span> 可知，C变大，Q一定，则根据 <span class="tex" data-tex="Q = C U"></span> 可知，U减小，则静电计指针偏角θ减小.根据 <span class="tex" data-tex="E = { \frac { U } { d } }"></span> <span class="tex" data-tex="Q = C U \; , \; C = \frac { \varepsilon S } { 4 \pi k d }"></span> ，联立可得: <span class="tex" data-tex="E = { \frac { 4 \pi k Q } { \varepsilon S } }"></span> ,可知Q一定时，E不变.根据 <span class="tex" data-tex="U _ { 1 } = E d _ { 1 }"></span> 可知P点离下极板的距离不变，E不变，则P点与下极板的电势差不变，P点的电势不变，则 <span class="tex" data-tex="E _ { \mathbf { p } }"></span> 不变故选D.方法二:电容器下极板接地，故上极板的电荷量不变，上极板下移，板间距离减小，由<span class="tex" data-tex="C = { \frac { \varepsilon S } { 4 \pi k d } }"></span> 可知C增大，由 <span class="tex" data-tex="C = { \frac { Q } { U } }"></span> 可知两板间的电压变小，指针张角变小，<span class="tex" data-tex="E = { \frac { { \vec { U } } ^ { \prime } } { d } } = { \frac { Q } { C d } } = { \frac { 4 \pi Q k } { \varepsilon S } }"></span> ，Q、k、ε、S均不变，则E不变，P点与零势面的距离不变，由<span class="tex" data-tex="U = E d"></span> 知电势差不变，电势不变，电势能不变，故D正确故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="19" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">19.</b> 一平行板电容器充电后，开关保持闭合，上极板接地，在两极板间有一负电荷（电荷量很小）固定在P点，如图所示，以E表示两极板间的场强，Q表示电容器的带电荷量， <span class="tex" data-tex="\varphi"></span> 表示P点的电势， <span class="tex" data-tex="E _ { \mathbf { P } }"></span> 表示负电荷在P点的电势能.若保持下极板不动，将上极板移到图中虚线所示的位置，则（）
+
+<img class="qimg" src="img/L03/p-47.jpg"></p><p class="qopt">A. <span class="tex" data-tex="\varphi ^ { 2 }"></span> 不变，E不变</p><p class="qopt">B. E变小， <span class="tex" data-tex="E _ { \mathrm { P } }"></span> 变大</p><p class="qopt">C. Q变小， <span class="tex" data-tex="E _ { \mathrm { P } }"></span> 不变</p><p class="qopt">D. φ变小，Q不变</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="20" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">20.</b> 如图所示，两块较大的金属板A、B平行放置并与一电源相连，S闭合后，两板间有一质量为m、带电量为q的油滴恰好在P点处于静止状态.则下列说法中正确的是（）
+
+<img class="qimg" src="img/L03/p-48.jpg"></p><p class="qopt">A. 若将A板向上平移一小段位移，则油滴向下加速运动，G中有b→a的电流，P点电势升高</p><p class="qopt">B. 若将A板向左平移一小段位移，则油滴仍然静止，G中有b→a的电流，P点电势不变</p><p class="qopt">C. 若将S断开，且将A板向左平移一小段位移，则油滴向下加速运动，G中无电流，P点电势不变</p><p class="qopt">D. 若将S断开，再将A板向下平移一小段位移，则油滴向上加速运动，G中无电流，P点电势降低</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>AB</b></p><p class="aexp">A.开始时，重力和电场力平衡，故: <span class="tex" data-tex="m g = q E"></span> ；将A板上移，由 <span class="tex" data-tex="E = { \frac { U } { d } }"></span> 可知，E变小，故油滴应向下加速运动；根据 <span class="tex" data-tex="C = \frac{Q}{U} , C = \frac{\varepsilon S}{4 \pi k d}"></span> ，有: <span class="tex" data-tex="Q = { \frac { \varepsilon S U } { 4 \pi k d } }"></span> 因电压U不变，随着间距d增大，故电容器电量减小，放电，故G中有b→a的电流，由于电场强度E变小，则PB电势差减小，而B板接地，因此P点电势升高；故A正确；</p><p class="aexp">B.若将B板向左平移一小段位移，由 <span class="tex" data-tex="E = { \frac { U } { d } }"></span> 可知，E不变，油滴仍静止；根据 <span class="tex" data-tex="C = { \frac { Q } { U } }"></span> <span class="tex" data-tex="C = { \frac { \varepsilon S } { 4 \pi k d } }"></span> ，有 <span class="tex" data-tex="\mathrm { ~  ~ \dot { ~ } { ~ } ~ } Q = \frac { \varepsilon S U } { 4 \pi k d }"></span> ，故电容器电量减小，放电，故G中有b→a的电流，因BP电势差不变，那么P点的电势也不变；故B正确；C.若将S断开，Q不变，A向左平移一小段距离，根据 <span class="tex" data-tex="C = { \frac { \varepsilon S } { 4 \pi k d } }"></span> 可知，电容C减小，再根据<span class="tex" data-tex="C = { \frac { Q } { U } }"></span> 可知，U增大；根据U=Ed可知，E增大；电场力增大，油滴向上运动；但由于电量不变，故G中无电流，由于电场强度E变大，则PB电势差增大，而B板接地，因此P点电势降低；故C错误；D.若将S断开，Q不变；再将A板向下平移一小段位移，根据 <span class="tex" data-tex="C = { \frac { \varepsilon S } { 4 \pi k d } }"></span> ，电容减小；根据<span class="tex" data-tex="C = { \frac { Q } { U } } ,   U = E d ."></span> ，得到 <span class="tex" data-tex="E = { \frac { 4 \pi k Q } { \varepsilon S } }"></span> ，故电场强度不变，故电场力不变，故油滴静止，G中没有电流，且P点电势也不变，故D错误故选AB.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="21" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">21.</b> 密立根油滴实验原理如图所示.两块水平放置的金属板分别与电源的正负极相接，板间电压为U，形成竖直向下场强为E的匀强电场.用喷雾器从上板中间的小孔喷入大小、质量和电荷量各不相同的油滴.通过显微镜可找到悬浮不动的油滴，若此悬浮油滴的质量为m，则下列说法正确的是()
+
+喷雾器油滴… 0← E U →Q</p><p class="qopt">A. 悬浮油滴带正电</p><p class="qopt">B. 悬浮油滴的电荷量为 <span class="tex" data-tex="\frac { m g } { U }"></span></p><p class="qopt">C. 若将上极板下移一点，悬浮油滴将向上运动</p><p class="qopt">D. 油滴的电荷量不一定是电子电量的整数倍
+
+<img class="qimg" src="img/L03/p-49.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">A.由重力电场力平衡可知带负电；B. <span class="tex" data-tex="q E = m g { \bar { \triangleright } }"></span> 可知 <span class="tex" data-tex="q = { \frac { m g } { E } }"></span> C.上移时d减小，E变大，可知向上运动；D.带电量一定是无电荷整数倍.故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+</div></section>
+<div id="fabs"><button class="fab ghost" id="fab-note"><span class="dot"></span><span class="t">讲授要点</span></button></div>
+<script src="../lib/katex.min.js"></script>
+<script>/* 课件：滚动阅读 + 三维演示开关 + 备注 */
+(function () {
+  'use strict';
+
+  /* ---------- 滚动出现 ---------- */
+  const io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) {
+        e.target.classList.add('on');
+        io.unobserve(e.target);
+      }
+    });
+  }, { rootMargin: '0px 0px -10% 0px', threshold: 0.05 });
+  document.querySelectorAll('.r').forEach(function (el) { io.observe(el); });
+
+  /* ---------- 题目图：按顺序一张一张加载（前面的先来） ---------- */
+  const qimgs = Array.prototype.slice.call(document.querySelectorAll('img.lazy-q'));
+  let busy = false;
+
+  function pickNext() {
+    const vh = window.innerHeight || 800;
+    // 视口附近优先，其余按文档顺序（从头往后）
+    const near = qimgs.find(function (im) {
+      if (im.dataset.loaded) return false;
+      const r = im.getBoundingClientRect();
+      return r.top < vh + 700 && r.bottom > -400;
+    });
+    if (near) return near;
+    return qimgs.find(function (im) { return !im.dataset.loaded; });
+  }
+
+  function pump() {
+    if (busy) return;
+    const im = pickNext();
+    if (!im) return;
+    busy = true;
+    im.dataset.loaded = '1';
+    im.addEventListener('load', function () {
+      busy = false;
+      im.classList.add('ready');
+      setTimeout(pump, 35);
+    }, { once: true });
+    im.addEventListener('error', function () {
+      busy = false;
+      setTimeout(pump, 500);
+    }, { once: true });
+    im.src = im.dataset.src;
+  }
+
+  let tick = 0;
+  window.addEventListener('scroll', function () {
+    if (++tick % 5) return;
+    if (!busy) pump();
+  }, { passive: true });
+
+  if (qimgs.length) {
+    if (document.readyState === 'complete') setTimeout(pump, 120);
+    else window.addEventListener('load', function () { setTimeout(pump, 120); });
+  }
+
+
+  /* ---------- 顶部进度 ---------- */
+  const bar = document.getElementById('progress');
+  function onScroll() {
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0).toFixed(2) + '%';
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+
+  /* ---------- 备注 ---------- */
+  const noteBtn = document.getElementById('fab-note');
+  function toggleNotes() {
+    const on = document.body.classList.toggle('show-notes');
+    if (noteBtn) noteBtn.querySelector('.t').textContent = on ? '隐藏要点' : '讲授要点';
+  }
+
+  if (noteBtn) noteBtn.addEventListener('click', toggleNotes);
+
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'n' || e.key === 'N') toggleNotes();
+  });
+
+  /* ---------- 题目卡：点一下出答案 ---------- */
+  document.querySelectorAll('.figure.q').forEach(function (fig) {
+    function toggle() {
+      const open = fig.classList.toggle('open');
+      const img = fig.querySelector('.ans img');
+      if (open && img && !img.getAttribute('src')) img.setAttribute('src', img.getAttribute('data-src'));
+      const hint = fig.querySelector('.qhint');
+      if (hint) hint.textContent = open ? '收起答案' : '点一下看答案';
+    }
+    fig.addEventListener('click', toggle);
+    fig.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    });
+  });
+
+  /* ---------- 给验收脚本用 ---------- */
+  window.__deck = {
+    count: document.querySelectorAll('.page').length,
+    notes: toggleNotes,
+    labUrl: (document.getElementById('fab-lab') || {}).href || '',
+    state: function () {
+      return { notes: document.body.classList.contains('show-notes') };
+    }
+  };
+})();
+
+
+/* ---------- 公式渲染（KaTeX） ---------- */
+(function () {
+  if (typeof katex === 'undefined') return;
+  var list = document.querySelectorAll('.tex');
+  for (var i = 0; i < list.length; i++) {
+    var el = list[i];
+    var src = el.getAttribute('data-tex') || '';
+    if (!src) continue;
+    try {
+      katex.render(src, el, { throwOnError: true, displayMode: false, strict: false });
+    } catch (e) {
+      el.textContent = src;
+      el.classList.add('tex-raw');
+    }
+  }
+})();
+</script></body></html>

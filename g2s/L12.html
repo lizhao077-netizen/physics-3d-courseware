@@ -1,0 +1,577 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第12讲 粒子在有界磁场中的运动 · 网页课件</title>
+<link rel="stylesheet" href="../lib/katex.min.css">
+<style>:root{
+  --bg:#f7f8fb; --panel:#ffffff; --ink:#16202f; --ink2:#33415a; --dim:#5f6f86;
+  --line:#e2e7f0; --line2:#cfd7e4;
+  --cyan:#0d9c84; --cyan-d:#0a7d6a; --soft-cyan:#e9f7f4;
+  --amber:#d07a1c; --amber-d:#a85f10; --soft-amber:#fdf3e6;
+  --blue:#2f6fd0; --soft-blue:#ecf2fc;
+  --red:#c9433c; --violet:#6b4ec9;
+  --shadow:0 10px 30px rgba(22,32,47,.07);
+  --shadow-lg:0 22px 60px rgba(22,32,47,.16);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);line-height:1.72;
+  font-family:"Microsoft YaHei","PingFang SC","Source Han Sans SC",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+img,svg,canvas{max-width:100%}
+
+/* ---------- 进度条 ---------- */
+#progress{position:fixed;left:0;top:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,var(--cyan),var(--blue));transition:width .12s linear}
+
+/* ---------- 页面 ---------- */
+.page{padding:72px 0 64px;position:relative}
+.page .wrap{max-width:1040px;margin:0 auto;padding:0 48px;position:relative}
+.page.fresh{border-top:1px solid var(--line)}
+
+.cover{padding:0;min-height:92vh;display:flex;align-items:center;
+  background:linear-gradient(160deg,#ffffff 0%,#f2f6fc 55%,#eaf3f8 100%)}
+.cover .wrap{padding-top:40px;padding-bottom:40px}
+.cover .eyebrow{font-size:15px;letter-spacing:4px;color:var(--cyan-d);font-weight:700}
+.cover h1{font-size:76px;line-height:1.12;margin:18px 0 18px;letter-spacing:2px;font-weight:800}
+.cover .lead{font-size:22px;color:var(--ink2);max-width:760px}
+.cover .rule{width:92px;height:5px;border-radius:3px;margin:26px 0 0;
+  background:linear-gradient(90deg,var(--cyan),var(--blue))}
+
+.divider .bignum{font-size:120px;font-weight:900;line-height:.92;color:#e9eef7;
+  letter-spacing:-2px;margin-bottom:-6px}
+.divider h2{font-size:46px;margin-bottom:12px}
+.divider .lead{font-size:20px;color:var(--dim);max-width:720px}
+
+/* ---------- 标题层级 ---------- */
+.tag{display:inline-block;font-size:13px;letter-spacing:3px;color:var(--cyan-d);
+  font-weight:700;margin-bottom:10px}
+h2{font-size:38px;line-height:1.28;font-weight:800;letter-spacing:.3px;margin-bottom:22px}
+h3{font-size:19px;font-weight:700;color:var(--ink);margin-bottom:8px}
+p{font-size:18px;color:var(--ink2);margin-bottom:14px}
+.lead{font-size:21px;color:var(--ink2)}
+.small{font-size:15.5px;color:var(--dim);line-height:1.85}
+.hl{color:var(--cyan-d);font-weight:700}
+.hl2{color:var(--amber-d);font-weight:700}
+.hl3{color:var(--blue);font-weight:700}
+.warn{color:var(--red);font-weight:700}
+b{font-weight:700;color:var(--ink)}
+
+/* ---------- 版式 ---------- */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.cols.w6{grid-template-columns:1.05fr .95fr}
+.cols.w3{grid-template-columns:repeat(3,1fr)}
+.cols>*{min-width:0}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.stack{display:flex;flex-direction:column;gap:14px}
+.mt{margin-top:20px}.mt2{margin-top:32px}
+.ctr{display:flex;align-items:center;justify-content:center}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;
+  padding:20px 22px;box-shadow:var(--shadow)}
+.card.cy{background:var(--soft-cyan);border-color:#c7e9e2}
+.card.am{background:var(--soft-amber);border-color:#f0dcc0}
+.card p,.card li{font-size:16px;line-height:1.72;color:var(--ink2);margin-bottom:0}
+.card p+p{margin-top:8px}
+
+.figure{background:var(--panel);border:1px solid var(--line);border-radius:18px;
+  padding:14px 16px 8px;box-shadow:var(--shadow)}
+.figure figcaption{font-size:14px;color:var(--dim);text-align:center;padding:8px 0 6px}
+
+/* ---------- 题目卡（点击出答案） ---------- */
+.figure.q{cursor:pointer;padding:0;overflow:hidden;transition:border-color .18s,box-shadow .18s}
+.figure.q:hover{border-color:var(--cyan);box-shadow:0 12px 30px rgba(13,156,132,.13)}
+.figure.q:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.figure.q .qimg{padding:14px 16px 4px}
+.figure.q .qimg img{width:100%;display:block}
+.figure.q .ans{display:none;border-top:1px dashed var(--line2);background:#fbfcfe;padding:12px 16px 14px}
+.figure.q .ans img{width:100%;display:block}
+
+/* 题目图：加载中占位（宽高已由属性占好，不会跳动） */
+.figure.q img.lazy-q{background:linear-gradient(100deg,#f1f4f9 25%,#e6edf6 45%,#f1f4f9 65%);
+  background-size:220% 100%;animation:qload 1.5s linear infinite;border-radius:6px}
+.figure.q img.lazy-q.ready{background:none;animation:none}
+@keyframes qload{0%{background-position:120% 0}100%{background-position:-40% 0}}
+
+.figure.q.open .ans{display:block}
+.figure.q .qhint{font-size:13.5px;font-weight:700;color:var(--cyan-d);text-align:right;
+  padding:4px 16px 12px}
+.figure.q .qhint::after{content:" ↓"}
+.figure.q.open .qhint::after{content:" ↑"}
+
+/* ---------- 列表 ---------- */
+ul.dot{list-style:none;display:flex;flex-direction:column;gap:11px}
+ul.dot>li{font-size:17.5px;line-height:1.7;color:var(--ink2);padding-left:24px;position:relative}
+ul.dot>li::before{content:"";position:absolute;left:2px;top:.66em;width:8px;height:8px;
+  border-radius:2px;background:var(--cyan);transform:rotate(45deg)}
+ul.num{list-style:none;counter-reset:n;display:flex;flex-direction:column;gap:13px}
+ul.num>li{counter-increment:n;position:relative;padding-left:50px;font-size:17.5px;
+  line-height:1.7;color:var(--ink2)}
+ul.num>li::before{content:counter(n);position:absolute;left:0;top:2px;width:30px;height:30px;
+  border-radius:9px;background:var(--soft-cyan);border:1px solid #bfe4dc;color:var(--cyan-d);
+  font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center}
+
+/* ---------- 公式 ---------- */
+.fml{font-family:"Cambria Math",Georgia,"Times New Roman",serif;font-size:30px;line-height:1.7;
+  text-align:center;color:var(--ink);background:var(--soft-cyan);border:1px solid #c7e9e2;
+  border-radius:14px;padding:14px 20px;margin:16px 0;overflow-x:auto}
+.fml i{font-style:italic;color:var(--cyan-d);padding:0 1px}
+.fml.big{font-size:38px;padding:18px 22px;background:var(--panel);border-color:#cfe9e4;
+  box-shadow:var(--shadow)}
+.fml.am{background:var(--soft-amber);border-color:#f0dcc0}
+.fml.am i{color:var(--amber-d)}
+.fml .op{color:var(--dim);padding:0 6px;font-style:normal}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.72em;line-height:1.18;margin:0 4px}
+.frac>span:first-child{border-bottom:1.5px solid rgba(22,32,47,.5);padding:0 6px 2px}
+
+/* ---------- 表格 ---------- */
+.tbl{width:100%;border-collapse:collapse;font-size:16.5px;background:var(--panel);
+  border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:10px}
+.tbl th{text-align:left;font-weight:700;color:var(--ink);padding:13px 14px;
+  background:#f1f4fa;border-bottom:1px solid var(--line);font-size:15.5px}
+.tbl td{padding:13px 14px;border-bottom:1px solid var(--line);color:var(--ink2);line-height:1.6}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .k{color:var(--amber-d);font-weight:700}
+.tbl.center td,.tbl.center th{text-align:center}
+
+/* ---------- 滚动出现 ---------- */
+.r{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.3,1)}
+.r.on{opacity:1;transform:none}
+
+/* ---------- 备注 ---------- */
+.note{display:none;margin-top:26px;padding:16px 18px;border-radius:12px;
+  background:#fffbe9;border:1px dashed #e8d9a8;font-size:15px;line-height:1.8;color:#6b5c2e}
+.note::before{content:"讲授要点";display:block;font-size:11.5px;letter-spacing:2px;
+  color:#a8873a;font-weight:700;margin-bottom:6px}
+body.show-notes .note{display:block}
+
+/* ---------- 浮动按钮 ---------- */
+#fabs{position:fixed;right:26px;bottom:26px;z-index:55;display:flex;flex-direction:column;
+  gap:10px;align-items:flex-end}
+a.fab{text-decoration:none}
+.fab{display:inline-flex;align-items:center;gap:9px;font-size:14.5px;font-weight:700;
+  color:#fff;background:linear-gradient(180deg,#12a88e,#0b8f79);border:none;border-radius:999px;
+  padding:12px 20px;cursor:pointer;box-shadow:0 10px 26px rgba(11,143,121,.32);
+  transition:transform .15s,box-shadow .15s;font-family:inherit}
+.fab:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(11,143,121,.4)}
+.fab.ghost{background:#fff;color:var(--ink2);border:1px solid var(--line2);
+  box-shadow:0 8px 22px rgba(22,32,47,.1);font-weight:600}
+.fab .dot{width:8px;height:8px;border-radius:50%;background:#fff;opacity:.9}
+.fab.ghost .dot{background:var(--line2)}
+
+/* ---------- 三维演示浮层 ---------- */
+
+/* ---------- 小按钮 ---------- */
+.ctl{display:inline-flex;align-items:center;gap:9px;font-family:inherit;font-size:15px;
+  color:var(--ink2);background:var(--panel);border:1px solid var(--line2);border-radius:10px;
+  padding:9px 16px;cursor:pointer;transition:.15s;margin-top:6px}
+.ctl:hover{border-color:var(--cyan);color:var(--cyan-d)}
+.ctl .dot{width:8px;height:8px;border-radius:50%;background:var(--cyan)}
+.ck{color:var(--cyan-d);font-weight:700}
+
+/* ---------- 打印 ---------- */
+@media print{
+  #fabs,#progress{display:none}
+  .page{page-break-after:always;padding:24px 0}
+  .r{opacity:1;transform:none}
+}
+
+@media (max-width:860px){
+  .page .wrap{padding:0 26px}
+  .cols,.cols.w6,.cols.w3{grid-template-columns:1fr}
+  .cover h1{font-size:48px}
+  h2{font-size:28px}
+  .fml{font-size:23px}
+  .fml.big{font-size:27px}
+  #fabs{right:14px;bottom:14px}
+}
+
+/* ---------- 表格（对比 / 步骤） ---------- */
+table{width:100%;border-collapse:separate;border-spacing:0 9px;margin:4px 0 2px}
+thead th{font-size:13.5px;color:var(--dim);font-weight:700;text-align:left;padding:2px 16px 0}
+tbody td{padding:14px 16px;background:var(--panel);font-size:19px;color:var(--ink2);
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);vertical-align:middle}
+tbody td:first-child{border-left:1px solid var(--line);border-radius:13px 0 0 13px;
+  font-weight:700;color:var(--cyan-d);white-space:nowrap}
+tbody td:last-child{border-right:1px solid var(--line);border-radius:0 13px 13px 0}
+tbody tr{box-shadow:var(--shadow)}
+
+/* ---------- 题目正文（文字 + 裁剪配图） ---------- */
+.figure.q .qtext{font-size:17.5px;line-height:1.85;color:var(--ink)}
+.figure.q .qline{margin:0 0 8px;text-align:justify}
+.figure.q .qline .qno{color:var(--cyan-d);margin-right:2px}
+.figure.q .qopt{display:inline-block;width:48%;vertical-align:top;margin:0 0 2px;font-size:17.5px}
+.figure.q .qfigs{margin:12px 0 10px;display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end}
+.figure.q .qfigs img{display:block;max-width:100%;height:auto}
+
+.figure.q .qfigs .cap{font-size:14px;color:var(--dim);text-align:center;margin-top:4px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.86em;line-height:1.15;margin:0 .18em}
+.fr>span:first-child{border-bottom:1px solid currentColor;padding:0 .18em}
+.fr>span:last-child{padding:0 .18em}
+.rt{border-top:1px solid currentColor;padding:0 1px;margin-right:-1px}
+
+/* ---------- 文字版答案 ---------- */
+.figure.q .atext{font-size:16.5px;line-height:1.9;color:var(--ink2)}
+.figure.q .atext .alab{color:var(--blue);font-weight:700;margin:0 0 8px}
+.figure.q .atext .alab b{color:var(--cyan-d)}
+.figure.q .atext .aexp{margin:0 0 6px;text-align:justify}
+.figure.q .atext .aexp:last-child{margin-bottom:0}
+
+/* ---------- 题目卡内边距（别贴着边框） ---------- */
+.figure.q .qtext{padding:22px clamp(18px,2.4vw,30px) 6px}
+.figure.q .qhint{padding-right:clamp(18px,2.4vw,30px)}
+.figure.q .atext{padding:4px 2px}
+
+/* ---------- 不同屏幕适配 ---------- */
+.page .wrap{padding:0 clamp(18px,4vw,52px)}
+h2{font-size:clamp(26px,3.1vw,38px)}
+.cover h1{font-size:clamp(36px,6.4vw,76px)}
+.cover .lead{font-size:clamp(17px,1.6vw,22px)}
+.figure.q .qtext{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .qopt{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .atext{font-size:clamp(15px,.4vw + 13px,17.5px)}
+
+.figure.q .qfigs{gap:clamp(10px,1.6vw,22px)}
+.fml{overflow-x:auto;overflow-y:hidden}
+table{display:table;width:100%}
+.tblwrap{overflow-x:auto}
+
+@media (max-width:760px){
+  .page{padding:48px 0 44px}
+  .figure.q .qopt{display:block;width:100%}
+  .figure.q .qfigs{justify-content:flex-start}
+  
+  tbody td{font-size:16px;padding:11px 12px}
+  thead th{padding:2px 12px 0}
+  .note{font-size:14px}
+}
+@media (max-width:480px){
+  .figure.q .qtext{padding:16px 14px 4px}
+  .figure.q .qhint{padding-right:14px}
+  
+}
+
+.m_img img{max-width:100%}
+.qtext img.qimg{max-width:100%;display:block;margin:10px 0}
+.tex-raw{font-family:ui-monospace,Consolas,monospace;font-size:.92em;color:#33415a;background:#f1f5fa;border-radius:4px;padding:0 3px}
+</style></head><body>
+<div id="progress"></div>
+<section class="page cover"><div class="wrap"><div class="tag">高中物理</div><h1>第12讲 粒子在有界磁场中的运动</h1><div class="rule"></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>第十二讲:粒子在有界磁场中的运动</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>学习目标</h2></div><p>1.粒子在磁场中运动的公式及推论</p>
+<p>2.直边界磁场的几何关系</p>
+<p>3.圆边界磁场的几何关系</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>一、一、带电粒子在磁场中运动的规律</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>带电粒子在磁场中运动规律</h2></div><p>当带电粒子初速度ν垂直磁感应强度B入射时，由洛伦兹力提供向心力: <span class="tex" data-tex="q _ { \mathcal { V } } B   =   m   \frac { \nu ^ { 2 } } { r }"></span></p>
+<p>轨道半径: <span class="tex" data-tex="r   =   \frac { m v } { q B }"></span></p>
+<p>运动周期: <span class="tex" data-tex="T = \frac{2\pi r}{v} = \frac{2\pi m}{qB}"></span></p>
+<p>频率: <span class="tex" data-tex="f = { \frac { 1 } { T } } = { \frac { q B } { 2 \pi m } }"></span></p>
+<p>角速度: <span class="tex" data-tex="\omega { = } \frac { q B } { m }"></span></p>
+<p><img class="qimg" src="img/L12/p-01.jpg"></p>
+<p>动能: <span class="tex" data-tex="E_{k} = \frac{1}{2}mv^{2} = \frac{(qBr)^{2}}{2m}"></span></p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>解决带电粒子在匀强磁场中运动的基本过程</h2></div><p>定圆心</p>
+<p>已知轨迹上的两点及速度方向做两个速度方向的垂线</p>
+<p>交点为圆心</p>
+<p>找圆心</p>
+<p>已知轨迹上的两点及其中一点的速度方向</p>
+<p>做已知速度方向的垂线及两点连线的中垂线</p>
+<p>交点为圆心</p>
+<p><img class="qimg" src="img/L12/p-02.jpg"></p>
+<p>结论:</p>
+<p><img class="qimg" src="img/L12/p-03.jpg"></p>
+<p>1.已知入射方向和出射方向:</p>
+<p>入射速度与出射速度的垂线交点为圆心</p>
+<p>2.已知入射方向与出射点位置:</p>
+<p>入射速度的垂线与入射点和出射点连线的中垂线的交点为圆心</p>
+<p>找半径</p>
+<p>$<span class="tex" data-tex=" 根据  Bqv = m\frac{v^{2}}{r} "></span>$</p>
+<p>$<span class="tex" data-tex=" \boxed { r = \frac { m v } { q B } } "></span>$</p>
+<p>求半径的方法</p>
+<p>已知轨迹上的若干个点</p>
+<p>连接轨迹画圆</p>
+<p>根据几何关系求半径</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>求运动时间</h2></div><p>周期</p>
+<p>$<span class="tex" data-tex=" \boxed { T = \frac { 2 \pi r } { v } = \frac { 2 \pi m } { q B } } "></span>$</p>
+<p>时间问题</p>
+<p>圆心角θ的时间</p>
+<p>已知圆心角θ</p>
+<p>$<span class="tex" data-tex=" t = { \frac { \theta } { 3 6 0 ^ { \circ } } } T "></span>$</p>
+<p>已知弧长S与线速度v</p>
+<p>$<span class="tex" data-tex=" t = { \frac { s } { v } } "></span>$</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>结论:带电粒子在磁场中运动的周期与其运动半径和速度无关</h2></div><p>几个角度关系</p>
+<p><img class="qimg" src="img/L12/p-04.jpg"></p>
+<p>1.圆心角等于偏向角2.圆心角等于弦切角的二倍3.偏向角等于圆心角</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><h2>习题</h2></div><figure class="figure q r" data-q="01" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">1.</b> 质子p(即1H)和α粒子（即He）以相同的速率在同一匀强磁场中做匀速圆周运动，轨道半径分别为<span class="tex" data-tex="R_{p}  和  R_{\alpha}"></span> ，周期分别为 <span class="tex" data-tex="T_{p}  和  T_{\alpha}"></span> ，则下列选项正确的是（）</p><p class="qopt">A. <span class="tex" data-tex="R _ { p } : R _ { \alpha } = 1 : 2 , T _ { p } : T _ { \alpha } = 1 : 2"></span></p><p class="qopt">B. <span class="tex" data-tex="R _ { p } : R _ { \alpha } = 1 : 1 , T _ { p } : T _ { \alpha } = 1 : 1"></span></p><p class="qopt">C. <span class="tex" data-tex="R _ { p } : R _ { \alpha } = 1 : 1 , T _ { p } : T _ { \alpha } = 1 : 2"></span></p><p class="qopt">D. <span class="tex" data-tex="R _ { p } : R _ { \alpha } = 1 : 2 , T _ { p } : T _ { \alpha } = 1 : 1"></span></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p><p class="aexp">质子 <span class="tex" data-tex="\left( \mathbf { \nabla } _ { \mathbf { 1 } } ^ { \mathbf { 1 } } \mathbf { p } \right)"></span> 和α粒子 <span class="tex" data-tex="( \mathbf { \nabla } _ { 2 } ^ { 4 } \mathbf { H } \mathbf { e } \mathbf { \nabla } )"></span> 以相同的速度垂直进入同一匀强磁场中，均做匀速圆周运动.则由轨迹的半径为: <span class="tex" data-tex="R = { \frac { m v } { B q } }"></span> 得:半径与这两粒子的质量与电量的比值成正比.即<span class="tex" data-tex="R _ { \alpha } : R _ { p } = 2 : 1"></span>而周期公式: <span class="tex" data-tex="T = { \frac { 2 \pi m } { B q } }"></span> 得:周期与这两粒子的质量与电量的比值成正比.即 <span class="tex" data-tex="T _ { \alpha } : T _ { p } = 2 : 1"></span>故选A.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="02" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">2.</b> 两相邻匀强磁场区域的磁感应强度大小不同、方向平行.一速度方向与磁感应强度方向垂直的带电粒子(不计重力），从较强磁场区域进入到较弱磁场区域后，粒子的（)</p><p class="qopt">A. 轨道半径减小，角速度增大</p><p class="qopt">B. 轨道半径减小，角速度减小</p><p class="qopt">C. 轨道半径增大，角速度增大</p><p class="qopt">D. 轨道半径增大，角速度减小</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">由洛伦兹力提供向心力可得 <span class="tex" data-tex="\cdot q v B = m { \frac { v ^ { 2 } } { r } }"></span> ，所以 <span class="tex" data-tex="r = { \frac { m v } { q B } }"></span> <span class="tex" data-tex="T = { \frac { 2 \pi r } { v } } = { \frac { 2 \pi m } { q B } }"></span> ，所以B减小，r增大，T增大，角速度ω减小故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="03" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">3.</b> 如图所示，在一宽度为L的矩形区域内有磁感应强度为B、垂直于纸面向外的匀强磁场，一个带电粒子（不计重力）以某一初速度垂直左边界射入，粒子飞出磁场时偏离原方向 <span class="tex" data-tex="| 6 0 ^ { \circ }"></span> ，则带电粒子在磁场中运动的半径是()
+
+<img class="qimg" src="img/L12/p-05.jpg">
+
+$<span class="tex" data-tex="
+\frac { 2 \sqrt { 3 } } { 3 } L
+"></span><span class="tex" data-tex="
+
+"></span><span class="tex" data-tex="
+\frac { \sqrt { 3 } } { 3 } L
+"></span><span class="tex" data-tex="
+
+"></span><span class="tex" data-tex="
+\frac { \sqrt { 3 } } { 2 } L
+"></span>$</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p><p class="aexp">粒子运动的轨迹和圆心位置如图所示，</p><p class="aexp"><img class="qimg" src="img/L12/p-06.jpg"></p><p class="aexp">由几何关系知，粒子匀速圆周运动的半径 <span class="tex" data-tex="r = \frac { 2 } { 3 } \sqrt { 3 } L"></span>故选A.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="04" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">4.</b> 如图所示，在 <span class="tex" data-tex="i x O y"></span> 区域内有方向垂直纸面向外的足够大的匀强磁场，磁感应强度大小为B.一带电粒子以速度v从y轴上的M点沿x轴正方向射入磁场，并从x轴上的N点射出磁场，射出时的速度方向与x轴正方向间的夹角为 <span class="tex" data-tex="1 6 0 ^ { \circ }"></span> ，已知 <span class="tex" data-tex="\overline { { { \cal O } } } \overline { { { \cal M } } } = { \cal L }"></span> ，不计粒子的重力，下列判断正确的是()
+
+<img class="qimg" src="img/L12/p-07.jpg"></p><p class="qopt">A. 该粒子带负电</p><p class="qopt">B. N点到原点的距离为 <span class="tex" data-tex="\sqrt { 3 } L"></span></p><p class="qopt">C. 该粒子从M点运动到N点的时间为 <span class="tex" data-tex="\frac { 2 \pi L } { 3 v }"></span></p><p class="qopt">D. 该粒子的比荷为 <span class="tex" data-tex="\frac { v } { 2 B L }"></span></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BCD</b></p><p class="aexp">A选项，B选项:粒子运动轨迹如图所示，则该粒子带正电</p><p class="aexp"><img class="qimg" src="img/L12/p-08.jpg"></p><p class="aexp">由几何知识可知: <span class="tex" data-tex="\theta = 6 0 ^ { \circ } , r - L = r \cos 6 0 ^ { \circ }"></span></p><p class="aexp">解得: <span class="tex" data-tex="r = 2 L"></span> <span class="tex" data-tex="ON = r\sin 60^{\circ} = \sqrt{3}L"></span> ，故A错误；故B正确；</p><p class="aexp">C选项:粒子在磁场中做圆周运动的周期 <span class="tex" data-tex="T = { \frac { 2 \pi r } { v } } = { \frac { 4 \pi L } { v } }"></span></p><p class="aexp">粒子从M到N的运动时间 <span class="tex" data-tex="t = { \frac { \theta } { 3 6 0 ^ { \circ } } } T = { \frac { 2 \pi L } { 3 v } }"></span> ，故C正确；</p><p class="aexp">D选项:粒子在磁场中做圆周运动，洛伦兹力提供向心力，由牛顿第二定律得 <span class="tex" data-tex="q v B = m { \frac { v ^ { 2 } } { r } }"></span>解得: <span class="tex" data-tex="{ \frac { q } { m } } = { \frac { v } { 2 B L } }"></span> 故D正确.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="05" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">5.</b> 如图所示，三个速度大小不同的同种带电粒子，沿同一方向从图中长方形区域的匀强磁场上边缘射入，当它们从下边缘飞出时相对入射方向的偏角分别为 <span class="tex" data-tex="1 9 0 ^ { \circ } 、 6 0 ^ { \circ } 、 3 0 ^ { \circ }"></span> ，则它们在磁场中运动的时间之比为（）
+
+<img class="qimg" src="img/L12/p-09.jpg"></p><p class="qopt">A. 1:1:1</p><p class="qopt">B. 1:2:3</p><p class="qopt">C. 3:2:1</p><p class="qopt">D. <span class="tex" data-tex="1 : { \sqrt { 2 } } : { \sqrt { 3 } }"></span></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">粒子在磁场中运动的周期的公式为 <span class="tex" data-tex="\displaystyle { \mathit { l T } = \frac { 2 \pi m } { q B } }"></span> ，由此可知，粒子的运动的时间与粒子的速度的大小无关，所以粒子在磁场中的周期相同，由粒子的运动的轨迹可知，三种速度的粒子的偏转角分别为 <span class="tex" data-tex="1 9 0 ^ { \circ } 、 6 0 ^ { \circ } 、 3 0 ^ { \circ }"></span> ，所以偏转角为 <span class="tex" data-tex="1 9 0 ^ { \circ }"></span> 的粒子的运动的时间为 <span class="tex" data-tex="\frac { 1 } { 4 } T"></span> ，偏转角为 <span class="tex" data-tex="1 6 0 ^ { \circ }"></span> 的粒子的运动的时间为 <span class="tex" data-tex="\frac { 1 } { 6 } T"></span> ，偏转角为 <span class="tex" data-tex="1 3 0 ^ { \circ }"></span> 的粒子的运动的时间为 <span class="tex" data-tex="\frac { 1 } { 1 2 } T"></span>所以有 <span class="tex" data-tex="i \frac { 1 } { 4 } T : \frac { 1 } { 6 } \stackrel { \circ } { T } : \frac { 1 } { 1 2 } T = 3 : 2 : 1"></span> ，选项C正确.故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="06" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">6.</b> 如图所示，虚线上方存在匀强磁场，磁感应强度为B，一群电子以不同速率v从边界上的P点以相同的方向射入磁场，其中某一速率为 <span class="tex" data-tex="| v _ { 0 }"></span> 的电子从Q点射出.已知电子入射方向与边界夹角为θ，则由以上条件可判断()
+
+<img class="qimg" src="img/L12/p-11.jpg"></p><p class="qopt">A. 该匀强磁场的方向垂直纸面向外</p><p class="qopt">B. 所有电子在磁场中的轨迹相同</p><p class="qopt">C. 不同速率电子在磁场中运动时间均相等</p><p class="qopt">D. 所有电子的速度方向都改变了θ</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">P</p><p class="aexp"><img class="qimg" src="img/L12/p-12.jpg"></p><p class="aexp">A选项:由图知，电子在P点受到的洛伦兹力方向沿P→O，根据左手定则判断得知:匀强磁场的方向是垂直纸面向里.故A错误；B选项:电子进入磁场后受到洛伦兹力而做匀速圆周运动，由半径公式 <span class="tex" data-tex="r = { \frac { m v } { q B } }"></span> 知，轨迹半径与电子的速率成正比，速率不同，轨迹半径不同，则轨迹就不同，故B错误；C选项，D选项:根据圆的对称性可知，所有电子离开磁场时速度方向与PQ线的夹角都是θ，则所有电子的速度方向都改变了2θ，由几何知识得知，所有电子轨迹对应的圆心角都是2θ，则所有电子在磁场中运动的时间都相同.故C正确，D错误故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="07" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">7.</b> 三个质子1、2和3分别以大小相等、方向如图所示的初速度 <span class="tex" data-tex="i v _ { 1 }"></span> 、 <span class="tex" data-tex="v _ { 2 }"></span> 和 <span class="tex" data-tex="v _ { 3 }"></span> 经过平板MN上的小孔O射入匀强磁场B，磁场方向垂直纸面向里，整个装置处在真空中，且不计重力.最终这三个质子打到平板MN上的位置到小孔的距离分别为s1、s2和83，则（)
+
+<img class="qimg" src="img/L12/p-13.jpg">
+
+A. <span class="tex" data-tex="s _ { 1 }  s _ { 3 } &gt; s _ { 1 }"></span> C. <span class="tex" data-tex="s _ { 1 } = s _ { 3 } &gt; s _ { 2 }"></span> D. <span class="tex" data-tex="s _ { 1 } = s _ { 3 }  { \frac { e B d } { m } }"></span>
+
+【解析】略
+
+【标注】【知识点】带电粒子在匀强磁场中的圆周运动</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="16" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">16.</b> 如图所示，两个板间存在垂直纸面向里的匀强磁场，一带正电的质子以速度 <span class="tex" data-tex="\mathrm { i } v _ { 0 } ,"></span> 从O点垂直射入.已知两板之间距离为d，板长也为d，O点是NP板的正中点，为使粒子能从两板之间射出，试求磁感应强度B应满足的条件（已知质子带电荷量为q，质量为m）？
+
+$<span class="tex" data-tex="
+\begin{array}{c} \begin{array} { c } { \left| \begin{matrix} { N } \\ { \times } &amp; { \times } &amp; { \times } &amp; { \times } \\ { } &amp; { \times } &amp; { \times } &amp; { \times } \\ { } &amp; { } &amp; { } &amp; { } &amp; { } \\ { P } \\ \end{matrix} \right| _ { \begin{matrix} { \times } &amp; { \times } &amp; { \times } &amp; { \times } \\ { } &amp; { \longrightarrow } &amp; { } &amp; { } \\ { } &amp; { \times } &amp; { \times } &amp; { \times } &amp; { } \\ { } &amp; { \times } &amp; { \times } &amp; { \times } &amp; { \times } \\ { } &amp; { } &amp; { } &amp; { } &amp; { } \\ \end{matrix} } \\ { \left| \begin{matrix} { P } \\ { } \\ \end{matrix} \right| _ { \begin{matrix} { \times } &amp; { \times } &amp; { \times } &amp; { \times } &amp; { \times } \\ { } &amp; { \longrightarrow } &amp; { } &amp; { } \\ { } &amp; { \times } &amp; { \times } &amp; { \times } &amp; { \times } \\ { } &amp; { } &amp; { } &amp; { } &amp; { } \\ { } &amp; { } &amp; { } &amp; { } &amp; { } \\ \end{matrix} } \\ \end{array} } \\ \end{array}
+"></span>$</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>$\frac{4mv_{0}}{5de}</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="17" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">17.</b> 两个质量相同、所带电荷量相等的带电粒子a、6以不同的速率沿着AO方向射入圆形匀强磁场区域，其运动轨迹如图所示.若不计粒子的重力，则下列说法正确的是（）
+
+<img class="qimg" src="img/L12/p-29.jpg"></p><p class="qopt">A. 6粒子的动能较大</p><p class="qopt">B. a粒子带正电，6粒子带负电</p><p class="qopt">C. 6粒子在磁场中运动时间较长</p><p class="qopt">D. a粒子在磁场中所受洛伦兹力较大</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="18" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">18.</b> 如图所示，半径为R的一圆柱形匀强磁场区域的横截面，磁感应强度大小为B，方向垂直于纸面向外.磁场外有一粒子源，能沿一直线发射速度大小不等的在一范围内的同种带电粒子，带电粒子的质量为m，电荷量为 <span class="tex" data-tex="q ( q &gt; 0 )"></span> ，不计重力.现粒子以沿正对co中点且垂直于co方向射入磁场区域，发现带电粒子恰能从bd之间飞出磁场，则（）
+
+<img class="qimg" src="img/L12/p-30.jpg"></p><p class="qopt">A. 从b点飞出的带电粒子的时间最短</p><p class="qopt">B. 从b点飞出的带电粒子的速度最大</p><p class="qopt">C. 从d点飞出的带电粒子的速度最大</p><p class="qopt">D. 从d点飞出的带电粒子的时间最短</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>AB</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="19" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">19.</b> 空间有一圆柱形匀强磁场区域，该区域的横截面的半径为r.磁场方向垂直横截面.一质量为m、电荷量为 <span class="tex" data-tex="\vert q ( q &gt; 0 ) \vert"></span> 的粒子以速率 <span class="tex" data-tex="\left\{ v _ { 0 } \right\} ^ { * }"></span> 沿横截面的某直径射入磁场，离开磁场时速度方向偏离入射方向<span class="tex" data-tex="6 0 ^ { \circ }"></span> .不计重力，该磁场的磁感应强度大小为()
+
+$<span class="tex" data-tex="
+\frac { \sqrt { 3 } m v _ { 0 } } { 3 q r }
+"></span><span class="tex" data-tex="
+
+&lt;img class=&quot;qimg&quot; src=&quot;img/p-31.jpg&quot;&gt;
+
+"></span><span class="tex" data-tex="
+\frac { m v _ { 0 } } { q r }
+"></span><span class="tex" data-tex="
+
+"></span><span class="tex" data-tex="
+\frac { \sqrt { 3 } m v _ { 0 } } { q r }
+"></span><span class="tex" data-tex="
+
+"></span><span class="tex" data-tex="
+\frac { 3 m v _ { 0 } } { q r }
+"></span>$</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="20" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">20.</b> 如图所示，圆形区域内有垂直于纸面向里的匀强磁场，一个带电粒子以速度v从A点沿直径AOB方向射入磁场，经过 <span class="tex" data-tex="\Delta"></span> t时间从C点射出磁场，OC与OB成60°角.现将带电粒子的速度变为 <span class="tex" data-tex="\frac { v } { 3 }"></span> ，仍从A点沿原方向射入磁场，不计重力，则粒子在磁场中的运动时间变为
+
+<img class="qimg" src="img/L12/p-32.jpg">
+
+
+seal
+
+十xx+x
+x
+X
+x
+x
+×
+×
+!+
+× ×</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>$2</b></p><p class="aexp">设圆形磁场区域的半径是R，以速度v射入时，半径 <span class="tex" data-tex="r _ { 1 } = { \frac { m v } { q B } }"></span>根据几何关系可知， <span class="tex" data-tex="\frac{r_{1}}{R}=\tan 60^{\circ}"></span> ，所以 <span class="tex" data-tex="r _ { 1 } = \sqrt { 3 } R"></span>运动时间 <span class="tex" data-tex="\Delta t = { \frac { 6 0 ^ { \circ } } { 3 6 0 ^ { \circ } } } { \stackrel { \infty } { T } } = { \frac { 1 } { 6 } } T"></span>以速度 <span class="tex" data-tex="\frac { v } { 3 }"></span> 射入时，半径 <span class="tex" data-tex="r_{2}=\frac{m \cdot \frac{v}{3}}{qB}=\frac{1}{3}r_{2}=\frac{\sqrt{3}}{3}R"></span>设第二次射入时的圆心角为θ，根据几何关系可知:<span class="tex" data-tex="\tan { \frac { \theta } { 2 } } = { \frac { R } { r _ { 2 } } } = { \sqrt { 3 } }"></span>所以 <span class="tex" data-tex="\boldsymbol { \mathbf { \boldsymbol { \theta } } } = 1 2 0 ^ { \circ }"></span>则第二次运动的时间为 <span class="tex" data-tex="t ^ { \prime } = { \frac { \theta } { 2 \pi } } T = { \frac { 1 2 0 ^ { \circ } } { 3 6 0 ^ { \circ } } } T = { \frac { 1 } { 3 } } T = 2 \Delta t"></span>故答案为: <span class="tex" data-tex="2 \Delta t"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="21" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">21.</b> 如图，半径为R的圆是一圆柱形匀强磁场区域的横截面（纸面），磁感应强度大小为B，方向垂直于纸面向外.一电荷量为 <span class="tex" data-tex="\vert q ( q &gt; 0 ) \vert"></span> ，质量为m的粒子沿平行于直径ab的方向射入磁场区域，射入点与ab的距离为 <span class="tex" data-tex="R / 2"></span> .已知粒子射出磁场与射入磁场时运动方向间的夹角为 <span class="tex" data-tex="1 6 0 ^ { \circ }"></span> .则粒子的速率为（不计重力)（)
+
+<img class="qimg" src="img/L12/p-33.jpg"></p><p class="qopt">A. <span class="tex" data-tex="q B R / 2 m"></span></p><p class="qopt">B. <span class="tex" data-tex="q B R / m"></span></p><p class="qopt">C. <span class="tex" data-tex="3 q B R / 2 m"></span></p><p class="qopt">D. <span class="tex" data-tex="2 q B R / m"></span></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">方法一:带电粒子沿平行于直径ab的方向射人磁场区域做匀速圆周运动，运动轨迹如图.设运动半径为r，圆心为 <span class="tex" data-tex="| o ^ { \prime } |"></span> ，连接OC、OO'，OO'垂直平分弦长CD.已知粒子射出磁场与射入磁场时运动方向间的夹角为 <span class="tex" data-tex="1 6 0 ^ { \circ }"></span> ，所以 <span class="tex" data-tex="\angle CO^{\prime}D = 60^{\circ}"></span> ,又 <span class="tex" data-tex="C E = R / 2"></span> ，所以 <span class="tex" data-tex="\angle COE = 30^{\circ}"></span>，则 <span class="tex" data-tex="\angle COO^{\prime} = \angle CO^{\prime}O = 30^{\circ} , CO^{\prime} = CO"></span> ，即 <span class="tex" data-tex="| r = R"></span> .再根据洛仑兹力提供向心力有<span class="tex" data-tex="q v B = m { \frac { v ^ { 2 } } { R } }"></span> 解得 <span class="tex" data-tex="\mathbf { \nabla \cdot } \pmb { v } = \frac { q B R } { m }"></span> ，所以B选项正确</p><p class="aexp"><img class="qimg" src="img/L12/p-34.jpg"></p><p class="aexp">方法二:由题，射入点与ab的距离为 <span class="tex" data-tex="\frac { R } { 2 }"></span> .则射入点与圆心的连线和竖直方向之间的夹角是 <span class="tex" data-tex="\mathbf { : } 3 0 ^ { \circ }"></span>粒子的偏转角是 <span class="tex" data-tex="1 6 0 ^ { \circ }"></span> ，即它的轨迹圆弧对应的圆心角是 <span class="tex" data-tex="\cdot 6 0 ^ { \circ }"></span> ，所以入射点、出射点和圆心构成等边三角形，所以，它的轨迹的半径与圆形磁场的半径相等，即 <span class="tex" data-tex="r = R"></span> .轨迹如图:</p><p class="aexp"><img class="qimg" src="img/L12/p-35.jpg"></p><p class="aexp">洛伦兹力提供向心力 <span class="tex" data-tex="q v B = { \frac { m v ^ { 2 } } { R } }"></span> ，变形得: <span class="tex" data-tex="v = { \frac { q B R } { m } }"></span> ，故B正确故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="22" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">22.</b> 在以坐标原点O为圆心、半径为r的圆形区域内，存在磁感应强度大小为B、方向垂直于纸面向里的匀强磁场，如图所示.一个不计重力的带电粒子从磁场边界与x轴的交点A处以速度v沿一x方向射入磁场，恰好从磁场边界与y轴的交点C处沿+y方向飞出
+
+<img class="qimg" src="img/L12/p-36.jpg">
+
+（1）请判断该粒子带何种电荷
+
+（2）求出其荷质比
+
+(3）若磁场的方向和所在空间范围不变，而磁感应强度的大小变为 <span class="tex" data-tex="| B ^ { \prime } |"></span> ，该粒子仍从A处以相同的速度射入磁场，但飞出磁场时的速度方向相对于入射方向改变 <span class="tex" data-tex="了  60^{\circ}"></span> 角，求磁感应强度 <span class="tex" data-tex="B ^ { \prime } ;"></span> 多大？此次粒子在磁场中运动所用时间t堤多少？</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）该粒子带负电荷.</b></p><p class="aexp">（1）由粒子的飞行轨迹，利用左手定则可知，该粒子带负电荷.</p><p class="aexp">（2）粒子由A点射入，由C点飞出，其速度方向改变 <span class="tex" data-tex="了  90^{\circ}"></span></p><p class="aexp">则粒子轨迹半径 <span class="tex" data-tex="\mathbf { \mathit { R } } = \mathbf { \mathit { r } }"></span></p><p class="aexp">由 <span class="tex" data-tex="| q v B = m { \frac { v ^ { 2 } } { R } }"></span> 得粒子的比荷 <span class="tex" data-tex="\frac { q } { m } = \frac { v } { B r }"></span></p><p class="aexp">（3）粒子从D点飞出磁场速度方向改变 <span class="tex" data-tex="了 60^{\circ}"></span> 角，故AD弧所对圆心角 <span class="tex" data-tex="6 0 ^ { \circ }"></span> ，粒子做圆周运动的</p><p class="aexp">半径 <span class="tex" data-tex="R^{\prime} = r \cot 30^{\circ} = \sqrt{3} r"></span></p><p class="aexp">又 <span class="tex" data-tex="R ^ { \prime } = \frac { m v } { q B ^ { \prime } }"></span></p><p class="aexp">得 <span class="tex" data-tex="\cdot B ^ { \prime } = { \frac { \sqrt { 3 } } { 3 } } B ^ { \prime }"></span></p><p class="aexp">粒子在磁场中飞行时间t <span class="tex" data-tex="= { \frac { 1 } { 6 } } T = { \frac { 1 } { 6 } } \times { \frac { 2 \pi m } { q B ^ { \prime } } } = { \frac { \sqrt { 3 } \pi r } { 3 v } }"></span></p><p class="aexp"><img class="qimg" src="img/L12/p-37.jpg"></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+</div></section>
+<div id="fabs"><button class="fab ghost" id="fab-note"><span class="dot"></span><span class="t">讲授要点</span></button></div>
+<script src="../lib/katex.min.js"></script>
+<script>/* 课件：滚动阅读 + 三维演示开关 + 备注 */
+(function () {
+  'use strict';
+
+  /* ---------- 滚动出现 ---------- */
+  const io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) {
+        e.target.classList.add('on');
+        io.unobserve(e.target);
+      }
+    });
+  }, { rootMargin: '0px 0px -10% 0px', threshold: 0.05 });
+  document.querySelectorAll('.r').forEach(function (el) { io.observe(el); });
+
+  /* ---------- 题目图：按顺序一张一张加载（前面的先来） ---------- */
+  const qimgs = Array.prototype.slice.call(document.querySelectorAll('img.lazy-q'));
+  let busy = false;
+
+  function pickNext() {
+    const vh = window.innerHeight || 800;
+    // 视口附近优先，其余按文档顺序（从头往后）
+    const near = qimgs.find(function (im) {
+      if (im.dataset.loaded) return false;
+      const r = im.getBoundingClientRect();
+      return r.top < vh + 700 && r.bottom > -400;
+    });
+    if (near) return near;
+    return qimgs.find(function (im) { return !im.dataset.loaded; });
+  }
+
+  function pump() {
+    if (busy) return;
+    const im = pickNext();
+    if (!im) return;
+    busy = true;
+    im.dataset.loaded = '1';
+    im.addEventListener('load', function () {
+      busy = false;
+      im.classList.add('ready');
+      setTimeout(pump, 35);
+    }, { once: true });
+    im.addEventListener('error', function () {
+      busy = false;
+      setTimeout(pump, 500);
+    }, { once: true });
+    im.src = im.dataset.src;
+  }
+
+  let tick = 0;
+  window.addEventListener('scroll', function () {
+    if (++tick % 5) return;
+    if (!busy) pump();
+  }, { passive: true });
+
+  if (qimgs.length) {
+    if (document.readyState === 'complete') setTimeout(pump, 120);
+    else window.addEventListener('load', function () { setTimeout(pump, 120); });
+  }
+
+
+  /* ---------- 顶部进度 ---------- */
+  const bar = document.getElementById('progress');
+  function onScroll() {
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0).toFixed(2) + '%';
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+
+  /* ---------- 备注 ---------- */
+  const noteBtn = document.getElementById('fab-note');
+  function toggleNotes() {
+    const on = document.body.classList.toggle('show-notes');
+    if (noteBtn) noteBtn.querySelector('.t').textContent = on ? '隐藏要点' : '讲授要点';
+  }
+
+  if (noteBtn) noteBtn.addEventListener('click', toggleNotes);
+
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'n' || e.key === 'N') toggleNotes();
+  });
+
+  /* ---------- 题目卡：点一下出答案 ---------- */
+  document.querySelectorAll('.figure.q').forEach(function (fig) {
+    function toggle() {
+      const open = fig.classList.toggle('open');
+      const img = fig.querySelector('.ans img');
+      if (open && img && !img.getAttribute('src')) img.setAttribute('src', img.getAttribute('data-src'));
+      const hint = fig.querySelector('.qhint');
+      if (hint) hint.textContent = open ? '收起答案' : '点一下看答案';
+    }
+    fig.addEventListener('click', toggle);
+    fig.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    });
+  });
+
+  /* ---------- 给验收脚本用 ---------- */
+  window.__deck = {
+    count: document.querySelectorAll('.page').length,
+    notes: toggleNotes,
+    labUrl: (document.getElementById('fab-lab') || {}).href || '',
+    state: function () {
+      return { notes: document.body.classList.contains('show-notes') };
+    }
+  };
+})();
+
+
+/* ---------- 公式渲染（KaTeX） ---------- */
+(function () {
+  if (typeof katex === 'undefined') return;
+  var list = document.querySelectorAll('.tex');
+  for (var i = 0; i < list.length; i++) {
+    var el = list[i];
+    var src = el.getAttribute('data-tex') || '';
+    if (!src) continue;
+    try {
+      katex.render(src, el, { throwOnError: true, displayMode: false, strict: false });
+    } catch (e) {
+      el.textContent = src;
+      el.classList.add('tex-raw');
+    }
+  }
+})();
+</script></body></html>

@@ -1,0 +1,610 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第7讲 焦耳定律 · 网页课件</title>
+<link rel="stylesheet" href="../lib/katex.min.css">
+<style>:root{
+  --bg:#f7f8fb; --panel:#ffffff; --ink:#16202f; --ink2:#33415a; --dim:#5f6f86;
+  --line:#e2e7f0; --line2:#cfd7e4;
+  --cyan:#0d9c84; --cyan-d:#0a7d6a; --soft-cyan:#e9f7f4;
+  --amber:#d07a1c; --amber-d:#a85f10; --soft-amber:#fdf3e6;
+  --blue:#2f6fd0; --soft-blue:#ecf2fc;
+  --red:#c9433c; --violet:#6b4ec9;
+  --shadow:0 10px 30px rgba(22,32,47,.07);
+  --shadow-lg:0 22px 60px rgba(22,32,47,.16);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);line-height:1.72;
+  font-family:"Microsoft YaHei","PingFang SC","Source Han Sans SC",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+img,svg,canvas{max-width:100%}
+
+/* ---------- 进度条 ---------- */
+#progress{position:fixed;left:0;top:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,var(--cyan),var(--blue));transition:width .12s linear}
+
+/* ---------- 页面 ---------- */
+.page{padding:72px 0 64px;position:relative}
+.page .wrap{max-width:1040px;margin:0 auto;padding:0 48px;position:relative}
+.page.fresh{border-top:1px solid var(--line)}
+
+.cover{padding:0;min-height:92vh;display:flex;align-items:center;
+  background:linear-gradient(160deg,#ffffff 0%,#f2f6fc 55%,#eaf3f8 100%)}
+.cover .wrap{padding-top:40px;padding-bottom:40px}
+.cover .eyebrow{font-size:15px;letter-spacing:4px;color:var(--cyan-d);font-weight:700}
+.cover h1{font-size:76px;line-height:1.12;margin:18px 0 18px;letter-spacing:2px;font-weight:800}
+.cover .lead{font-size:22px;color:var(--ink2);max-width:760px}
+.cover .rule{width:92px;height:5px;border-radius:3px;margin:26px 0 0;
+  background:linear-gradient(90deg,var(--cyan),var(--blue))}
+
+.divider .bignum{font-size:120px;font-weight:900;line-height:.92;color:#e9eef7;
+  letter-spacing:-2px;margin-bottom:-6px}
+.divider h2{font-size:46px;margin-bottom:12px}
+.divider .lead{font-size:20px;color:var(--dim);max-width:720px}
+
+/* ---------- 标题层级 ---------- */
+.tag{display:inline-block;font-size:13px;letter-spacing:3px;color:var(--cyan-d);
+  font-weight:700;margin-bottom:10px}
+h2{font-size:38px;line-height:1.28;font-weight:800;letter-spacing:.3px;margin-bottom:22px}
+h3{font-size:19px;font-weight:700;color:var(--ink);margin-bottom:8px}
+p{font-size:18px;color:var(--ink2);margin-bottom:14px}
+.lead{font-size:21px;color:var(--ink2)}
+.small{font-size:15.5px;color:var(--dim);line-height:1.85}
+.hl{color:var(--cyan-d);font-weight:700}
+.hl2{color:var(--amber-d);font-weight:700}
+.hl3{color:var(--blue);font-weight:700}
+.warn{color:var(--red);font-weight:700}
+b{font-weight:700;color:var(--ink)}
+
+/* ---------- 版式 ---------- */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.cols.w6{grid-template-columns:1.05fr .95fr}
+.cols.w3{grid-template-columns:repeat(3,1fr)}
+.cols>*{min-width:0}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.stack{display:flex;flex-direction:column;gap:14px}
+.mt{margin-top:20px}.mt2{margin-top:32px}
+.ctr{display:flex;align-items:center;justify-content:center}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;
+  padding:20px 22px;box-shadow:var(--shadow)}
+.card.cy{background:var(--soft-cyan);border-color:#c7e9e2}
+.card.am{background:var(--soft-amber);border-color:#f0dcc0}
+.card p,.card li{font-size:16px;line-height:1.72;color:var(--ink2);margin-bottom:0}
+.card p+p{margin-top:8px}
+
+.figure{background:var(--panel);border:1px solid var(--line);border-radius:18px;
+  padding:14px 16px 8px;box-shadow:var(--shadow)}
+.figure figcaption{font-size:14px;color:var(--dim);text-align:center;padding:8px 0 6px}
+
+/* ---------- 题目卡（点击出答案） ---------- */
+.figure.q{cursor:pointer;padding:0;overflow:hidden;transition:border-color .18s,box-shadow .18s}
+.figure.q:hover{border-color:var(--cyan);box-shadow:0 12px 30px rgba(13,156,132,.13)}
+.figure.q:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.figure.q .qimg{padding:14px 16px 4px}
+.figure.q .qimg img{width:100%;display:block}
+.figure.q .ans{display:none;border-top:1px dashed var(--line2);background:#fbfcfe;padding:12px 16px 14px}
+.figure.q .ans img{width:100%;display:block}
+
+/* 题目图：加载中占位（宽高已由属性占好，不会跳动） */
+.figure.q img.lazy-q{background:linear-gradient(100deg,#f1f4f9 25%,#e6edf6 45%,#f1f4f9 65%);
+  background-size:220% 100%;animation:qload 1.5s linear infinite;border-radius:6px}
+.figure.q img.lazy-q.ready{background:none;animation:none}
+@keyframes qload{0%{background-position:120% 0}100%{background-position:-40% 0}}
+
+.figure.q.open .ans{display:block}
+.figure.q .qhint{font-size:13.5px;font-weight:700;color:var(--cyan-d);text-align:right;
+  padding:4px 16px 12px}
+.figure.q .qhint::after{content:" ↓"}
+.figure.q.open .qhint::after{content:" ↑"}
+
+/* ---------- 列表 ---------- */
+ul.dot{list-style:none;display:flex;flex-direction:column;gap:11px}
+ul.dot>li{font-size:17.5px;line-height:1.7;color:var(--ink2);padding-left:24px;position:relative}
+ul.dot>li::before{content:"";position:absolute;left:2px;top:.66em;width:8px;height:8px;
+  border-radius:2px;background:var(--cyan);transform:rotate(45deg)}
+ul.num{list-style:none;counter-reset:n;display:flex;flex-direction:column;gap:13px}
+ul.num>li{counter-increment:n;position:relative;padding-left:50px;font-size:17.5px;
+  line-height:1.7;color:var(--ink2)}
+ul.num>li::before{content:counter(n);position:absolute;left:0;top:2px;width:30px;height:30px;
+  border-radius:9px;background:var(--soft-cyan);border:1px solid #bfe4dc;color:var(--cyan-d);
+  font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center}
+
+/* ---------- 公式 ---------- */
+.fml{font-family:"Cambria Math",Georgia,"Times New Roman",serif;font-size:30px;line-height:1.7;
+  text-align:center;color:var(--ink);background:var(--soft-cyan);border:1px solid #c7e9e2;
+  border-radius:14px;padding:14px 20px;margin:16px 0;overflow-x:auto}
+.fml i{font-style:italic;color:var(--cyan-d);padding:0 1px}
+.fml.big{font-size:38px;padding:18px 22px;background:var(--panel);border-color:#cfe9e4;
+  box-shadow:var(--shadow)}
+.fml.am{background:var(--soft-amber);border-color:#f0dcc0}
+.fml.am i{color:var(--amber-d)}
+.fml .op{color:var(--dim);padding:0 6px;font-style:normal}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.72em;line-height:1.18;margin:0 4px}
+.frac>span:first-child{border-bottom:1.5px solid rgba(22,32,47,.5);padding:0 6px 2px}
+
+/* ---------- 表格 ---------- */
+.tbl{width:100%;border-collapse:collapse;font-size:16.5px;background:var(--panel);
+  border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:10px}
+.tbl th{text-align:left;font-weight:700;color:var(--ink);padding:13px 14px;
+  background:#f1f4fa;border-bottom:1px solid var(--line);font-size:15.5px}
+.tbl td{padding:13px 14px;border-bottom:1px solid var(--line);color:var(--ink2);line-height:1.6}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .k{color:var(--amber-d);font-weight:700}
+.tbl.center td,.tbl.center th{text-align:center}
+
+/* ---------- 滚动出现 ---------- */
+.r{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.3,1)}
+.r.on{opacity:1;transform:none}
+
+/* ---------- 备注 ---------- */
+.note{display:none;margin-top:26px;padding:16px 18px;border-radius:12px;
+  background:#fffbe9;border:1px dashed #e8d9a8;font-size:15px;line-height:1.8;color:#6b5c2e}
+.note::before{content:"讲授要点";display:block;font-size:11.5px;letter-spacing:2px;
+  color:#a8873a;font-weight:700;margin-bottom:6px}
+body.show-notes .note{display:block}
+
+/* ---------- 浮动按钮 ---------- */
+#fabs{position:fixed;right:26px;bottom:26px;z-index:55;display:flex;flex-direction:column;
+  gap:10px;align-items:flex-end}
+a.fab{text-decoration:none}
+.fab{display:inline-flex;align-items:center;gap:9px;font-size:14.5px;font-weight:700;
+  color:#fff;background:linear-gradient(180deg,#12a88e,#0b8f79);border:none;border-radius:999px;
+  padding:12px 20px;cursor:pointer;box-shadow:0 10px 26px rgba(11,143,121,.32);
+  transition:transform .15s,box-shadow .15s;font-family:inherit}
+.fab:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(11,143,121,.4)}
+.fab.ghost{background:#fff;color:var(--ink2);border:1px solid var(--line2);
+  box-shadow:0 8px 22px rgba(22,32,47,.1);font-weight:600}
+.fab .dot{width:8px;height:8px;border-radius:50%;background:#fff;opacity:.9}
+.fab.ghost .dot{background:var(--line2)}
+
+/* ---------- 三维演示浮层 ---------- */
+
+/* ---------- 小按钮 ---------- */
+.ctl{display:inline-flex;align-items:center;gap:9px;font-family:inherit;font-size:15px;
+  color:var(--ink2);background:var(--panel);border:1px solid var(--line2);border-radius:10px;
+  padding:9px 16px;cursor:pointer;transition:.15s;margin-top:6px}
+.ctl:hover{border-color:var(--cyan);color:var(--cyan-d)}
+.ctl .dot{width:8px;height:8px;border-radius:50%;background:var(--cyan)}
+.ck{color:var(--cyan-d);font-weight:700}
+
+/* ---------- 打印 ---------- */
+@media print{
+  #fabs,#progress{display:none}
+  .page{page-break-after:always;padding:24px 0}
+  .r{opacity:1;transform:none}
+}
+
+@media (max-width:860px){
+  .page .wrap{padding:0 26px}
+  .cols,.cols.w6,.cols.w3{grid-template-columns:1fr}
+  .cover h1{font-size:48px}
+  h2{font-size:28px}
+  .fml{font-size:23px}
+  .fml.big{font-size:27px}
+  #fabs{right:14px;bottom:14px}
+}
+
+/* ---------- 表格（对比 / 步骤） ---------- */
+table{width:100%;border-collapse:separate;border-spacing:0 9px;margin:4px 0 2px}
+thead th{font-size:13.5px;color:var(--dim);font-weight:700;text-align:left;padding:2px 16px 0}
+tbody td{padding:14px 16px;background:var(--panel);font-size:19px;color:var(--ink2);
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);vertical-align:middle}
+tbody td:first-child{border-left:1px solid var(--line);border-radius:13px 0 0 13px;
+  font-weight:700;color:var(--cyan-d);white-space:nowrap}
+tbody td:last-child{border-right:1px solid var(--line);border-radius:0 13px 13px 0}
+tbody tr{box-shadow:var(--shadow)}
+
+/* ---------- 题目正文（文字 + 裁剪配图） ---------- */
+.figure.q .qtext{font-size:17.5px;line-height:1.85;color:var(--ink)}
+.figure.q .qline{margin:0 0 8px;text-align:justify}
+.figure.q .qline .qno{color:var(--cyan-d);margin-right:2px}
+.figure.q .qopt{display:inline-block;width:48%;vertical-align:top;margin:0 0 2px;font-size:17.5px}
+.figure.q .qfigs{margin:12px 0 10px;display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end}
+.figure.q .qfigs img{display:block;max-width:100%;height:auto}
+
+.figure.q .qfigs .cap{font-size:14px;color:var(--dim);text-align:center;margin-top:4px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.86em;line-height:1.15;margin:0 .18em}
+.fr>span:first-child{border-bottom:1px solid currentColor;padding:0 .18em}
+.fr>span:last-child{padding:0 .18em}
+.rt{border-top:1px solid currentColor;padding:0 1px;margin-right:-1px}
+
+/* ---------- 文字版答案 ---------- */
+.figure.q .atext{font-size:16.5px;line-height:1.9;color:var(--ink2)}
+.figure.q .atext .alab{color:var(--blue);font-weight:700;margin:0 0 8px}
+.figure.q .atext .alab b{color:var(--cyan-d)}
+.figure.q .atext .aexp{margin:0 0 6px;text-align:justify}
+.figure.q .atext .aexp:last-child{margin-bottom:0}
+
+/* ---------- 题目卡内边距（别贴着边框） ---------- */
+.figure.q .qtext{padding:22px clamp(18px,2.4vw,30px) 6px}
+.figure.q .qhint{padding-right:clamp(18px,2.4vw,30px)}
+.figure.q .atext{padding:4px 2px}
+
+/* ---------- 不同屏幕适配 ---------- */
+.page .wrap{padding:0 clamp(18px,4vw,52px)}
+h2{font-size:clamp(26px,3.1vw,38px)}
+.cover h1{font-size:clamp(36px,6.4vw,76px)}
+.cover .lead{font-size:clamp(17px,1.6vw,22px)}
+.figure.q .qtext{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .qopt{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .atext{font-size:clamp(15px,.4vw + 13px,17.5px)}
+
+.figure.q .qfigs{gap:clamp(10px,1.6vw,22px)}
+.fml{overflow-x:auto;overflow-y:hidden}
+table{display:table;width:100%}
+.tblwrap{overflow-x:auto}
+
+@media (max-width:760px){
+  .page{padding:48px 0 44px}
+  .figure.q .qopt{display:block;width:100%}
+  .figure.q .qfigs{justify-content:flex-start}
+  
+  tbody td{font-size:16px;padding:11px 12px}
+  thead th{padding:2px 12px 0}
+  .note{font-size:14px}
+}
+@media (max-width:480px){
+  .figure.q .qtext{padding:16px 14px 4px}
+  .figure.q .qhint{padding-right:14px}
+  
+}
+
+.m_img img{max-width:100%}
+.qtext img.qimg{max-width:100%;display:block;margin:10px 0}
+.tex-raw{font-family:ui-monospace,Consolas,monospace;font-size:.92em;color:#33415a;background:#f1f5fa;border-radius:4px;padding:0 3px}
+</style></head><body>
+<div id="progress"></div>
+<section class="page cover"><div class="wrap"><div class="tag">高中物理</div><h1>第7讲 焦耳定律</h1><div class="rule"></div></section><section class="page fresh"><div class="wrap"><p># 第七讲:焦耳定律</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>学习目标</h2></div><p>1.回顾初中有关电路能量的知识内容</p>
+<p>2.理解非纯电阻电路与纯电阻的区别</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>一、一、电路能量基础</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>部分电路能量问题</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>1. 部分电路的能量转化</h2></div><p>如图，在电路中a、6两点可以接入用电器，闭合开关构成闭合回路。可以看出电势 <span class="tex" data-tex="\varphi _ { a } &gt; \varphi _ { b }"></span> ，且电势差 <span class="tex" data-tex="v _ { a b }"></span> 恒定。几乎在闭合开关的同时，电路中形成电场，正电荷从a流向b，电场力做正功，电势能将减小，这部分能量如何转换呢？我们可以做如下分析。</p>
+<p><img class="qimg" src="img/L07/p-01.jpg"></p>
+<p><img class="qimg" src="img/L07/p-02.jpg"></p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>(1)ab内接有纯电阻</h2></div><p>若ab间接入纯电阻（电阻、白炽灯），则ab段的电能减少完全以焦耳热的形式表现，即电势能转化为电热: <span class="tex" data-tex="W = Q"></span> 。热量的计算通过焦耳定律: <span class="tex" data-tex="Q = I ^ { 2 } R t"></span> 焦耳定律普遍适用，但 <span class="tex" data-tex="I ^ { 2 }"></span> Rt的形式只可求热量），所以有 <span class="tex" data-tex="\mathbf { W } = \mathbf { q } U _ { a b } = I ^ { 2 } R t"></span> ，则 <span class="tex" data-tex="U _ { a b } = I R"></span> ，这也是部分电路欧姆定律的推导。</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>(2)ab内接有非纯电阻</h2></div><p>若ab间接入非纯电阻（电解槽、电动机），则ab段的电能减少除了会使用电器发热之外还会转变为机械能或者化学能: <span class="tex" data-tex="W = q U _ { a b } = I ^ { 2 } R t + E \rightarrow U _ { a b } &gt; I R"></span></p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>全电路能量问题</h2></div><p>能的转化和守恒定律是自然界普遍适用的规律。电源通过非静电力做功的方式为整个电路提供能量，在电源内部，非静电力做正功 <span class="tex" data-tex="W_{ 非 } = qE"></span> ；当电流流经内阻时，电能转化成内能 <span class="tex" data-tex="W_{ 内 } = qU_{r}"></span> ；当电流流经外电路时，电流做功 <span class="tex" data-tex="W_{ 外 } = qU_{ 外 }"></span> 并转化成其他形式的能量。</p>
+<p>可见整个电路中电源产生多少电能，电路就消耗多少。</p>
+<p>即 <span class="tex" data-tex="W_{ 非 } = W_{ 外 } + W_{ 内 } \rightarrow qE = qU_{ 外 } + qU_{ 内 } \rightarrow E = U_{ 外 } + U_{ 内 }"></span> ，这就是闭合电路欧姆定律的本质。结合上面的推导，闭合电路欧姆定律有以下形式:</p>
+<p><span class="tex" data-tex="\textcircled{i} E = U _ { \mathrm { {  外  } } } + U _ { \mathrm { {  内  } } }"></span></p>
+<p><span class="tex" data-tex="\textcircled{2} E = U _ { \mathrm { {  路  } } } + I r"></span></p>
+<p><span class="tex" data-tex="\textcircled{3} E = I R + I r"></span></p>
+<p><span class="tex" data-tex="\textcircled{4} I = \frac { E } { R + r }"></span></p>
+<p>其中，①、②式普遍适用；③、④式适用于纯电阻电路</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><h2>习题</h2></div><figure class="figure q r" data-q="01" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">1.</b> 电功率的计算公式 <span class="tex" data-tex="P = { \frac { U ^ { 2 } } { R } }"></span> 中，U是加在用电器两端的电压，R是用电器的电阻，此式可用于（）</p><p class="qopt">A. 计算电冰箱的功率</p><p class="qopt">B. 计算电风扇的功率</p><p class="qopt">C. 计算电烙铁的功率</p><p class="qopt">D. 计算洗衣机的功率</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">只有在纯电阻电路中 <span class="tex" data-tex="P = { \frac { U ^ { 2 } } { R } }"></span> 因此可用于计算电烙铁的功率故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="02" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">2.</b> 将阻值为R1 = 2Ω， <span class="tex" data-tex="R _ { 2 } = 3 \Omega"></span> ，R3 = 4Ω的三个电阻接到电源上，则:
+
+(1）将他们串联后接到电源上，其总电阻为\_\_Ω，它们电压之比为\_，它们消耗的电功率之比为
+
+(2）将他们并联后接到电源上，其总电阻为 Ω，它们电流之比为 ，它们消耗的电功率之比为</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）9;2:3:4;2:3:4</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="03" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">3.</b> 如图所示是某品牌电动平衡车，其部分参数如表所示，其中标准里程是满电时在平坦路面以舒适速度行驶测试所得，则该电动平衡车() T
+
+| 最大速度 | 20km/h | 充电器输出电压 | 63V |
+| --- | --- | --- | --- |
+| 舒适速度 | 15km/h | 充电器输出电流 | 1100mA |
+| 标准里程 | 22km | 电池组总容量 | 3.75A·h |
+
+<img class="qimg" src="img/L07/p-03.jpg"></p><p class="qopt">A. 充电器的输出功率为700W</p><p class="qopt">B. 充满电后以舒适速度能行驶3h</p><p class="qopt">C. 以舒适速度行驶时百公里耗电能约1.1kW·h</p><p class="qopt">D. 电池从完全没电到充满电所需的时间约2h</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">A 选项:1100mA=1.1A；充电器的输出功率: <span class="tex" data-tex="P = UI = 63 \times 1.1  W  = 69.3  W"></span> ，故A错误；B 选项:满电时在平坦路面以舒适速度行驶的标准里程为22km，舒适速度为15km/h，则满电后以舒适速度能行驶: <span class="tex" data-tex="t = { \frac { 2 2 } { 1 5 } } \mathrm { h } \approx 1 . 5 \mathrm { h }"></span> ，故B错误；C选项:由表格内的数据可知，电池的容量是3.75A·h，充电的电压为63V，则充电消耗的电能: <span class="tex" data-tex="E_{0}=qU=3.75\mathrm{A}\cdot \mathrm{h}\times 63\mathrm{V}=236.25\mathrm{W}\cdot \mathrm{h}"></span>满电时在平坦路面以舒适速度行驶的标准里程为22km，所以以舒适速度行驶时百公里耗电能约: <span class="tex" data-tex="{ \frac { 1 0 0 } { 2 2 } } \times 2 3 6 . 2 5 \approx 1 1 0 0 \mathrm { W \cdot h } = 1 . 1 \mathrm { k W \cdot h }"></span> ，故C正确；D选项:由表格内的数据可知，电池的容量是3.75A·h，即 <span class="tex" data-tex="q = 3 . 7 5 \mathrm { A } \times 3 6 0 0 \mathrm { s } = 1 3 5 0 0 \mathrm { C }"></span>充电器输出电流为 <span class="tex" data-tex="I_{ 充 } = 1100 mA  = 1.1 A"></span> ，所以充电的时间为:<span class="tex" data-tex="t = \frac{q}{I_{ 充 }} = \frac{13500}{1.1}  s  = 12273  s  \approx 3.4  h"></span> ，故D错误.故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="04" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">4.</b> 四盏灯连接成如图所示的电路，A、C灯泡的规格为“220V，30W”，B、D灯泡的规格为“220V，100W”，各个灯泡的实际功率都没有超过它的额定功率，这四盏灯泡实际消耗功率大小的顺序是（）
+
+<img class="qimg" src="img/L07/p-04.jpg"></p><p class="qopt">A. <span class="tex" data-tex="P _ { A } &gt; P _ { B } &gt; P _ { C } &gt; P _ { D }"></span></p><p class="qopt">B. <span class="tex" data-tex="P _ { A } &gt; P _ { D } &gt; P _ { C } &gt; P _ { B }"></span></p><p class="qopt">C. <span class="tex" data-tex="P _ { A } &gt; P _ { D } &gt; P _ { B } &gt; P _ { C }"></span></p><p class="qopt">D. <span class="tex" data-tex="P _ { A } &gt; P _ { B } &gt; P _ { D } &gt; P _ { C }"></span></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">根据公式 <span class="tex" data-tex="P = { \frac { U ^ { 2 } } { R } }"></span> ，有 <span class="tex" data-tex="l R = { \frac { U ^ { 2 } } { P } }"></span> ，故 <span class="tex" data-tex="R _ { A } = R _ { C } &gt; R _ { B } = R _ { D }"></span> ；比较A灯泡与D灯泡，因为串联，电流相等， <span class="tex" data-tex="R _ { A } &gt; R _ { D }"></span> ，根据 <span class="tex" data-tex="P = I ^ { 2 } R"></span> ，得 <span class="tex" data-tex="P _ { A } &gt; P _ { D }"></span>比较B灯泡与C灯泡，因为并联，电压相等， <span class="tex" data-tex="R _ { C } &gt; R _ { B }"></span> ，根据 <span class="tex" data-tex="P = { \frac { U ^ { 2 } } { R } }"></span> ，得 <span class="tex" data-tex=". P _ { C }  P _ { C }"></span>比较B灯泡与D灯泡，因为干路电流大于支路电流，根据 <span class="tex" data-tex="P = I ^ { 2 } R"></span> ，得 <span class="tex" data-tex="P _ { B }  P _ { D } &gt; P _ { B } &gt; P _ { C }"></span> ，所以C选项是正确的故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="05" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">5.</b> 两只灯泡A和B，额定电压都是110V，A的额定功率为60W，B的额定功率为100W.为了把它们接在220V电路上都能正常发光，且要求电路中消耗的电功率最小，应采用哪种接法（)</p><p class="qopt">A.
+
+<img class="qimg" src="img/L07/p-05.jpg"></p><p class="qopt">B.
+
+<img class="qimg" src="img/L07/p-06.jpg"></p><p class="qopt">C.
+
+<img class="qimg" src="img/L07/p-07.jpg"></p><p class="qopt">D.
+
+<img class="qimg" src="img/L07/p-08.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="06" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">6.</b> 关于三个公式:① P = UI， <span class="tex" data-tex="\textcircled{2} P = I ^ { 2 } R"></span> <span class="tex" data-tex="\textcircled{3} P = U ^ { 2 } / R"></span> ，下列叙述正确的是（）</p><p class="qopt">A. 公式①适用于任何电路的电热功率</p><p class="qopt">B. 公式②适用于任何电路的电热功率</p><p class="qopt">C. 公式①②③适用于任何电路电功率</p><p class="qopt">D. 上述说法都不正确</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">P=UI计算的是电功率总量， <span class="tex" data-tex="P = I ^ { 2 }"></span> R适合计算任何电路的电热功率，R应为发热部分电阻， <span class="tex" data-tex="P = U ^ { 2 } /"></span> R适合计算纯电阻的发热功率，所以B正确.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="07" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">7.</b> 把一个电阻接到某一电路中，当通过电阻的电量是3C时，电流做功300J，电阻的电功率是100W下列判断正确的是()</p><p class="qopt">A. 电阻两端的电压为3V</p><p class="qopt">B. 电阻的阻值为100Ω</p><p class="qopt">C. 通过电阻的电流为3A</p><p class="qopt">D. 通电时间为1s</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">根据功率定义式 <span class="tex" data-tex="W = P t"></span> ，电流做功即为W，可得通电时间为3s，又因为电流定义式<span class="tex" data-tex="I = { \frac { Q } { t } }"></span> 可得通过电阻的电流为1A；根据 <span class="tex" data-tex="P = I ^ { 2 } R"></span> 可得电阻的阻值为100Ω；根据 <span class="tex" data-tex="P = U I"></span> 可得电阻两端的电压100V故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="08" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">8.</b> 小芳家正在使用的电器有电灯、洗衣机、电冰箱，小芳从家里的总电能表中测得在时间t消耗的电能为W.设小芳家的供电电压为U，总电流为I，上述电器的总电阻为R，总功率为P.下列关系式正确的是()</p><p class="qopt">A. <span class="tex" data-tex="P = { \frac { U ^ { 2 } } { R } }"></span></p><p class="qopt">B. <span class="tex" data-tex="W = I ^ { 2 } R t"></span></p><p class="qopt">C. <span class="tex" data-tex="P = { \frac { W } { t } }"></span></p><p class="qopt">D. <span class="tex" data-tex="I = { \frac { U } { R } }"></span></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">方法一:A、D.由于洗衣机是非纯电阻电路，欧姆定律不成立，所以关系式 <span class="tex" data-tex="P = { \frac { U ^ { 2 } } { R } }"></span> <span class="tex" data-tex="I = { \frac { U } { R } }"></span> 不成立，故AD项错误；B、C.公式W = UIt， <span class="tex" data-tex="P = { \frac { W } { t } }"></span> 都不通用公式，普遍适用，故C项正确，B错误故选C.方法二:A.由于洗衣机是非纯电阻电路，欧姆定律不成立，所以关系式 <span class="tex" data-tex="P = { \frac { U ^ { 2 } } { R } }"></span> 不成立，故A错误；B. 公式 <span class="tex" data-tex="W = I ^ { 2 }"></span> Rt只能用来求电热，不能用来求消耗的电能，故B错误C. 公式 <span class="tex" data-tex="P = { \frac { W } { t } }"></span> 普遍适用，故C正确. D.由于洗衣机是非纯电阻电路，欧姆定律不成立，所以 <span class="tex" data-tex="I = { \frac { U } { R } }"></span> 不成立，故D错误.故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="09" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">9.</b> 有四个电源，电动势均为8V，内阻分别为2Ω、3Ω、5Ω、8Ω，这四个电源现分别对一个R=5Ω的定值电阻供电，为使R上获得最大的功率应选择的电源内阻为()</p><p class="qopt">A. 2Ω</p><p class="qopt">B. 3Ω</p><p class="qopt">C. 5Ω</p><p class="qopt">D.8Ω</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p><p class="aexp">外电路电阻一定,由 <span class="tex" data-tex="P = I ^ { 2 }"></span> R可知，电路电流I越大，电阻功率越大，由闭合电路的欧姆定律可知，在电源电动势一定时，电源内阻越小，电路电流越大，因此当电源内阻最小为2Ω时电路中电流最大，电阻R的功率最大故选A.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="10" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">10.</b> 如图所示，图线AB是某电源的路端电压随电流变化的关系图线.OM是某固定电阻 <span class="tex" data-tex="R _ { 1 }"></span> 的电流随两端电压变化的图线，点C为两图线的交点，由图像可知:
+
+<img class="qimg" src="img/L07/p-09.jpg">
+
+（1)电源电动势E=\_V，电源的内阻r=Ω， <span class="tex" data-tex="R _ { 1 }"></span> 的阻值为\_\_Ω.
+
+（2）若将 <span class="tex" data-tex=". R _ { 1 }"></span> 接到电源两端，则在 <span class="tex" data-tex="R _ { 1 }"></span> 上消耗的功率为 W.
+
+(3)在电源两端接入另一电阻 <span class="tex" data-tex="R _ { 2 }"></span> ，使得电源输出功率最大，则最大输出功率为\_\_W.</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）6；1;2（2)8</b></p><p class="aexp">（1）根据路端电压和干路电流的图像可以直接从图中看出电动势为6V（纵截距），电源内阻为1Ω（斜率大小）， <span class="tex" data-tex="R _ { 1 }"></span> 阻值通过图像直接读出来，为2Ω.</p><p class="aexp">（2） <span class="tex" data-tex="R _ { 1 }"></span> 接在电源两端，路端电压和电流分别为4V、2A，故 <span class="tex" data-tex="R _ { 1 }"></span> 消耗的功率为8W</p><p class="aexp">（3）当 <span class="tex" data-tex="R_{2} = r"></span> 输出功率最大，最大输出功率 <span class="tex" data-tex="\mathrm { i } P = { \frac { E ^ { 2 } } { 4 r } } = 9 \mathrm { W }"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="11" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">11.</b> 如图所示，直线A为某电源的U-I图线，曲线B为某小灯泡 <span class="tex" data-tex="D _ { 1 }"></span> 的U-I图线的一部分，用该电源和小灯泡 <span class="tex" data-tex="D _ { 1 }"></span> 组成闭合电路时，灯泡 <span class="tex" data-tex="D _ { 1 }"></span> 恰好能正常发光，则下列说法中正确的是（）
+
+<img class="qimg" src="img/L07/p-10.jpg"></p><p class="qopt">A. 此电源的内阻为 <span class="tex" data-tex="\frac { 2 } { 3 } \Omega"></span></p><p class="qopt">B. 灯泡 <span class="tex" data-tex="D _ { 1 }"></span> 的额定电压为3V，功率为6W</p><p class="qopt">C. 把灯泡 <span class="tex" data-tex="D _ { 1 }"></span> 换成 <span class="tex" data-tex="\mathbf { &#x27;&#x27; 3 V }"></span> ，20W”的灯泡 <span class="tex" data-tex="D _ { 2 }"></span> ，电源的输出功率将变小</p><p class="qopt">D. 由于小灯泡B的U-I图线是一条曲线，所以灯泡发光过程，欧姆定律不适用</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">A.由图读出电源的电动势为 <span class="tex" data-tex="E = 4 \mathrm { V }"></span> 图线A的斜率大小表示电源的内阻，则<span class="tex" data-tex="r = \frac { 4 - 1 } { 6 } \Omega = 0 . 5 \Omega"></span> ，故A错误；B.灯泡与电源连接时，A、B两图线的交点表示灯泡的工作状态，则知其电压 <span class="tex" data-tex="U = 3 \mathrm { V }"></span> <span class="tex" data-tex="I = 2 \mathbf { A }"></span>，则灯泡 <span class="tex" data-tex="D _ { 1 }"></span> 的额定电压为3V，功率为 <span class="tex" data-tex="{ \bf \Lambda } = U I = 6 { \bf W }"></span> ，故B正确；C.把灯泡 <span class="tex" data-tex="D _ { 1 }"></span> 换成 <span class="tex" data-tex="\text{&quot; }3 V \text{&quot; },20 W \text{&quot; }"></span> 的灯泡 <span class="tex" data-tex="D _ { 2 }"></span> ，由 <span class="tex" data-tex="P = { \frac { U ^ { 2 } } { R } }"></span> :灯泡 <span class="tex" data-tex="D _ { 2 }"></span> 的正常工作时的电阻为<span class="tex" data-tex="R_{2}=\frac{U^{2}}{P}=\frac{3^{2}}{20}=0.45\Omega"></span>灯泡 <span class="tex" data-tex="D _ { 1 }"></span> 的电阻为 <span class="tex" data-tex="R _ { 1 } = \frac { U } { I } = \frac { 3 } { 2 } \Omega = 1 . 5 \Omega"></span> ，把灯泡 <span class="tex" data-tex="D _ { 1 }"></span> 换成 <span class="tex" data-tex="\mathbf { ^ { \prime \prime } 3 V }"></span> <span class="tex" data-tex="2 0 \mathbf { W } ^ { \prime \prime }"></span> 的灯泡 <span class="tex" data-tex="D _ { 2 }"></span> 时，输出电压小于3V，灯泡 <span class="tex" data-tex="D _ { 2 }"></span> 的电阻小于0.45Ω，更接近电源的内阻，电源的输出功率将变大，故C错误；D.小灯泡是纯电阻，欧姆定律是适用的，小灯泡的U-I图线之所以是一条曲线，是因为小灯泡电阻随温度的变化发生改变，故D错误故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="12" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">12.</b> 如图所示，已知电源的电动势为E，内阻 <span class="tex" data-tex="r = 2 \Omega"></span> ，定值电阻 <span class="tex" data-tex="R _ { 1 } = 0 . 5 \Omega"></span> ，滑动变阻器的最大阻值为5Ω.求:
+
+<img class="qimg" src="img/L07/p-11.jpg">
+
+(1）当滑动变阻器的阻值为多大时，电阻 <span class="tex" data-tex="R _ { 1 }"></span> 消耗的功率最大
+
+(2）当滑动变阻器的阻值为多大时，滑动变阻器消耗的功率最大
+
+(3）当滑动变阻器的阻值为多大时，电源的输出功率最大</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）0Ω</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="13" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">13.</b> 如图所示为某直流电路中电压随电流变化的图像，其中a，6分别表示路端电压、负载电阻上电压随电流变化的情况，下列说法正确的是(）
+
+<img class="qimg" src="img/L07/p-12.jpg"></p><p class="qopt">A. 阴影部分的面积表示电源的输出功率</p><p class="qopt">B. 阴影部分的面积表示电源的内阻上消耗的功率</p><p class="qopt">C. 当满足α =β时，电源的效率最高</p><p class="qopt">D. 当满足α = β时，电源的效率小于50%</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="14" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">14.</b> 某一电源的路端电压与电流的关系和电阻 <span class="tex" data-tex="R _ { 1 }"></span> 、 <span class="tex" data-tex="R _ { 2 }"></span> 的电压与电流的关系如图所示，用此电源和电阻 <span class="tex" data-tex="R _ { 1 }"></span> <span class="tex" data-tex="R _ { 2 }"></span> 组成电路. <span class="tex" data-tex="R _ { 1 }"></span> 、 <span class="tex" data-tex="R _ { 2 }"></span> 可以同时接入电路，也可以单独接入电路.在所有可能的各种接法中，下列说法正确的是()
+
+<img class="qimg" src="img/L07/p-13.jpg"></p><p class="qopt">A. 将 <span class="tex" data-tex="R _ { 1 }"></span> <span class="tex" data-tex="R _ { 2 }"></span> 并联后接到电源两端，电源输出功率最大，电源效率最低</p><p class="qopt">B. 将 <span class="tex" data-tex="R _ { 1 }"></span> <span class="tex" data-tex="R _ { 2 }"></span> 并联后接到电源两端，电源输出功率最小，电源效率最高</p><p class="qopt">C. 将 <span class="tex" data-tex="R _ { 1 }"></span> <span class="tex" data-tex="R _ { 2 }"></span> 串联后接到电源两端，电源输出功率最小，电源效率最低</p><p class="qopt">D. 将 <span class="tex" data-tex="R _ { 1 }"></span> 1 <span class="tex" data-tex="R _ { 2 }"></span> 串联后接到电源两端，电源输出功率最大，电源效率最高</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p><p class="aexp">由图像得到:电源的电动势为 <span class="tex" data-tex="E = 8 \mathrm { V }"></span> ，内阻为 <span class="tex" data-tex="\vert r = \frac { 4 } { 3 } \Omega \vert"></span> ，由电阻的伏安特性曲线求出<span class="tex" data-tex="R _ { 1 } = 4 \Omega , R _ { 2 } = 2 \Omega"></span> ，当电源的内外电阻相等时，电源的输出功率最大， <span class="tex" data-tex="R _ { 1 }"></span> 、 <span class="tex" data-tex="R _ { 2 }"></span> 并联电阻为 <span class="tex" data-tex="\frac { 4 } { 3 } \Omega"></span>，所以将 <span class="tex" data-tex="R _ { 1 }"></span> 、 <span class="tex" data-tex="R _ { 2 }"></span> 并联后接到电源两端时，输出功率最大，电源效率 <span class="tex" data-tex="i \eta = \frac { E - I r } { E }"></span> ，当电路电流最小时，电源效率最高，当电流最大时，电源效率最低，所以将 <span class="tex" data-tex="R _ { 1 }"></span> 、 <span class="tex" data-tex="R _ { 2 }"></span> 串联后接到电源两端，电阻最大，电流最小，效率最高，将 <span class="tex" data-tex="R _ { 1 }"></span> 、 <span class="tex" data-tex="R _ { 2 }"></span> 并联后接到电源两端，电阻最小，电流最大，电源效率最低，故A正确，BCD错误；故选A.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="16" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">16.</b> 电动机是把电能转化成机械能的一种设备，在工农业、交通运输、国防及家电、医疗领域广泛应用.图示表格是某品牌电动机铭牌的部分参数，据此信息，下列说法中不正确的是（）
+
+| 型号 | YE3 - 132S2 - 2 | 编号 | 521780 |
+| --- | --- | --- | --- |
+| 额定功率 | 1100W | 额定电压 | 220V |
+| 额定电流 | 5.0A | 额定转速 | 2900r/min |
+| 效率 | 90.0% | 频率 | 50Hz |</p><p class="qopt">A. 该电动机的发热功率为110W</p><p class="qopt">B. 该电动机转化为机械能的功率为1100W</p><p class="qopt">C. 该电动机的线圈电阻为4.4Ω</p><p class="qopt">D. 该电动机正常工作时每分钟对外做的功为5 <span class="tex" data-tex=". 9 4 \times 1 0 ^ { 4 } \mathrm { J }"></span></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">A选项:电动机的输出功率为: <span class="tex" data-tex="P_{ 出 } = \eta \cdot P_{ 总 } = 1100 W  \times 90.0\% = 990 W"></span> 1则电动机的发热功率为: <span class="tex" data-tex="P_{ 热 } = P_{ 总 } - P_{ 出 } = (1100 - 990) W  = 110 W"></span> ，故A正确；B选项:电动机转化为机械能的功率等于输出功率990W，故B不正确；C选项:</p><p class="aexp">电路中的额定电流为5A，所以电动机的内电阻为: <span class="tex" data-tex="R=\frac{P_{ 热 }}{I^{2}}=\frac{110}{5^{2}}\Omega=4.4\Omega"></span> ，故C正确；D选项:电动机正常工作时每分钟对外做的功为: <span class="tex" data-tex="W = P_{ 出 } t = 990 \times 60  J  = 5.94 \times 10^{4}  J"></span> ，故D正确.本题选择不正确的.故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="17" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">17.</b> 如图所示电路，小灯泡的额定功率为16W，额定电压为8V，电源电动势E = 10V，内阻r= 0.2Ω，小灯泡正常发光，求电源的输出功率()
+
+<img class="qimg" src="img/L07/p-14.jpg"></p><p class="qopt">A. 16W</p><p class="qopt">B. 440W</p><p class="qopt">C. 80W</p><p class="qopt">D. 400W</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">灯泡正常发光，所以路端电压U=8V，小灯泡支路电流 <span class="tex" data-tex="I _ { \mathrm { L } } = { \frac { P } { U } } = 2 \mathbf { A } ."></span> ，流经电源内阻的电流 <span class="tex" data-tex="I = { \frac { E - U } { r } } = 1 0 \mathrm { A }"></span> ，所以电源的输出功率P = UI = 80W.故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="18" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">18.</b> 某简易电吹风简化电路如图所示，其主要部件为电动机M和电热丝，部分技术参数如下表，电吹风在220V电压下工作.下列说法正确的是（）
+
+<img class="qimg" src="img/L07/p-15.jpg">
+
+电吹风额定电压 | 220V | 
+电吹风额定功率 | 热风时:990W | 
+冷风时:110W |</p><p class="qopt">A. 开关 <span class="tex" data-tex="\mathbf { ; } \mathbf { S } _ { 1 } \mathbf { , } \mathbf { S } _ { 2 } \mathbf { ; }"></span> 都闭合时电吹风吹冷风</p><p class="qopt">B. 该电吹风中电动机的内电阻为440Ω</p><p class="qopt">C. 吹热风时电热丝的功率为990W</p><p class="qopt">D. 吹热风时通过电热丝的电流为4A</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">当开关 <span class="tex" data-tex="\mathbf { \dot { S } _ { 1 } }"></span> <span class="tex" data-tex="\mathbf { S _ { 2 } } ^ { \mathrm { i } }"></span> 都闭合时，电热丝与电动机都有电流，它们都工作，电吹风吹热风，故A错误；由表格可知，该电吹风吹冷风时的电功率为110W，此时的电功机工作时不满足欧姆定律，不能用它来计算电动机的内电阻，而这个440Ω正是用欧姆定律计算出来的，因为，<span class="tex" data-tex="R=\frac{U^{2}}{P}=\frac{\left(220 V \right)^{2}}{110 W }=440\Omega"></span> ，故B错误；由于吹热风时的电功率为990W中既包括电热丝的电功率也包括电动机的功率110W，故电热丝的电功率为880W，故C错误；吹热风时通过电热丝的电流 <span class="tex" data-tex="\mathrm{t}I = \frac{880\mathrm{W}}{220\mathrm{V}} = 4\mathrm{A}"></span> ，故D正确.故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="19" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">19.</b> 如图所示，电源电压恒定不变，电阻 <span class="tex" data-tex="R _ { 1 } = 2 0 \Omega"></span> ，电动机线圈内阻 <span class="tex" data-tex="R _ { 2 } = 2 \Omega"></span> ，当开关打开时，电流表的示数 <span class="tex" data-tex="I _ { 1 } = 0 . 5 \mathrm { A }"></span> ；当开关合上后，电动机转动起来，电路两端的电压不变，电流表的示数<span class="tex" data-tex="I = 2 \mathbf { A }"></span> .电流表内阻可忽略不计，求
+
+<img class="qimg" src="img/L07/p-16.jpg">
+
+(1)电动机消耗的电功率P
+
+(2)电动机的工作效率η</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）15W（2）70%</b></p><p class="aexp"><span class="tex" data-tex="U = I_{1}R_{1} = 0.5\mathrm{A} \times 20\Omega = 10\mathrm{V} ; I_{2} = I - I_{1} = 1.5\mathrm{A}"></span></p><p class="aexp">$<span class="tex" data-tex="
+P_{\mathrm{M}}=UI_{2}=10\mathrm{V}\times1.5\mathrm{A}=15\mathrm{W}
+"></span>$</p><p class="aexp">(2） <span class="tex" data-tex="P = I_{2}^{2}R_{2} = (1.5\mathrm{A})^{2} \times 2\Omega = 4.5\mathrm{W} ; \eta = \frac{P_{\mathrm{M}} - P}{P_{\mathrm{M}}} = 70\%"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="20" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">20.</b> 如图所示，电源电动势E = 14V，内电阻r= 1Ω，小灯泡标有 <span class="tex" data-tex="\mathbf { \nabla ^ { \prime } 2 V }"></span> <span class="tex" data-tex="4 \mathbf { W } ^ { \prime \prime }"></span> 字样，电动机M的内阻 <span class="tex" data-tex="\mathbf { \boldsymbol { r } } ^ { \prime } = \mathbf { 0 . 5 \Omega }"></span> ，当滑动变阻器的阻值0调到1Ω时，电灯和电动机均能正常工作，求:
+
+<img class="qimg" src="img/L07/p-17.jpg">
+
+(1）电动机两端的电压.
+
+（2）电动机输出的机械功率.
+
+(3）电路消耗的总功率.</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）8V</b></p><p class="aexp">（1）电灯和电动机正常工作:</p><p class="aexp">$<span class="tex" data-tex="
+I = P / U_{ 灯 } = \frac{4}{2}  A  = 2  A  .
+"></span>$</p><p class="aexp">设电动机两端电压为U'，由闭合电路欧姆定律:</p><p class="aexp">$<span class="tex" data-tex="
+E = U _ { \mathrm {  灯  } } + U ^ { \prime } + I ( R + r ) .
+"></span>$</p><p class="aexp">$<span class="tex" data-tex="
+U^{\prime}=E-U_{灯}-I(R+r)=14V-2V-2\times(1+1)V=8V
+"></span>$</p><p class="aexp">（2）电动机输出功率:</p><p class="aexp">$<span class="tex" data-tex="
+P_{ 出 }=U^{\prime}I-I^{2}r^{\prime}=8\times2 W -2^{2}\times0.5 W =14 W .
+"></span>$</p><p class="aexp">(3)电路消耗的总功率为 <span class="tex" data-tex="P_{ 总 } = EI = 14 \times 2 W  = 28 W"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="21" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">21.</b> 一台电风扇，内阻为20Ω，接在220V电压上，消耗的电功率为66W，求:
+
+(1）电风扇正常工作时通过电动机的电流为多少.
+
+(2）电风扇正常工作时转化为内能的功率是多少？转化为机械能的功率是多少
+
+(3）如果电风扇的风叶被卡住不能转动，这时通过电动机的电流是多少？电动机消耗的电功率和发热功率是多少</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1)I</b></p><p class="aexp">（1）由P = UI得通过电动机的电流I = 03A（2）电风扇正常工作时转化为内能的功率 <span class="tex" data-tex="P_{ 内 } = I^{2} r = 1.8  W"></span>转化为机械能的功率 <span class="tex" data-tex="P_{ 机 } = P_{ 总 } - P_{ 内 } = 64.2 W"></span> (3）电风扇的风叶被卡住时通过电动机的电流 <span class="tex" data-tex="I = \frac{U}{R} = \frac{220 V }{20\Omega}  =  11A"></span> <span class="tex" data-tex="P = U I = 2 4 2 0 \mathrm { W }"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="22" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">22.</b> 一个直流电动机，其线圈的电阻是0.5Ω，当它两端所加电压为6V时，通过电动机的电流是2A.由此可知()</p><p class="qopt">A. 电动机消耗的电功率为10W</p><p class="qopt">B. 电动机发热的功率为12W</p><p class="qopt">C. 电动机输出的机械功率为10W</p><p class="qopt">D. 电动机的工作效率为20%</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">直流电动机线圈电阻为R，当电动机工作时通过的电流为I，两端的电压为U.总功率为: <span class="tex" data-tex="P = U I = 2 \times 6 = 1 2 \mathrm { W }"></span> ，发热功率为: <span class="tex" data-tex="P_{ 热 } = I^{2}R = 2^{2} \times 0.5 = 2 W"></span>根据能量守恒定律，其输出功率是: <span class="tex" data-tex="P_{ 出 }=P-P_{ 热 }=12 W -2 W =10 W"></span>机械的工作效率为 <span class="tex" data-tex="\frac{P_{ 出 }}{P} \times 100\% = \frac{10}{12}"></span>故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="23" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">23.</b> 某直流电动机提升重物，当电动机的工作电压U=110V时，电动机稳定的向上匀速提升重物，电路中的电流I= 4A.电动机的线圈的电阻是R= 5Ω.若提升的物体质量为m = 40kg，求重物运动的速度大小v. <span class="tex" data-tex="(g 取 10 m/s ^2 )"></span> 0</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>0.9m/s</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="24" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">24.</b> 机动车的尾气含有铅等大量有害物质，并且也是造成地球“温室效应”的重要因素之一.电动汽车因其无尾气排放且噪音小等因素，正在逐渐被人们接受.某国产品牌电动汽车的铭牌如下，已知蓄电池储存的电能等于其容量乘输出电压，则下列说法正确的是（)
+
+| 规格 | 后轮驱动直流电动机 |
+| --- | --- |
+|  |  |
+| 车型:<span class="tex" data-tex="6 0 ^ { \prime \prime }"></span>电动汽车 | 电动机额定输出功率:1675W |
+| 整车质量:400kg | 额定转速:600r/min |
+| 蓄电池（容量<span class="tex" data-tex="I t = 8 0 0 \mathbf { A } { \cdot } \mathbf { h }"></span>，输出电压:<span class="tex" data-tex="U \geqslant 3 6 \mathrm { V } )"></span> | 额定工作电压/电流:36V/50A |</p><p class="qopt">A. 电动汽车正常工作时消耗的电功率1675W</p><p class="qopt">B. 电动机的内阻为0.5Ω</p><p class="qopt">C. 蓄电池充满电后储存的电能不小于 <span class="tex" data-tex="\mathbf { \bar { 2 } } . 8 8 \times 1 0 ^ { 4 } \mathbf { J }"></span></p><p class="qopt">D. 充满电后在额定功率下连续行驶的时间不小于16h</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">A选项:电动汽车正常工作时消耗的电功率为:</p><p class="aexp"><span class="tex" data-tex="P=U_{ 额 }I_{ 额 }=36\times50=1800 W"></span> ，故A错误；</p><p class="aexp">B选项:电动机内阻的发热功率电动机额定输出功率为:</p><p class="aexp"><span class="tex" data-tex="P_{ 热 } = P_{ 电 } - P_{ 出 } = 1800 - 1675 = 125 W"></span> 则电动机内阻为: <span class="tex" data-tex="r=\frac{P_{ 热 }}{I^{2}}=\frac{125}{2500}=0.05\Omega"></span> ，故B错误；</p><p class="aexp">C 选项:蓄电池充满电后储存的电能为:</p><p class="aexp"><span class="tex" data-tex="W = UIt = 800 \times 3600 \times 36 = 1.04 \times 10^8 J"></span> ，故C错误；</p><p class="aexp">D选项:在额定功率下 <span class="tex" data-tex=":t = \frac{W}{UI} = \frac{1.04}{1800} = 57777.8 \mathrm{s} = 16.05 \mathrm{h}"></span> ，故D正确.</p><p class="aexp">故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+</div></section>
+<div id="fabs"><button class="fab ghost" id="fab-note"><span class="dot"></span><span class="t">讲授要点</span></button></div>
+<script src="../lib/katex.min.js"></script>
+<script>/* 课件：滚动阅读 + 三维演示开关 + 备注 */
+(function () {
+  'use strict';
+
+  /* ---------- 滚动出现 ---------- */
+  const io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) {
+        e.target.classList.add('on');
+        io.unobserve(e.target);
+      }
+    });
+  }, { rootMargin: '0px 0px -10% 0px', threshold: 0.05 });
+  document.querySelectorAll('.r').forEach(function (el) { io.observe(el); });
+
+  /* ---------- 题目图：按顺序一张一张加载（前面的先来） ---------- */
+  const qimgs = Array.prototype.slice.call(document.querySelectorAll('img.lazy-q'));
+  let busy = false;
+
+  function pickNext() {
+    const vh = window.innerHeight || 800;
+    // 视口附近优先，其余按文档顺序（从头往后）
+    const near = qimgs.find(function (im) {
+      if (im.dataset.loaded) return false;
+      const r = im.getBoundingClientRect();
+      return r.top < vh + 700 && r.bottom > -400;
+    });
+    if (near) return near;
+    return qimgs.find(function (im) { return !im.dataset.loaded; });
+  }
+
+  function pump() {
+    if (busy) return;
+    const im = pickNext();
+    if (!im) return;
+    busy = true;
+    im.dataset.loaded = '1';
+    im.addEventListener('load', function () {
+      busy = false;
+      im.classList.add('ready');
+      setTimeout(pump, 35);
+    }, { once: true });
+    im.addEventListener('error', function () {
+      busy = false;
+      setTimeout(pump, 500);
+    }, { once: true });
+    im.src = im.dataset.src;
+  }
+
+  let tick = 0;
+  window.addEventListener('scroll', function () {
+    if (++tick % 5) return;
+    if (!busy) pump();
+  }, { passive: true });
+
+  if (qimgs.length) {
+    if (document.readyState === 'complete') setTimeout(pump, 120);
+    else window.addEventListener('load', function () { setTimeout(pump, 120); });
+  }
+
+
+  /* ---------- 顶部进度 ---------- */
+  const bar = document.getElementById('progress');
+  function onScroll() {
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0).toFixed(2) + '%';
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+
+  /* ---------- 备注 ---------- */
+  const noteBtn = document.getElementById('fab-note');
+  function toggleNotes() {
+    const on = document.body.classList.toggle('show-notes');
+    if (noteBtn) noteBtn.querySelector('.t').textContent = on ? '隐藏要点' : '讲授要点';
+  }
+
+  if (noteBtn) noteBtn.addEventListener('click', toggleNotes);
+
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'n' || e.key === 'N') toggleNotes();
+  });
+
+  /* ---------- 题目卡：点一下出答案 ---------- */
+  document.querySelectorAll('.figure.q').forEach(function (fig) {
+    function toggle() {
+      const open = fig.classList.toggle('open');
+      const img = fig.querySelector('.ans img');
+      if (open && img && !img.getAttribute('src')) img.setAttribute('src', img.getAttribute('data-src'));
+      const hint = fig.querySelector('.qhint');
+      if (hint) hint.textContent = open ? '收起答案' : '点一下看答案';
+    }
+    fig.addEventListener('click', toggle);
+    fig.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    });
+  });
+
+  /* ---------- 给验收脚本用 ---------- */
+  window.__deck = {
+    count: document.querySelectorAll('.page').length,
+    notes: toggleNotes,
+    labUrl: (document.getElementById('fab-lab') || {}).href || '',
+    state: function () {
+      return { notes: document.body.classList.contains('show-notes') };
+    }
+  };
+})();
+
+
+/* ---------- 公式渲染（KaTeX） ---------- */
+(function () {
+  if (typeof katex === 'undefined') return;
+  var list = document.querySelectorAll('.tex');
+  for (var i = 0; i < list.length; i++) {
+    var el = list[i];
+    var src = el.getAttribute('data-tex') || '';
+    if (!src) continue;
+    try {
+      katex.render(src, el, { throwOnError: true, displayMode: false, strict: false });
+    } catch (e) {
+      el.textContent = src;
+      el.classList.add('tex-raw');
+    }
+  }
+})();
+</script></body></html>
