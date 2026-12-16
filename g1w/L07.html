@@ -1,0 +1,586 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>水平面和竖直面内的圆周运动 · 网页课件</title>
+<link rel="stylesheet" href="../lib/katex.min.css">
+<style>:root{
+  --bg:#f7f8fb; --panel:#ffffff; --ink:#16202f; --ink2:#33415a; --dim:#5f6f86;
+  --line:#e2e7f0; --line2:#cfd7e4;
+  --cyan:#0d9c84; --cyan-d:#0a7d6a; --soft-cyan:#e9f7f4;
+  --amber:#d07a1c; --amber-d:#a85f10; --soft-amber:#fdf3e6;
+  --blue:#2f6fd0; --soft-blue:#ecf2fc;
+  --red:#c9433c; --violet:#6b4ec9;
+  --shadow:0 10px 30px rgba(22,32,47,.07);
+  --shadow-lg:0 22px 60px rgba(22,32,47,.16);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);line-height:1.72;
+  font-family:"Microsoft YaHei","PingFang SC","Source Han Sans SC",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+img,svg,canvas{max-width:100%}
+
+/* ---------- 进度条 ---------- */
+#progress{position:fixed;left:0;top:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,var(--cyan),var(--blue));transition:width .12s linear}
+
+/* ---------- 页面 ---------- */
+.page{padding:72px 0 64px;position:relative}
+.page .wrap{max-width:1040px;margin:0 auto;padding:0 48px;position:relative}
+.page.fresh{border-top:1px solid var(--line)}
+
+.cover{padding:0;min-height:92vh;display:flex;align-items:center;
+  background:linear-gradient(160deg,#ffffff 0%,#f2f6fc 55%,#eaf3f8 100%)}
+.cover .wrap{padding-top:40px;padding-bottom:40px}
+.cover .eyebrow{font-size:15px;letter-spacing:4px;color:var(--cyan-d);font-weight:700}
+.cover h1{font-size:76px;line-height:1.12;margin:18px 0 18px;letter-spacing:2px;font-weight:800}
+.cover .lead{font-size:22px;color:var(--ink2);max-width:760px}
+.cover .rule{width:92px;height:5px;border-radius:3px;margin:26px 0 0;
+  background:linear-gradient(90deg,var(--cyan),var(--blue))}
+
+.divider .bignum{font-size:120px;font-weight:900;line-height:.92;color:#e9eef7;
+  letter-spacing:-2px;margin-bottom:-6px}
+.divider h2{font-size:46px;margin-bottom:12px}
+.divider .lead{font-size:20px;color:var(--dim);max-width:720px}
+
+/* ---------- 标题层级 ---------- */
+.tag{display:inline-block;font-size:13px;letter-spacing:3px;color:var(--cyan-d);
+  font-weight:700;margin-bottom:10px}
+h2{font-size:38px;line-height:1.28;font-weight:800;letter-spacing:.3px;margin-bottom:22px}
+h3{font-size:19px;font-weight:700;color:var(--ink);margin-bottom:8px}
+p{font-size:18px;color:var(--ink2);margin-bottom:14px}
+.lead{font-size:21px;color:var(--ink2)}
+.small{font-size:15.5px;color:var(--dim);line-height:1.85}
+.hl{color:var(--cyan-d);font-weight:700}
+.hl2{color:var(--amber-d);font-weight:700}
+.hl3{color:var(--blue);font-weight:700}
+.warn{color:var(--red);font-weight:700}
+b{font-weight:700;color:var(--ink)}
+
+/* ---------- 版式 ---------- */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.cols.w6{grid-template-columns:1.05fr .95fr}
+.cols.w3{grid-template-columns:repeat(3,1fr)}
+.cols>*{min-width:0}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.stack{display:flex;flex-direction:column;gap:14px}
+.mt{margin-top:20px}.mt2{margin-top:32px}
+.ctr{display:flex;align-items:center;justify-content:center}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;
+  padding:20px 22px;box-shadow:var(--shadow)}
+.card.cy{background:var(--soft-cyan);border-color:#c7e9e2}
+.card.am{background:var(--soft-amber);border-color:#f0dcc0}
+.card p,.card li{font-size:16px;line-height:1.72;color:var(--ink2);margin-bottom:0}
+.card p+p{margin-top:8px}
+
+.figure{background:var(--panel);border:1px solid var(--line);border-radius:18px;
+  padding:14px 16px 8px;box-shadow:var(--shadow)}
+.figure figcaption{font-size:14px;color:var(--dim);text-align:center;padding:8px 0 6px}
+
+/* ---------- 题目卡（点击出答案） ---------- */
+.figure.q{cursor:pointer;padding:0;overflow:hidden;transition:border-color .18s,box-shadow .18s}
+.figure.q:hover{border-color:var(--cyan);box-shadow:0 12px 30px rgba(13,156,132,.13)}
+.figure.q:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.figure.q .qimg{padding:14px 16px 4px}
+.figure.q .qimg img{width:100%;display:block}
+.figure.q .ans{display:none;border-top:1px dashed var(--line2);background:#fbfcfe;padding:12px 16px 14px}
+.figure.q .ans img{width:100%;display:block}
+
+/* 题目图：加载中占位（宽高已由属性占好，不会跳动） */
+.figure.q img.lazy-q{background:linear-gradient(100deg,#f1f4f9 25%,#e6edf6 45%,#f1f4f9 65%);
+  background-size:220% 100%;animation:qload 1.5s linear infinite;border-radius:6px}
+.figure.q img.lazy-q.ready{background:none;animation:none}
+@keyframes qload{0%{background-position:120% 0}100%{background-position:-40% 0}}
+
+.figure.q.open .ans{display:block}
+.figure.q .qhint{font-size:13.5px;font-weight:700;color:var(--cyan-d);text-align:right;
+  padding:4px 16px 12px}
+.figure.q .qhint::after{content:" ↓"}
+.figure.q.open .qhint::after{content:" ↑"}
+
+/* ---------- 列表 ---------- */
+ul.dot{list-style:none;display:flex;flex-direction:column;gap:11px}
+ul.dot>li{font-size:17.5px;line-height:1.7;color:var(--ink2);padding-left:24px;position:relative}
+ul.dot>li::before{content:"";position:absolute;left:2px;top:.66em;width:8px;height:8px;
+  border-radius:2px;background:var(--cyan);transform:rotate(45deg)}
+ul.num{list-style:none;counter-reset:n;display:flex;flex-direction:column;gap:13px}
+ul.num>li{counter-increment:n;position:relative;padding-left:50px;font-size:17.5px;
+  line-height:1.7;color:var(--ink2)}
+ul.num>li::before{content:counter(n);position:absolute;left:0;top:2px;width:30px;height:30px;
+  border-radius:9px;background:var(--soft-cyan);border:1px solid #bfe4dc;color:var(--cyan-d);
+  font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center}
+
+/* ---------- 公式 ---------- */
+.fml{font-family:"Cambria Math",Georgia,"Times New Roman",serif;font-size:30px;line-height:1.7;
+  text-align:center;color:var(--ink);background:var(--soft-cyan);border:1px solid #c7e9e2;
+  border-radius:14px;padding:14px 20px;margin:16px 0;overflow-x:auto}
+.fml i{font-style:italic;color:var(--cyan-d);padding:0 1px}
+.fml.big{font-size:38px;padding:18px 22px;background:var(--panel);border-color:#cfe9e4;
+  box-shadow:var(--shadow)}
+.fml.am{background:var(--soft-amber);border-color:#f0dcc0}
+.fml.am i{color:var(--amber-d)}
+.fml .op{color:var(--dim);padding:0 6px;font-style:normal}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.72em;line-height:1.18;margin:0 4px}
+.frac>span:first-child{border-bottom:1.5px solid rgba(22,32,47,.5);padding:0 6px 2px}
+
+/* ---------- 表格 ---------- */
+.tbl{width:100%;border-collapse:collapse;font-size:16.5px;background:var(--panel);
+  border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:10px}
+.tbl th{text-align:left;font-weight:700;color:var(--ink);padding:13px 14px;
+  background:#f1f4fa;border-bottom:1px solid var(--line);font-size:15.5px}
+.tbl td{padding:13px 14px;border-bottom:1px solid var(--line);color:var(--ink2);line-height:1.6}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .k{color:var(--amber-d);font-weight:700}
+.tbl.center td,.tbl.center th{text-align:center}
+
+/* ---------- 滚动出现 ---------- */
+.r{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.3,1)}
+.r.on{opacity:1;transform:none}
+
+/* ---------- 备注 ---------- */
+.note{display:none;margin-top:26px;padding:16px 18px;border-radius:12px;
+  background:#fffbe9;border:1px dashed #e8d9a8;font-size:15px;line-height:1.8;color:#6b5c2e}
+.note::before{content:"讲授要点";display:block;font-size:11.5px;letter-spacing:2px;
+  color:#a8873a;font-weight:700;margin-bottom:6px}
+body.show-notes .note{display:block}
+
+/* ---------- 浮动按钮 ---------- */
+#fabs{position:fixed;right:26px;bottom:26px;z-index:55;display:flex;flex-direction:column;
+  gap:10px;align-items:flex-end}
+a.fab{text-decoration:none}
+.fab{display:inline-flex;align-items:center;gap:9px;font-size:14.5px;font-weight:700;
+  color:#fff;background:linear-gradient(180deg,#12a88e,#0b8f79);border:none;border-radius:999px;
+  padding:12px 20px;cursor:pointer;box-shadow:0 10px 26px rgba(11,143,121,.32);
+  transition:transform .15s,box-shadow .15s;font-family:inherit}
+.fab:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(11,143,121,.4)}
+.fab.ghost{background:#fff;color:var(--ink2);border:1px solid var(--line2);
+  box-shadow:0 8px 22px rgba(22,32,47,.1);font-weight:600}
+.fab .dot{width:8px;height:8px;border-radius:50%;background:#fff;opacity:.9}
+.fab.ghost .dot{background:var(--line2)}
+
+/* ---------- 三维演示浮层 ---------- */
+
+/* ---------- 小按钮 ---------- */
+.ctl{display:inline-flex;align-items:center;gap:9px;font-family:inherit;font-size:15px;
+  color:var(--ink2);background:var(--panel);border:1px solid var(--line2);border-radius:10px;
+  padding:9px 16px;cursor:pointer;transition:.15s;margin-top:6px}
+.ctl:hover{border-color:var(--cyan);color:var(--cyan-d)}
+.ctl .dot{width:8px;height:8px;border-radius:50%;background:var(--cyan)}
+.ck{color:var(--cyan-d);font-weight:700}
+
+/* ---------- 打印 ---------- */
+@media print{
+  #fabs,#progress{display:none}
+  .page{page-break-after:always;padding:24px 0}
+  .r{opacity:1;transform:none}
+}
+
+@media (max-width:860px){
+  .page .wrap{padding:0 26px}
+  .cols,.cols.w6,.cols.w3{grid-template-columns:1fr}
+  .cover h1{font-size:48px}
+  h2{font-size:28px}
+  .fml{font-size:23px}
+  .fml.big{font-size:27px}
+  #fabs{right:14px;bottom:14px}
+}
+
+/* ---------- 表格（对比 / 步骤） ---------- */
+table{width:100%;border-collapse:separate;border-spacing:0 9px;margin:4px 0 2px}
+thead th{font-size:13.5px;color:var(--dim);font-weight:700;text-align:left;padding:2px 16px 0}
+tbody td{padding:14px 16px;background:var(--panel);font-size:19px;color:var(--ink2);
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);vertical-align:middle}
+tbody td:first-child{border-left:1px solid var(--line);border-radius:13px 0 0 13px;
+  font-weight:700;color:var(--cyan-d);white-space:nowrap}
+tbody td:last-child{border-right:1px solid var(--line);border-radius:0 13px 13px 0}
+tbody tr{box-shadow:var(--shadow)}
+
+/* ---------- 题目正文（文字 + 裁剪配图） ---------- */
+.figure.q .qtext{font-size:17.5px;line-height:1.85;color:var(--ink)}
+.figure.q .qline{margin:0 0 8px;text-align:justify}
+.figure.q .qline .qno{color:var(--cyan-d);margin-right:2px}
+.figure.q .qopt{display:inline-block;width:48%;vertical-align:top;margin:0 0 2px;font-size:17.5px}
+.figure.q .qfigs{margin:12px 0 10px;display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end}
+.figure.q .qfigs img{display:block;max-width:100%;height:auto}
+
+.figure.q .qfigs .cap{font-size:14px;color:var(--dim);text-align:center;margin-top:4px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.86em;line-height:1.15;margin:0 .18em}
+.fr>span:first-child{border-bottom:1px solid currentColor;padding:0 .18em}
+.fr>span:last-child{padding:0 .18em}
+.rt{border-top:1px solid currentColor;padding:0 1px;margin-right:-1px}
+
+/* ---------- 文字版答案 ---------- */
+.figure.q .atext{font-size:16.5px;line-height:1.9;color:var(--ink2)}
+.figure.q .atext .alab{color:var(--blue);font-weight:700;margin:0 0 8px}
+.figure.q .atext .alab b{color:var(--cyan-d)}
+.figure.q .atext .aexp{margin:0 0 6px;text-align:justify}
+.figure.q .atext .aexp:last-child{margin-bottom:0}
+
+/* ---------- 题目卡内边距（别贴着边框） ---------- */
+.figure.q .qtext{padding:22px clamp(18px,2.4vw,30px) 6px}
+.figure.q .qhint{padding-right:clamp(18px,2.4vw,30px)}
+.figure.q .atext{padding:4px 2px}
+
+/* ---------- 不同屏幕适配 ---------- */
+.page .wrap{padding:0 clamp(18px,4vw,52px)}
+h2{font-size:clamp(26px,3.1vw,38px)}
+.cover h1{font-size:clamp(36px,6.4vw,76px)}
+.cover .lead{font-size:clamp(17px,1.6vw,22px)}
+.figure.q .qtext{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .qopt{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .atext{font-size:clamp(15px,.4vw + 13px,17.5px)}
+
+.figure.q .qfigs{gap:clamp(10px,1.6vw,22px)}
+.fml{overflow-x:auto;overflow-y:hidden}
+table{display:table;width:100%}
+.tblwrap{overflow-x:auto}
+
+@media (max-width:760px){
+  .page{padding:48px 0 44px}
+  .figure.q .qopt{display:block;width:100%}
+  .figure.q .qfigs{justify-content:flex-start}
+  
+  tbody td{font-size:16px;padding:11px 12px}
+  thead th{padding:2px 12px 0}
+  .note{font-size:14px}
+}
+@media (max-width:480px){
+  .figure.q .qtext{padding:16px 14px 4px}
+  .figure.q .qhint{padding-right:14px}
+  
+}
+
+.m_img img{max-width:100%}
+.qtext img.qimg{max-width:100%;display:block;margin:10px 0}
+.tex-raw{font-family:ui-monospace,Consolas,monospace;font-size:.92em;color:#33415a;background:#f1f5fa;border-radius:4px;padding:0 3px}
+</style></head><body>
+<div id="progress"></div>
+<section class="page cover"><div class="wrap"><div class="tag">高中物理</div><h1>水平面和竖直面内的圆周运动</h1><div class="rule"></div></section><section class="page fresh"><div class="wrap"><p># 水平面和竖直面内的圆周运动</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>一、向心力的实例分析</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>1. 向心力 <span class="tex" data-tex="F _ { n }"></span> 的命名</h2></div><p>向心力是根据力的作用效果命名的。</p>
+<p>凡是产生向心加速度的力，不管属于哪种性质，都是向心力。</p>
+<p>它可以是重力、弹力、摩擦力等各种性质的力，也可以是几个力的合力，还可以是某个力的分力。</p>
+<p>若物体做匀速圆周运动，其向心力必然是物体所受到的合力</p>
+<p>它始终沿着半径方向指向圆心，并且大小恒定。</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>2. 实例分析</h2></div><p>(1)弹力提供向心力</p>
+<p><img class="qimg" src="img/L07/p-01.jpg"></p>
+<p>(2)静摩擦力提供向心力</p>
+<p><img class="qimg" src="img/L07/p-02.jpg"></p>
+<p>(3)万有引力提供向心力</p>
+<p><img class="qimg" src="img/L07/p-03.jpg"></p>
+<p>(4)支持力提供向心力</p>
+<p>(5)合力提供向心力</p>
+<p><img class="qimg" src="img/L07/p-04.jpg"></p>
+<p>(6)某个力的分力提供向心力</p>
+<p><img class="qimg" src="img/L07/p-05.jpg"></p>
+<p><img class="qimg" src="img/L07/p-06.jpg"></p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><h2>习题</h2></div><figure class="figure q r" data-q="01" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">1.</b> 关于做匀速圆周运动的物体所受的向心力，下列说法中正确的是(）</p><p class="qopt">A. 物体除其他的力外还要受到一个向心力的作用</p><p class="qopt">B. 物体所受的合外力提供向心力</p><p class="qopt">C. 向心力是一个恒力</p><p class="qopt">D. 向心力是根据性质命名的一种力</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">A.物体做匀速圆周运动需要一个指向圆心的合外力，并不是还要受到一个向心力作用故A不正确；B.物体做匀速圆周运动需要向心力，所以物体的合外力正好提供向心力，让物体做匀速圆周运动.故B正确；C.物体做匀速圆周运动需要向心力，它始终指向圆心，因此方向不断改变，向心力不是恒力故C不正确；D.向心力是指向圆心的合外力，并不是物体所受到的，不是性质力，而根据效果命名的.故D不正确.故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="02" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">2.</b> 如图所示，小物块A与圆盘保持相对静止，跟着圆盘一起做匀速圆周运动.则下列关于A的受力情况的说法中正确的是(）
+
+<img class="qimg" src="img/L07/p-07.jpg"></p><p class="qopt">A. 受重力、支持力</p><p class="qopt">B. 受重力、支持力和与运动方向相反的摩擦力</p><p class="qopt">C. 受重力、支持力、摩擦力和向心力</p><p class="qopt">D. 受重力、支持力和指向圆心的摩擦力</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">物块A随圆盘一起做匀速圆周运动，受重力、支持力和指向圆心的静摩擦力，重力和支持力平衡，靠静摩擦力提供向心力A选项:受重力、支持力，与分析结论不符，故A错误；B选项:受重力、支持力和与运动方向相反的摩擦力，与分析结论不符，故B错误；C选项:受重力、支持力、摩擦力和向心力，与分析结论不符，故C错误；D选项:受重力、支持力和指向圆心的摩擦力，与分析结论相符，故D正确；故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="03" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">3.</b> 如图为小球在水平面内做圆周运动的示意图，关于小球的受力情况，下列说法中正确的是（）</p><p class="qopt">A. 小球不受力</p><p class="qopt">B. 小球受平衡力</p><p class="qopt">C. 小球受非平衡力</p><p class="qopt">D. 小球只受重力
+
+<img class="qimg" src="img/L07/p-08.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">地球表面上的物体没有不受力作用的，因此空中的小球，一定受到重力的作用，由于小球在绳子的拉力作用下做圆周运动，所以还受到绳子的拉力作用；小球在水平面内做的圆周运动，它的运动方向时刻在发生改变，即它的运动状态在时刻改变，所以小球一定受到非平衡力的作用.故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="04" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">4.</b> 用一个水平拉力F拉着一物体在水平面上绕着O点做匀速圆周运动.关于物体受到的拉力F和摩擦力f的受力示意图，下列四个图中可能正确的是（)
+
+<img class="qimg" src="img/L07/p-09.jpg">
+
+B.
+
+<img class="qimg" src="img/L07/p-10.jpg">
+
+C.
+
+<img class="qimg" src="img/L07/p-11.jpg">
+
+D.
+
+<img class="qimg" src="img/L07/p-12.jpg"></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">物体做匀速圆周运动，则合外力应指向圆心，另外物体还受摩擦力，故合外力是拉力与摩擦力的合力，根据图分析，拉力与摩擦力的合力可能指向圆心的只有C项，故C项正确.故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="05" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">5.</b> 在光滑水平面上，用长为的细线拴一质量为m的小球，以角速度ω做匀速圆周运动，则下列说法中正确的有()</p><p class="qopt">A. l、ω一定，m越大，线越容易断</p><p class="qopt">B. m、ω一定，l越小，线越容易断</p><p class="qopt">C. m、l一定，ω越大，线越容易断</p><p class="qopt">D. m一定，l减半，ω加倍，拉力不变</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>AC</b></p><p class="aexp">转动过程中，绳子的拉力提供向心力，即 <span class="tex" data-tex="T = m \omega ^ { 2 } l"></span> ，l、ω一定，m越大，T越大，线越容易断；m、ω一定，l越小，T越小，线越不容易断；m、l一定，ω越大，T越大，线越容易断；m一定，l减半，ω加倍，T为以前的2倍故选AC.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="06" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">6.</b> 如图所示，倒置的光滑圆锥面内侧有两个完全相同的玻璃小球A、B沿锥面在水平面做匀速圆周运动，则下列关系式正确的是（)
+
+<img class="qimg" src="img/L07/p-13.jpg"></p><p class="qopt">A. 它们的线速度 <span class="tex" data-tex="\dot { \boldsymbol { v } } _ { A } &gt; \boldsymbol { v } _ { B }"></span></p><p class="qopt">B. 它们的角速度 <span class="tex" data-tex="i \omega _ { A } &gt; \omega _ { B }"></span></p><p class="qopt">C. 它们的向心加速度 <span class="tex" data-tex="a _ { A } = a _ { B }"></span></p><p class="qopt">D. 它们的向心力 <span class="tex" data-tex="F _ { A } = F _ { B }"></span></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>ACD</b></p><p class="aexp">对A、B两球分别受力分析，如图:</p><p class="aexp"><img class="qimg" src="img/L07/p-14.jpg"></p><p class="aexp">由图可知，<span class="tex" data-tex="F_{ 合 } = mg \tan \theta"></span></p><p class="aexp">因为两小球质量相等，所以它们的向心力相等，故D正确；</p><p class="aexp">根据向心力公式有，</p><p class="aexp"><span class="tex" data-tex="m g \tan \theta = m a = m \omega ^ { 2 } R = m { \frac { v ^ { 2 } } { R } }"></span> 解得线速度 <span class="tex" data-tex="v = { \sqrt { g R \tan \theta } }"></span> ，角速度 <span class="tex" data-tex="i \omega = \sqrt { \frac { g \tan \theta } { R } }"></span> ，向心加速度 <span class="tex" data-tex="a = g \tan \theta"></span> ，A转到的半径较大，则 <span class="tex" data-tex="v _ { A } &gt; v _ { B }"></span> <span class="tex" data-tex="\omega _ { A }  m \omega ^ { 2 } r"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="14" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">14.</b> 汽车在水平地面上转弯，地面对车的摩擦力已达到最大值.当汽车的速率加大到原来的二倍时，若使车在地面转弯时仍不打滑，汽车的转弯半径应()</p><p class="qopt">A. 增大到原来的二倍</p><p class="qopt">B. 减小到原来的一半</p><p class="qopt">C. 减小到原来的四分之一</p><p class="qopt">D. 增大到原来的四倍</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">摩擦力提供向心力 <span class="tex" data-tex="f = { \frac { m v ^ { 2 } } { R } } \textcircled { 1 }"></span> <span class="tex" data-tex="f = { \frac { m 4 v ^ { 2 } } { R ^ { \prime } } } \textcircled { 2 }"></span> I可知 <span class="tex" data-tex="R ^ { \prime } = 4 R"></span> ，故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="15" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">15.</b> 在高速公路的拐弯处，路面都是筑成外高内低的，即当车向右拐弯时，司机左侧在路面比右侧要高一些，路面与水平面的夹角为θ，设拐弯路段半径为R的圆弧，要使车速为v时车轮与路面之间的横向（即垂直于前进方向）摩擦力等于零，则（）</p><p class="qopt">A. <span class="tex" data-tex="\sin \theta = { \frac { v ^ { 2 } } { g R } }"></span></p><p class="qopt">B. <span class="tex" data-tex="\tan \theta = { \frac { v ^ { 2 } } { g R } }"></span></p><p class="qopt">C. <span class="tex" data-tex="\sin \theta = { \frac { 2 v ^ { 2 } } { g R } }"></span></p><p class="qopt">D. <span class="tex" data-tex="\tan \theta = { \frac { 2 v ^ { 2 } } { g R } }"></span></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">车匀速转弯，合力等于向心力，如图，</p><p class="aexp"><img class="qimg" src="img/L07/p-29.jpg"></p><p class="aexp">根据牛顿第二定律，<span class="tex" data-tex="mg\tan\theta = m\frac{v^{2}}{R}"></span> 解得<span class="tex" data-tex="\tan \theta = { \frac { v ^ { 2 } } { g R } }"></span></p><p class="aexp">故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="16" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">16.</b> 如图所示，质量一定的汽车驶过圆弧形桥面的顶点时未脱离桥面，关于汽车对桥面的压力情况，以下说法正确的是()
+
+<img class="qimg" src="img/L07/p-30.jpg"></p><p class="qopt">A. 对同一弧形桥，汽车的速度越大，对桥面的压力就越小</p><p class="qopt">B. 对同一弧形桥，汽车的速度越大，对桥面的压力就越大</p><p class="qopt">C. 汽车行驶速度一定时，桥面圆弧半径越大，汽车对桥面的压力就越小</p><p class="qopt">D. 汽车行驶速度一定时，桥面圆弧半径越大，汽车对桥面的压力就越大</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>AD</b></p><p class="aexp">过拱形桥时，在顶点未脱离桥面则 <span class="tex" data-tex="m g - F _ { N } = m \frac { v ^ { 2 } } { r }"></span> 速度越大，压力就越小，半径越大，压力就越大，AD对故选AD.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="17" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">17.</b> 下面现象不属于离心现象的是()</p><p class="qopt">A. 汽车紧急刹车时的乘客向前倾倒</p><p class="qopt">B. 脱水桶转动可以将湿衣服上的水甩干</p><p class="qopt">C. 电动砂轮切割铁板时，铁屑从砂轮边沿飞出</p><p class="qopt">D. 汽车快速转弯时车厢上的货物容易掉落</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p><p class="aexp">A.公共汽车急刹车时，乘客都向前倾倒，这是由于惯性，不是离心现象，故A错误；B.脱水桶高速转动时，需要的向心力的大小大于了水和衣服之间的附着力，水做离心运动被从衣服上甩掉，属于离心现象，故B正确；C.电动砂轮切割铁板时，铁屑从砂轮边沿飞出，是铁屑做离心运动，而沿着切线方向飞出，故C正确；D.汽车在转弯时，由于汽车的速度快，车厢上的货物容易掉落，是因物块所需要的向心力变大，大于所受到的最大静摩擦力，属于离心现象，故D正确</p><p class="aexp">故选A.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="18" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">18.</b> 用一根绳子拉着一个小球在光滑的足够大的水平面做匀速圆周运动，当绳子突然断了，则（)</p><p class="qopt">A. 物体受向心力的作用，向着圆心运动</p><p class="qopt">B. 物体失去向心力，沿着半径做背离圆心运动</p><p class="qopt">C. 物体运动的半径增大，沿螺旋线运动</p><p class="qopt">D. 物体沿圆周的某一切线方向做匀速直线运动</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D解析】用绳子拉着小球在光滑的水平面上运动，如果绳子突然断了，在水平方向小球将不受力的作用，所以将保持绳子断时的速度沿圆周的某一切线方向做匀速直线运动.故选D.</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="19" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">19.</b> 下列哪些做法是为了防止物体产生离心运动(）</p><p class="qopt">A. 汽车在水平公路上转弯时要限制速度的大小</p><p class="qopt">B. 转速很高的砂轮半径不能做得太大</p><p class="qopt">C. 在修筑铁路时，转弯处的内侧轨道要低于外侧轨道</p><p class="qopt">D. 用洗衣机脱去湿衣服中的水</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>ABC</b></p><p class="aexp">A.由 <span class="tex" data-tex="F = m { \frac { v ^ { 2 } } { r } }"></span> 可知，速度越快则所需的向心力越大，汽车转弯时一定要限制速度，从而来减小需要的向心力；防止离心现象的发生；故A正确；B.由向心力公式可知，转速很高的吵轮所需向心力很大，转速很高的吵轮若半径大，则可以出现断裂现象，从而出现离心现象；故为了防止离心现象，应将砂轮做的小一点；故B正确；C.在修筑铁路时，转弯处轨道的内轨要低于外轨，这样可以提供更多的向心力，防止火车出现离心现象；故C正确；D.洗衣机脱水是应用了离心现象；不是防止，故D错误；本题选防止离心现象的.故选ABC.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="20" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">20.</b> 如图所示，光滑的水平面上，小球m在拉力F作用下做匀速圆周运动，若小球到达P点时F突然发生变化，下列关于小球运动的说法正确的是()
+
+<img class="qimg" src="img/L07/p-31.jpg"></p><p class="qopt">A. F突然变小，小球将沿轨迹Pc逐渐靠近圆心</p><p class="qopt">B. F突然变小，小球将沿轨迹Pa做离心运动</p><p class="qopt">C. F突然变大，小球将沿轨迹Pb做离心运动</p><p class="qopt">D. F突然消失，小球将沿轨迹Pa做离心运动</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">AB.当拉力F减小时，其不足以提供向心力，则小球将沿P6轨道做离心运动，故A、B错误；C.F突然变大，其大于小球运动需要的向心力，小球将沿轨迹Pc做向心运动，故C错误；D.在光滑的水平面上，细绳的拉力提供小球所需的向心力，当拉力消失，小球受合力为零，小球将沿切线方向做匀速直线运动，故D正确.故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="21" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">21.</b> 如图所示，A、B、C三个物体放在水平旋转的圆盘上，三物与转盘的最大静摩擦因数均为μ，A的质量是2m，B和C的质量均为m，A、B离轴距离为R，C离轴2R，若三物相对盘静止，则（)
+
+<img class="qimg" src="img/L07/p-32.jpg"></p><p class="qopt">A. 每个物体均受重力、支持力、静摩擦力、向心力四个力作用</p><p class="qopt">B. B所受摩擦力最小</p><p class="qopt">C. A、B的摩擦力相等</p><p class="qopt">D. 当圆台转速增大时，C比B先滑动</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BD</b></p><p class="aexp">A.物体做匀速圆周运动，受到重力、支持力、静摩擦力作用，由三个力的合力提供向心力，注意向心力不是物体实际受到的力，受力分析时不能出现，故A错误；BC.三个物体所受的摩擦力分别为: <span class="tex" data-tex="F _ { A } = 2 m \omega ^ { 2 } R \mathrm { ~ , ~ } F _ { B } = m \omega ^ { 2 } R \mathrm { ~ , ~ } F _ { C } = m \omega ^ { 2 } \cdot 2 R"></span> ，所以静摩擦力B物体最小.故B正确C错误；D.当圆盘匀速转动时，A、B、C三个物体相对圆盘静止，它们的角速度相同，所需要的向心力最小的是B物体.最大静摩擦力分别为: <span class="tex" data-tex="f _ { A } = \mu \cdot 2 m g"></span> <span class="tex" data-tex="f _ { B } = \mu m g"></span> <span class="tex" data-tex="f _ { C } = \mu m g"></span> ；当圆盘转速增大时，C的静摩擦力先达到最大，最先开始滑动.A和B的静摩擦力同时达到最大，两者同时开始滑动.故D正确；故选BD.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="22" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">22.</b> 如图所示，在绕竖直轴匀速转动的水平圆盘盘面上，离轴心r=20cm处放置一小物盘保持相对静止，其质量为m=2kg，A与盘面间相互作用的静摩擦力为其重力的k倍（k= 0.5），试求:
+
+<img class="qimg" src="img/L07/p-33.jpg">
+
+(1）当圆盘转动的角速度 <span class="tex" data-tex="\mathbf { \bar { \omega } } = \mathbf { 2 r a d } /"></span> s时，物块A圆周运动时的线速度大小.
+
+(2）角速度与（1)问相同时，物块与圆盘间的摩擦力的大小为多大
+
+(3）欲使A与盘面间不发生相对滑动，则圆盘转动的角速度不能超过多大（取重力加速度<span class="tex" data-tex="g = 10  N/kg"></span></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）</b></p><p class="aexp">（1）由圆周运动的公式</p><p class="aexp">$<span class="tex" data-tex="
+v = \omega r = 2 \times 0 . 2 0 = 0 . 4 0 \mathrm { m / s } .
+"></span>$</p><p class="aexp">（2） <span class="tex" data-tex="f = m \omega ^ { 2 } r = 2 \times 2 ^ { 2 } \times 0 . 2 \mathrm { N } = 1 . 6 \mathrm { N }"></span> 1方向为指向圆心.即当圆盘转动的角速度 <span class="tex" data-tex="\omega = 2\mathrm{rad/s}"></span> ，物块与圆盘间的摩擦力大小为1.6N，方向总是指向圆心</p><p class="aexp">（3）当最大静摩擦力提供向心力时，加速度最大，根据牛顿定二定律，有 <span class="tex" data-tex="k m g = m \omega _ { \mathrm { m } } ^ { 2 } r"></span></p><p class="aexp">解得: <span class="tex" data-tex="\omega _ { \mathrm { m } } = { \sqrt { \frac { k g } { r } } } = { \sqrt { \frac { 0 . 5 \times 1 0 } { 0 . 2 } } } = 5 { \mathrm { r a d / s } } ."></span> 1</p><p class="aexp">即圆盘转动的最大角速度为5rad/s</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="23" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">23.</b> 如图是电动打夯机的结构示意图，电动机带动质量为m的重锤（重锤可视为质点）绕转轴O匀速转动，重锤转动半径为R.电动机连同打夯机底座的质量为M，重锤和转轴O之间连接杆的质量可以忽略不计，重力加速度为g
+
+<img class="qimg" src="img/L07/p-34.jpg">
+
+(1）重锤转动的角速度为多大时，才能使打夯机底座刚好离开地面
+
+(2）若重锤以上述的角速度转动，当打夯机的重锤通过最低位置时，打夯机对地面的压力为多大.</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）</b></p><p class="aexp">（1）重锤在竖直平面内做匀速圆周运动，当重锤运动通过最高点，打夯机底座受连接杆竖直向上的作用力达到最大</p><p class="aexp">此时重锤所受的重力mg和连接杆对重锤向下的拉力 <span class="tex" data-tex="| T _ { 1 }"></span> 提供重锤的向心力，根牛顿第二定律:</p><p class="aexp">$<span class="tex" data-tex="
+T _ { 1 } + m g = m \omega ^ { 2 } R .
+"></span>$</p><p class="aexp">连接杆对打夯机底座向上的拉力 <span class="tex" data-tex="{ | { T _ { 1 } } ^ { \prime } = T _ { 1 } }"></span></p><p class="aexp">当 <span class="tex" data-tex="T^{\prime} = Mg"></span> ，打夯机底座刚好离开地面，</p><p class="aexp">解得 <span class="tex" data-tex="\mathrm { i } \omega = \sqrt { \frac { M + m } { m R } g }"></span></p><p class="aexp">(2）当重锤通过最低位置时，重锤所受的重力mg和连接杆的拉力 <span class="tex" data-tex="T _ { 2 }"></span> 的合力提供重锤的向心力，根据牛顿第二定有: <span class="tex" data-tex="T _ { 2 } - m g = m \omega ^ { 2 } R"></span></p><p class="aexp">连接杆对打夯机底座的作用力 <span class="tex" data-tex="| T _ { 2 } |"></span> 的方向向下，且 <span class="tex" data-tex="{ T _ { 2 } } ^ { \prime } = T _ { 2 }"></span></p><p class="aexp">设打夯机受到地面的支持力N，根据牛顿第二定律，</p><p class="aexp">$<span class="tex" data-tex="
+N = M g + { T _ { 2 } } ^ { \prime } \; ,
+"></span>$</p><p class="aexp">联立以上各式解得 <span class="tex" data-tex="N = 2 ( M + m ) g"></span></p><p class="aexp">根据牛顿第三定律，打夯机对地面压力的大小 <span class="tex" data-tex="N ^ { \prime } = N = 2 ( M + m ) g"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="24" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">24.</b> 如图所示，小球m在半径为R的光滑圆形轨道内作圆周运动，则小球刚好能通过轨道最高点的线速度大小是()</p><p class="qopt">A. <span class="tex" data-tex="\sqrt { g R }"></span></p><p class="qopt">B. <span class="tex" data-tex="\sqrt { \frac { g R } { 2 } }"></span></p><p class="qopt">C. <span class="tex" data-tex="\sqrt { 2 g R }"></span></p><p class="qopt">D.0
+
+<img class="qimg" src="img/L07/p-41.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="25" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">25.</b> 如图所示，轻杆长为L，一端固定在水平轴上的O点，另一端固定一个小球（可视为质点）.小球以O为圆心在竖直平面内做圆周运动，且能通过最高点，g为重力的加速度.下列说法正确的是（）
+
+<img class="qimg" src="img/L07/p-42.jpg"></p><p class="qopt">A. 小球到达最高点时的加速度不可能为零</p><p class="qopt">B. 小球通过最低点时所受轻杆的作用力不可能向下</p><p class="qopt">C. 小球通过最高点时所受轻杆的作用力一定随小球速度的增大而增大</p><p class="qopt">D.小球通过最低点时所受轻杆的作用力可能随小球速度的增大而减小</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">A.最高点时，若小球速度为零，重力与支持力相等，则加速度为零；故A错误；B.因最低点时，小球一定有向上的向心力；该力由拉力及重力的合力提供；故拉力一定向上故B正确；C.在速度由零增大到 <span class="tex" data-tex="\sqrt { g R }"></span> 时，小球通过最高点时所受轻轩的作用力随速度的增大而减小；故C错误；D.小球在最低点时， <span class="tex" data-tex="F - m g = m { \frac { v ^ { 2 } } { R } }"></span> ，故速度越大则拉力越大，故D错误故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="26" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">26.</b> 一轻杆一端固定质量为m的小球，以另一端O为圆心，使小球在竖直面内做半径为R的圆周运动，如图所示，则下列说法正确的是（）
+
+<img class="qimg" src="img/L07/p-43.jpg"></p><p class="qopt">A. 小球过最高点时，杆所受到的弹力可以等于零</p><p class="qopt">B. 小球过最高点的最小速度是 <span class="tex" data-tex="\sqrt { g R }"></span></p><p class="qopt">C. 小球过最高点时，杆对球的作用力一定随速度增大而增大</p><p class="qopt">D. 小球过最高点时，杆对球的作用力一定随速度增大而减小</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p><p class="aexp">略.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="27" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">27.</b> 如图所示，质量为m的小球置于正方体的光滑盒子中，盒子的边长略大于球的直径.某同学拿着该盒子在竖直平面内做半径为R的匀速圆周运动，已知重力加速度为g，空气阻力不计，要使在最高点时盒子与小球之间恰好无作用力，则（）
+
+<img class="qimg" src="img/L07/p-44.jpg"></p><p class="qopt">A. 该盒子做圆周运动的向心力是恒力</p><p class="qopt">B. 该盒子做匀速圆周运动的线速度大小一定等于 <span class="tex" data-tex="\sqrt { g R }"></span></p><p class="qopt">C. 盒子在最低点时，小球对盒子的作用力大小等于 <span class="tex" data-tex="m g"></span></p><p class="qopt">D. 盒子在与O点等高的右侧位置时，小球对盒子的作用力大小等于 <span class="tex" data-tex="\sqrt { 2 } m g"></span></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BD</b></p><p class="aexp">A.向心力的方向始终指向圆心，是变化的，故A错误；B.在最高点时盒子与小球之间恰好无作用力，说明此时恰好只有小球的重力作为向心力，由<span class="tex" data-tex="m g = m { \frac { v ^ { 2 } } { R } }"></span> 得: <span class="tex" data-tex="v = { \sqrt { g R } }"></span> ，故B正确；C.盒子在最低点时受重力和支持力的作用，根据牛顿第二定律，有: <span class="tex" data-tex="F - m g = m { \frac { { v ^ { \prime } } ^ { 2 } } { R } }"></span> ，根据动能定理，有: <span class="tex" data-tex="m g \cdot 2 R = { \frac { 1 } { 2 } } m { v ^ { \prime } } ^ { 2 } - { \frac { 1 } { 2 } } m v ^ { 2 }"></span> ，可得: <span class="tex" data-tex="F = 2 m g"></span> ，故C错误；D.盒子在与O点等高的右侧位置时，小球受重力、盒子底部以及盒子外侧的支持力的作用，盒子底部的支持力等于重力mg，而盒子侧壁的支持力也等于 <span class="tex" data-tex="m g"></span> ，两者相互垂直，所以盒子对小球的作用力等于 <span class="tex" data-tex="\sqrt { 2 } m g"></span> ，根据牛顿第三定律，小球对盒子的作用力大小等于 <span class="tex" data-tex="\sqrt { 2 } m g"></span> ，故D正确.故选BD.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="28" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">28.</b> 振动电机实际上是一个偏心轮，简化模型如图1所示，一轻杆一端固定在O0点，另一端固定一小球，在竖直平面内做半径为R的圆周运动.小球运动到最高点时，杆与小球间弹力的大小为N，小球在最高点的速度大小为v， <span class="tex" data-tex="N - v ^ { 2 }"></span> 图象如图2所示.下列说法正确的是（）
+
+<img class="qimg" src="img/L07/p-45.jpg">
+
+图1
+
+<img class="qimg" src="img/L07/p-46.jpg">
+
+图2</p><p class="qopt">A. 小球的质量为 <span class="tex" data-tex="{ \frac { a } { b } } R"></span></p><p class="qopt">B. 当 <span class="tex" data-tex="v = { \sqrt { b } } \mathrm { { \textmu } { \textmu } }"></span> 寸，球对杆有向下的压力</p><p class="qopt">C. 当 <span class="tex" data-tex="v &lt; \sqrt{b}  时"></span> ，球对杆有向上的拉力</p><p class="qopt">D. 若c = 2b，则此时杆对小球的弹力大小为2a</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p><p class="aexp">A.在最高点，若 <span class="tex" data-tex="v = 0"></span> ，则 <span class="tex" data-tex="N = m g = a"></span> ;当 <span class="tex" data-tex="N = 0 \mathrm { B }"></span> 时，则有: <span class="tex" data-tex="m g = m { \frac { v ^ { 2 } } { R } } = m { \frac { b } { R } }"></span> 1解得 <span class="tex" data-tex="\mathbf { \nabla } _ { \mathbf { \nabla } } ^ { \mathbf { i } } g = { \frac { b } { R } } ,   m = { \frac { a R } { b } }"></span> ，故A正确；B.当 <span class="tex" data-tex="v^{2} = b  时"></span> ，即 <span class="tex" data-tex="v = \sqrt{b}  时"></span> ，杆子的作用力为零，故B错误；C.当 <span class="tex" data-tex="v &lt; \sqrt { b }"></span> ，杆子表现为支持力，则球对杆有向下的压力，故C错误；D. <span class="tex" data-tex="v^{2} = 2b = c"></span> 时，根据牛顿第二定律得， <span class="tex" data-tex="F + m g = m { \frac { 2 b } { R } }"></span> ，解得 <span class="tex" data-tex="F = m g = a"></span> ，故D错误.故选A.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="29" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">29.</b> 如图所示，半径R、内径很小的光滑半圆管竖直放置，两个质量均为m的小球A、B以不同速度进入管内，A通过最高点C时，对管的上壁压力为3mg，B通过最高C时，对管的下壁压力为0.75mg，求AB两球落地点间的距离
+
+<img class="qimg" src="img/L07/p-47.jpg"></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>3R</b></p><p class="aexp">两个小球在最高点时，受重力和管壁的作用力，这两个力的合力作为向心力，离开轨道后两球均做平抛运动，A、B两球落地点间的距离等于它们平抛运动的水平位移之差</p><p class="aexp">对A球: <span class="tex" data-tex="3 m g + m g = { \frac { m { v _ { A } } ^ { 2 } } { R } }"></span> ，解得 <span class="tex" data-tex="\cdot v _ { A } = { \sqrt { 4 g R } }"></span></p><p class="aexp">对B球: <span class="tex" data-tex="m g - 0 . 7 5 m g = \frac { m v _ { B } ^ { 2 } } { R }"></span> ，解得 <span class="tex" data-tex="t v _ { B } = \sqrt { \frac { 1 } { 4 } g R }"></span></p><p class="aexp">由平抛运动规律可得落地时它们的水平位移为</p><p class="aexp">$<span class="tex" data-tex="
+s _ { A } = v _ { A } t = 4 R .
+"></span>$</p><p class="aexp">$<span class="tex" data-tex="
+s _ { B } = v _ { B } t = R .
+"></span>$</p><p class="aexp">$<span class="tex" data-tex="
+\therefore s _ { A } - S _ { B } = 3 R .
+"></span>$</p><p class="aexp">故答案为:3R.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+</div></section>
+<div id="fabs"><button class="fab ghost" id="fab-note"><span class="dot"></span><span class="t">讲授要点</span></button></div>
+<script src="../lib/katex.min.js"></script>
+<script>/* 课件：滚动阅读 + 三维演示开关 + 备注 */
+(function () {
+  'use strict';
+
+  /* ---------- 滚动出现 ---------- */
+  const io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) {
+        e.target.classList.add('on');
+        io.unobserve(e.target);
+      }
+    });
+  }, { rootMargin: '0px 0px -10% 0px', threshold: 0.05 });
+  document.querySelectorAll('.r').forEach(function (el) { io.observe(el); });
+
+  /* ---------- 题目图：按顺序一张一张加载（前面的先来） ---------- */
+  const qimgs = Array.prototype.slice.call(document.querySelectorAll('img.lazy-q'));
+  let busy = false;
+
+  function pickNext() {
+    const vh = window.innerHeight || 800;
+    // 视口附近优先，其余按文档顺序（从头往后）
+    const near = qimgs.find(function (im) {
+      if (im.dataset.loaded) return false;
+      const r = im.getBoundingClientRect();
+      return r.top < vh + 700 && r.bottom > -400;
+    });
+    if (near) return near;
+    return qimgs.find(function (im) { return !im.dataset.loaded; });
+  }
+
+  function pump() {
+    if (busy) return;
+    const im = pickNext();
+    if (!im) return;
+    busy = true;
+    im.dataset.loaded = '1';
+    im.addEventListener('load', function () {
+      busy = false;
+      im.classList.add('ready');
+      setTimeout(pump, 35);
+    }, { once: true });
+    im.addEventListener('error', function () {
+      busy = false;
+      setTimeout(pump, 500);
+    }, { once: true });
+    im.src = im.dataset.src;
+  }
+
+  let tick = 0;
+  window.addEventListener('scroll', function () {
+    if (++tick % 5) return;
+    if (!busy) pump();
+  }, { passive: true });
+
+  if (qimgs.length) {
+    if (document.readyState === 'complete') setTimeout(pump, 120);
+    else window.addEventListener('load', function () { setTimeout(pump, 120); });
+  }
+
+
+  /* ---------- 顶部进度 ---------- */
+  const bar = document.getElementById('progress');
+  function onScroll() {
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0).toFixed(2) + '%';
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+
+  /* ---------- 备注 ---------- */
+  const noteBtn = document.getElementById('fab-note');
+  function toggleNotes() {
+    const on = document.body.classList.toggle('show-notes');
+    if (noteBtn) noteBtn.querySelector('.t').textContent = on ? '隐藏要点' : '讲授要点';
+  }
+
+  if (noteBtn) noteBtn.addEventListener('click', toggleNotes);
+
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'n' || e.key === 'N') toggleNotes();
+  });
+
+  /* ---------- 题目卡：点一下出答案 ---------- */
+  document.querySelectorAll('.figure.q').forEach(function (fig) {
+    function toggle() {
+      const open = fig.classList.toggle('open');
+      const img = fig.querySelector('.ans img');
+      if (open && img && !img.getAttribute('src')) img.setAttribute('src', img.getAttribute('data-src'));
+      const hint = fig.querySelector('.qhint');
+      if (hint) hint.textContent = open ? '收起答案' : '点一下看答案';
+    }
+    fig.addEventListener('click', toggle);
+    fig.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    });
+  });
+
+  /* ---------- 给验收脚本用 ---------- */
+  window.__deck = {
+    count: document.querySelectorAll('.page').length,
+    notes: toggleNotes,
+    labUrl: (document.getElementById('fab-lab') || {}).href || '',
+    state: function () {
+      return { notes: document.body.classList.contains('show-notes') };
+    }
+  };
+})();
+
+
+/* ---------- 公式渲染（KaTeX） ---------- */
+(function () {
+  if (typeof katex === 'undefined') return;
+  var list = document.querySelectorAll('.tex');
+  for (var i = 0; i < list.length; i++) {
+    var el = list[i];
+    var src = el.getAttribute('data-tex') || '';
+    if (!src) continue;
+    try {
+      katex.render(src, el, { throwOnError: true, displayMode: false, strict: false });
+    } catch (e) {
+      el.textContent = src;
+      el.classList.add('tex-raw');
+    }
+  }
+})();
+</script></body></html>

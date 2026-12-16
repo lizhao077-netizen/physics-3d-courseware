@@ -1,0 +1,609 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>综合复习 · 网页课件</title>
+<link rel="stylesheet" href="../lib/katex.min.css">
+<style>:root{
+  --bg:#f7f8fb; --panel:#ffffff; --ink:#16202f; --ink2:#33415a; --dim:#5f6f86;
+  --line:#e2e7f0; --line2:#cfd7e4;
+  --cyan:#0d9c84; --cyan-d:#0a7d6a; --soft-cyan:#e9f7f4;
+  --amber:#d07a1c; --amber-d:#a85f10; --soft-amber:#fdf3e6;
+  --blue:#2f6fd0; --soft-blue:#ecf2fc;
+  --red:#c9433c; --violet:#6b4ec9;
+  --shadow:0 10px 30px rgba(22,32,47,.07);
+  --shadow-lg:0 22px 60px rgba(22,32,47,.16);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);line-height:1.72;
+  font-family:"Microsoft YaHei","PingFang SC","Source Han Sans SC",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+img,svg,canvas{max-width:100%}
+
+/* ---------- 进度条 ---------- */
+#progress{position:fixed;left:0;top:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,var(--cyan),var(--blue));transition:width .12s linear}
+
+/* ---------- 页面 ---------- */
+.page{padding:72px 0 64px;position:relative}
+.page .wrap{max-width:1040px;margin:0 auto;padding:0 48px;position:relative}
+.page.fresh{border-top:1px solid var(--line)}
+
+.cover{padding:0;min-height:92vh;display:flex;align-items:center;
+  background:linear-gradient(160deg,#ffffff 0%,#f2f6fc 55%,#eaf3f8 100%)}
+.cover .wrap{padding-top:40px;padding-bottom:40px}
+.cover .eyebrow{font-size:15px;letter-spacing:4px;color:var(--cyan-d);font-weight:700}
+.cover h1{font-size:76px;line-height:1.12;margin:18px 0 18px;letter-spacing:2px;font-weight:800}
+.cover .lead{font-size:22px;color:var(--ink2);max-width:760px}
+.cover .rule{width:92px;height:5px;border-radius:3px;margin:26px 0 0;
+  background:linear-gradient(90deg,var(--cyan),var(--blue))}
+
+.divider .bignum{font-size:120px;font-weight:900;line-height:.92;color:#e9eef7;
+  letter-spacing:-2px;margin-bottom:-6px}
+.divider h2{font-size:46px;margin-bottom:12px}
+.divider .lead{font-size:20px;color:var(--dim);max-width:720px}
+
+/* ---------- 标题层级 ---------- */
+.tag{display:inline-block;font-size:13px;letter-spacing:3px;color:var(--cyan-d);
+  font-weight:700;margin-bottom:10px}
+h2{font-size:38px;line-height:1.28;font-weight:800;letter-spacing:.3px;margin-bottom:22px}
+h3{font-size:19px;font-weight:700;color:var(--ink);margin-bottom:8px}
+p{font-size:18px;color:var(--ink2);margin-bottom:14px}
+.lead{font-size:21px;color:var(--ink2)}
+.small{font-size:15.5px;color:var(--dim);line-height:1.85}
+.hl{color:var(--cyan-d);font-weight:700}
+.hl2{color:var(--amber-d);font-weight:700}
+.hl3{color:var(--blue);font-weight:700}
+.warn{color:var(--red);font-weight:700}
+b{font-weight:700;color:var(--ink)}
+
+/* ---------- 版式 ---------- */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.cols.w6{grid-template-columns:1.05fr .95fr}
+.cols.w3{grid-template-columns:repeat(3,1fr)}
+.cols>*{min-width:0}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.stack{display:flex;flex-direction:column;gap:14px}
+.mt{margin-top:20px}.mt2{margin-top:32px}
+.ctr{display:flex;align-items:center;justify-content:center}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;
+  padding:20px 22px;box-shadow:var(--shadow)}
+.card.cy{background:var(--soft-cyan);border-color:#c7e9e2}
+.card.am{background:var(--soft-amber);border-color:#f0dcc0}
+.card p,.card li{font-size:16px;line-height:1.72;color:var(--ink2);margin-bottom:0}
+.card p+p{margin-top:8px}
+
+.figure{background:var(--panel);border:1px solid var(--line);border-radius:18px;
+  padding:14px 16px 8px;box-shadow:var(--shadow)}
+.figure figcaption{font-size:14px;color:var(--dim);text-align:center;padding:8px 0 6px}
+
+/* ---------- 题目卡（点击出答案） ---------- */
+.figure.q{cursor:pointer;padding:0;overflow:hidden;transition:border-color .18s,box-shadow .18s}
+.figure.q:hover{border-color:var(--cyan);box-shadow:0 12px 30px rgba(13,156,132,.13)}
+.figure.q:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.figure.q .qimg{padding:14px 16px 4px}
+.figure.q .qimg img{width:100%;display:block}
+.figure.q .ans{display:none;border-top:1px dashed var(--line2);background:#fbfcfe;padding:12px 16px 14px}
+.figure.q .ans img{width:100%;display:block}
+
+/* 题目图：加载中占位（宽高已由属性占好，不会跳动） */
+.figure.q img.lazy-q{background:linear-gradient(100deg,#f1f4f9 25%,#e6edf6 45%,#f1f4f9 65%);
+  background-size:220% 100%;animation:qload 1.5s linear infinite;border-radius:6px}
+.figure.q img.lazy-q.ready{background:none;animation:none}
+@keyframes qload{0%{background-position:120% 0}100%{background-position:-40% 0}}
+
+.figure.q.open .ans{display:block}
+.figure.q .qhint{font-size:13.5px;font-weight:700;color:var(--cyan-d);text-align:right;
+  padding:4px 16px 12px}
+.figure.q .qhint::after{content:" ↓"}
+.figure.q.open .qhint::after{content:" ↑"}
+
+/* ---------- 列表 ---------- */
+ul.dot{list-style:none;display:flex;flex-direction:column;gap:11px}
+ul.dot>li{font-size:17.5px;line-height:1.7;color:var(--ink2);padding-left:24px;position:relative}
+ul.dot>li::before{content:"";position:absolute;left:2px;top:.66em;width:8px;height:8px;
+  border-radius:2px;background:var(--cyan);transform:rotate(45deg)}
+ul.num{list-style:none;counter-reset:n;display:flex;flex-direction:column;gap:13px}
+ul.num>li{counter-increment:n;position:relative;padding-left:50px;font-size:17.5px;
+  line-height:1.7;color:var(--ink2)}
+ul.num>li::before{content:counter(n);position:absolute;left:0;top:2px;width:30px;height:30px;
+  border-radius:9px;background:var(--soft-cyan);border:1px solid #bfe4dc;color:var(--cyan-d);
+  font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center}
+
+/* ---------- 公式 ---------- */
+.fml{font-family:"Cambria Math",Georgia,"Times New Roman",serif;font-size:30px;line-height:1.7;
+  text-align:center;color:var(--ink);background:var(--soft-cyan);border:1px solid #c7e9e2;
+  border-radius:14px;padding:14px 20px;margin:16px 0;overflow-x:auto}
+.fml i{font-style:italic;color:var(--cyan-d);padding:0 1px}
+.fml.big{font-size:38px;padding:18px 22px;background:var(--panel);border-color:#cfe9e4;
+  box-shadow:var(--shadow)}
+.fml.am{background:var(--soft-amber);border-color:#f0dcc0}
+.fml.am i{color:var(--amber-d)}
+.fml .op{color:var(--dim);padding:0 6px;font-style:normal}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.72em;line-height:1.18;margin:0 4px}
+.frac>span:first-child{border-bottom:1.5px solid rgba(22,32,47,.5);padding:0 6px 2px}
+
+/* ---------- 表格 ---------- */
+.tbl{width:100%;border-collapse:collapse;font-size:16.5px;background:var(--panel);
+  border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:10px}
+.tbl th{text-align:left;font-weight:700;color:var(--ink);padding:13px 14px;
+  background:#f1f4fa;border-bottom:1px solid var(--line);font-size:15.5px}
+.tbl td{padding:13px 14px;border-bottom:1px solid var(--line);color:var(--ink2);line-height:1.6}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .k{color:var(--amber-d);font-weight:700}
+.tbl.center td,.tbl.center th{text-align:center}
+
+/* ---------- 滚动出现 ---------- */
+.r{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.3,1)}
+.r.on{opacity:1;transform:none}
+
+/* ---------- 备注 ---------- */
+.note{display:none;margin-top:26px;padding:16px 18px;border-radius:12px;
+  background:#fffbe9;border:1px dashed #e8d9a8;font-size:15px;line-height:1.8;color:#6b5c2e}
+.note::before{content:"讲授要点";display:block;font-size:11.5px;letter-spacing:2px;
+  color:#a8873a;font-weight:700;margin-bottom:6px}
+body.show-notes .note{display:block}
+
+/* ---------- 浮动按钮 ---------- */
+#fabs{position:fixed;right:26px;bottom:26px;z-index:55;display:flex;flex-direction:column;
+  gap:10px;align-items:flex-end}
+a.fab{text-decoration:none}
+.fab{display:inline-flex;align-items:center;gap:9px;font-size:14.5px;font-weight:700;
+  color:#fff;background:linear-gradient(180deg,#12a88e,#0b8f79);border:none;border-radius:999px;
+  padding:12px 20px;cursor:pointer;box-shadow:0 10px 26px rgba(11,143,121,.32);
+  transition:transform .15s,box-shadow .15s;font-family:inherit}
+.fab:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(11,143,121,.4)}
+.fab.ghost{background:#fff;color:var(--ink2);border:1px solid var(--line2);
+  box-shadow:0 8px 22px rgba(22,32,47,.1);font-weight:600}
+.fab .dot{width:8px;height:8px;border-radius:50%;background:#fff;opacity:.9}
+.fab.ghost .dot{background:var(--line2)}
+
+/* ---------- 三维演示浮层 ---------- */
+
+/* ---------- 小按钮 ---------- */
+.ctl{display:inline-flex;align-items:center;gap:9px;font-family:inherit;font-size:15px;
+  color:var(--ink2);background:var(--panel);border:1px solid var(--line2);border-radius:10px;
+  padding:9px 16px;cursor:pointer;transition:.15s;margin-top:6px}
+.ctl:hover{border-color:var(--cyan);color:var(--cyan-d)}
+.ctl .dot{width:8px;height:8px;border-radius:50%;background:var(--cyan)}
+.ck{color:var(--cyan-d);font-weight:700}
+
+/* ---------- 打印 ---------- */
+@media print{
+  #fabs,#progress{display:none}
+  .page{page-break-after:always;padding:24px 0}
+  .r{opacity:1;transform:none}
+}
+
+@media (max-width:860px){
+  .page .wrap{padding:0 26px}
+  .cols,.cols.w6,.cols.w3{grid-template-columns:1fr}
+  .cover h1{font-size:48px}
+  h2{font-size:28px}
+  .fml{font-size:23px}
+  .fml.big{font-size:27px}
+  #fabs{right:14px;bottom:14px}
+}
+
+/* ---------- 表格（对比 / 步骤） ---------- */
+table{width:100%;border-collapse:separate;border-spacing:0 9px;margin:4px 0 2px}
+thead th{font-size:13.5px;color:var(--dim);font-weight:700;text-align:left;padding:2px 16px 0}
+tbody td{padding:14px 16px;background:var(--panel);font-size:19px;color:var(--ink2);
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);vertical-align:middle}
+tbody td:first-child{border-left:1px solid var(--line);border-radius:13px 0 0 13px;
+  font-weight:700;color:var(--cyan-d);white-space:nowrap}
+tbody td:last-child{border-right:1px solid var(--line);border-radius:0 13px 13px 0}
+tbody tr{box-shadow:var(--shadow)}
+
+/* ---------- 题目正文（文字 + 裁剪配图） ---------- */
+.figure.q .qtext{font-size:17.5px;line-height:1.85;color:var(--ink)}
+.figure.q .qline{margin:0 0 8px;text-align:justify}
+.figure.q .qline .qno{color:var(--cyan-d);margin-right:2px}
+.figure.q .qopt{display:inline-block;width:48%;vertical-align:top;margin:0 0 2px;font-size:17.5px}
+.figure.q .qfigs{margin:12px 0 10px;display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end}
+.figure.q .qfigs img{display:block;max-width:100%;height:auto}
+
+.figure.q .qfigs .cap{font-size:14px;color:var(--dim);text-align:center;margin-top:4px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.86em;line-height:1.15;margin:0 .18em}
+.fr>span:first-child{border-bottom:1px solid currentColor;padding:0 .18em}
+.fr>span:last-child{padding:0 .18em}
+.rt{border-top:1px solid currentColor;padding:0 1px;margin-right:-1px}
+
+/* ---------- 文字版答案 ---------- */
+.figure.q .atext{font-size:16.5px;line-height:1.9;color:var(--ink2)}
+.figure.q .atext .alab{color:var(--blue);font-weight:700;margin:0 0 8px}
+.figure.q .atext .alab b{color:var(--cyan-d)}
+.figure.q .atext .aexp{margin:0 0 6px;text-align:justify}
+.figure.q .atext .aexp:last-child{margin-bottom:0}
+
+/* ---------- 题目卡内边距（别贴着边框） ---------- */
+.figure.q .qtext{padding:22px clamp(18px,2.4vw,30px) 6px}
+.figure.q .qhint{padding-right:clamp(18px,2.4vw,30px)}
+.figure.q .atext{padding:4px 2px}
+
+/* ---------- 不同屏幕适配 ---------- */
+.page .wrap{padding:0 clamp(18px,4vw,52px)}
+h2{font-size:clamp(26px,3.1vw,38px)}
+.cover h1{font-size:clamp(36px,6.4vw,76px)}
+.cover .lead{font-size:clamp(17px,1.6vw,22px)}
+.figure.q .qtext{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .qopt{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .atext{font-size:clamp(15px,.4vw + 13px,17.5px)}
+
+.figure.q .qfigs{gap:clamp(10px,1.6vw,22px)}
+.fml{overflow-x:auto;overflow-y:hidden}
+table{display:table;width:100%}
+.tblwrap{overflow-x:auto}
+
+@media (max-width:760px){
+  .page{padding:48px 0 44px}
+  .figure.q .qopt{display:block;width:100%}
+  .figure.q .qfigs{justify-content:flex-start}
+  
+  tbody td{font-size:16px;padding:11px 12px}
+  thead th{padding:2px 12px 0}
+  .note{font-size:14px}
+}
+@media (max-width:480px){
+  .figure.q .qtext{padding:16px 14px 4px}
+  .figure.q .qhint{padding-right:14px}
+  
+}
+
+.m_img img{max-width:100%}
+.qtext img.qimg{max-width:100%;display:block;margin:10px 0}
+.tex-raw{font-family:ui-monospace,Consolas,monospace;font-size:.92em;color:#33415a;background:#f1f5fa;border-radius:4px;padding:0 3px}
+</style></head><body>
+<div id="progress"></div>
+<section class="page cover"><div class="wrap"><div class="tag">高中物理</div><h1>综合复习</h1><div class="rule"></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>综合复习</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>一、曲线运动</h2></div><p><img class="qimg" src="img/L08/p-01.jpg"></p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><h2>习题</h2></div><figure class="figure q r" data-q="01" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">1.</b> 物体受几个恒力作用做匀速直线运动，现撤去一个恒力，则物体接下来可能的运动是（）</p><p class="qopt">A. 匀速直线运动</p><p class="qopt">B. 匀变速直线运动</p><p class="qopt">C. 匀速圆周运动</p><p class="qopt">D. 匀变速曲线运动</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BD</b></p><p class="aexp">撤去一个恒力，则物体所受的合力恒定，若合力与速度方向同向，则做匀加速直线运动，若反向，做匀减速直线运动，若不在同一条直线上，做匀变速曲线运动.故B、D正确，A、C错误.故选BD.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="02" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">2.</b> 一个小球在水平桌面上的运动轨迹如图所示，当小球运动至P点时，开始受到某外力持续的作用，以下说法中正确的是（) V0 ↑ y P x</p><p class="qopt">A. 该外力可能沿x轴正方向</p><p class="qopt">B. 该外力可能沿x轴负方向
+
+<img class="qimg" src="img/L08/p-02.jpg"></p><p class="qopt">C. 该外力可能沿y轴正方向</p><p class="qopt">D. 该外力可能沿y轴负方向</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">曲线运动中，物体的受力指向轨迹的凹面</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="03" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">3.</b> 某质点在一段时间内做曲线运动，则在此段时间内（）</p><p class="qopt">A. 速度可以不变，加速度一定在不断变化</p><p class="qopt">B. 速度可以不变，加速度也可以不变</p><p class="qopt">C. 速度一定在不断变化，加速度可以不变</p><p class="qopt">D. 速度一定在不断变化，加速度一定在不断变化</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">既然是曲线运动，它的速度的方向必定是改变的，那么速度也就一定在变化，但加速度可以不变，如平抛运动.所以ABD错误，C正确.故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="04" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">4.</b> 如图所示，红蜡块可以在竖直玻璃管内的水中匀速上升，若在红蜡块从A点开始匀速上升的同时，玻璃管水平向右做匀加速直线运动，则红蜡块的实验运动轨迹可能是图中的（)
+
+<img class="qimg" src="img/L08/p-03.jpg"></p><p class="qopt">A. 直线P</p><p class="qopt">B. 曲线Q</p><p class="qopt">C. 曲线R</p><p class="qopt">D. 三条轨迹都有可能</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">当合速度的方向与合力（合加速度）的方向不在同一条直线上，物体将做曲线运动，且轨迹夹在速度与合力方向之间，轨迹的凹向大致指向合力的方向.蜡块的合速度方向竖直向上，合加速度方向水平向右，不在同一直线上，轨迹的凹向要大致指向合力的方向，知B正确，A、C、D错误.故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="05" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">5.</b> 一质点在xOy平面内的运动轨迹如图所示，下列判断正确的是（)
+
+<img class="qimg" src="img/L08/p-04.jpg"></p><p class="qopt">A. 若x方向始终匀速，则y方向先加速后减速</p><p class="qopt">B. 若x方向始终匀速，则y方向先减速后加速</p><p class="qopt">C. 若y方向始终匀速，则x方向先减速后加速</p><p class="qopt">D. 若y方向始终匀速，则x方向先加速后减速</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BD</b></p><p class="aexp">A选项，B选项:若x方向始终匀速，经过相同的时间水平间距相同，则y方向高度增加先越来越慢，说明竖直速度先逐渐减小，后来y方向高度越增越快，说明速度逐渐变大，即y方向上的速度先变小后变大，故A错误，故B正确；C选项，D选项:若y方向始终匀速，则x轴方向的位移先增长变快，后变慢，说明速度先变大后变小，故C错误，故D正确；故选BD.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="06" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">6.</b> 小船横渡一条河，船的速度大小、方向都不变（船头方向垂直于河岸），小船由A岸到B岸的运动轨迹如图所示，从A岸到B岸，河水的流速（）
+
+<img class="qimg" src="img/L08/p-05.jpg"></p><p class="qopt">A. 一直增大</p><p class="qopt">B. 一直减小</p><p class="qopt">C. 先增大后减小</p><p class="qopt">D. 先减小后增大</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">从轨迹曲线的弯曲形状上可以知道，靠近A岸小船具有向下游的加速度，靠近B岸小船具有向上游的加速度，故水流是先加速后减速，故C正确，A、B、D错误故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="07" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">7.</b> 如图所示，河两岸相互平行，相距为d，水流速度为 <span class="tex" data-tex="| v _ { 1 }"></span> ，船相对静水的速度为 <span class="tex" data-tex="v _ { 2 }"></span> ，船从岸边A点出发，船头始终垂直对岸，最终到达对岸B点，若保持 <span class="tex" data-tex="v _ { 2 }"></span> 的大小不变，适当改变 <span class="tex" data-tex="i v _ { 2 }"></span> 的方向仍然从A点出发，发现航线与刚才恰好一致，但渡河时间变为原来的两倍.则可以判断（)
+
+<img class="qimg" src="img/L08/p-06.jpg"></p><p class="qopt">A. <span class="tex" data-tex="v _ { 1 } : v _ { 2 } = 2 : 1"></span></p><p class="qopt">B. 改变 <span class="tex" data-tex="v _ { 2 }"></span> 方向，可以使最短渡河时间为 <span class="tex" data-tex="\frac { d } { v _ { 2 } }"></span></p><p class="qopt">C. 改变 <span class="tex" data-tex="v _ { 2 }"></span> 方向，可以使最短渡河距离为 <span class="tex" data-tex="\sqrt { 2 } d"></span></p><p class="qopt">D. 改变 <span class="tex" data-tex="v _ { 2 } ^ { \mathrm { ~ \scriptsize ~ \cdot ~ } }"></span> 方向，可以使船到达对岸时向下游“漂移”的最短距离为 <span class="tex" data-tex="\sqrt { 2 } d"></span></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BD</b></p><p class="aexp"><img class="qimg" src="img/L08/p-07.jpg"></p><p class="aexp">A.在三角形AEC中，利用余弦定理得<span class="tex" data-tex="v _ { 2 } ^ { 2 } = \left( \frac { \sqrt { v _ { 1 } ^ { 2 } + v _ { 2 } ^ { 2 } } } { v _ { 2 } } \right) ^ { 2 } + v _ { 1 } ^ { 2 } - \frac { 1 } { 2 } \sqrt { v _ { 1 } ^ { 2 } + v _ { 2 } ^ { 2 } } \times v _ { 1 } \times \sqrt { v _ { 1 } ^ { 2 } + v _ { 2 } ^ { 2 } } \; ,"></span>解之得 <span class="tex" data-tex="v _ { 1 } : v _ { 2 } = { \sqrt { 3 } } : 1"></span> ，故A错误；B.改变 <span class="tex" data-tex="\overline { { v _ { 2 } } }"></span> 的方向，当 <span class="tex" data-tex="v _ { 2 }"></span> 的方向垂直于河岸时，船渡河时间最短，根据分速度的独立性原理，则最短时间为 <span class="tex" data-tex="\frac { d } { v _ { 2 } }"></span> ，故B正确；C. 改变 <span class="tex" data-tex="v _ { 2 }"></span> 的方向，为了使渡河的距离最短，则 <span class="tex" data-tex="v _ { 2 }"></span> 的方向应该与合速度的方向垂直，如图所示，则根据三角形相似的知识可知，三角形APQ相似于三角形AMN，即 <span class="tex" data-tex="\frac { A N } { v _ { 1 } } = \frac { d } { v _ { 2 } }"></span> ，故最短渡河距离 <span class="tex" data-tex="A N = { \sqrt { 3 } } d"></span> ，故C错误；D.在直角三角形AMN中，由于 <span class="tex" data-tex="AM = d, AN = \sqrt{3}d"></span> ，故 <span class="tex" data-tex="M N = { \sqrt { 2 } } d"></span> ，所以船到达对岸时向下游漂流的距离为 <span class="tex" data-tex="\sqrt { 2 } d"></span> ，故D正确.故选BD.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="08" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">8.</b> 如图所示，在不计滑轮摩擦和绳子质量的条件下，当小车匀速向左运动时，物体M的受力和运动情况是（）LL M T</p><p class="qopt">A. 绳的拉力等于M的重力</p><p class="qopt">B. 绳的拉力大于M的重力</p><p class="qopt">C. 物体M向上做匀速运动</p><p class="qopt">D. 物体M向上做匀加速运动
+
+<img class="qimg" src="img/L08/p-08.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">设绳子与水平方向的夹角为θ，将小车的速度分解为沿绳子方向和垂直于绳子方向，沿绳子方向的速度等于M的速度，根据平行四边形定则得， <span class="tex" data-tex="v _ { M } = v \cos \theta"></span> ，车子在匀速向左的运动过程中，绳子与水平方向的夹角θ减小，所以M的速度增大，M做变加速运动，根据牛顿第二定律有: <span class="tex" data-tex="F - mg = ma"></span> ，知拉力大于重力.故B正确，ACD错误故选B.</p><p class="aexp"><img class="qimg" src="img/L08/p-09.jpg"></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="09" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">9.</b> 关于平抛运动，下列说法正确的是()</p><p class="qopt">A. 飞行时间由初速度和高度决定</p><p class="qopt">B. 水平位移由初速度和高度决定</p><p class="qopt">C. 速度和加速度都是在变化的</p><p class="qopt">D. 属于非匀变速曲线运动</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">A.平抛运动竖直方向做自由落体运动，根据 <span class="tex" data-tex="\cdot h = { \frac { 1 } { 2 } } g t ^ { 2 }"></span> 可知: <span class="tex" data-tex="t = { \sqrt { \frac { 2 h } { g } } }"></span> ，运动时间由高度决定，与初速度无关，所以A错误；B.根据 <span class="tex" data-tex="x = v _ { 0 }"></span> 坷知，水平位移由时间和初速度共同决定，时间又是由高度决定的，所以水平位移由初速度和高度决定，所以B正确；</p><p class="aexp">C，做平抛运动的物体只受重力的作用，所以其加速度为重力加速度，加速度的大小是不变的但是物体的速度在变化，所以C错误；D.平抛运动的加速度不变，所以平抛运动是匀变速曲线运动，所以D错误故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="10" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">10.</b> 电影《速度与激情8》中有一个精彩情节:反派为了让多姆获得核弹发射箱，通过远程控制让汽车从高楼中水平飞出，落在街面地上.设某车飞出时高约为16.2m，街道宽度为27m，则该汽车从顶楼坠落时速度不会超过()
+
+<img class="qimg" src="img/L08/p-11.jpg">
+
+<img class="qimg" src="img/L08/p-12.jpg"></p><p class="qopt">A. <span class="tex" data-tex="\mathtt { 8 m / s }"></span></p><p class="qopt">B. 10m/s</p><p class="qopt">C. 13m/s</p><p class="qopt">D. <span class="tex" data-tex="1 5 \mathrm { { \tt m } / \tt s }"></span></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">根据 <span class="tex" data-tex="\cdot h = { \frac { 1 } { 2 } } g t ^ { 2 }"></span> 得 <span class="tex" data-tex="t = \sqrt{\frac{2h}{g}} = \sqrt{\frac{2 \times 16.2}{10}}  s  = 1.8  s"></span>则落地时的竖直分速度 <span class="tex" data-tex="i v _ { y } = g t = 1 0 \times 1 . 8 \mathrm { m / s } = 1 8 \mathrm { m / s }"></span>平抛运动的最大初速度 <span class="tex" data-tex="i v _ { 0 } = \frac { x } { t } = \frac { 2 7 } { 1 . 8 } \mathrm { m / s } = 1 5 \mathrm { m / s }"></span> 故D正确，A、B、C错误故选:D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="11" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">11.</b> 一水平抛出的小球落到一倾角为θ的斜面上时，其速度方向与斜面垂直，运动轨迹如图中虚线所示.小球在竖直方向下落的距离与在水平方向通过的距离之比为()
+
+10</p><p class="qopt">A. tanθ</p><p class="qopt">B. 2tanθ</p><p class="qopt">C. <span class="tex" data-tex="\frac { 1 } { \tan \theta }"></span></p><p class="qopt">D. <span class="tex" data-tex="\frac { 1 } { 2 \tan \theta }"></span>
+
+<img class="qimg" src="img/L08/p-13.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">由图平抛的末速度与竖直方向的夹角等于斜面倾角θ，则有:<span class="tex" data-tex="\tan \theta = { \frac { v _ { 0 } } { g t } }"></span> I得小球运动时间为:<span class="tex" data-tex="t = { \frac { v _ { 0 } } { g \tan \theta } }"></span>则小球在竖直方向的速度与水平速度之比为:<span class="tex" data-tex="\frac { v _ { y } } { v _ { 0 } } = \frac { g t } { v _ { 0 } } = \frac { g \frac { v _ { 0 } } { g \tan \theta } } { v _ { 0 } } = \frac { 1 } { \tan \theta }"></span>小球在竖直方向下落的距离与在水平方向通过的距离之比为 <span class="tex" data-tex="\frac { y } { x } = \frac { \frac { v _ { y } } { 2 } t } { v _ { 0 } t } = \frac { 1 } { 2 \tan \theta }"></span> ，故D正确，A BC错误；故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="12" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">12.</b> 如图所示，倾角为0的斜面上A点，以水平速度v0抛出一个小球，不计空气阻力，它落到斜面上B点所用的时间为（）A θ</p><p class="qopt">A. <span class="tex" data-tex="\frac { 2 v _ { 0 } \sin \theta } { g }"></span></p><p class="qopt">B. <span class="tex" data-tex="\frac { 2 v _ { 0 } \tan \theta } { g }"></span></p><p class="qopt">C. <span class="tex" data-tex="\frac { v _ { 0 } \sin \theta \cos \theta } { g }"></span></p><p class="qopt">D. v0 tan θ g
+
+<img class="qimg" src="img/L08/p-14.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">根据 <span class="tex" data-tex="\tan \theta = { \frac { y } { x } } = { \frac { { \frac { 1 } { 2 } } g t ^ { 2 } } { v _ { 0 } t } } = { \frac { g t } { 2 v _ { 0 } } }"></span> ，解得 <span class="tex" data-tex="\mathsf { H } t = \frac { 2 v _ { 0 } \tan \theta } { g }"></span>故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="13" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">13.</b> 如图所示，从倾角为的斜面上M点水平抛出一个小球，小球的初速度为v₀.不计空气阻力，最后小球落在斜面上的N点.则下列说法错误的是（）
+
+<img class="qimg" src="img/L08/p-15.jpg"></p><p class="qopt">A. 可求M、N点之间的距离</p><p class="qopt">B. 小球初速度越大，落到斜面上时速度方向与斜面夹角越大</p><p class="qopt">C. 小球落到N点时所用的时间 <span class="tex" data-tex="\frac { 2 v _ { 0 } \tan \theta } { g }"></span></p><p class="qopt">D. 当小球速度方向与斜面平行时，小球与斜面间的距离最大</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">AC.设MN之间的距离为s，则由平抛运动的规律得:水平方向上: <span class="tex" data-tex="s \cdot \cos \theta = v _ { 0 } t"></span>竖直方向上: <span class="tex" data-tex="s \cdot \sin \theta = { \frac { 1 } { 2 } } g t ^ { 2 }"></span>由以上两个方程可以解得: <span class="tex" data-tex="s = \frac{v_{0}t}{\cos \theta} = \frac{2v_{0}^{2}\tan \theta}{g\cos \theta}, t = \frac{2v_{0}\tan \theta}{g}"></span> ，则知能求出MN间的距离，故AC正确；B.设小球经过间落在斜面上，则速度方向与水平方向的夹角正切值为: <span class="tex" data-tex="\tan \alpha = { \frac { g t } { v _ { 0 } } }"></span>位移与水平方向的夹角的正切值为: <span class="tex" data-tex="\tan \theta = \frac{\frac{1}{2}gt^{2}}{v_{0}t} = \frac{gt}{2v_{0}} = \frac{1}{2}\tan \alpha"></span>因为小球速度方向与斜面的夹角为 <span class="tex" data-tex="\alpha - \beta"></span> ，而θ不变，则α不变，小球落到斜面上与斜面的夹角不变，故B错误；D.由物体的运动轨迹可以知道，物体离斜面的距离先变大再减小，当小球速度方向与斜面平行时，小球与斜面间的距离最大，故D正确.故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="15" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">15.</b> 如图所示，两个倾角分别为30°、45°的光滑斜面放在同一水平面上，两斜面间距大于小球直径，斜面高度相等.有三个完全相同的小球a、b、c，开始均静止于斜面同一高度处，其中b小球在两斜面之间，a、c两小球在斜面顶端.若同时释放，小球a、b、c到达该水平面的时间分别为t1、t2、t3.若同时沿水平方向抛出，初速度方向如图所示，小球a、b、c到达该水平面的时间分别为t、t2、t3.下列关于时间的关系正确的是()
+
+<img class="qimg" src="img/L08/p-17.jpg">
+
+A. <span class="tex" data-tex="t _ { 1 } ^ { \prime } &gt; t _ { 2 } ^ { \prime } &gt; t _ { 3 } ^ { \prime }"></span> B. <span class="tex" data-tex="t _ { 1 } &gt; t _ { 3 } &gt; t _ { 2 }"></span> C. <span class="tex" data-tex="t _ { 1 }  t _ { 3 } &gt; t _ { 2 }"></span>若同时沿水平方向抛出，a、c两球做类平抛运动，6球做平抛运动，抓住小球在竖直方向上或沿斜面方向上的运动规律与静止释放时相同，根据等时性有: <span class="tex" data-tex="t _ { 1 } = t _ { 1 } ^ { \prime } , t _ { 2 } = t _ { 2 } ^ { \prime } , t _ { 3 } = t _ { 3 } ^ { \prime }"></span> .故B、D正确，A、C错误.故选BD.
+
+【标注】【素养】科学推理
+
+## 三、圆周运动
+
+<img class="qimg" src="img/L08/p-18.jpg">
+
+## 1. 匀速圆周运动及物理量之间的关系</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="16" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">16.</b> 如图所示为一皮带传动装置，右轮的半径为r，a是它边缘上的一点.左侧是一轮轴，大轮的半径为4r，小轮的半径为2r.b点在小轮上，到小轮中心的距离为r.c点和d点分别位于小轮和大轮的边缘上.若在传动过程中，皮带不打滑.则（）
+
+<img class="qimg" src="img/L08/p-19.jpg"></p><p class="qopt">A. a点与c点的角速度大小相等</p><p class="qopt">B. b点与d点的角速度大小相等</p><p class="qopt">C. a点与d点的向心加速度大小相等</p><p class="qopt">D. a点与b点的向心加速度大小相等</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BC</b></p><p class="aexp">相同皮带上的线速度相同则 <span class="tex" data-tex="v _ { a } = v _ { c }"></span> ，同一轮轴上各点角速度相同 <span class="tex" data-tex="\mathbf { \omega } _ { b } = \mathbf { \omega } _ { c } = \mathbf { \omega } _ { d }"></span>则A、 <span class="tex" data-tex="\frac { \omega _ { b } } { \omega _ { c } } = \frac { v _ { a } r _ { c } } { r _ { a } v _ { c } } = \frac { r _ { c } } { r _ { a } } = \frac { 2 } { 1 }"></span> ，故A错；B项正确；C项 <span class="tex" data-tex="\frac { a _ { a } } { a _ { d } } = \frac { \omega _ { a } ^ { 2 } r } { \omega _ { b } ^ { 2 } 4 r } = \frac { \omega _ { a } ^ { 2 } r } { 4 \omega _ { c } ^ { 2 } r } = \frac { 4 r } { 4 r } = \frac { 1 } { 1 }"></span> ，故C正确，D项中由于 <span class="tex" data-tex="a _ { d } \neq a _ { b }"></span> ，故 <span class="tex" data-tex="[ a _ { a }"></span> ≠ <span class="tex" data-tex="a _ { b }"></span> ，故D错.故选BC.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="17" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">17.</b> 如图所示，光滑水平面上，小球m在拉力F作用下做匀速圆周运动，若小球运动到P点时，拉力 <span class="tex" data-tex="F"></span>发生变化，下列关于小球运动情况的说法不正确的是（）
+
+<img class="qimg" src="img/L08/p-20.jpg"></p><p class="qopt">A. 若拉力突然消失，小球将沿轨迹 <span class="tex" data-tex="P _ { a }"></span> 做离心运动</p><p class="qopt">B. 若拉力突然变小，小球将沿轨迹 <span class="tex" data-tex="P _ { a }"></span> 做离心运动</p><p class="qopt">C. 若拉力突然变小，小球将可能沿轨迹 <span class="tex" data-tex="P _ { b }"></span> 做离心运动</p><p class="qopt">D. 若拉力突然变大，小球将可能沿轨迹 <span class="tex" data-tex="P _ { c }"></span> 做向心运动</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">A.在水平面上，细绳的拉力提供m所需的向心力，当拉力消失，物体受力合为零，将沿切线方向做匀速直线运动，故A正确；BC.当向心力减小时，将可能沿P轨道做离心运动，故B错误，C正确；D.若拉力突然变大，拉力大于向心力，小球做向心运动，故D正确.故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="18" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">18.</b> 如图所示，把一个小球放在玻璃漏斗中，晃动漏斗，可以使小球沿光滑的漏斗壁在某一水平面内做匀速圆周运动.关于小球的受力，下列说法中正确的是（）
+
+<img class="qimg" src="img/L08/p-21.jpg"></p><p class="qopt">A. 小球只受重力和向心力作用</p><p class="qopt">B. 小球只受重力和支持力作用</p><p class="qopt">C. 小球只受重力、支持力和向心力作用</p><p class="qopt">D. 小球只受重力、支持力和摩擦力作用</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">小球受到重力和支持力，由于小球在水平面内做匀速圆周运动，所以小球的向心力由重力和支持力的合力提供.故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="19" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">19.</b> 洗衣机的甩干筒在转动时有一衣物附在筒壁上，如图，则以下说法不正确的是（)
+
+<img class="qimg" src="img/L08/p-22.jpg"></p><p class="qopt">A. 衣物受到重力、筒壁的弹力和摩擦力的作用</p><p class="qopt">B. 衣物随筒壁做圆周运动的向心力是由筒壁的弹力的作用提供</p><p class="qopt">C. 筒壁的弹力随筒的转速增大而增大</p><p class="qopt">D. 筒壁对衣物的竖直方向的摩擦力随转速增大而增大</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">A.衣服做圆周运动受重力、桶壁的弹力和静摩擦力作用.故A正确；BC.衣服做圆周运动，由筒壁的弹力的作用提供向心力，由 <span class="tex" data-tex="N = m r \omega ^ { 2 }"></span> 知，转速增大，则桶壁对衣服的弹力增大.故BC正确；D.在竖直方向上，衣服受重力和静摩擦力平衡，转速增大，静摩擦力不变.故D不正确故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="20" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">20.</b> 铁路在弯道处的内外轨道高度是不同的，已知内外轨道平面与水平面倾角为θ，如图所示，弯道处的圆弧半径为R，若质量为m的火车转弯时速度小于 <span class="tex" data-tex="\sqrt { g R \tan \theta }"></span> ，则（)
+
+<img class="qimg" src="img/L08/p-23.jpg"></p><p class="qopt">A. 内轨对内侧车轮轮缘有挤压</p><p class="qopt">B. 外轨对外侧车轮轮缘有挤压</p><p class="qopt">C. 这时铁轨对火车的支持力等于 <span class="tex" data-tex="\frac { m g } { \cos \theta }"></span></p><p class="qopt">D. 这时铁轨对火车的支持力大于 <span class="tex" data-tex="\frac { m g } { \cos \theta }"></span></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p><p class="aexp">AB.火车的重力和轨道对火车的支持力的合力恰好等于需要的向心力时，此时火车的速度正好是 <span class="tex" data-tex="\sqrt { g r \tan \theta }"></span> ，当火车转弯的速度小于 <span class="tex" data-tex="\sqrt { g r \tan \theta }"></span> ，需要的向心力减小，而重力与支持力的合力不变，所以合力大于了需要的向心力，内轨就要对火车产生一个向外的力来抵消多余的力，所以此时内轨对内侧车轮轮缘有挤压.故A正确，B错误；CD.当内外轨没有挤压力时，受重力和支持力， <span class="tex" data-tex="N = { \frac { m g } { \cos \theta } }"></span> ，由于内轨对火车的作用力沿着轨道平面，可以把这个力分解为水平和竖直向上两个分力，由于竖直向上的分力的作用，使支持力变小.故CD均错误.故选A.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="21" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">21.</b> 如图所示，在绕竖直轴匀速转动的水平圆盘盘面上，离轴 <span class="tex" data-tex="r = 20  cm"></span> 处放置一小物盘保持相对静止，其质量为 <span class="tex" data-tex="m = 2 \mathbf { k g }"></span> ，A与盘面间相互作用的静摩擦力为其重力的k倍 <span class="tex" data-tex="( k = 0 . 5 )"></span> ，试求:
+
+<img class="qimg" src="img/L08/p-24.jpg">
+
+(1）当圆盘转动的角速度 <span class="tex" data-tex="\mathbf { \bar { \omega } } = \mathbf { 2 r a d } / \mathbf { \Omega }"></span> s时，物块A圆周运动时的线速度大小
+
+(2）角速度与（1）问相同时，物块与圆盘间的摩擦力的大小为多大
+
+(3）欲使A与盘面间不发生相对滑动，则圆盘转动的角速度不能超过多大（取重力加速度<span class="tex" data-tex="g = 10  N/kg"></span></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）</b></p><p class="aexp">（1）由圆周运动的公式<span class="tex" data-tex="v = \omega r = 2 \times 0 . 2 0 = 0 . 4 0 \mathrm { m / s } ."></span></p><p class="aexp">（2） <span class="tex" data-tex="f = m \omega ^ { 2 } r = 2 \times 2 ^ { 2 } \times 0 . 2 \mathrm { N } = 1 . 6 \mathrm { N }"></span>方向为指向圆心.即当圆盘转动的角速度 <span class="tex" data-tex="\omega = 2\mathrm{rad/s}"></span> 物块与圆盘间的摩擦力大小为1.6N，方向总是指向圆心</p><p class="aexp">(3）当最大静摩擦力提供向心力时，加速度最大，根据牛顿定二定律，有 <span class="tex" data-tex="k m g = m \omega _ { \mathrm { m } } ^ { 2 } r"></span>解得: <span class="tex" data-tex="\omega_{\mathrm{m}}=\sqrt{\frac{kg}{r}}=\sqrt{\frac{0.5 \times 10}{0.2}}=5 \mathrm{rad/s}"></span>即圆盘转动的最大角速度为 <span class="tex" data-tex="\mathtt { 5 r a d / s }"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="22" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">22.</b> 如图所示，小球m在竖直放置的光滑圆形管道内做圆周运动，下列说法中正确的有（）
+
+<img class="qimg" src="img/L08/p-25.jpg"></p><p class="qopt">A. 小球通过最高点的最小速度为 <span class="tex" data-tex="\sqrt { g R }"></span></p><p class="qopt">B. 小球通过最高点的最小速度为零</p><p class="qopt">C. 小球在水平线ab以下管道中运动时，外侧管壁对小球一定有作用力</p><p class="qopt">D. 小球在水平线ab以上管道中运动时，内侧管壁对小球一定有作用力</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BC</b></p><p class="aexp">AB.在最高点，由于外管壁或内管壁都可以对小球产生弹力作用，当小球的速度等于0时，管对小球不产生弹力，故最小速度为0，故A错误，B正确；C.小球在水平线ab以下管道内运动时，由于沿半径方向的合力提供小球做圆周运动的向心力，所以外侧管壁对小球一定有作用力，故C正确；D.小球在水平线ab以上管道中运动时，当速度非常大时，内侧管壁没有作用力，此时外侧管壁有作用力，当速度比较小时，内侧管壁有作用力，故D错误；故选BC.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="24" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">24.</b> 某卫星在月球上空绕月球做匀速圆周运动，若已知该卫星绕月球的周期T和轨道半径r及万有引力常量G，则由已知物理量可以求出（)</p><p class="qopt">A. 月球的质量</p><p class="qopt">B. 月球的密度</p><p class="qopt">C. 月球对卫星的引力</p><p class="qopt">D. 卫星的向心加速度</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>AD</b></p><p class="aexp">本题考查万有引力定律在天体运动中的应用，根据公式:<span class="tex" data-tex="F_{ 万 } = \frac{GMm}{r^2} = \frac{mv^2}{r} = m\frac{4\pi^2}{T^2}r = ma"></span> 可求出月球的质量和卫星的向心加速度故选AD.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="25" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">25.</b> 已知引力常量G和下列各组数据，能计算出地球质量的是（)</p><p class="qopt">A. 地球绕太阳运行的周期及地球离太阳的距离</p><p class="qopt">B. 月球绕地球运行的周期及月球离地球的距离</p><p class="qopt">C. 人造地球卫星的质量和运行周期</p><p class="qopt">D. 若不考虑地球自转，已知地球的半径及重力加速度
+
+##</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BD</b></p><p class="aexp">地球、月球、人造卫星等做匀速圆周运动，它们受到的万有引力充当向心力，用它们的运动周期表示向心力，由万有引力定律结合牛顿第二定律列式求中心天体的质量，然后由选项条件判断正确的答案A.地球绕太阳运动的周期和地球与太阳的距离，根据万有引力提供向心力:<span class="tex" data-tex="{ \frac { G M m } { r ^ { 2 } } } = { \frac { m \cdot 4 \pi ^ { 2 } r } { T ^ { 2 } } }"></span> 其中m为地球质量，在等式中消去，只能求出太阳的质量M，也就是说只能求出中心体的质量，故A错误；B.同理，已知月球绕地球运行的周期T及月球中心到地球中心的距离r，能求出地球的质量，故B正确；</p><p class="aexp">C.人造卫星绕地球做匀速圆周运动，它受到地球的万有引力充当向心力G <span class="tex" data-tex="\frac { M m } { R ^ { 2 } } = m \frac { 4 \pi ^ { 2 } } { T ^ { 2 } } R ."></span> .因此，要计算地球质量，还必须要知道地球的半径，故C错误；D.地球表面的物体受到的地球的重力等于万有引力，即 <span class="tex" data-tex="| m g = { \frac { G M m } { r ^ { 2 } } }"></span> 因此，可求出地球的质量 <span class="tex" data-tex="M = { \frac { r ^ { 2 } g } { G } }"></span> ，故D正确.故选BD.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="26" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">26.</b> 如果物体在地球表面处时重力为G，则在离地面高度等于地球半径处的重力为（）</p><p class="qopt">A. G/2</p><p class="qopt">B. 2G</p><p class="qopt">C. G/4</p><p class="qopt">D.零</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">设物体质量为m，地球质量为M，地球半径为R根据重力近似等于万有引力得在地球表面处有:<span class="tex" data-tex="G = G_{ 引 } \frac{Mm}{R^{2}}"></span>在离地面高度等于地球半径处有:<span class="tex" data-tex="G^{\prime}=G_{ 引 }\frac{Mm}{\left(2R\right)^{2}}"></span> I则有: <span class="tex" data-tex="G ^ { \prime } = 0 . 2 5 G"></span>故选:C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="27" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">27.</b> 如图所示，由于地球自转，地面上的物体a、6随地球一起绕地轴做匀速圆周运动，关于这两个物体a、b，以下说法正确的是()
+
+<img class="qimg" src="img/L08/p-27.jpg"></p><p class="qopt">A. a、6两物体所受的向心力均指向地心</p><p class="qopt">B. 若 <span class="tex" data-tex="\theta = 3 0 ^ { \circ }"></span> ，则a、6两点的线速度之比 <span class="tex" data-tex="v _ { a } : v _ { b } = { \sqrt { 3 } }"></span> : 2</p><p class="qopt">C. a、6两物体的向心加速度均等于地球表面的重力加速度</p><p class="qopt">D. a、6两物体的周期均等于地球同步卫星的周期，且同步卫星轨道能与a的圆周平面共面</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">A.物体随地球自转，都是绕地轴转动，所以赤道上的物体b受到的向心力指向地心，但α处的物体的向心力垂直指向地轴；故A错误；B.由图可以知道，ab两个物体角速度相同，轨道半径不同且 <span class="tex" data-tex="R_{a} = \cos 30^{\circ} R_{b}"></span> ，根据 <span class="tex" data-tex="v = \omega r"></span> ，所以a物体的线速度与b物体的线速度之比为 <span class="tex" data-tex="v _ { a } : v _ { b } = { \sqrt { 3 } } : 2"></span> ，所以B选项是正确的；C.随地球一起自转的加速度等于向心加速度， <span class="tex" data-tex="a = r \omega ^ { 2 }"></span> ，方向指向地轴，与重力加速度不等.故C错误；D.地球表面的物体和地球的自转周期相同，同步卫星的转动周期也等于地球的自转周期；但同步卫星轨道只能在赤道上.故D错误故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="28" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">28.</b> 关于人造地球卫星，下列说法正确的是(）</p><p class="qopt">A. 第一宇宙速度是使卫星进入轨道的最大发射速度</p><p class="qopt">B. 同步卫星的向心加速度小于月球的向心加速度</p><p class="qopt">C. 同步卫星与广州塔具有相同的角速度</p><p class="qopt">D. 同步卫星在其轨道上运行的线速度介于7.9km/s到11.2km/s之间</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">A.第一宇宙速度是最大环绕速度，最小发射速度，故A错；B.已知同步卫星的周期为24h，月球周期为30天，由万有引力定律<span class="tex" data-tex="G \cdot { \frac { m M } { { \it R } ^ { 2 } } } = m \cdot { \frac { 4 \pi ^ { 2 } } { { \it T } ^ { 2 } } } R = m a t"></span> 得 <span class="tex" data-tex="R_{ 同 }  a_{ 月 }"></span> ，故B错. C.同步卫星与广州塔具有相同的周期，所以角速度相同，故C正确D.同步卫星在其轨道上运行的线速度小于7.9km/s.故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="29" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">29.</b> 如图所示，a为地球赤道上的物体，b为沿地球表面附近做匀速圆周运动的人造卫星，c为地球同步卫星.关于a、b、c做匀速圆周运动的说法中正确的是(）
+
+<img class="qimg" src="img/L08/p-28.jpg">
+
+A. 地球对b、c两星的万有引力提供了向心力，因此只有a受重力，b、c两星不受重力B. 周期关系为 <span class="tex" data-tex="T _ { a } = T _ { c } &gt; T _ { b }"></span> C. 线速度的大小关系为 <span class="tex" data-tex="v _ { a }  a _ { b } &gt; a _ { c }"></span></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BC</b></p><p class="aexp">A.地球对b、c两星的万有引力提供了向心力，a的万有引力的分力提供向心力，a、b、c都受重力，a物体在赤道上还受到地面对其支持力，b、c万有引力就可以看成其所受的重力，故A错误；B.卫星c为同步卫星，所以 <span class="tex" data-tex="T _ { a } = T _ { c }"></span>根据万有引力提供向心力得 <span class="tex" data-tex="G { \frac { M m } { r ^ { 2 } } } = m { \frac { 4 \pi ^ { 2 } r } { T ^ { 2 } } }"></span>周期 <span class="tex" data-tex="T = 2 \pi \sqrt { \frac { r ^ { 3 } } { G M } }"></span> ，由于 <span class="tex" data-tex="r _ { b }  T _ { b }"></span> ，故B正确；</p><p class="aexp">C. 根据万有引力提供向心力得 <span class="tex" data-tex="\frac { G M m } { R ^ { 2 } } = m \frac { v ^ { 2 } } { R }"></span> ，线速度 <span class="tex" data-tex="i v = { \sqrt { \frac { G M } { R } } }"></span> ，由于 <span class="tex" data-tex="r _ { b }  v _ { c }"></span>，a、c的角速度相等 <span class="tex" data-tex="v = \omega r"></span> ，由于 <span class="tex" data-tex="\dot { r } _ { a }  a _ { c }"></span> ，所以 <span class="tex" data-tex="a _ { b } &gt; a _ { c } &gt; a _ { a }"></span> .故D错误.故选BC.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="30" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">30.</b> 发射地球同步卫星时，先将卫星发射至近地圆轨道1，然后点火，使其沿椭圆轨道2运行，最后再次点火，将卫星送入同步圆轨道3，轨道2、轨道1相切于Q点，轨道1、3相切于P点，如图所示，则当卫星分别在1、2、3轨道上正常运行时，以下说法正确的是（）
+
+<img class="qimg" src="img/L08/p-29.jpg"></p><p class="qopt">A. 在轨道1上经过Q点时的加速度大于它在轨道2上经过Q点时的加速度</p><p class="qopt">B. 在轨道2上经过P点时的加速度等于它在轨道3上经过P点时的加速度</p><p class="qopt">C. 在轨道3上的速率大于在轨道1上的速率</p><p class="qopt">D. 在轨道3上的角速度小于在轨道1上的角速度</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BD</b></p><p class="aexp">A.根据万有引力 <span class="tex" data-tex="F = { \frac { G M m } { r ^ { 2 } } } = m a"></span> ，知在同一点的加速度相同，故A错误，B正确；C. 根据万有引力充当向心力知 <span class="tex" data-tex="v = { \sqrt { \frac { G M } { r } } }"></span> ，在轨道3上的速率小于在轨道1上的速率，故C错误；D..根据万有引力充当向心力知 <span class="tex" data-tex="\vert \omega = \sqrt { \frac { G M } { r ^ { 3 } } }"></span> ，在轨道3上的角速度小于在轨道1的角速度，故D正确.故选BD.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="31" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">31.</b> 两个靠近的天体称为双星，它们以两者连线上某点O为圆心做匀速圆周运动，其质量分别为 <span class="tex" data-tex="| m _ { 1 }"></span> <span class="tex" data-tex="m _ { 2 }"></span> ，如右图所示，以下说法正确的是()
+
+<img class="qimg" src="img/L08/p-30.jpg"></p><p class="qopt">A. 它们的角速度相同</p><p class="qopt">B. 它们的线速度大小相等</p><p class="qopt">C. 向心力恒定且与质量的乘积成正比，与它们各自轨道半径的平方成反比</p><p class="qopt">D. 轨道半径与质量成正比</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p><p class="aexp">A.双星以两者连线上点O为圆心做匀速圆周运动，双星与O点“三点一线”，则它们的角速度相等，所以A选项是正确的；BD.设两星之间的距离为L，则有G <span class="tex" data-tex="\frac { m _ { 1 } m _ { 2 } } { L ^ { 2 } } = m _ { 1 } \omega ^ { 2 } r _ { 1 } \textcircled { 1 }"></span> G <span class="tex" data-tex="\frac { m _ { 1 } ^ { - } m _ { 2 } } { L ^ { 2 } } = m _ { 2 } \omega ^ { 2 } r _ { 2 } \textcircled { 2 }"></span>联立①②可得: <span class="tex" data-tex="m _ { 1 } r _ { 1 } = m _ { 2 } r _ { 2 }"></span> ，即轨道半径和质量成反比由 <span class="tex" data-tex="v = \omega r"></span> ，知角速度相等，则线速度与半径成正比，故BD错误；C.向心力大小与质量的乘积成正比，向心力大小不变，但方向时刻在变化，所以向心力是变力.故选A.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="32" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">32.</b> 如图所示，两星球相距为L，质量比为 <span class="tex" data-tex="m _ { A } : m _ { B } = 1"></span> :9两星球半径远小于L.从星球A沿A、B连线向星球B以某一初速度发射一探测器，只考虑星球A、B对探测器的作用，下列说法正确的是（) B A Q</p><p class="qopt">A. 探测器的速度一直减小</p><p class="qopt">B. 探测器在距星球A为 <span class="tex" data-tex="\frac { L } { 4 }"></span> 处加速度为零</p><p class="qopt">C. 若探测器能到达星球B，其速度可能恰好为零</p><p class="qopt">D. 若探测器能到达星球B，其所受的合力先变小后变大</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BD</b></p><p class="aexp">A.探测器从A向B运动，所受的万有引力合力先向左再向右，则探测器的速度先减小后增大.故A错误；B.当探测器合力为零时，加速度为零，则有: <span class="tex" data-tex="G \frac { m m _ { A } } { { r _ { A } } ^ { 2 } } = G \frac { m m _ { B } } { { r _ { B } } ^ { 2 } }"></span> ，因为 <span class="tex" data-tex="m _ { A } : m _ { B } = 1 : 9"></span> ，则<span class="tex" data-tex="r _ { A } : r _ { B } = 1 : 3"></span> ，知探测器距离星体A的距离为 <span class="tex" data-tex="x = { \frac { T } { 4 } }"></span> ，故B正确；C.探测器到达星球B的过程中，由于B的质量大于A的质量，从A到B万有引力的合力做正功，则动能增加，所以探测器到达星球B的速度一定大于发射时的速度.故C错误；D.若探测器能到达星球B，其所受的合力先变小后变大，合力先向左减小到0后向右增加，故D正确.故选BD.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+</div></section>
+<div id="fabs"><button class="fab ghost" id="fab-note"><span class="dot"></span><span class="t">讲授要点</span></button></div>
+<script src="../lib/katex.min.js"></script>
+<script>/* 课件：滚动阅读 + 三维演示开关 + 备注 */
+(function () {
+  'use strict';
+
+  /* ---------- 滚动出现 ---------- */
+  const io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) {
+        e.target.classList.add('on');
+        io.unobserve(e.target);
+      }
+    });
+  }, { rootMargin: '0px 0px -10% 0px', threshold: 0.05 });
+  document.querySelectorAll('.r').forEach(function (el) { io.observe(el); });
+
+  /* ---------- 题目图：按顺序一张一张加载（前面的先来） ---------- */
+  const qimgs = Array.prototype.slice.call(document.querySelectorAll('img.lazy-q'));
+  let busy = false;
+
+  function pickNext() {
+    const vh = window.innerHeight || 800;
+    // 视口附近优先，其余按文档顺序（从头往后）
+    const near = qimgs.find(function (im) {
+      if (im.dataset.loaded) return false;
+      const r = im.getBoundingClientRect();
+      return r.top < vh + 700 && r.bottom > -400;
+    });
+    if (near) return near;
+    return qimgs.find(function (im) { return !im.dataset.loaded; });
+  }
+
+  function pump() {
+    if (busy) return;
+    const im = pickNext();
+    if (!im) return;
+    busy = true;
+    im.dataset.loaded = '1';
+    im.addEventListener('load', function () {
+      busy = false;
+      im.classList.add('ready');
+      setTimeout(pump, 35);
+    }, { once: true });
+    im.addEventListener('error', function () {
+      busy = false;
+      setTimeout(pump, 500);
+    }, { once: true });
+    im.src = im.dataset.src;
+  }
+
+  let tick = 0;
+  window.addEventListener('scroll', function () {
+    if (++tick % 5) return;
+    if (!busy) pump();
+  }, { passive: true });
+
+  if (qimgs.length) {
+    if (document.readyState === 'complete') setTimeout(pump, 120);
+    else window.addEventListener('load', function () { setTimeout(pump, 120); });
+  }
+
+
+  /* ---------- 顶部进度 ---------- */
+  const bar = document.getElementById('progress');
+  function onScroll() {
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0).toFixed(2) + '%';
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+
+  /* ---------- 备注 ---------- */
+  const noteBtn = document.getElementById('fab-note');
+  function toggleNotes() {
+    const on = document.body.classList.toggle('show-notes');
+    if (noteBtn) noteBtn.querySelector('.t').textContent = on ? '隐藏要点' : '讲授要点';
+  }
+
+  if (noteBtn) noteBtn.addEventListener('click', toggleNotes);
+
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'n' || e.key === 'N') toggleNotes();
+  });
+
+  /* ---------- 题目卡：点一下出答案 ---------- */
+  document.querySelectorAll('.figure.q').forEach(function (fig) {
+    function toggle() {
+      const open = fig.classList.toggle('open');
+      const img = fig.querySelector('.ans img');
+      if (open && img && !img.getAttribute('src')) img.setAttribute('src', img.getAttribute('data-src'));
+      const hint = fig.querySelector('.qhint');
+      if (hint) hint.textContent = open ? '收起答案' : '点一下看答案';
+    }
+    fig.addEventListener('click', toggle);
+    fig.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    });
+  });
+
+  /* ---------- 给验收脚本用 ---------- */
+  window.__deck = {
+    count: document.querySelectorAll('.page').length,
+    notes: toggleNotes,
+    labUrl: (document.getElementById('fab-lab') || {}).href || '',
+    state: function () {
+      return { notes: document.body.classList.contains('show-notes') };
+    }
+  };
+})();
+
+
+/* ---------- 公式渲染（KaTeX） ---------- */
+(function () {
+  if (typeof katex === 'undefined') return;
+  var list = document.querySelectorAll('.tex');
+  for (var i = 0; i < list.length; i++) {
+    var el = list[i];
+    var src = el.getAttribute('data-tex') || '';
+    if (!src) continue;
+    try {
+      katex.render(src, el, { throwOnError: true, displayMode: false, strict: false });
+    } catch (e) {
+      el.textContent = src;
+      el.classList.add('tex-raw');
+    }
+  }
+})();
+</script></body></html>
