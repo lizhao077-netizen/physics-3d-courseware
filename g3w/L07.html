@@ -330,16 +330,376 @@ A. <span class="tex" data-tex="\frac { R _ { 1 } + R _ { 2 } + R _ { g } } { R _
 
 ①要求回路中某部分电路电流或电压实现从零开始可连续调节时（如:测定导体的伏安特性、校对改装后的电表等电路)，即大范围内测量时，必须采用分压接法。
 
-②当滑动变阻器的最大值 <span class="tex" data-tex="R _ { 0 }"></span> 远小于用电器的电阻 <span class="tex" data-tex="R _ { L }"></span> 时，必须采用分压接法。因为按图(b)连接时，因 <span class="tex" data-tex="R_{up}    \frac { \Delta U } { U } )"></span> ，说明接M 点时电压表分流作用引起的误差大于接N点时电流表分压作用引起的误差，这时应采用内接法(即电压表接N点)。
+②当滑动变阻器的最大值 <span class="tex" data-tex="R _ { 0 }"></span> 远小于用电器的电阻 <span class="tex" data-tex="R _ { L }"></span> 时，必须采用分压接法。因为按图(b)连接时，因 <span class="tex" data-tex="R_{up} &lt; R_0 = R_L"></span> ，所以 <span class="tex" data-tex="R _ { L }"></span> 与 <span class="tex" data-tex="R _ { \boldsymbol { \omega } _ { \boldsymbol { p } } }"></span> 的并联值 <span class="tex" data-tex="R_{ 艹 } = R_{ab}"></span> ，而整个电路的总阻值约为 <span class="tex" data-tex="R _ { 0 }"></span> ，那么 <span class="tex" data-tex="R _ { L }"></span>两端电压 <span class="tex" data-tex="U_{L}=IR_{并}=\frac{U}{R_{0}}R_{ap}"></span> ，显然 <span class="tex" data-tex="U _ { \iota } \propto R _ { \it a p }"></span> ，且 <span class="tex" data-tex="R _ { \mu p }"></span> 越小，这种线性关系越好，电表的变化越平稳均匀，越便于观察和操作。
 
-如果电压表的示数变化比电流表示数变化明显(即 <span class="tex" data-tex="\frac { \Delta I } { I }    &#x27;&#x27;"></span> 或 <span class="tex" data-tex="\text{&quot; } ; 小"></span>
+③若采用限流接法，电路中实际电压（或电流）的最小值仍超过 <span class="tex" data-tex="R _ { L }"></span> 的额定值时，则只能采用分压接法。
 
-【解析】（1）选用当前挡位，两表笔短接时，欧姆表满偏，接入 <span class="tex" data-tex="1 . 5 \times 1 0 ^ { 3 } \Omega"></span> 的电阻时，欧姆表半偏，这说明此时欧姆表接入的电阻也为1 <span class="tex" data-tex=". 5 \times 1 0 ^ { 3 } \Omega"></span> ，已测得电压表内阻为 <span class="tex" data-tex="\mathbf { 3 . 0 0 \times 1 0 ^ { 3 } \Omega }"></span>，由串联电路的分压关系可知，此时电压表两端的电压为1.0V，也就是说电压表的示数应为1.0V；
+## 2. 安培表内、外接电路的选择（实验电路）
 
-(2）滑动变阻器为分压接法，应选用阻值较小的滑动变阻器，电阻箱要调到与电压表内阻相等才能实现电压表的半偏；在调大电阻箱的过程中，会使滑动变阻器的输出电压增大，让电压表示数为1.5V，此时电阻箱两端电压已大于1.5V，由 <span class="tex" data-tex="I = { \frac { U } { R } }"></span> 可知， <span class="tex" data-tex="R_{ 测 } &gt; R_{ 真 }"></span> ，若 <span class="tex" data-tex="\scriptstyle { \left\langle R _ { \mathrm { V } } \right. }"></span>越大，则在调大电阻箱的过程中，滑动变阻器的输出电压增量越小，电阻箱两端电压与电压表两端电压差值越小，测量相对误差也越小
+由于电压表的分流作用和电流表的分压作用，造成表的示数与通过负载的电压或电流真实值之间产生误差，为减小此系统误差，应慎重选择电流表的内外接法，选择方法如下:
 
-【标注】【知识点】电路中的能量转化</p></div>
+(1)直接比较法:
+
+当待测电阻阻值 <span class="tex" data-tex="R _ { x } \ll R _ { v }"></span> 时，伏特表分流很小，选择安培表外接电路；当待测电阻阻值 <span class="tex" data-tex="R _ { x } \gg R _ { A }"></span>时，安培表分压很小，选择安培表内接电路。
+
+(2)临界值计算比较法:
+
+当待测电阻阻值与电压表、电流表的阻值相差不多时，如何确定被测电阻R是较大还是较小呢？我们要计算两种接法的相对误差，可用 <span class="tex" data-tex="\frac { R _ { v } } { R }"></span> 与 <span class="tex" data-tex="\frac { R } { R _ { A } }"></span> 相比较。
+
+当 <span class="tex" data-tex="\frac { | R _ { v } \rangle } { R } \frac { R } { R _ { A } }"></span> 即 <span class="tex" data-tex="R \langle \sqrt { R _ { v } R _ { A } }"></span> 时，宜采用电流表外接法；当 <span class="tex" data-tex="\frac { R _ { v } } { R } \langle \frac { R } { R _ { A } }"></span> 即 <span class="tex" data-tex="| R \rangle { \sqrt { R _ { v } R _ { A } } }"></span> 时，宜采用电流表内接法；而 <span class="tex" data-tex="R = { \sqrt { R _ { v } R _ { A } } }"></span> 时，电流表内外接法效果是一样的。此时的被测电阻值R我们称为临界电阻。
+
+(3)测试判断法（试触法）
+
+<span class="tex" data-tex="R _ { x }"></span> <span class="tex" data-tex="R _ { \mathrm { A } }"></span> <span class="tex" data-tex="R _ { \mathrm { v } }"></span> 的大小关系事先没有给定，可借助试触法确定内、外接法。具体做法是:如图所示组成电路，其中电流表事先已经接好，拿电压表的一个接线柱去分别试触M、N两点，观察先后两次试触时两电表的示数变化情况。
+
+<img class="qimg" src="img/L07/p-06.jpg">
+
+如果电流表的示数变化比电压表示数变化明显(即 <span class="tex" data-tex="\frac { \Delta I } { I }   &gt;   \frac { \Delta U } { U } )"></span> ，说明接M 点时电压表分流作用引起的误差大于接N点时电流表分压作用引起的误差，这时应采用内接法(即电压表接N点)。
+
+如果电压表的示数变化比电流表示数变化明显(即 <span class="tex" data-tex="\frac { \Delta I } { I }   &lt;   \frac { \Delta U } { U } )"></span> ，说明接N点时电流表分压作用引起的误差大于接M点时电压表分流作用引起的误差，这时应采用外接法(即电压表接M点)
+
+(口诀:“内大外小”，即内接法测大电阻且系统误差偏大，即测量值大于真实值；外接法测小电阻且系统误差偏小，即测量值小于真实值)
+
+## 3. 实验器材和量程的选择
+
+(1)保证安全，误差尽可能小。在不超过电表量程的条件下，选择量程较小的电表（以便测量时示数能在满刻度的2/3左右）。
+
+(2)实现较大范围的灵敏调节。如要通过变阻器的电阻改变来读取不同的电流、电压值时，要注意避免变阻器滑片稍有移动电流或电压就会有很大变化的出现，也要避免出现滑片从一头滑到另一头，电流或电压几乎没有变化的情况。
+
+## 随堂巩固
+
+## 类型一:伏安法测电阻</p></div>
   <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="05" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">5.</b> 某同学用伏安法测量金属丝的电阻率、现有器材为:
+
+螺旋测微器，待测电阻R（阻值约为5Ω），电源（电动势3V），滑动变阻器（阻值范围0～10Ω）电流表（量程0.6A，3A)，电压表（量程3V，15V)，开关，导线若干.实验要求在测量电路中将电流表外接，滑动变阻器起限流作用.回答下列问题:
+
+(1）某次用螺旋测微器测量金属丝直径的结果如图所示，其读数是 mm.
+
+<img class="qimg" src="img/L07/p-07.jpg">
+
+(2）按照实验要求在图（a)中画出实物连线图
+
+<img class="qimg" src="img/L07/p-08.jpg">
+
+图(a)
+
+(3）若已按实验要求连线，闭合开关后移动滑动变阻器的滑片，电压表的示数始终约为3V，电流表的示数始终接近0.写出产生这种现象的一个原因:
+
+(4）在连线正确后，闭合开关.电压表和电流表的示数分别如图（b）和图（c）所示.由图可知，电压表读数为\_\_V，电流表读数为\_\_A.由此可得待测电阻的阻值为Ω(结果保留3位有效数字)
+
+<img class="qimg" src="img/L07/p-09.jpg">
+
+图(b)
+
+<img class="qimg" src="img/L07/p-10.jpg">
+
+图(c)</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）0.200</b></p><p class="aexp">（1）螺旋测微器读数 <span class="tex" data-tex="0 + 2 0 . 0 \times 0 . 0 1 \mathrm { m m } = 0 . 2 0 0 \mathrm { m m }"></span></p><p class="aexp">(2）因为电源电动势为3V，则电压表的量程选用3V，根据欧姆定律知，电流的最大值大约0.6A，则电流表量程选择0.6A，根据实物图进行连线</p><p class="aexp">(3）闭合开关后移动滑动变阻器的滑片，电压表的示数始终约为3V，电流表的示数始终接近0，产生这种现象的原因是待测电阻R断路，由于电压表内阻非常大，导致电流表电流接近0，电压表电压测得是电源电压</p><p class="aexp">(4）由图可知，电压表的读数为2.20V，电流表的读数为0.48A，根据欧姆定律得，待测电阻<span class="tex" data-tex="R = \frac { U } { I } = \frac { 2 . 2 0 } { 0 . 4 8 } \approx 4 . 5 8 \Omega"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="06" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">6.</b> 一课外实验小组用如图所示的电路测量某待测电阻 <span class="tex" data-tex="R _ { x }"></span> 的阻值，图中 <span class="tex" data-tex="R _ { 0 }"></span> 为标准定值电阻（<span class="tex" data-tex="R _ { 0 } = 2 0 . 0 \Omega _ { \mathrm { ~ } }"></span> ；V可视为理想电压表； <span class="tex" data-tex="\mathbf { S _ { 1 } }"></span> 为单刀开关； <span class="tex" data-tex="\mathbf { S _ { 2 } }"></span> 为单刀双掷开关；E为电源；R为滑动变阻器.采用如下步骤完成实验:
+
+<img class="qimg" src="img/L07/p-12.jpg">
+
+图(a)
+
+<img class="qimg" src="img/L07/p-13.jpg">
+
+图(b)
+
+(1)①按照实验原理线路图（a)，将图（b)中实物连线
+
+②将滑动变阻器滑动端置于适当的位置，闭合 <span class="tex" data-tex="\mathbf { S _ { 1 } }"></span>
+
+③将开关 <span class="tex" data-tex="\mathbf { S _ { 2 } } ^ { \prime }"></span> 掷于1端，改变滑动变阻器滑动端的位置，记下此时电压表的示数 <span class="tex" data-tex="U _ { 1 }"></span> ；然后将 <span class="tex" data-tex="\mathbf { S _ { 2 } }"></span> 掷于2端，记下此时电压表的示数 <span class="tex" data-tex="U _ { 2 }"></span>
+
+(2)④待测电阻阻值的表达式 <span class="tex" data-tex="{ \mathcal { R } } _ { x } ="></span> （用 <span class="tex" data-tex="R_{0} 、 U_{1} 、 U_{2}"></span> 表示）.
+
+(3)⑤重复步骤③，得到如下数据:
+
+|  | 1 | 2 | 3 | 4 | 5 |
+| --- | --- | --- | --- | --- | --- |
+| <span class="tex" data-tex="U _ { 1 } / \mathrm { V }"></span> | 0.25 | 0.30 | 0.36 | 0.40 | 0.44 |
+| <span class="tex" data-tex="U _ { 2 } / \mathrm { V }"></span> | 0.86 | 1.03 | 1.22 | 1.36 | 1.49 |
+| <span class="tex" data-tex="\frac { U _ { 2 } } { U _ { 1 } }"></span> | 3.44 | 3.43 | 3.39 | 3.40 | 3.39 |
+
+⑥利用上述5次测量所得 <span class="tex" data-tex="\frac { U _ { 2 } } { U _ { 1 } }"></span> 的平均值，求得 <span class="tex" data-tex="R _ { x } = \underline { { \hphantom { R _ { x } } } } \Omega"></span> .（保留1位小数)</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）</b></p><p class="aexp">（1）根据电路图可得出对应的图象如图所示.</p><p class="aexp"><img class="qimg" src="img/L07/p-15.jpg"></p><p class="aexp">（2）根据实验过程以及电路图可知， <span class="tex" data-tex="R _ { x }"></span> 与 <span class="tex" data-tex="R _ { 0 }"></span> 串联，当开关接1时，电压表测量 <span class="tex" data-tex="R _ { 0 }"></span> 两端的电压放电流为: <span class="tex" data-tex="I = \frac { U _ { 1 } } { R _ { 0 } }"></span> 而开关接2时，测量两电阻总的电压，则可知， <span class="tex" data-tex="R _ { x }"></span> 两端的电压为:<span class="tex" data-tex="U = U _ { 2 } - U _ { 1 }"></span>由欧姆定律可知，待测电阻阻值的表达式为: <span class="tex" data-tex="R_{x}=\frac{U}{I}=\frac{U_{2}-U_{1}}{\frac{U_{1}}{R_{0}}}=\frac{U_{2}-I_{1}}{U_{1}}R_{0}"></span>（3） <span class="tex" data-tex="\frac { U _ { 2 } } { U _ { 1 } }"></span> 的平均值为 <span class="tex" data-tex="\frac{3.44 + 3.43 + 3.39 + 3.40 + 3.39}{5} = 3.41"></span>则结合（2）中公式可知，<span class="tex" data-tex="R_{x}=\frac{U_{2}-U_{1}}{U_{1}}R_{0}=\frac{3.41U_{1}-U_{1}}{U_{1}}R_{0}=2.41R_{0}=2.41\times20.0\Omega=48.2\Omega"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="08" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">8.</b> 1)某同学选择多用电表的 <span class="tex" data-tex="`` \mathsf { t i m e s } \quad 1 0 &#x27;&#x27;"></span> 档测量一电阻 <span class="tex" data-tex="\mathsf { R } _ { \mathsf { X } }"></span> 的阻值。正确操作后得到如图a所示的指针情况，则电阻的阻值约为 \_\_Ω ;
+
+(2）为了精确测量该电阻的阻值，该同学从实验室找来了下列器材:
+
+电流表 <span class="tex" data-tex="A_{1} \left( 0 \sim 40 \mathrm{mA} \right)"></span> 、内阻 <span class="tex" data-tex="r _ { 1 } { = } 1 5 \Omega _ { - }"></span> ；电流表 <span class="tex" data-tex="A_{2} \left( 0 \sim 100 \mathrm{mA} \right)"></span> 、内阻 <span class="tex" data-tex="\mathsf { r } _ { 2 } { \approx } 5 \Omega \mathrm { ~ ) ~ }"></span>
+
+滑动变阻器R（0\~10Ω)；定值电阻 <span class="tex" data-tex="\mathsf { R } _ { 0 }"></span> (阻值为100Ω)
+
+电源E（电动势6V、有内阻）；开关、导线若干
+
+①实验中要求调节范围尽可能大，在方框内画出符合要求的电路图。
+
+②用I₁、I2分别表示电流表 <span class="tex" data-tex="\mathsf { A } _ { 1 }"></span> <span class="tex" data-tex="\mathsf { A } _ { 2 }"></span> 的示数，该同学通过描点得到了如图b所示的 <span class="tex" data-tex="\mathrm { I } _ { 1 } \mathrm { ~ - ~ } \mathrm { I } _ { 2 }"></span> 图象，则电阻的阻值为
+
+<img class="qimg" src="img/L07/p-18.jpg">
+
+<img class="qimg" src="img/L07/p-19.jpg">
+
+图b
+
+<img class="qimg" src="img/L07/p-20.jpg"></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>1)120（2)电路图见下图（3)115</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="09" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">9.</b> 某物理学习小组的同学在研究性学习过程中，用伏安法研究某电子元件 <span class="tex" data-tex="R _ { 1 }"></span> (6V，2.5W）的伏安特性曲线，要求多次测量并尽可能减小实验误差，备有下列器材.</p><p class="qopt">A.直流电源（6V，内阻不计）</p><p class="qopt">B.电流表G（满偏电流3mA，内阻10Ω）</p><p class="qopt">C.电流表A（0～0.6A，内阻未知）</p><p class="qopt">D.滑动变阻器 <span class="tex" data-tex="R   (   0 \sim 2 0 \Omega     ,   5 \mathrm { A }   )"></span> E.滑动变阻器 <span class="tex" data-tex="R ^ { \prime } \mathrm { ~ ( ~ } 0 \sim 2 0 0 \Omega \mathrm { ~ , ~ } 1 \mathrm { A ~ ) ~ }"></span> F. 定值电阻 <span class="tex" data-tex="R _ { 0 }"></span> (阻值为1990Ω) G.开关与导线若干
+
+（1）根据题目提供的实验器材，请你设计测量电子元件 <span class="tex" data-tex="R _ { 1 }"></span> 伏安特性曲线的电路原理图（ <span class="tex" data-tex="R _ { 1 }"></span> 可用“”表示）（请画在图1方框内）
+
+<img class="qimg" src="img/L07/p-22.jpg">
+
+图1
+
+(2）在实验中，为了操作方便且能够准确地进行测量，滑动变阻器应选用 （填写器材前面的字母序号)
+
+（3)将上述电子元件 <span class="tex" data-tex="R _ { 1 }"></span> 和另一个电子元件 <span class="tex" data-tex="R _ { 2 }"></span> 接入如图2所示的电路中，他们的伏安特性曲线分别如图3中 <span class="tex" data-tex="O a ."></span> 、Ob所示，电源的电动势 <span class="tex" data-tex="E = 7 . 0 \mathrm { V }"></span> ，内阻忽略不计，调节滑动变阻器 <span class="tex" data-tex="R _ { 3 }"></span> ，使电子元件 <span class="tex" data-tex="R _ { 1 }"></span> 和 <span class="tex" data-tex="R _ { 2 } ^ { \cdot }"></span> 消耗的电功率恰好相等，则此时电子元件 <span class="tex" data-tex="R _ { 1 }"></span> 的阻值为\_\_Ω， <span class="tex" data-tex="R _ { 3 }"></span> 接入电路的阻值为Ω（结果保留两位有效数字)
+
+<img class="qimg" src="img/L07/p-23.jpg">
+
+图2
+
+<img class="qimg" src="img/L07/p-24.jpg">
+
+图3</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）</b></p><p class="aexp">（1）描绘灯泡的伏安特性曲线，电压与电流从零开始变化，滑动变阻器应采用分压接法；由题意可知，没有电压表，需要用已知内阻的电流表G与定值电阻 <span class="tex" data-tex="R _ { 0 }"></span> 串联测电压，灯泡电阻 <span class="tex" data-tex="R = { \frac { 6 ^ { 2 } } { 2 . 5 } } = 1 4 . 4 \Omega"></span></p><p class="aexp">电压表内阻为 <span class="tex" data-tex="1 0 + 1 9 9 0 = 2 0 0 0 \Omega"></span> ，电压表内阻远大于灯泡电阻，电流表应采用外接法，</p><p class="aexp"><img class="qimg" src="img/L07/p-26.jpg"></p><p class="aexp">(2）为方便实验操作，同时分压接法时，要求用小电阻，故滑动变阻器应选D.</p><p class="aexp">（3）两元件串联，流过它们的电流始图相等，电子元件 <span class="tex" data-tex="R _ { 1 }"></span> 和 <span class="tex" data-tex="| R _ { 2 } \rangle"></span> 消耗的电功率恰好相等，说明它们的电压和电流相等，由图乙可知，此时电阻两端的电压为 <span class="tex" data-tex="U = 2 . 5 \mathrm { V } \; , \; I = 0 . 2 5 \mathrm { A }"></span>根据欧姆定律得: <span class="tex" data-tex="R _ { 1 } = \frac { 2 . 5 } { 0 . 2 5 } = 1 0 \Omega"></span>根据串并联电路特点，可知，此时流过 <span class="tex" data-tex="R _ { 3 }"></span> 的电流为: <span class="tex" data-tex="I ^ { \prime } = I = 0 . 2 5 \mathrm { A }"></span>两端的电压为: <span class="tex" data-tex="U ^ { \prime } = E - U = 6 \mathrm { V } - 2 . 5 \mathrm { V } = 3 . 5 \mathrm { V }"></span> <span class="tex" data-tex="R _ { 3 } ^ { \prime }"></span> 接入电阻的阻值为: <span class="tex" data-tex="R_{3}=\frac{7.0-2\times2.5}{0.25}=8.0\Omega"></span></p><p class="aexp">## 三、特殊方法测电阻</p><p class="aexp">## 知识讲解</p><p class="aexp">## 1. 伏伏法、安安法</p><p class="aexp">用比例法测电表内阻时，两个电流表一般是并联（据并联分流原理），两个电压表一般是串联（据串联分压原理），电路图分别如图（甲）、（乙）所示。</p><p class="aexp">测电流表内阻时，应调节滑动变阻器 <span class="tex" data-tex="R _ { 1 }"></span> ，使两电流表的指针都有较大偏转，记录下两电表的示数 <span class="tex" data-tex="I _ { 1 }"></span>和 <span class="tex" data-tex="I _ { 2 }"></span> ，根据并联电路分流原理，若已知电流表 <span class="tex" data-tex="A _ { 1 }"></span> 的内阻为 <span class="tex" data-tex="{ } ^ { \prime }   r _ { 1 }"></span> ，则电流表 <span class="tex" data-tex="A _ { 2 }"></span> 的内阻 <span class="tex" data-tex="r _ { 2 } = \frac { I _ { 1 } } { I _ { 2 } } r _ { 1 }"></span></p><p class="aexp">测电压表内阻时，应调节滑动变阻器 <span class="tex" data-tex="R _ { 2 }"></span> ，使两电压表的指针都有较大偏转，记录下两电表的示数<span class="tex" data-tex="U _ { 1 }"></span> 和 <span class="tex" data-tex="U _ { 2 }"></span> ，根据串联电路分压原理，若已知电压表 <span class="tex" data-tex="V _ { 1 }"></span> 的内阻 <span class="tex" data-tex="\mathcal { r } _ { 1 }"></span> ，则电压表 <span class="tex" data-tex="V _ { 2 }"></span> 的内阻 <span class="tex" data-tex="r _ { 2 } = \frac { U _ { 2 } } { U _ { 1 } } r _ { 1 } ."></span> 0</p><p class="aexp">## 2. 等效法</p><p class="aexp">比较法的测量思路是等效的思想，可以是利用电流等效、也可以是利用电压等效。比较法测量电阻精度高，不需要计算，方法简单，但必须有可调的标准电阻（一般给定的仪器中要有电阻箱）。</p><p class="aexp">如图所示，先把双刀双掷开关 <span class="tex" data-tex="s _ { 2 }"></span> 扳到1，闭合 <span class="tex" data-tex="s _ { 1 }"></span> ，调整滑动变阻器，使电流表指针指到某一位置，记下此时的示数】（最好为一整数）。再把开关 <span class="tex" data-tex="s _ { 2 }"></span> 扳到2，调整电阻箱 <span class="tex" data-tex="R _ { 0 }"></span> ，使得电流表指针仍指到示数I。读出此时电阻箱的阻值r，则未知电阻 <span class="tex" data-tex="R _ { x }"></span> 的阻值等于r。</p><p class="aexp">## 3. 半值法（半偏法）</p><p class="aexp">在高中阶段的电学实验中，主要目的是理解实验原理。为了减少计算量，测电流表内阻和测电压表内阻可以采用半值法。</p><p class="aexp">(1)图中E为电源，其电动势为E， <span class="tex" data-tex="R _ { 1 }"></span> 为滑动变阻器， <span class="tex" data-tex="R _ { z }"></span> 为电阻箱A为电流表，用此电路经以下步骤可近似测得安培表的内阻 <span class="tex" data-tex="R _ { \mathbf { A } }"></span></p><p class="aexp"><img class="qimg" src="img/L07/p-27.jpg"></p><p class="aexp">①闭合 <span class="tex" data-tex="\mathbb { K } _ { \mathrm { 1 } }"></span> ，断开 <span class="tex" data-tex="\mathsf { K } _ { 2 }"></span> ，调节 <span class="tex" data-tex="R _ { \parallel }"></span> ，使电流表读数等于量程 <span class="tex" data-tex="I _ { 0 } !"></span> (要注意不要使通过电流表的电流超过它的满偏电流值，以免把电表烧坏</p><p class="aexp">②保持 <span class="tex" data-tex="R _ { 1 }"></span> 不变，闭合 <span class="tex" data-tex="\mathrm { K } _ { 2 }"></span> ，调节 <span class="tex" data-tex="R _ { z }"></span> ，使电流表读数等于 <span class="tex" data-tex="\frac { I _ { \mathrm { 0 } } } { 2 }"></span> (半偏)，然后读出 <span class="tex" data-tex="R _ { z }"></span> 的值，当 <span class="tex" data-tex="R _ { \parallel }"></span> 比 <span class="tex" data-tex="R _ { z }"></span> 大很多时，接入 <span class="tex" data-tex="R _ { 2 }"></span> 后干路中电流变化不大，因此可以取 <span class="tex" data-tex="R _ { \mathrm { A } } \approx R _ { _ 2 }"></span> 。 (偏小)</p><p class="aexp">(适合测量电流表小电阻，要求 <span class="tex" data-tex="R _ { 1 } \gg R _ { 2 } )"></span></p><p class="aexp">注意事项:</p><p class="aexp">①在闭合 <span class="tex" data-tex="\mathrm { K _ { 1 } }"></span> 前，滑动变阻器的阻值应调至最大。</p><p class="aexp">②电阻箱 <span class="tex" data-tex="R _ { 2 }"></span> 不能用滑动变阻器替代。</p><p class="aexp">③在 <span class="tex" data-tex="\mathrm { K } _ { z }"></span> 闭合后,不能再调节 <span class="tex" data-tex="R _ { 1 }"></span> ,以保持电路中总电流不变。</p><p class="aexp">④必须确保 <span class="tex" data-tex="R _ { \mathrm { { l } } } \gg R _ { \mathrm { { 2 } } }"></span></p><p class="aexp"><img class="qimg" src="img/L07/p-28.jpg"></p><p class="aexp">⑤ E尽量大一些(在保证电路正常工作时)</p><p class="aexp">（2）图中E为电源，其电动势为E， <span class="tex" data-tex="\pmb { R _ { 1 } }"></span> 为滑动变阻器， <span class="tex" data-tex="R _ { 2 }"></span> 为电阻箱，V为电压表，用此电路经以下步骤可近似测得伏特表的内阻 <span class="tex" data-tex="R _ { v } ;"></span></p><p class="aexp">①断开开关S，按图连好电路，把滑动变阻器的触头P滑到端b，将电阻箱的阻值调到零。</p><p class="aexp">②闭合开关S，调节滑动变阻器 <span class="tex" data-tex="\pmb { R _ { 1 } }"></span> 的阻值，使电压表的示数达到满偏。调节电阻箱 <span class="tex" data-tex="R _ { 2 }"></span> 的阻值使电压表示数达到半偏，读出此时电阻箱 <span class="tex" data-tex="R _ { 2 }"></span> 的阻值，当 <span class="tex" data-tex="R _ { v }"></span> 远大于 <span class="tex" data-tex="R _ { 1 }"></span> 时，能保证Pb两端的电压变化不大时，此时<span class="tex" data-tex="R _ { 2 }"></span> 的阻值近似为电压表的内电阻 <span class="tex" data-tex="R _ { v }"></span> 。（偏大）</p><p class="aexp">(适合测量电压表大电阻，要求 <span class="tex" data-tex="R _ { v } \gg R _ { 1 } )"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="10" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">10.</b> 用下列器材测出电压表 <span class="tex" data-tex="\mathbf { V } _ { 1 }"></span> 的内阻，要求有尽可能高的测量精度，并能测得多组数据。</p><p class="qopt">A.电压表 <span class="tex" data-tex="\mathbf { V _ { 1 } }"></span> (量程为3V，内阻约几千欧姆)；</p><p class="qopt">B.电压表 <span class="tex" data-tex="\mathbf { V _ { 2 } } ("></span> (量程为15V，内阻约几十千欧姆)；</p><p class="qopt">C.定值电阻 <span class="tex" data-tex="R_{0}(10\mathrm{k}\Omega)"></span> i</p><p class="qopt">D.滑动变阻器R(0- 20Ω); E.直流电源E(电动势约为6V，内阻很小)；
+
+F.开关S、导线若干
+
+<img class="qimg" src="img/L07/p-29.jpg">
+
+（1）请在虚线框内画出测量电路图。（在图中元件标上相应符号）。
+
+（2）用已知量和一组直接测得量表示电压表 <span class="tex" data-tex="\mathbf { V _ { 1 } }"></span> 内阻的表达式为 <span class="tex" data-tex="R _ { \mathrm { V } }"></span></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）</b></p><p class="aexp">（1）解:由于要求多测几组数据，故应采用分压式接法，同时由于 <span class="tex" data-tex="\mathbf { \nabla } \mathbf { V _ { 2 } } ^ { \prime }"></span> 量程为15V，而<span class="tex" data-tex="\mathbf { V _ { 1 } }"></span> 量程只有 <span class="tex" data-tex="\mathbf { [ 3 V ] }"></span> ，为了准确测量，</p><p class="aexp">应将 <span class="tex" data-tex="\mathbf { V } _ { 1 }"></span> 与 <span class="tex" data-tex="R _ { 0 }"></span> 串联后再与 <span class="tex" data-tex="\mathbf { V _ { 2 } }"></span> 并联，故原理图如图所示。</p><p class="aexp"><img class="qimg" src="img/L07/p-31.jpg"></p><p class="aexp">（2）解:根据串并联电路规律可知，流过电压表的电流 <span class="tex" data-tex="I = \frac { U _ { 2 } - U _ { 1 } } { R _ { 0 } }"></span> 则由欧姆定律可知，电压内阻 <span class="tex" data-tex="R _ { \mathrm { V } } = { \frac { U _ { 1 } } { I } } = { \frac { U _ { 1 } R _ { 0 } } { U _ { 2 } - U _ { 1 } } }"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="12" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">12.</b> 测量金属丝的电阻率的实验中，提供下列实验器材:
+
+多用电表
+
+金属丝L（已知其长度为 <span class="tex" data-tex="L _ { 0 }"></span> ，直径为D，电阻未知）
+
+电流表 <span class="tex" data-tex="\mathbf { A _ { 1 } }"></span> (量程10mA，内阻40Ω)
+
+电流表 <span class="tex" data-tex="\mathbf { A _ { 2 } }"></span> (量程500μA，内阻750Ω)
+
+电压表V(量程10V，内阻10kΩ)
+
+保护电阻 <span class="tex" data-tex="R _ { 1 }"></span> (阻值100Ω)
+
+滑动变阻器 <span class="tex" data-tex="R _ { 2 }"></span> (总阻值约20Ω)
+
+电池E（电动势1.5V，内阻很小）
+
+开关S及导线若干
+
+<img class="qimg" src="img/L07/p-35.jpg">
+
+(1）为了设计电路，先用多用电表的欧姆挡，粗测金属丝电阻，选择倍率为×10挡测量金属丝的电阻时，操作步骤正确，发现表头指针偏转角度很大，为了较准确地进行测量，应换到\_挡.如果换挡后立即用表笔连接待测电阻进行读数，那么缺少的步骤是 ，若补上该步骤后测量，表盘的示数如图，则该电阻的阻值是 \_Ω.
+
+(2）根据粗测的判断，设计一个测量金属丝电阻的电路，要求操作简便，又尽可能有较高的测量精度.请在答题纸的方框内画出实验电路图（金属丝的电阻为 <span class="tex" data-tex="R _ { x }"></span> 已画在方框内），并将各元件字母代码标在该元件的符号旁</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）×1；欧姆调零；50</b></p><p class="aexp">（1）欧姆表指针偏角较大时，应换小量程，故选择×1档；每次换档需重新进行欧姆调零；欧姆表读数 <span class="tex" data-tex="5 0 \times 1 = 5 0 \Omega"></span>故答案为:×1；欧姆调零；50.</p><p class="aexp">（2）滑动变阻器采用分压接法， <span class="tex" data-tex="\mathbf { A _ { 2 } } ]"></span> 表测量未知电阻 <span class="tex" data-tex="R _ { x }"></span> 的电流， <span class="tex" data-tex="\mathbf { A _ { 1 } }"></span> 内阻较大并联在 <span class="tex" data-tex="R _ { x }"></span> 两端电压，串联 <span class="tex" data-tex="R _ { 1 }"></span> 做保护电阻.</p><p class="aexp"><img class="qimg" src="img/L07/p-36.jpg"></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="14" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">14.</b> 某学习小组欲测量电阻 <span class="tex" data-tex="R _ { x }"></span> 的阻值，有下列器材供选用:</p><p class="qopt">A. 待测电阻 <span class="tex" data-tex="R _ { x }"></span> (约300Ω).</p><p class="qopt">B.电压表V(3V，内阻约3kΩ).</p><p class="qopt">C. 电流表 <span class="tex" data-tex="\mathbf { A _ { 1 } }"></span> (10mA，内阻约10Ω)</p><p class="qopt">D.电流表 <span class="tex" data-tex="\mathbf { \cdot A _ { 2 } }"></span> (20mA，内阻约5Ω). E.滑动变阻器 <span class="tex" data-tex="R _ { 1 } \mathrm { ~ ( ~ } 0 \sim 2 0 \Omega"></span> ，额定电流2A）. F. 滑动变阻器 <span class="tex" data-tex="R _ { 2 } \mathrm { ~ ( ~ } 0 \sim 2 0 0 0 \Omega"></span> ，额定电流0.5A) G.直流电源E(3V，内阻约1Ω) H.开关、导线若干.
+
+(1）甲同学根据以上器材设计成用伏安法测量电阻的电路，并能满足 <span class="tex" data-tex="R _ { x }"></span> 两端电压能从0开始变化进行多次测量，则电流表应选择（填 <span class="tex" data-tex="\text{&quot; } \mathbf{A_1} \text{&quot; }"></span> 或 <span class="tex" data-tex="\text{&quot; } \mathbf{A_{2}} \text{&quot; } \text{&quot; } )"></span> ；滑动变阻器应选择（填 <span class="tex" data-tex="&quot; R_{1} &quot;"></span> 或 <span class="tex" data-tex="{ { } ^ { \prime } R _ { 2 } } ^ { \prime \prime }"></span> ）；电流表采取\_（填“外”或“内”）接法，
+
+（2）乙同学利用所给器材设计出了如图所示的测量电路，具体操作如下:
+
+<img class="qimg" src="img/L07/p-42.jpg">
+
+①如图所示连接好实验电路，闭合开关 <span class="tex" data-tex="\mathbf { S _ { 1 } }"></span> 前调节滑动变阻器 <span class="tex" data-tex="R _ { 1 }"></span> <span class="tex" data-tex="R _ { 2 }"></span> 的滑片至适当位置
+
+②闭合开关 <span class="tex" data-tex="\mathbb { S } _ { 1 }"></span> ，断开开关 <span class="tex" data-tex="\mathbf { S _ { 2 } }"></span> ，调节滑动变阻器 <span class="tex" data-tex="R _ { 1 }"></span> 、 <span class="tex" data-tex="R _ { 2 }"></span> 的滑片，使电流表 <span class="tex" data-tex="\mathbf { A _ { 1 } }"></span> 的示数为电流表<span class="tex" data-tex="\mathbf { A _ { 2 } }"></span> 的示数的一半.
+
+③闭合开关 <span class="tex" data-tex="\mathbf { S _ { 2 } }"></span> ，保持滑动变阻器 <span class="tex" data-tex="R _ { 2 }"></span> 的滑片位置不变，读出电压表V和电流表 <span class="tex" data-tex="\mathbf { A _ { 1 } }"></span> 的示数分别为U和I.
+
+④待测电阻的阻值 <span class="tex" data-tex="R _ { x } ="></span>
+
+（3）两种测量电阻 <span class="tex" data-tex="R _ { x }"></span> 的方法中，\_（填“甲”或 <span class="tex" data-tex="\text{&quot; } 乙  \text{&quot; }"></span> )同学方法更有利于减小系统误差</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="15" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">15.</b> 某同学利用如图（a）所示的电路测量一微安表（量程为0 <span class="tex" data-tex="\sim 1 0 0 \mu \mathbf { A }"></span> ，内阻大约为2500Ω）的内阻.可使用的器材有:两个滑动变阻器 <span class="tex" data-tex="R _ { 1 }"></span> 、 <span class="tex" data-tex="R _ { 2 }"></span> (其中一个阻值为20Ω，另一个阻值为2000Ω）；电阻箱 <span class="tex" data-tex="R _ { \mathbf { Z } }"></span> (最大阻值为99999.9Ω)；电源E（电动势约为1.5V)；单刀开关 <span class="tex" data-tex="\mathbf { S _ { 1 } }"></span> 和 <span class="tex" data-tex="\mathbf { S _ { 2 } }"></span> · <span class="tex" data-tex="C ,"></span> D分别为两个滑动变阻器的滑片
+
+<img class="qimg" src="img/L07/p-43.jpg">
+
+图(a)
+
+<img class="qimg" src="img/L07/p-44.jpg">
+
+图(b)
+
+(1）按原理图（a)将图（b)中的实物连线
+
+（2）完成下列填空:
+
+① <span class="tex" data-tex="R _ { 1 }"></span> 的阻值为 （选填 <span class="tex" data-tex="&quot; 20 &quot;"></span> 或 <span class="tex" data-tex="\text{&quot; }2000 \text{&quot; } \text{ ) } \Omega"></span>
+
+②为了保护微安表，开始时将 <span class="tex" data-tex="R _ { 1 }"></span> 的滑片C滑到靠近图（a）中滑动变阻器的\_（选填“左”或“右”）端对应的位置；将 <span class="tex" data-tex="R _ { 2 }"></span> 的滑片D置于中间位置附近
+
+③将电阻箱 <span class="tex" data-tex="R _ { \mathbf { Z } }"></span> 的阻值置于2500.0Ω，接通 <span class="tex" data-tex="\mathbf { S _ { 1 } }"></span> .将 <span class="tex" data-tex="R _ { 1 }"></span> 的滑片置于适当位置，再反复调节 <span class="tex" data-tex="R _ { 2 }"></span> 的滑片D的位置.最终使得接通 <span class="tex" data-tex="\mathbf { S _ { 2 } } ^ { \mathrm { ~ \scriptsize ~ \cdot ~ } }"></span> 前后，微安表的示数保持不变，这说明 <span class="tex" data-tex="\mathbf { S _ { 2 } } ;"></span> 接通前B与D所在位置的电势\_（选填“相等”或“不相等”）
+
+④ 将电阻箱 <span class="tex" data-tex="R _ { \mathbf { Z } }"></span> 和微安表位置对调，其他条件保持不变，发现将 <span class="tex" data-tex="R _ { \mathbf { Z } }"></span> 的阻值置于2601.0Ω时，在接通 <span class="tex" data-tex="\mathbf { S _ { 2 } }"></span> 前后，微安表的示数也保持不变.待测微安表的内阻为\_Ω.（结果保留到个位）
+
+(3）写出一条提高测量微安表内阻精度的建
+
+议:</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）</b></p><p class="aexp">（1）</p><p class="aexp"><img class="qimg" src="img/L07/p-46.jpg"></p><p class="aexp">(2）①分压电路滑动变阻器选小阻值电阻</p><p class="aexp">②当滑动变阻器置于左端时能保证微安表两端电压从零开始，从而保护微安表.</p><p class="aexp">③接通 <span class="tex" data-tex="\mathbf { \hat { S } _ { 2 } }"></span> 前后微安表的示数不变，说明BD之间无电流，故B与D电势相等.</p><p class="aexp">④第一次B与D电势相等时有 <span class="tex" data-tex="\frac{R_{\mathrm{Z}}}{R_{A}}=\frac{R_{2  左 }}{R_{2  右 }}"></span> 第二次B与D电势相等时有 <span class="tex" data-tex="\frac{R_{A}}{R_{ Z } {}^{\prime}}=\frac{R_{2 左 }}{R_{2 右 }}"></span> ，所以 <span class="tex" data-tex="\frac { R _ { \mathrm { Z } } } { R _ { A } } = \frac { R _ { A } } { { R _ { \mathrm { Z } } } ^ { \prime } }"></span> ，则 <span class="tex" data-tex="R _ { A } = \sqrt { R _ { \mathrm { Z } } R _ { \mathrm { Z } } } ^ { \prime } = 2 5 5 0 \Omega"></span></p><p class="aexp">（3）调节 <span class="tex" data-tex="R _ { 1 }"></span> 上的分压，尽可能使微安表接近满量程.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="16" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">16.</b> 如图甲是测量阻值约几十欧的未知电阻 <span class="tex" data-tex="\mathsf { R } _ { \mathsf { X } }"></span> 的原理图，图中 <span class="tex" data-tex="\mathsf { R } _ { 0 } ,"></span> 是保护电阻(10Ω)， <span class="tex" data-tex="\mathsf { R } _ { 1 }"></span> 是电阻箱（0 - 99.9Ω)，R是滑动变阻器， <span class="tex" data-tex="\mathsf { A } _ { 1 }"></span> 和 <span class="tex" data-tex="\mathsf { A } _ { 2 } ]"></span> 是电流表，E是电源（电动势10V，内阻很小）。在保证安全和满足要求的情况下，使测量范围尽可能大，实验具体步骤如下:(Ⅰ）连接好电路、将滑动变阻器R调到最大；(Ⅱ)闭合S，从最大值开始调节电阻箱 <span class="tex" data-tex="\mathsf { R } _ { 1 }"></span> ，先调 <span class="tex" data-tex="\mathsf { R } _ { 1 }"></span> 为适当值，再调节滑动变阻器R，使 <span class="tex" data-tex="\mathsf { A } _ { 1 }"></span> 示数<span class="tex" data-tex="I_{1}=0.15A"></span> ，记下此时电阻箱的阻值 <span class="tex" data-tex="\mathsf { R } _ { 1 }"></span> 和 <span class="tex" data-tex="| \mathsf { A } _ { 2 }"></span> 的示数 <span class="tex" data-tex="\mathrm { I } _ { 2 }"></span> • - (Ⅲ）重复步骤（Ⅱ)，再测量6组 <span class="tex" data-tex="\mathsf { R } _ { 1 }"></span> 和 <span class="tex" data-tex="\left| \mathrm { I } _ { 2 } \right|"></span> 的值；(IV）将实验测得的7组数据在坐标纸上描点。根据实验回答以下问题:①现有四只供选用的电流表:</p><p class="qopt">A.电流表(0-3mA，内阻为2.0Ω)；</p><p class="qopt">B.电流表(0- 3mA，内阻未知)</p><p class="qopt">C.电流表(0- 0.3A，内阻为5.0Ω)；</p><p class="qopt">D.电流表(0- 0.3A，内阻未知）<span class="tex" data-tex="\mathsf { A } _ { 1 }"></span> 应选用\_\_ <span class="tex" data-tex="\mathsf { A } _ { 2 }"></span> 应选用\_ ②测得一组 <span class="tex" data-tex="\mathsf { R } _ { 1 }"></span> 和 <span class="tex" data-tex="[ _ { 2 } ("></span> 值后，调整电阻箱 <span class="tex" data-tex="\mathsf { R } _ { 1 }"></span> ，使其阻值变小，要使 <span class="tex" data-tex="\mathsf { A } _ { 1 }"></span> 示数 <span class="tex" data-tex="I_{1} = 0.15A"></span> ，应让滑动变阻器R接入电路的阻值\_\_\_（“不变”、“变大”或“变小”）；
+
+③在坐标纸上画出 <span class="tex" data-tex="\mathsf { R } _ { 1 }"></span> 与 <span class="tex" data-tex="\mathrm { I } _ { 2 }"></span> 的关系图；④根据以上实验得出 <span class="tex" data-tex="\mathsf { R } _ { \mathsf { X } } { = } ."></span> Ω
+
+<img class="qimg" src="img/L07/p-47.jpg">
+
+图甲
+
+<img class="qimg" src="img/L07/p-48.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）DC（2）变大（3）图像描线略</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="17" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">17.</b> 现要组装一个由热敏电阻控制的报警系统，要求当热敏电阻的温度达到或超过 <span class="tex" data-tex="\mathbf { [ 6 0 ^ { \circ } C }"></span> 时，系统报警。提供的器材有:热敏电阻，报警器（内阻很小，流过的电流超过 <span class="tex" data-tex="I _ { c }"></span> 时就会报警），电阻箱（最大阻值为999.9Ω)，直流电源（输出电压为U，内阻不计），滑动变阻器 <span class="tex" data-tex="R _ { 1 }"></span> (最大阻值为1000Ω)，滑动变阻器 <span class="tex" data-tex="R _ { 2 }"></span> (最大阻值为2000Ω），单刀双掷开关一个，导线若于。在室温下对系统进行调节，已知U约为18V， <span class="tex" data-tex="I _ { c } ^ { \prime }"></span> 约为10mA；流过报警器的电流超过20mA时，报警器可能损坏；该热敏电阻的阻值随温度的升高而减小，在 <span class="tex" data-tex="[ 6 0 ^ { \circ }"></span> 时阻值为650.0Ω。
+
+(1）在答题卡上完成待调节的报警系统原理电路图的连线
+
+<img class="qimg" src="img/L07/p-49.jpg">
+
+（2）在电路中应选用滑动变阻器 （填 <span class="tex" data-tex="{ &#x27;&#x27; } R _ { 1 } { &#x27;&#x27; }"></span> 或 <span class="tex" data-tex="{ } ^ { \prime } R _ { 2 } { } ^ { \prime \prime } \quad )"></span> 1。
+
+(3）按照下列步骤调节此报警系统:①电路接通前，需将电阻箱调到一定的阻值，根据实验要求，这一阻值为\_\_Ω；滑动变阻器的滑片应置于\_（填 <span class="tex" data-tex="&#x27;   a &#x27;&#x27;"></span> 或 <span class="tex" data-tex="{ { b } } ^ { \prime \prime }"></span> ）端附近，不能置于另一端的原因是
+
+②将开关向（填 <span class="tex" data-tex="{ } ^ { \prime } c ^ { \prime \prime }"></span> 或“d”）端闭合，缓慢移动滑动变阻器的滑片，直至 \_。
+
+③保持滑动变阻器滑片的位置不变，将开关向另一端闭合，报警系统即可正常使用。</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）连线如解析图所示</b></p><p class="aexp">（1）</p><p class="aexp"><img class="qimg" src="img/L07/p-50.jpg"></p><p class="aexp">（2）在室温下对系统进行调节，已知U约为18V， <span class="tex" data-tex="I _ { c } ;"></span> 约为10mA；流过报警器的电流超过20mA时，报警器可能损坏，可知外电阻的取值范围大约是</p><p class="aexp">$<span class="tex" data-tex="
+\frac{18}{20 \times 10^{-3}} \Omega = 900 \Omega \leqslant R \leqslant \frac{18}{10 \times 10^{-3}} \Omega = 1800 \Omega
+"></span>$</p><p class="aexp">报警器的电阻是650.0Ω，所以滑动变阻器的取值范围在250Ω到1150Ω之间，所以滑动变阻器应该选 <span class="tex" data-tex="R _ { 2 }"></span></p><p class="aexp">(3）①本题采用的是等效替代法，先用变阻箱来代替热敏电阻，所以变阻箱的阻值要调节到热敏电阻的临界电阻也就是在 <span class="tex" data-tex="1 6 0 ^ { \circ } ("></span> C时阻值为650.0Ω；为防止接通电源后，流过报警器的电流会超过20mA，报警器可能损坏，滑动变阻器的滑片应置于b端；②先把变阻箱的电阻接入电路，调节滑动变阻器的电阻，调至报警器开始报警时，保持滑动变阻器的阻值不变，接到热敏电阻，当热敏电阻的阻值是650.0Ω，也就是到了 <span class="tex" data-tex="^ \circ 6 0 ^ { \circ } \mathrm { C }"></span>时，报警器开始报警</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="18" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">18.</b> 某实验小组利用如图（a）所示电路探究在 <span class="tex" data-tex="\mathrm { { : } 2 5 ^ { \circ } C \sim 8 0 ^ { \circ } C \mathrm { { : } } }"></span> 范围内某热敏电阻的温度特性，所用器材有:置于温控室（图中虚线区域）中的热敏电阻 <span class="tex" data-tex="R _ { T }"></span> ，其标称值（ <span class="tex" data-tex="2 5 ^ { \circ } 0"></span> 时的阻值）为900.0Ω，电源
+
+E（6V，内阻可忽略），电压表V（量程150mV），定值电阻 <span class="tex" data-tex="R _ { 0 }"></span> (阻值20.0Ω)，滑动变阻器 <span class="tex" data-tex="R _ { 1 }"></span> (最大阻值为1000Ω)，电阻箱 <span class="tex" data-tex="R _ { 2 }"></span> （阻值范围0～999.9Ω），单刀开关 <span class="tex" data-tex="\mathbf { S _ { 1 } }"></span> ，单刀双掷开关 <span class="tex" data-tex="\mathbf { \Sigma } \mathbf { S _ { 2 } }"></span>
+
+<img class="qimg" src="img/L07/p-51.jpg">
+
+图(a)
+
+实验时，先按图（a）连接好电路，再将温控室的温度升至 <span class="tex" data-tex="\mathbf { [ 8 0 . 0 ^ { \circ } C }"></span> ，将 <span class="tex" data-tex="\mathbf { S _ { 2 } }"></span> 与1端接通，闭合 <span class="tex" data-tex="\mathbf { S _ { 1 } }"></span> ，调节<span class="tex" data-tex="R _ { 1 }"></span> 的滑片位置，使电压表读数为某一值 <span class="tex" data-tex="U _ { 0 }"></span> ；保持 <span class="tex" data-tex="R _ { 1 }"></span> 的滑片位置不变，将 <span class="tex" data-tex="R _ { 2 }"></span> 置于最大值，将 <span class="tex" data-tex="\mathbf { S _ { 2 } } ."></span> 与2端接通，调节 <span class="tex" data-tex="R _ { 2 }"></span> ，使电压表读数仍为 <span class="tex" data-tex="U _ { 0 }"></span> ；断开 <span class="tex" data-tex="\mathbf { \dot { S } _ { 1 } }"></span> ，记下此时 <span class="tex" data-tex="R _ { 2 }"></span> 的读数，逐步降低温控室的温度t.得到相应温度下 <span class="tex" data-tex="R _ { 2 }"></span> 的阻值，直至温度降到 <span class="tex" data-tex="2 5 . 0 ^ { \circ } \mathbf { C }"></span> .实验得到的 <span class="tex" data-tex="R _ { 2 }"></span> 一数据见下表.
+
+| <span class="tex" data-tex="t / { } ^ { \circ } \mathbf { C }"></span> | 25.0 | 30.0 | 40.0 | 50.0 | 60.0 | 70.0 | 80.0 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| <span class="tex" data-tex="R _ { 2 } / \Omega"></span> | 900.0 | 680.0 | 500.0 | 390.0 | 320.0 | 270.0 | 240.0 |
+
+回答下列问题:
+
+（1）在闭合 <span class="tex" data-tex="\mathbf { \cdot S _ { 1 } }"></span> 前，图 <span class="tex" data-tex="( \textbf { \em a } )"></span> 中 <span class="tex" data-tex="R _ { 1 }"></span> 的滑片应移动到\_（填 <span class="tex" data-tex="\text{&quot; } a \text{&quot; }"></span> 或 <span class="tex" data-tex="{ { b } } ^ { \prime \prime }"></span> ）端.
+
+（2）在图（b）的坐标纸上补齐数据表中所给数据点，并做出 <span class="tex" data-tex="R _ { 2 }"></span> 一曲线.
+
+<img class="qimg" src="img/L07/p-52.jpg">
+
+图(b)
+
+（3)由图（b)可得到 <span class="tex" data-tex="\mathbb { R } _ { \mathbb { T } }"></span> 在 <span class="tex" data-tex="2 5 ^ { \circ } C \sim 8 0 ^ { \circ } C"></span> 范围内的温度特性，当 <span class="tex" data-tex="t = 44.0^{\circ} C"></span> 时，可得 <span class="tex" data-tex="\mathsf { R } _ { \mathsf { T } } { = }"></span> <span class="tex" data-tex="\Omega"></span>
+
+（4)将 <span class="tex" data-tex=". \mathsf { R } _ { \Pi }"></span> 握于手心，手心温度下 <span class="tex" data-tex="\mathsf { R } _ { 2 }"></span> 的相应读数如图（c）所示，该读数为 Ω，则手心温度为 <span class="tex" data-tex="^ { \circ } C _ { s }"></span></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1)b（2）见解析（3）450</b></p><p class="aexp">（1）由图可知，滑动变阻器采用限流接法，实验开始时应让电路中电流最小，所以滑动变阻器接入电阻应为最大，故开始时滑片应移动到b端故答案为:b.</p><p class="aexp">（2）根据描点法可得出对应的图像如图所示:</p><p class="aexp"><img class="qimg" src="img/L07/p-53.jpg"></p><p class="aexp">(3）由6图可知，热敏电阻的阻值随温度的升高而减小故答案为:减小.</p><p class="aexp">（4）</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="19" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">19.</b> 用实验室提供的器材设计一个测量电流表内阻的电路。实验室提供的器材为:待测电流表A(量程10mA，内阻约为50Ω)，滑动变阻器 <span class="tex" data-tex="R _ { 1 }"></span> ，电阻箱R，电源E(电动势约为6V，内阻可忽略)，开关 <span class="tex" data-tex="\mathbf { \dot { S } _ { 1 } }"></span>和S2，导线若干。
+
+<img class="qimg" src="img/L07/p-54.jpg">
+
+图（a）
+
+<img class="qimg" src="img/L07/p-55.jpg">
+
+图（b）
+
+(1)根据实验室提供的器材，在图(a)所示虚线框内将电路原理图补充完整，要求滑动变阻器起限流作用 0
+
+(2)将图(b)中的实物按设计的原理图连线
+
+（3）若实验提供的滑动变阻器有两种规格:
+
+①10Ω，额定电流2A ②1500Ω，额定电流0.5A
+
+实验中应该取\_。(填“①”或“②”)</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）</b></p><p class="aexp">（1）解:电路原理图如图:</p><p class="aexp"><img class="qimg" src="img/L07/p-58.jpg"></p><p class="aexp">（2）解:实物连线如图:</p><p class="aexp"><img class="qimg" src="img/L07/p-59.jpg"></p><p class="aexp">（3）解:待测电流表两端允许的最大电压为 <span class="tex" data-tex="U _ { \mathrm { A } } = 0 . 0 1 \times 5 0 \mathrm { V } = 0 . 5 \mathrm { V }"></span> 当 <span class="tex" data-tex="\mathbf { S _ { 2 } }"></span> 断开，电流表满偏时，滑动变阻器的阻值 <span class="tex" data-tex="R = \frac{E - U_{ A }}{I_{ g }} = \frac{6 - 0.5}{0.01} \Omega = 550 \Omega"></span> 故滑动变阻器选择 <span class="tex" data-tex="\oslash"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="20" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">20.</b> 某同学在进行扩大电流表量程的实验时，需要知道电流表的满偏电流和内阻，他设计了一个用标准电流表 <span class="tex" data-tex="\mathbf { \dot { G } _ { 1 } }"></span> 来校对待测电流表 <span class="tex" data-tex="\mathbf { G _ { 2 } }"></span> 的满偏电流和测定 <span class="tex" data-tex="\mathbf { G _ { 2 } }"></span> 内阻的电路，如图所示，已知 <span class="tex" data-tex="\mathbf { G _ { 1 } }"></span> 的量程略大于<span class="tex" data-tex="\mathbf { G _ { 2 } }"></span> 的量程，图中 <span class="tex" data-tex="R _ { 1 }"></span> 为滑动变阻器， <span class="tex" data-tex="R _ { 2 }"></span> 为电阻箱，该同学顺利完成了这个实验
+
+<img class="qimg" src="img/L07/p-60.jpg">
+
+(1）实验过程包含以下步骤，其合理的顺序依次为（填步骤的字母代号)
+
+(A)合上开关 <span class="tex" data-tex="\mathbf { S _ { 2 } }"></span>
+
+(B)分别将 <span class="tex" data-tex="R _ { 1 }"></span> 和 <span class="tex" data-tex="R _ { 2 }"></span> 的阻值调至最大
+
+(C) 记下 <span class="tex" data-tex="R _ { 2 }"></span> 的最终读数就是 <span class="tex" data-tex="\mathbf { . G _ { 2 } }"></span> 的内阻r
+
+(D)反复调节 <span class="tex" data-tex="R _ { 1 }"></span> 和 <span class="tex" data-tex="R _ { 2 }"></span> 的阻值，使 <span class="tex" data-tex="\mathbf { G _ { 1 } }"></span> 的示数仍为 <span class="tex" data-tex="I _ { 1 }"></span> ，使 <span class="tex" data-tex="\mathbf { G _ { 2 } }"></span> 的指针偏转到满刻度的一半，此时 <span class="tex" data-tex="R _ { 2 }"></span> 的最终读数为r
+
+(E)合上开关 <span class="tex" data-tex="\mathbf { S _ { 1 } }"></span>
+
+(F)调节 <span class="tex" data-tex="R _ { 1 }"></span> 使 <span class="tex" data-tex="\mathbf { G _ { 2 } }"></span> 的指针偏转到满刻度，此时 <span class="tex" data-tex="\mathbf { G _ { 1 } }"></span> 的示数仍为 <span class="tex" data-tex="I _ { 1 }"></span> ，记下此时 <span class="tex" data-tex="\mathbf { G _ { 1 } }"></span> 的示数
+
+(2）仅从实验设计原理上看，用上述方法得到的 <span class="tex" data-tex="\mathbf { G _ { 2 } }"></span> 内阻的测量值与真实值相比\_.（填“偏大”、“偏小”或“相等”）
+
+（3)将 <span class="tex" data-tex="\mathbf { G _ { 2 } }"></span> 的量程扩大为I，并结合前述实验过程中测量的结果，写出须在 <span class="tex" data-tex="\mathbf { G _ { 2 } }"></span> 上并联的分流电阻 <span class="tex" data-tex="R _ { S }"></span>的表达式， <span class="tex" data-tex="R _ { S } ="></span></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）BEFADC（2）相等（3）</b></p><p class="aexp">（1）在组装实验时正确操作是将所有开关断开，将滑动变阻器和电阻箱的电阻调到最大，然后闭合电源控制开关 <span class="tex" data-tex="\mathbf { S _ { 1 } }"></span> ，调节 <span class="tex" data-tex="R _ { 1 }"></span> 由大到小对待测表的刻度逐个校对，直到待测表满偏校对完成后闭合开关 <span class="tex" data-tex="\mathbf { S _ { 2 } } ,"></span> 用半偏法测量表头 <span class="tex" data-tex="\mathbf { . G _ { 2 } }"></span> 内阻r.反复调节 <span class="tex" data-tex="R _ { 1 }"></span> 和 <span class="tex" data-tex="R _ { 2 }"></span> 使 <span class="tex" data-tex="\mathbf { G _ { 1 } }"></span> 达到 <span class="tex" data-tex="| \mathbf { G _ { 2 } } |"></span> 満偏时的电流值，同时使 <span class="tex" data-tex="\mathbf { G _ { 2 } }"></span> 半偏，则 <span class="tex" data-tex="\mathbf { G _ { 2 } }"></span> 内阻等于 <span class="tex" data-tex="R _ { 2 }"></span> 此时的读数.故实验过程中，合理的顺序为B、E、F、A、D、C.</p><p class="aexp">（2）由于 <span class="tex" data-tex="\mathbf { G _ { 1 } }"></span> 保持了干路电流不变，因此实验原理上没有误差.</p><p class="aexp">(3）扩大电流表的量程需要并联一个电阻，根据并联关系有 <span class="tex" data-tex="r I _ { 1 } = ( I - I _ { 1 } ) R _ { S }"></span> ，则<span class="tex" data-tex="R _ { S } = \frac { I _ { 1 } } { I - I _ { 1 } } r"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="21" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">21.</b> 某同学为了测量一个量程为3V的电压表的内阻，进行了如下实验
+
+（1）他先用多用表进行了正确的测量，测量时指针位置如图所示，得出电压表的内阻为<span class="tex" data-tex="\mathbf { 3 . 0 0 \times 1 0 ^ { 3 } \Omega }"></span> ，此时电压表的指针也偏转了.已知多用表欧姆挡表盘中央刻度值为 <span class="tex" data-tex="\text{&quot; }15 \text{&quot; }"></span> ，表内电池电动势为1.5V，则电压表的示数应为\_V（结果保留两位有效数字）
+
+<img class="qimg" src="img/L07/p-61.jpg">
+
+（2）为了更准确的测量电压表 <span class="tex" data-tex="R _ { \mathrm { V } }"></span> ，该同学设计了如图所示的电路图，实验步骤如下:
+
+<img class="qimg" src="img/L07/p-62.jpg"></p><p class="qopt">A.断开开关S，按图连接好电路；</p><p class="qopt">B.把滑动变阻器R的滑片P滑到b端；</p><p class="qopt">C. 将电阻箱 <span class="tex" data-tex="R _ { 0 }"></span> 的阻值调到零；</p><p class="qopt">D.闭合开关S；E.移动滑动变阻器R的滑片P，使电压表的指 E.移动滑动变阻器R的滑片P，使电压表的指针指到3V位置；
+
+F.保持滑动变阻器的滑片P位置不变，调节电阻箱 <span class="tex" data-tex="R _ { 0 }"></span> 的阻值使电压表指针指到1.5V的位置，读出此时电阻箱 <span class="tex" data-tex="R _ { 0 }"></span> ，此值即为电压表内阻 <span class="tex" data-tex="R _ { \mathrm { V } }"></span> 的测量值；G.断开开关S.
+
+实验中可供选择的实验器材有a.待测电压表b.滑动变阻器:最大阻值为2000Ω C.滑动变阻器:最大阻值为10Ω d.电阻箱:最大阻值为9999.9Ω，阻值最小改变量为0.1Ω e.电阻箱:最大阻值为999.9Ω，阻值最小改变量为0.1Ω f.电池组:电动势约为6V，内阻可忽略g.开关，导线若于按照这位同学设计的实验方法，回答下列问题:
+
+要使测量更准确，除了选用电池组、导线、开关和待测电压表外，还应从提供的滑动变阻器中选用（填 <span class="tex" data-tex="\text{&quot; }  b  \text{&quot; }"></span> 或 <span class="tex" data-tex="\mathrm { ~ \textperthousand ~ }"></span> ，电阻箱中选用（填 <span class="tex" data-tex="\text{&quot; } \mathrm{d} \text{&quot; }"></span> 或 <span class="tex" data-tex="\text{&quot; }\mathbf{e} \text{&quot; } \quad  )"></span>电压表内阻 <span class="tex" data-tex="R _ { \mathrm { V } }"></span> 测量值 <span class="tex" data-tex="R_{ 测 }"></span> 和真实值 <span class="tex" data-tex="R_{ 真 }"></span> 相比， <span class="tex" data-tex="R_{ 测 }"></span> (填 <span class="tex" data-tex="`` &gt; &#x27;&#x27;"></span> 或 <span class="tex" data-tex="\text{&quot; }&lt; \text{&quot; } ) R_{ 真 }"></span> ;若 <span class="tex" data-tex="R _ { \mathrm { V } }"></span> 越大，则 <span class="tex" data-tex="\frac{\left|R_{ 测 }-R_{ 真 }\right|}{R_{ 真 }}"></span> 越(填“大”或“小”).</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）1.0</b></p><p class="aexp">（1）选用当前挡位，两表笔短接时，欧姆表满偏，接入 <span class="tex" data-tex="1 . 5 \times 1 0 ^ { 3 } \Omega"></span> 的电阻时，欧姆表半偏，这说明此时欧姆表接入的电阻也为1 <span class="tex" data-tex=". 5 \times 1 0 ^ { 3 } \Omega"></span> ，已测得电压表内阻为 <span class="tex" data-tex="\mathbf { 3 . 0 0 \times 1 0 ^ { 3 } \Omega }"></span>，由串联电路的分压关系可知，此时电压表两端的电压为1.0V，也就是说电压表的示数应为1.0V；</p><p class="aexp">(2）滑动变阻器为分压接法，应选用阻值较小的滑动变阻器，电阻箱要调到与电压表内阻相等才能实现电压表的半偏；在调大电阻箱的过程中，会使滑动变阻器的输出电压增大，让电压表示数为1.5V，此时电阻箱两端电压已大于1.5V，由 <span class="tex" data-tex="I = { \frac { U } { R } }"></span> 可知， <span class="tex" data-tex="R_{ 测 } &gt; R_{ 真 }"></span> ，若 <span class="tex" data-tex="\scriptstyle { \left\langle R _ { \mathrm { V } } \right. }"></span>越大，则在调大电阻箱的过程中，滑动变阻器的输出电压增量越小，电阻箱两端电压与电压表两端电压差值越小，测量相对误差也越小</p></div></div>
   <div class="qhint">点一下看答案</div>
 </figure>
 <figure class="figure q r" data-q="22" tabindex="0" role="button">

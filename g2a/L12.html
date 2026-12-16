@@ -300,7 +300,13 @@ table{display:table;width:100%}
 
 ## ①图象法分析误差
 
-如果由实验得到的数据作出实线（a）所示的图象，那么考虑到电压表的分流后，对应电压表的每一次读数，电流表的示数都略小于干路电流，但是短路电流是准确的，所以得到的Usim图象应是虚线（b），由此可见，按实验图所示的实验电路测出的电源电动势 <span class="tex" data-tex="E_{ 测 }  r ^ { \prime } ."></span>
+如果由实验得到的数据作出实线（a）所示的图象，那么考虑到电压表的分流后，对应电压表的每一次读数，电流表的示数都略小于干路电流，但是短路电流是准确的，所以得到的Usim图象应是虚线（b），由此可见，按实验图所示的实验电路测出的电源电动势 <span class="tex" data-tex="E_{ 测 } &lt; E_{ 真 }"></span> ，电源内电阻 <span class="tex" data-tex="\left| r_{ 测 } &lt; r_{ 真 } \right."></span>
+
+<img class="qimg" src="img/L12/p-06.jpg">
+
+②等效电源法分析误差
+
+把电压表和电源等效为一新电源，如图虚线框所示，这个等效电源的内阻r'为r和 <span class="tex" data-tex="R _ { \mathbf { V } }"></span> 的并联电阻，也就是测量值，即 <span class="tex" data-tex="r ^ { \prime } = \frac { r R _ { \mathrm { V } } } { r + R _ { \mathrm { V } } } , \quad r = \frac { r ^ { \prime } R _ { \mathrm { V } } } { R _ { \mathrm { V } } - r ^ { \prime } } = \frac { r ^ { \prime } } { 1 - \frac { r ^ { \prime } } { R _ { \mathrm { V } } } } &gt; r ^ { \prime } ."></span>
 
 <img class="qimg" src="img/L12/p-07.jpg">
 
@@ -415,8 +421,583 @@ R_{1}=\frac{I_{g}R_{g}}{I-I_{g}}=\frac{100\times10^{-6}\times2\times10^{3}}{200\
 
 图3
 
-(4）考虑电表本身电阻对测量结果的影响，实验所得的干电池的电动势和内阻的测量值与真实值比较， <span class="tex" data-tex="E_{ 测 } \xlongequal{\quad\quad} E_{ 真 } , r_{ 测 } \xlongequal{\quad\quad} r_{ 真 } ( 填&quot;  &quot; )"></span></p></div>
-  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）甲</b></p><p class="aexp">（1）由题知欧姆表的内阻为 <span class="tex" data-tex="r = 1 . 5 \times 1 0 ^ { 3 } \Omega"></span> 欧姆表内电池电动势为1.5V，根据闭合电路欧姆定律可知， <span class="tex" data-tex="E = U + { \frac { U } { R _ { \mathrm { V } } } } r"></span> ，解得 <span class="tex" data-tex="U = 1 . 0 \mathrm { V }"></span></p><p class="aexp">(2)① 由于滑动变阻器连接采用的是分压接法，为了使电路电压调节变化尽可能均匀，应选用最大阻值较小的滑动变阻器c，由于串联电阻箱的电阻约为3000Ω，因此电阻箱应选用最大阻值超过3000Ω的电阻箱d</p><p class="aexp">② 由于将电阻箱的阻值调大，因此滑动变阻器与电阻箱串联部分电路两端的电压会大于3V，即当电压表的示数为1.5V时，电阻箱两端的电压大于1.5V，即电阻箱接入电路的电阻值大于电压表的内阻，因此电压表内阻的测量值大于真实值，即 <span class="tex" data-tex="R_{ 测 } &gt; R_{ 真 }"></span> ;当<span class="tex" data-tex="R _ { \mathrm { V } }"></span> 趋于无穷大时， <span class="tex" data-tex="\frac{\left|R_{ 测 }-R_{ 真 }\right|}{R_{ 真 }}"></span> 趋于零，因此 <span class="tex" data-tex="_ { \mathrm { { } } } \mathrm { { } } _ { \mathrm { { } } } R _ { \mathrm { { V } } }"></span> 越大 <span class="tex" data-tex="\frac{\left|R_{ 测 }-R_{ 真 }\right|}{R_{ 真 }}"></span> 越小.</p></div></div>
+(4）考虑电表本身电阻对测量结果的影响，实验所得的干电池的电动势和内阻的测量值与真实值比较， <span class="tex" data-tex="E_{ 测 } \xlongequal{\quad\quad} E_{ 真 } , r_{ 测 } \xlongequal{\quad\quad} r_{ 真 } ( 填&quot; &lt; &quot;、 \quad  &quot; = &quot;或&quot; &gt; &quot; )"></span></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）甲</b></p><p class="aexp">（1）略</p><p class="aexp">(2）由于电源内阻较小，电流表的分压作用明显而电压表的分流作用不明显，电流表应相对电源而“外接”，实验电路图如答案图所示</p><p class="aexp"><img class="qimg" src="img/L12/p-15.jpg"></p><p class="aexp">图2</p><p class="aexp">（3）连点得U-I图象如答案图所示，图象斜率为 <span class="tex" data-tex="k = - \frac { 1 } { 3 } \Omega"></span> ，纵截距为b = 1.60V.由<span class="tex" data-tex="U = E - ( R _ { 0 } + r ) I"></span> 可知， E = b， (R0 + r) = −k解得E = 1.60V, r = 0.33Ω</p><p class="aexp"><img class="qimg" src="img/L12/p-16.jpg"></p><p class="aexp">图3</p><p class="aexp">(4)由于电压表的分流，则所测得的E、r偏小</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="05" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">5.</b> 用电流表和电压表测定由三节干电池串联组成的电池组（电动势约4.5V，内电阻约1Ω）的电动势和内电阻，除待测电池组、电键、导线外，还有下列器材供选用:</p><p class="qopt">A.电流表:量程0.6A，内电阻约1Ω；</p><p class="qopt">B.电流表:量程3A，内电阻约0.2Ω；</p><p class="qopt">C.电压表:量程3V，内电阻约30kΩ；</p><p class="qopt">D.电压表:量程6V，内电阻约60kΩ；E.滑动变阻器:0～1000Ω，额定电流0.5A；F.滑动变阻器:0～20Ω，额定电流2A（1）
+
+为了使测量结果尽量准确，电流表应选用\_，电压表应选用\_，滑动变阻器应选用\_（均填仪器的字母代号）
+
+(2）如图为正确选择仪器后，连好的部分电路，为了使测量误差尽可能小，还需在电路中用导线将和相连、和相连、和相连（均填仪器上接线柱的字母代号）.
+
+<img class="qimg" src="img/L12/p-17.jpg">
+
+(3）实验时发现电流表坏了，于是不再使用电流表，剩余仪器中仅用电阻箱替换掉滑动变阻器，重新连接电路，仍能完成实验.实验中读出几组电阻箱的阻值R和对应电压表的示数U，用图象法处理采集到的数据，为在直角坐标系中得到的函数图象是一条直线，则可以\_为纵坐标，以\_为横坐标.</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="06" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">6.</b> 电流表 <span class="tex" data-tex="\mathbf { A _ { 1 } }"></span> 的内阻 <span class="tex" data-tex="r _ { 1 } = 1 . 0 \mathrm { k } \Omega"></span> ，电阻 <span class="tex" data-tex="R _ { 1 } = 9 . 0 \mathrm { k } \Omega"></span> ，为了方便读数和作图，给电池串联一个<span class="tex" data-tex="R _ { 0 } = 3 . 0 \Omega"></span> 的电阻.
+
+(1）按图示电路进行连接后，发现 <span class="tex" data-tex="aa&#x27;、bb&#x27;  和 cc&#x27;"></span> 三条导线中，混进了一条内部断开的导线.为了确定哪一条导线内部是断开的，将电键S闭合，用多用电表的电压挡先测量a、 <span class="tex" data-tex="b ^ { \prime }"></span> 间电压，读数不为零，再测量a、 <span class="tex" data-tex="a ^ { \prime }"></span> 间电压，若读数不为零，则一定是\_导线断开；若读数为零，则一定是\_导线断开.
+
+<img class="qimg" src="img/L12/p-18.jpg">
+
+（2）排除故障后，该小组顺利完成实验.通过多次改变滑动变阻器触头位置，得到电流表 <span class="tex" data-tex="\mathbf { A _ { 1 } }"></span> 和 <span class="tex" data-tex="\mathbf { A _ { 2 } }"></span>的多组 <span class="tex" data-tex="I _ { 1 }"></span> 、 <span class="tex" data-tex="I _ { 2 }"></span> 数据，作出图象如右图.由 <span class="tex" data-tex="I _ { 1 } – I _ { 2 }"></span> 图象得到的电池的电动势E=\_\_V，内阻r=\_Ω.
+
+<img class="qimg" src="img/L12/p-19.jpg"></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="07" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">7.</b> 某研究性学习小组利用电压表和电阻箱测量一组电池的电动势和内电阻同学们找到了如下的实验器材:电池组（电动势约为6.0V，内阻约为1Ω），灵敏电流计（满偏电流 <span class="tex" data-tex="I _ { \mathrm { g } } = 1 0 0 \mu \mathrm { A }"></span> ，内阻<span class="tex" data-tex="R _ { \mathrm { g } } = 1 0 0 \Omega )"></span> ，定值电阻 <span class="tex" data-tex="R _ { 1 } ( R _ { 1 } = 1 \Omega )"></span> ，定值电阻 <span class="tex" data-tex="R_{2}(R_{2}=59.9\mathrm{k}\Omega)"></span> ，变阻箱R（阻值范围0-9.9Ω可调），开关，导线若干.同学们发现没有电压表，于是提出把G表改装成电压表:(1）G表改装成电压表，应选择上面的某一电阻与G组合，改装后电压表量程为V.
+
+(2）为了准确地测量出电源的电动势和内电阻，请在图1虚线框中把实验电路图补充完整并在对应的电阻旁边标上 <span class="tex" data-tex="( \; R _ { 1 } , \; R _ { 2 } , \; R \; )"></span> ，变阻箱请补充完整变阻箱的符号
+
+<img class="qimg" src="img/L12/p-20.jpg">
+
+图1
+
+(3）同学们根据电表G读数和变阻箱R读数，作出了 <span class="tex" data-tex="\frac { 1 } { I } - \frac { 1 } { R }"></span> 图象如图2所示，已知图线的斜率为k，截距为b，则所测得电源的内电阻r=\_（用题目中所给的字母表示）.
+
+<img class="qimg" src="img/L12/p-21.jpg">
+
+图2
+
+(4）如图3所示为同学们找到某型号的小灯泡的伏安特性曲线，如果把两个这样的灯泡和<span class="tex" data-tex="R _ { 0 } = 1 9 \Omega"></span> 的定值电阻串联起来接在上述电池上（已知测得的电动势 <span class="tex" data-tex="E = 6 . 0 \mathrm { V }"></span> ，内阻<span class="tex" data-tex="r = 1 . 0 \Omega \; )"></span> ，如图4，则每只灯泡消耗的实际功率为W（保留2位有效数字)
+
+<img class="qimg" src="img/L12/p-22.jpg">
+
+图3
+
+<img class="qimg" src="img/L12/p-23.jpg">
+
+图4</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）6</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="08" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">8.</b> 一同学测量某干电池的电动势和内阻
+
+<img class="qimg" src="img/L12/p-25.jpg">
+
+图1
+
+<img class="qimg" src="img/L12/p-26.jpg">
+
+图2
+
+(1）图1所示是该同学正准备接入最后一根导线（图中虚线所示)时的实验电路.请指出图中在器材操作上存在的两个不妥之处.
+
+(2）实验测得的电阻箱阻值R和电流表示数I，以及计算的 <span class="tex" data-tex="\frac { 1 } { I }"></span> 数据见下表:
+
+| <span class="tex" data-tex="\mathsf{R}/\Omega"></span> | 8.0 | 7.0 | 6.0 | 5.0 | 4.0 |
+| --- | --- | --- | --- | --- | --- |
+| <span class="tex" data-tex="1 / \mathsf { A }"></span> | 0.15 | 0.17 | 0.19 | 0.22 | 0.26 |
+| <span class="tex" data-tex="\frac{1}{\mathrm{I}} / \mathrm{A}^{-1}"></span> | 6.7 | 6.0 | 5.3 | 4.5 | 3.8 |
+
+①根据表中数据，在答题卡的方格纸上作出 <span class="tex" data-tex="R - { \frac { 1 } { I } }"></span> 关系图像.
+
+<img class="qimg" src="img/L12/p-27.jpg">
+
+②由图像可计算出该干电池的电动势为 V；内阻为 Ω.
+
+(3）为了得到更准确的测量结果，在测出上述数据后，该同学将一只量程为100mV的电压表并联在电流表的两端.调节电阻箱，当电流表的示数为0.33A时，电压表的指针位置如图2所示，则该干电池的电动势应为\_V；内阻应为\_\_Ω.</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）①开关未断开；②电阻箱阻值为零.</b></p><p class="aexp">（1）由图可知，该同学将连接最后一根导线，但由于开关没有断开，则电路中存在电流，可能损坏电表；同时电阻箱阻值也不能为零，应使其阻值调至最大(2 )① 根据描点法可得出对应的图像如图所示</p><p class="aexp"><img class="qimg" src="img/L12/p-29.jpg"></p><p class="aexp">根据闭合电路欧姆定律可知 <span class="tex" data-tex="I = { \frac { E } { r + R } }"></span> 变形可得 <span class="tex" data-tex="R = { \frac { E } { I } } - r"></span> 1由图可知， <span class="tex" data-tex="E = k \approx 1 . 4 \mathrm { V }"></span> 1 <span class="tex" data-tex="r = 1 . 2 \Omega"></span></p><p class="aexp">（3）本实验中电压表测量电动势是准确的，故电动势1.43V，而内电阻的结果中包含电流表内阻；由图可知，电压表示数为65mV，由欧姆定律可知，电流表 <span class="tex" data-tex="R_{A}=\frac{0.065}{0.33}=0.2\Omega"></span> ，故电源内阻为1 <span class="tex" data-tex=". 2 - 0 . 2 = 1 . 0 \Omega"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="09" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">9.</b> 利用如图所示电路，可以测量电源的电动势和内阻，所用的实验器材有:
+
+<img class="qimg" src="img/L12/p-30.jpg">
+
+待测电源，电阻箱R(最大阻值999.9Ω)，电阻 <span class="tex" data-tex="R _ { 0 }"></span> (阻值为3.0Ω)，电阻 <span class="tex" data-tex="R _ { 1 }"></span> (阻值为3.0Ω)，电流表A(量程为200mA，内阻为 <span class="tex" data-tex="R _ { \mathrm { A } } = 6 . 0 \Omega"></span> ，开关S.
+
+实验步骤如下:
+
+①将电阻箱阻值调到最大，闭合开关S；
+
+②多次调节电阻箱，记下电流表的示数I和电阻箱相应的阻值R；
+
+③以 <span class="tex" data-tex="\frac { 1 } { I }"></span> 为纵坐标，R为横坐标，作 <span class="tex" data-tex="\frac { 1 } { I } -"></span> R图线（用直线拟合）；
+
+④求出直线的斜率k和纵轴上的截距b.
+
+回答下列问题:
+
+（1）分别用E和r表示电源的电动势和内阻，则 <span class="tex" data-tex="\frac { 1 } { I }"></span> 与R的关系式为
+
+(2）实验得到的部分数据如下表所示，其中电阻 <span class="tex" data-tex="R = 3 . 0 \Omega"></span> 时电流表的示数如图所示，读出数据，完成下表.
+
+答:①，②.
+
+<img class="qimg" src="img/L12/p-31.jpg">
+
+| <span class="tex" data-tex="R / \Omega"></span> | 1.0 | 2.0 | 3.0 | 4.0 | 5.0 | 6.0 | 7.0 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| <span class="tex" data-tex="I / \mathbf { A }"></span> | 0.143 | 0.125 | ① | 0.100 | 0.091 | 0.084 | 0.077 |
+| <span class="tex" data-tex="I ^ { - 1 } / \mathbb { A } ^ { - 1 }"></span> | 6.99 | 8.00 | ② | 10.0 | 11.0 | 11.9 | 13.0 |
+
+（3）在图中的坐标纸上将所缺数据点补充完整并作图，根据图线求得斜率 <span class="tex" data-tex="\boldsymbol { k } = \underline { { \hphantom { \boldsymbol { k } ^ { - 1 } } } } \boldsymbol { \mathrm { A } } ^ { - 1 } \cdot \boldsymbol { \Omega } ^ { - 1 }"></span>截距b = <span class="tex" data-tex="\mathbf { A } ^ { - 1 }"></span>
+
+<img class="qimg" src="img/L12/p-32.jpg">
+
+（4）根据图线求得电源电动势E=\_ V，内阻r=\_Ω.</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）</b></p><p class="aexp">（1）电流表与电阻 <span class="tex" data-tex="| R _ { 1 }"></span> 并联，两端电压相等，电阻 <span class="tex" data-tex="R _ { 1 }"></span> 的阻值为3.0Ω，电流表内阻为<span class="tex" data-tex="R _ { \mathrm { A } } = 6 . 0 \Omega"></span> 则通过电阻 <span class="tex" data-tex="| R _ { 1 }"></span> 的电流为通过电流表的2倍电流表示数为I，干路电流为3I，并联电阻 <span class="tex" data-tex="R_{ 并 } = 2\Omega"></span> ，由所示电路图可知，<span class="tex" data-tex="E = 3I(R_{并} + R_{0} + R + r)"></span> ，则 <span class="tex" data-tex="\frac{1}{I} = \frac{3}{E}R + 3\frac{R_{并} + R_{0} + r}{E} = \frac{3}{E}R + \frac{3}{E}(5.0 + r)"></span></p><p class="aexp">(2)电流表每小格表示4mA，因此电流表读数是0.108 A，倒数是 <span class="tex" data-tex="\mathbf { ; 9 . 2 6 A ^ { - 1 } }"></span></p><p class="aexp">（3）根据坐标纸上给出的点，画出一条直线，得出斜率 <span class="tex" data-tex="k = 1 . 0 \mathrm { A } ^ { - 1 } \cdot \Omega ^ { - 1 }"></span> ，截距 <span class="tex" data-tex="\mathtt { b = 6 . 0 A ^ { - 1 } }"></span> <span class="tex" data-tex="\frac { 1 } { I } / \mathrm { A ^ { - 1 } }"></span></p><p class="aexp"><img class="qimg" src="img/L12/p-33.jpg"></p><p class="aexp">（4）斜率k <span class="tex" data-tex="t = \frac { 3 } { E }"></span> ，因此 <span class="tex" data-tex="E = 3 . 0 \mathrm { V }"></span> 1</p><p class="aexp"><span class="tex" data-tex="截距  b = \frac{3}{E} \big ( 5.0 + r \big ) ,  因此  r = \frac{bE}{3} - 5 = 1.0 \Omega ."></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="10" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">10.</b> 按图甲所示的电路测量两节干电池串联而成的电池组的电动势E和内阻r，其中R为电阻箱， <span class="tex" data-tex="R _ { 0 }"></span> 为定值电阻，干电池的工作电流不宜超过0.5A.实验室提供的器材如下:电流表（量程0-0.6A)，电阻箱（阻值范围0-999.9Ω），定值电阻 <span class="tex" data-tex="R _ { 0 }"></span> (阻值为5Ω)，开关、导线若干.实验时，改变电阻箱R的值，记录下电流表A的示数I，得到若干组R、I的数据.根据实验数据绘出如图乙所示的<span class="tex" data-tex="R - 1 / I"></span> 图线，由此得出电池组的电动势E =\_\_V，内阻r =\_\_Ω.
+
+<img class="qimg" src="img/L12/p-34.jpg">
+
+甲
+
+<img class="qimg" src="img/L12/p-35.jpg">
+
+乙</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>3.0；1.0</b></p><p class="aexp">由闭合电路欧姆定律 <span class="tex" data-tex="E = I ( R + r + R _ { 0 } )"></span> 变形得:</p><p class="aexp">$<span class="tex" data-tex="
+R = E \cdot { \frac { 1 } { I } } - r - R _ { 0 }
+"></span>$</p><p class="aexp">根据数学知识得知 <span class="tex" data-tex="R - { \frac { 1 } { I } }"></span> 图象的斜率等于电源的电动势E，纵轴截距的绝对值等于 <span class="tex" data-tex="r + R _ { 0 }"></span>则由图象得到斜率为 <span class="tex" data-tex="k = \frac { \hat { 2 } 4 - ( - 5 ) } { 9 . 6 5 } \approx 3 . 0 0 \mathrm { V }"></span> ，则电源的电动势 <span class="tex" data-tex="E = k = 3 . 0 0 \mathrm { V }"></span></p><p class="aexp">纵截距的绝对值为 <span class="tex" data-tex="\boldsymbol { b } = 6 \boldsymbol { \Omega }"></span> ，则内阻 <span class="tex" data-tex="| \boldsymbol { r } = \boldsymbol { b } - \boldsymbol { R } _ { 0 } = 6 \boldsymbol { \Omega } - 5 \boldsymbol { \Omega } = 1 \boldsymbol { \Omega }"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="11" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">11.</b> 某实验小组利用如图甲所示的电路测量一节干电池的电动势和内电阻.现有的实验器材为:
+
+<img class="qimg" src="img/L12/p-36.jpg">
+
+甲</p><p class="qopt">A. 待测干电池(电动势约为1.5V)</p><p class="qopt">B. 电压表(量程3V)</p><p class="qopt">C. 电压表(量程15V)</p><p class="qopt">D.电流表(量程0.6A) E. 电流表(量程3A) F. 滑动变阻器(阻值范围0\~10Ω) G. 滑动变阻器(阻值范围0\~100Ω) H.开关、导线若干
+
+（1）实验中，电压表应选用 ，电流表应选用 ，滑动变阻器应选用 .(选填器材前的字母)
+
+(2）在图乙中按图1用笔画线代替导线将电路连线补充完整
+
+<img class="qimg" src="img/L12/p-37.jpg">
+
+乙
+
+(3）如图乙所示，他们根据实验数据绘制出U-I图像，其中U是电压表的读数，I是电流表的读数.由此可以得到，干电池的电动势E=\_\_V，内电阻r=\_\_Ω.(结果保留两位有效数字)
+
+<img class="qimg" src="img/L12/p-38.jpg">
+
+丙
+
+(4）该实验小组还制作了一个水果电池.他们先将一电压表(量程3V、内阻2000Ω)与水果电池的两极相连，电压表的读数为0.70V；再将一数字电压表(内阻约为100MΩ)与水果电池的两极相连，读数为0.91V.由以上数据，可估算出该水果电池的内电阻r=</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）B；D；F</b></p><p class="aexp">（1）干电池电动势约为1.5V电压表应选3V量程的B，根据U-I图象得出最大电流为0.55A.因此电流表应选0.6A量程D，干电池电动势约为1.5V，电流表量程为0.6A，电路最小电阻约为:R=2.5Ω为方便实验操作，滑动变阻器应选F.</p><p class="aexp">（2）</p><p class="aexp"><img class="qimg" src="img/L12/p-40.jpg"></p><p class="aexp">(3）在U-I图象中图象与纵坐标的交点等于电源的电动势，所以由图可以读出电源的电动势为1.4V图象中的斜率绝对值表示电源的内阻，所以电源的内阻为<span class="tex" data-tex="r = \frac { \Delta U } { \Delta I } = \frac { 1 . 4 - 0 . 9 } { 0 . 5 5 } = 0 . 9 1 \Omega"></span></p><p class="aexp">(4）该实验小组还制作了一个水果电池，他们先将一电压表（量程3V，内阻2000Ω）与水果电池的两极相连，电压表的读数为0.70V，根据闭合电路欧姆定律列出等式:<span class="tex" data-tex="0 . 7 0 = { \frac { E } { r + 2 0 0 0 } } \times 2 0 0 0"></span> ，再将一数字电压表（内阻约为100MΩ）与水果电池的两极相连，读数为0.91V， <span class="tex" data-tex="0 . 9 1 = { \frac { E } { r + 1 0 0 0 0 0 0 0 0 } } \times 1 0 0 0 0 0 0 0 0"></span> .计算得出: <span class="tex" data-tex="r = 6 . 0 \times 1 0 ^ { 2 } \Omega"></span>故答案为: <span class="tex" data-tex="6 . 0 \times 1 0 ^ { 2 }"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="01" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">1.</b> 实验目的:练习使用多用电表测电阻
+
+<img class="qimg" src="img/L12/p-41.jpg">
+
+电流表
+
+<img class="qimg" src="img/L12/p-42.jpg">
+
+欧姆表
+
+<img class="qimg" src="img/L12/p-43.jpg">
+
+电压表</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="01" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">1.</b> 实验目的:练习使用多用电表测电阻
+
+<img class="qimg" src="img/L12/p-44.jpg">
+
+电流表
+
+<img class="qimg" src="img/L12/p-45.jpg">
+
+欧姆表
+
+<img class="qimg" src="img/L12/p-46.jpg">
+
+电压表
+
+## 2. 万用电表的结构
+
+万用电表之所以称之为“万用”，本意是可只使用一个合成装置能够对电流、电压和电阻的测量。如右图，测量电流、电压与电阻（原理稍后详述）的结构不尽相同；但是可以集合成一个装置，以便于使用一个表盘。如下图，1、2档为电流表；3、4档为欧姆档；5、6档为电压表。一般的万用电表已经封装成下图，可旋转正面的旋钮选择不同档位。
+
+<img class="qimg" src="img/L12/p-47.jpg">
+
+<img class="qimg" src="img/L12/p-48.jpg">
+
+## 2. 万用电表的结构
+
+万用电表之所以称之为“万用”，本意是可只使用一个合成装置能够对电流、电压和电阻的测量。如右图，测量电流、电压与电阻（原理稍后详述）的结构不尽相同；但是可以集合成一个装置，以便于使用一个表盘。如下图，1、2档为电流表；3、4档为欧姆档；5、6档为电压表。一般的万用电表已经封装成下图，可旋转正面的旋钮选择不同档位。
+
+<img class="qimg" src="img/L12/p-49.jpg">
+
+<img class="qimg" src="img/L12/p-50.jpg">
+
+## 3. 实验原理
+
+多用电表由表头、选择开关和测量线路三部分组成（如图），表头是一块高灵敏度磁电式电流表，其满度电流约几十到几百μA，转换开关和测量线路相配合，可测量交流和直流电流、交流和直流电压及直流电阻等。测量直流电阻的部分即欧姆表是依据闭合电路欧姆定律制成的，原理如图所示，当红、黑表笔短接并调节R使指针满偏时有 <span class="tex" data-tex="I_{\mathrm{g}}=\frac{E}{R_{\mathrm{g}}+r+R_{0}}=\frac{E}{R_{\mathrm{ 内 }}}"></span>
+
+当电笔间接入待测电阻 <span class="tex" data-tex="R _ { z }"></span> 时，有 <span class="tex" data-tex="I_{x}=\frac{E}{R_{\mathrm{g}}+r+R_{0}+R_{x}}=\frac{E}{R_{\mathrm{ 内 }}+R_{x}};"></span> 当 <span class="tex" data-tex="R_{x}=R_{ 内 }"></span> 时， <span class="tex" data-tex="I _ { x } = \frac { 1 } { 2 } I _ { \mathbf { g } }"></span> ，指针指在表盘刻度中心，故称此时的 <span class="tex" data-tex="R_{ 内 }"></span> 为欧姆表的中值电阻即 <span class="tex" data-tex="R_{ 中 }"></span> ，每一个 <span class="tex" data-tex="\mathbf { U _ { 1 } }"></span> 都有一个对应的电流值I，如果在刻度盘上直接标出与I对应的 <span class="tex" data-tex="R _ { z }"></span> 的值，那么当红、黑表笔分别接触待测电阻的两端，就可以从表盘上直接读出它的阻值。
+
+由于电流和电阻的非线性关系，虽然表盘上电流刻度是均匀的，但其对应的电阻刻度是不均匀的，电阻的零刻度在电流满刻度处。
+
+## 3. 实验原理
+
+多用电表由表头、选择开关和测量线路三部分组成（如图），表头是一块高灵敏度磁电式电流表，其满度电流约几十到几百μA，转换开关和测量线路相配合，可测量交流和直流电流、交流和直流电压及直流电阻等。测量直流电阻的部分即欧姆表是依据闭合电路欧姆定律制成的，原理如图所示，当红、黑表笔短接并调节R使指针满偏时有 <span class="tex" data-tex="I_{\mathrm{g}}=\frac{E}{R_{\mathrm{g}}+r+R_{0}}=\frac{E}{R_{\mathrm{ 内 }}}"></span>
+
+当电笔间接入待测电阻 <span class="tex" data-tex="R _ { z }"></span> 时，有 <span class="tex" data-tex="I_{x}=\frac{E}{R_{\mathrm{g}}+r+R_{0}+R_{x}}=\frac{E}{R_{\mathrm{ 内 }}+R_{x}};"></span> 当 <span class="tex" data-tex="R_{x}=R_{ 内 }"></span> 时， <span class="tex" data-tex="I _ { x } = \frac { 1 } { 2 } I _ { \mathbf { g } }"></span> ，指针指在表盘刻度中心，故称此时的 <span class="tex" data-tex="R_{ 内 }"></span> 为欧姆表的中值电阻即 <span class="tex" data-tex="R_{ 中 }"></span> ，每一个 <span class="tex" data-tex="\mathbf { U _ { 1 } }"></span> 都有一个对应的电流值I，如果在刻度盘上直接标出与I对应的 <span class="tex" data-tex="R _ { z }"></span> 的值，那么当红、黑表笔分别接触待测电阻的两端，就可以从表盘上直接读出它的阻值。
+
+由于电流和电阻的非线性关系，虽然表盘上电流刻度是均匀的，但其对应的电阻刻度是不均匀的，电阻的零刻度在电流满刻度处。</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="04" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">4.</b> 注意事项:
+
+（1）使用多用表欧姆档时要注意什么？
+
+①机械调零:使用前先查看指针是否指在左端电阻为无穷大的位置，如不是，则要用螺钉旋具慢慢地调节定位螺钉使指针正确定位。
+
+②红黑表笔:将红、黑表笔分别插入“+”“二”插孔，直流电要从红表笔插孔流入，从黑表笔插孔流出。
+
+③量程选择:扳动选择开关到合适的量程上，尽可能使正式测量时指针停留在中间位置附近，也就是要尽可能利用 <span class="tex" data-tex="\frac{R_{ 中 }}{4} \sim 4R_{ 中 }"></span> 中这一范围内，以减少测量误差。
+
+④欧姆调零:短接两表笔，调整欧姆档的调零旋钮，使指针指在零欧姆处，注意每改变一次量程，就要重新调零一次。
+
+⑤数据读取:数据读取时，一要注意到欧姆刻度不是均匀的，不要估读；二要注意读得的数据还应乘以量程的倍率；三是测量电路中的某一电阻阻值时，应该先把电源切断，再把待测电阻和其他元件断开，之后再进行测量；四是要注意手不要碰到表笔的金属杆，以免人体电阻与待测电阻并联造成误差。⑥结束工作:测量完毕后，一定要把选择开关切换到交流高压挡或切换到“0FF”挡上，以避免漏电或误操作。</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="04" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">4.</b> 注意事项:
+
+（1）使用多用表欧姆档时要注意什么？
+
+①机械调零:使用前先查看指针是否指在左端电阻为无穷大的位置，如不是，则要用螺钉旋具慢慢地调节定位螺钉使指针正确定位。
+
+②红黑表笔:将红、黑表笔分别插入“+”“二”插孔，直流电要从红表笔插孔流入，从黑表笔插孔流出。
+
+③量程选择:扳动选择开关到合适的量程上，尽可能使正式测量时指针停留在中间位置附近，也就是要尽可能利用 <span class="tex" data-tex="\frac{R_{ 中 }}{4} \sim 4R_{ 中 }"></span> 中这一范围内，以减少测量误差。
+
+④欧姆调零:短接两表笔，调整欧姆档的调零旋钮，使指针指在零欧姆处，注意每改变一次量程，就要重新调零一次。
+
+⑤数据读取:数据读取时，一要注意到欧姆刻度不是均匀的，不要估读；二要注意读得的数据还应乘以量程的倍率；三是测量电路中的某一电阻阻值时，应该先把电源切断，再把待测电阻和其他元件断开，之后再进行测量；四是要注意手不要碰到表笔的金属杆，以免人体电阻与待测电阻并联造成误差。
+
+⑥结束工作:测量完毕后，一定要把选择开关切换到交流高压挡或切换到“OFF”挡上，以避免漏电或误操作。
+
+（2）测量时怎样正确选择欧姆表的倍率？
+
+在实际测量时，可以通过改变倍率使指针指在 <span class="tex" data-tex="\frac { R } { 4 } \sim 4 R"></span> 的范围内，例如，开始时，如发现指针向右偏得过多，说明原倍率选得太大，可改选倍率小一些的再试试，直到指针落在 <span class="tex" data-tex="\frac{R_{ 中 }}{4} \sim 4R_{ 中 }"></span> 的范围内为止。
+
+（3）用欧姆表测量电阻前和换挡后，为什么一定要先进行欧姆调零？
+
+欧姆表的表盘刻度是按照标准电动势和内阻进行设计和刻度的，实际应用时，内装电池与标准总有差异，同时，电池用久了，E和r都可能变化，这就会影响指针的偏转转角，可能指不到指定刻度处而造成误差，所以使用前必须进行欧姆调零。（电池旧了电动势下降，会使电阻测量值偏大）
+
+在倍率改变后，欧姆表的内阻电路就发生了相应变化，这时只有通过欧姆调零，才有可能使测量示数与电阻值相符，故每改变一次倍率，都应重新进行调零。（总体相当于内电阻的情况变了，而电池没变。)
+
+（2）测量时怎样正确选择欧姆表的倍率？
+
+在实际测量时，可以通过改变倍率使指针指在 <span class="tex" data-tex="\frac { R } { 4 } \sim 4 R"></span> 的范围内，例如，开始时，如发现指针向右偏得过多，说明原倍率选得太大，可改选倍率小一些的再试试，直到指针落在 <span class="tex" data-tex="\frac{R_{ 中 }}{4} \sim 4R_{ 中 }"></span> 的范围内为止。
+
+（3）用欧姆表测量电阻前和换挡后，为什么一定要先进行欧姆调零？
+
+欧姆表的表盘刻度是按照标准电动势和内阻进行设计和刻度的，实际应用时，内装电池与标准总有差异，同时，电池用久了，E和r都可能变化，这就会影响指针的偏转转角，可能指不到指定刻度处而造成误差，所以使用前必须进行欧姆调零。（电池旧了电动势下降，会使电阻测量值偏大）
+
+在倍率改变后，欧姆表的内阻电路就发生了相应变化，这时只有通过欧姆调零，才有可能使测量示数与电阻值相符，故每改变一次倍率，都应重新进行调零。(总体相当于内电阻的情况变了，而电池没变。）
+
+## 3. 随堂巩固
+
+## 4. 随堂巩固
+
+万用电表的读数、使用、误差分析
+
+万用电表的读数、使用、误差分析</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="12" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">12.</b> 如图是多用表的刻度盘，当选用量程为50mA的电流挡测量电流时，表针指于图示位置，则所测电流为\_\_mA；若选用倍率为 <span class="tex" data-tex="\text{&quot; } \times 100 \text{&quot; }"></span> 的电阻挡测电阻时，表针也指示在图示同一位置，则所测电阻的阻值为\_\_Ω.如果要用此多用表测量一个约 <span class="tex" data-tex="1 2 . 0 \times 1 0 ^ { 4 } \Omega"></span> 的电阻，为了使测量比较精确，应选的欧姆挡是 （选填 <span class="tex" data-tex="`` \times 1 0 &#x27;&#x27;"></span> <span class="tex" data-tex="\text{&quot; } \times 100 \text{&quot; }"></span> 或 <span class="tex" data-tex="\text{&quot; } \times 1 \mathbf{k} \text{&quot; } \text{&quot; } )"></span> 换挡结束后，实验操作上首先要进行的步骤是
+
+<img class="qimg" src="img/L12/p-51.jpg"></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>30.7-30.9</b></p><p class="aexp">电流档读数:最小分度为1mA，则向下估读一位.为30.9mA；</p><p class="aexp">欧姆档读数: <span class="tex" data-tex="1 5 \times 1 0 0 = 1 . 5 \times 1 0 ^ { 3 } \Omega"></span></p><p class="aexp">选档:因阻值约为 <span class="tex" data-tex="1 2 \times 1 0 ^ { 2 } \Omega"></span> ，表盘中值为20，则选择×10即可</p><p class="aexp">每次换档后电路发生变化，要重新进行欧姆调零.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="13" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">13.</b> 如图是多用表的刻度盘，当选用量程为50mA的电流挡测量电流时，表针指于图示位置，则所测电流为\_\_mA；若选用倍率为 <span class="tex" data-tex="\text{&quot; } \times 100 \text{&quot; }"></span> 的电阻挡测电阻时，表针也指示在图示同一位置，则所测电阻的阻值为\_\_Ω.如果要用此多用表测量一个约 <span class="tex" data-tex="2 . 0 \times 1 0 ^ { 4 } \Omega"></span> 的电阻，为了使测量比较精确，应选的欧姆挡是 （选填 <span class="tex" data-tex="\times 1 0 ^ { \prime \prime }"></span> <span class="tex" data-tex="\text{&quot; } \times 100 \text{&quot; }"></span> 或 <span class="tex" data-tex="\text{&quot; } \times 1 \mathbf{k} \text{&quot; } \text{&quot; } )"></span> 换挡结束后，实验操作上首先要进行的步骤是
+
+<img class="qimg" src="img/L12/p-52.jpg"></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>$\mathrm{30.7-30.9~mA:1.5\times10^{3}\Omega:\times1k}$</b></p><p class="aexp">电流档读数:最小分度为1mA，则向下估读一位.为30.9mA；</p><p class="aexp">欧姆档读数: <span class="tex" data-tex="1 5 \times 1 0 0 = 1 . 5 \times 1 0 ^ { 3 } \Omega"></span></p><p class="aexp">选档:因阻值约为 <span class="tex" data-tex="1 2 \times 1 0 ^ { 2 } \Omega"></span> ，表盘中值为20，则选择×10即可.</p><p class="aexp">每次换档后电路发生变化，要重新进行欧姆调零.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="14" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">14.</b> 指针式多用电表是实验室中常用的测量仪器，请完成下列问题:
+
+(1）在使用多用电表测量时，指针的位置如图1所示，若选择开关拨至 <span class="tex" data-tex="\mathbf { \nabla } \times \mathbf { 1 } ^ { \prime \prime }"></span> 挡，则测量的结果为Ω；若选择开关拨至 <span class="tex" data-tex="50\mathrm{mA}"></span> 挡，则测量结果为 mA.
+
+<img class="qimg" src="img/L12/p-53.jpg">
+
+图1
+
+(2）多用电表测未知电阻阻值的电路如图2所示，电池的电动势为E、内阻为r， <span class="tex" data-tex="R _ { 0 }"></span> 为调零电阻，<span class="tex" data-tex="R _ { \mathtt { g } }"></span> 为表头内阻，电路中电流I与待测电阻的阻值 <span class="tex" data-tex="R _ { x }"></span> 关系图像如图3所示，则该图像的函数关系式为
+
+<img class="qimg" src="img/L12/p-54.jpg">
+
+图3
+
+<img class="qimg" src="img/L12/p-55.jpg">
+
+图2
+
+(3）下列根据图3中 <span class="tex" data-tex="I - R _ { x }"></span> 图线做出的解释或判断中正确的是()</p><p class="qopt">A. 因为函数图线是非线性变化的，所以欧姆表的示数左小右大</p><p class="qopt">B. 欧姆表调零的实质是通过调节 <span class="tex" data-tex="R _ { 0 }"></span> 使 <span class="tex" data-tex="R _ { x } ="></span> 0时电路中的电流 <span class="tex" data-tex="I = I _ { \mathbf { g } }"></span></p><p class="qopt">C. <span class="tex" data-tex="R _ { x }"></span> 越小，相同的电阻变化量对应的电流变化量越大，所以欧姆表的示数左密右疏</p><p class="qopt">D. 测量中，当 <span class="tex" data-tex="R _ { x }"></span> 的阻值为图3中的 <span class="tex" data-tex="| R _ { 2 } |"></span> 时，指针位于表盘中央位置的左侧</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）18；23.0（2）</b></p><p class="aexp">（1）所测的电阻 <span class="tex" data-tex="R = 1 8 \times 1 = 1 8 \Omega"></span> 选择开关拨至 <span class="tex" data-tex="50\mathrm{mA}"></span> 挡，则电流为<span class="tex" data-tex="I = 2 3 . 0 \mathrm { m A }"></span></p><p class="aexp">（2）根据闭合电路欧姆定律得 <span class="tex" data-tex="I = \frac{E}{R_{ 总 }} = \frac{\varepsilon}{r + R_{0} + R_{ g } + R_{x}}"></span></p><p class="aexp">(3)A.因为 <span class="tex" data-tex="R _ { x } = \frac { E } { I } - r - R _ { 0 } - R _ { g }"></span> 函数图线是非线性变化的，当电流比较大时，则电阻比较小，当电流比较小时，则电阻比较大，故A错误；B.当 <span class="tex" data-tex="R _ { x } = 0 , I = \frac { E } { r + R _ { 0 } + R _ { \mathrm { g } } }"></span> ，此时电流为满偏电流，故B正确；C. <span class="tex" data-tex="R _ { x }"></span> 越小，相同的电阻变化量对应的电流变化量越大，所以欧姆表的示数左密右疏，故C正确；</p><p class="aexp">D.测量中，当 <span class="tex" data-tex="R _ { x }"></span> 的阻值为图3中的 <span class="tex" data-tex="R _ { 2 }"></span> 时，电流比半偏电流小，指针位于表盘中央位置的左侧，故D正确.故选BCD.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="15" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">15.</b> 指针式多用电表是实验室中常用的测量仪器，请完成下列问题:
+
+（1）在使用多用电表测量时，指针的位置如图1所示，若选择开关拨至 <span class="tex" data-tex="\mathbf { \nabla } \times \mathbf { 1 } ^ { \prime \prime }"></span> 挡，则测量的结果为Ω；若选择开关拨至 <span class="tex" data-tex="50\mathrm{mA}"></span> 挡，则测量结果为 mA.
+
+<img class="qimg" src="img/L12/p-56.jpg">
+
+图1
+
+(2）多用电表测未知电阻阻值的电路如图2所示，电池的电动势为E、内阻为r， <span class="tex" data-tex="R _ { 0 }"></span> 为调零电阻，<span class="tex" data-tex="R _ { \mathtt { g } }"></span> 为表头内阻，电路中电流I与待测电阻的阻值 <span class="tex" data-tex="R _ { x }"></span> 关系图像如图3所示，则该图像的函数关系式为
+
+<img class="qimg" src="img/L12/p-57.jpg">
+
+图3
+
+<img class="qimg" src="img/L12/p-58.jpg">
+
+图2
+
+(3）下列根据图3中 <span class="tex" data-tex="I - R _ { x }"></span> 图线做出的解释或判断中正确的是()</p><p class="qopt">A. 因为函数图线是非线性变化的，所以欧姆表的示数左小右大</p><p class="qopt">B. 欧姆表调零的实质是通过调节 <span class="tex" data-tex="R _ { 0 }"></span> 使 <span class="tex" data-tex="R _ { x } ="></span> 0时电路中的电流 <span class="tex" data-tex="I = I _ { \mathbf { g } }"></span></p><p class="qopt">C. <span class="tex" data-tex="R _ { x }"></span> 越小，相同的电阻变化量对应的电流变化量越大，所以欧姆表的示数左密右疏</p><p class="qopt">D. 测量中，当 <span class="tex" data-tex="R _ { x }"></span> 的阻值为图3中的 <span class="tex" data-tex="R _ { 2 }"></span> 时，指针位于表盘中央位置的左侧</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）18；23.0（2）</b></p><p class="aexp">（1）所测的电阻 <span class="tex" data-tex="R = 1 8 \times 1 = 1 8 \Omega"></span> 选择开关拨至 <span class="tex" data-tex="50\mathrm{mA}"></span> 挡，则电流为<span class="tex" data-tex="I = 2 3 . 0 \mathrm { m A }"></span></p><p class="aexp">（2）根据闭合电路欧姆定律得 <span class="tex" data-tex="I = \frac{E}{R_{ 总 }} = \frac{\varepsilon}{r + R_{0} + R_{ g } + R_{x}}"></span> (3)A.因为 <span class="tex" data-tex="R _ { x } = \frac { E } { I } - r - R _ { 0 } - R _ { g }"></span> 函数图线是非线性变化的，当电流比较大时，则电阻比较小，当电流比较小时，则电阻比较大，故A错误；B.当 <span class="tex" data-tex="R _ { x } = 0 , I = \frac { E } { r + R _ { 0 } + R _ { \mathrm { g } } }"></span> ，此时电流为满偏电流，故B正确；C. <span class="tex" data-tex="R _ { x }"></span> 越小，相同的电阻变化量对应的电流变化量越大，所以欧姆表的示数左密右疏，故C正确；D.测量中，当 <span class="tex" data-tex="R _ { x }"></span> 的阻值为图3中的 <span class="tex" data-tex="R _ { 2 }"></span> 时，电流比半偏电流小，指针位于表盘中央位置的左侧，故D正确.故选BCD.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="16" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">16.</b> 填空.
+
+(1）用多用表的欧姆挡测量阻值约几十千欧的电阻 <span class="tex" data-tex="R _ { x }"></span> ，以下给出的是可能的实验操作步骤，其中S为选择开关，P为欧姆挡调零旋钮，把你认为正确步骤前的字母按合理的顺序填写在下面的横线上. a.将两表笔短接，调节P使指针对准刻度盘上欧姆挡的0刻度，断开两表笔b.将两表笔分别连接到被测电阻的两端，读出 <span class="tex" data-tex="R _ { x }"></span> 的阻值后，断开两表笔C.旋转S使其尖端对准欧姆挡×1k d.旋转S使其尖端对准欧姆挡×100 e.旋转S使其尖端对准交流500V挡，并拔出两表笔
+
+根据如图所示指针位置，此被测电阻的阻值约为 Ω.
+
+<img class="qimg" src="img/L12/p-59.jpg">
+
+(2）下述关于用多用表欧姆挡测电阻的说法中正确的是</p><p class="qopt">A.测量电阻时，如果指针偏转过大，应将选择开关S拨至倍率较小的挡位，重新调零后测量</p><p class="qopt">B.测量电阻时，如果红、黑表笔分别插在负、正插孔，则会影响测量结果；</p><p class="qopt">C.测量电路中的某个电阻，应该把该电阻与电路断</p><p class="qopt">D.测量阻值不同的电阻时，都必须重新调零</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）cabe；30k</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="17" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">17.</b> 填空.
+
+(1）用多用表的欧姆挡测量阻值约几十千欧的电阻 <span class="tex" data-tex="R _ { x }"></span> ，以下给出的是可能的实验操作步骤，其中S为选择开关，P为欧姆挡调零旋钮，把你认为正确步骤前的字母按合理的顺序填写在下面的横线上. a.将两表笔短接，调节P使指针对准刻度盘上欧姆挡的0刻度，断开两表笔b.将两表笔分别连接到被测电阻的两端，读出 <span class="tex" data-tex="R _ { x }"></span> 的阻值后，断开两表笔C.旋转S使其尖端对准欧姆挡×1k d.旋转S使其尖端对准欧姆挡×100 e.旋转S使其尖端对准交流500V挡，并拔出两表笔
+
+根据如图所示指针位置，此被测电阻的阻值约为 Ω.
+
+<img class="qimg" src="img/L12/p-60.jpg">
+
+(2）下述关于用多用表欧姆挡测电阻的说法中正确的是</p><p class="qopt">A.测量电阻时，如果指针偏转过大，应将选择开关S拨至倍率较小的挡位，重新调零后测量</p><p class="qopt">B.测量电阻时，如果红、黑表笔分别插在负、正插孔，则会影响测量结果；</p><p class="qopt">C.测量电路中的某个电阻，应该把该电阻与电路断</p><p class="qopt">D.测量阻值不同的电阻时，都必须重新调零</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）cabe；30k</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="18" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">18.</b> 图为一简单欧姆表原理示意图，其中电流表的满偏电流 <span class="tex" data-tex="I _ { g } = 3 0 0 \mu \mathrm { ~ A ~ }"></span> ，内阻 <span class="tex" data-tex="R _ { g } = 1 0 0 \Omega"></span> ，可变电阻R的最大阻值为10kΩ，电池的电动势 <span class="tex" data-tex="E = 1 . 5 \mathrm { V }"></span>
+
+（1）内阻 <span class="tex" data-tex="r = 0 . 5 \Omega"></span> ，图中与接线柱A相连的表笔颜色应是\_\_色.按正确使用方法测量电阻 <span class="tex" data-tex="R _ { x }"></span>的阻值时，指针指在刻度盘的正中央，则 <span class="tex" data-tex="R _ { x } ="></span> kΩ.
+
+<img class="qimg" src="img/L12/p-61.jpg">
+
+（2）若该欧姆表使用一段时间后，电池电动势变小、内阻变大，但此表仍能调零，按正确使用方法再测上述 <span class="tex" data-tex="R _ { x }"></span> ，其测量结果与原结果相比将\_(填“变大”、“变小”或“不变”）.测量时如果两手同时分别接触两表笔的金属杆，则会造成测量值</p><p class="qopt">A.比真实值大</p><p class="qopt">B.比真实值小</p><p class="qopt">C.与真实值相等</p><p class="qopt">D.可能比真实值大，也可能小</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）红；5</b></p><p class="aexp">（1）欧姆表在使用时电流从红表笔流入，从黑表笔流出；根据满偏电流 <span class="tex" data-tex="I_{g}=\frac{E}{R_{ 内 }}"></span> 可求得欧姆表内阻为 <span class="tex" data-tex="R_{ 内 } = 5\mathrm{k}\Omega"></span> ，当指针指到刻度盘的正中央时，则: <span class="tex" data-tex="\frac{1}{2} I_g = \frac{E^{-15}}{R_{ 内 } + R_x}"></span> ，可解得 <span class="tex" data-tex="R _ { x } = 5 \mathrm { k } \Omega"></span></p><p class="aexp">(2）当欧姆表使用一段时间后，电源电动势变小、内阻增大，则欧姆表调零后满偏电流不变，由 <span class="tex" data-tex="I_{g}=\frac{E^{\prime}}{R_{ 内 }{}^{\prime}}"></span> 可知内阻减小，由于 <span class="tex" data-tex="{ R _ { \mathrm {  内  } } } ^ { \prime } &lt; R _ { x }"></span> ，根据 <span class="tex" data-tex="I = \frac { E ^ { \prime } } { { R _ { \mathrm { { \scriptsize { / { \vphantom { \mathrm { \scriptsize { / { \vphantom { / { \vphantom { \mathrm { / { / { \vphantom { / { / { \vphantom { / { �� } } } } }  + R _ { x } } } }  } }  } }  } } }  } } } } } }"></span> 可以判断 <span class="tex" data-tex="I &lt; \frac { 1 } { 2 } I _ { g }"></span> ，由于欧姆表刻度盘的刻度值未变，故测量值与真实值相比变大</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="19" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">19.</b> 图为一简单欧姆表原理示意图，其中电流表的满偏电流 <span class="tex" data-tex="I _ { g } = 3 0 0 \mu \mathrm { ~ A ~ }"></span> ，内阻 <span class="tex" data-tex="R _ { g } = 1 0 0 \Omega"></span> ，可变电阻R的最大阻值为10kΩ，电池的电动势 <span class="tex" data-tex="E = 1 . 5 \mathrm { V }"></span> 1
+
+（1）
+
+内阻 <span class="tex" data-tex="r = 0 . 5 \Omega"></span> ，图中与接线柱A相连的表笔颜色应是色.按正确使用方法测量电阻 <span class="tex" data-tex="R _ { x }"></span>的阻值时，指针指在刻度盘的正中央，则 <span class="tex" data-tex="R _ { x } ="></span> <span class="tex" data-tex="\mathbf { k } \Omega"></span>
+
+<img class="qimg" src="img/L12/p-62.jpg">
+
+(2）若该欧姆表使用一段时间后，电池电动势变小、内阻变大，但此表仍能调零，按正确使用方法再测上述 <span class="tex" data-tex="R _ { x }"></span> ，其测量结果与原结果相比将\_\_(填“变大”、“变小”或“不变”）.测量时如果两手同时分别接触两表笔的金属杆，则会造成测量值</p><p class="qopt">A.比真实值大</p><p class="qopt">B.比真实值小</p><p class="qopt">C.与真实值相等</p><p class="qopt">D.可能比真实值大，也可能小</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）红；5</b></p><p class="aexp">（1）欧姆表在使用时电流从红表笔流入，从黑表笔流出；根据满偏电流 <span class="tex" data-tex="I_{g}=\frac{E}{R_{ 内 }}"></span> 可求得欧姆表内阻为 <span class="tex" data-tex="R_{ 内 } = 5\mathrm{k}\Omega"></span> ，当指针指到刻度盘的正中央时，则: <span class="tex" data-tex="\frac{1}{2} I_g = \frac{E^{-15}}{R_{ 内 } + R_x}"></span> ,可解得 <span class="tex" data-tex="R _ { x } = 5 \mathrm { k } \Omega"></span></p><p class="aexp">（2）当欧姆表使用一段时间后，电源电动势变小、内阻增大，则欧姆表调零后满偏电流不变，由 <span class="tex" data-tex="I_{g}=\frac{E^{\prime}}{R_{ 内 }{}^{\prime}}"></span> 可知内阻减小，由于 <span class="tex" data-tex="{ R _ { \mathrm {  内  } } } ^ { \prime } &lt; R _ { x }"></span> ，根据 <span class="tex" data-tex="I = \frac { E ^ { \prime } } { { R _ { \mathrm { { \scriptsize { / { \vphantom { \mathrm { \scriptsize { / { \vphantom { / { \vphantom { \mathrm { / { / { \vphantom { / { / { \vphantom { / { �� } } } } }  + R _ { x } } } }  } }  } }  } } }  } } } } } }"></span> 可以判断 <span class="tex" data-tex="I I &lt; \frac { 1 } { 2 } I _ { g }"></span> ，由于欧姆表刻度盘的刻度值未变，故测量值与真实值相比变大</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="21" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">21.</b> 图（a）为某同学组装完成的简易多用电表的电路图.图中E是电池； <span class="tex" data-tex="R _ { 1 }"></span> <span class="tex" data-tex="R _ { 2 } ."></span> <span class="tex" data-tex="R _ { 3 }"></span> <span class="tex" data-tex="R _ { 4 }"></span> 和 <span class="tex" data-tex="R _ { 5 }"></span> 是固定电阻， <span class="tex" data-tex="R _ { 6 } )"></span> 是可变电阻；表头G的满偏电流为250μA，内阻为600Ω.虚线方框内为换挡开关，A端和B端分别于两表笔相连.该多用电表有5个挡位，5个挡位为:直流电压1V挡和5V挡，直流电流1mA挡和2.5mA挡，欧姆×100Ω挡.
+
+(1）图（a)中的A端与\_（填“红”或“黑”)色表笔相连接.
+
+<img class="qimg" src="img/L12/p-65.jpg">
+
+图(a)
+
+（2）关于 <span class="tex" data-tex="R _ { 6 }"></span> 的使用，下列说法正确的是\_（填正确答案标号）.
+
+A. 在使用多用电表之前，调整 <span class="tex" data-tex="R _ { 6 }"></span> 使电表指针指在表盘左端电流 <span class="tex" data-tex="\text{&quot; }0 &quot;"></span> 位置B. 使用欧姆挡时，先将两表笔短接，调整 <span class="tex" data-tex="R _ { 6 }"></span> 使电表指针指在表盘右端电阻 <span class="tex" data-tex="\text{&quot; }0 &quot;"></span> 位置C. 使用电流挡时，调整 <span class="tex" data-tex="R _ { 6 }"></span> 使电表指针尽可能指在表盘右端电流最大位置
+
+（3）某次测量时选择开关置于欧姆×100Ω档，该多用电表指针位置如图（b）所示.则多用电表读数为
+
+<img class="qimg" src="img/L12/p-66.jpg">
+
+图(b)
+
+（4）根据题给条件可得 <span class="tex" data-tex="R_{1} + R_{2} = \underline{\hspace{2cm}} \Omega"></span></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）黑（2）B</b></p><p class="aexp">（1）根据欧姆表原理可知，内部电源的正极应接黑表笔，这样才能保证在测电阻时电流表中电流“红进黑出”故答案为:黑.</p><p class="aexp">（2）由电路图可知， <span class="tex" data-tex="R _ { 6 } ."></span> 只在测量电阻时才接入电路，故其作用只能进行欧姆调零，不能进行机械调零，同时在使用电流档时也不需要时行调节，故B正确；AC错误故选B.</p><p class="aexp">(3)与3连接，则为欧姆档×100Ω挡，读数为 <span class="tex" data-tex="1 1 \times 1 0 0 = 1 1 0 0 0 = 1 . 1 0 \mathrm { k \; \Omega }"></span>故答案为:1.10kΩ.</p><p class="aexp">（4）直流电流档分为1mA和2.5mA，由图可知，当接2时应为1mA；根据串并联电路规律可知， <span class="tex" data-tex="R_{1} + R_{2} = \frac{I_{\mathrm{g}}R_{\mathrm{g}}}{I - I_{\mathrm{g}}} = \frac{250 \times 10^{- 6} \times 600}{1 \times 10^{- 3} - 250 \times 10^{- 6}} = 200\Omega"></span>故答案为:200.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="22" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">22.</b> 某同学组装一个多用电表，可选用的器材有:微安表头（量程100\muA，内阻900Ω）；电阻箱<span class="tex" data-tex="R _ { 1 }"></span> (阻值范围0∼999.9Ω)；电阻箱 <span class="tex" data-tex="| R _ { 2 }"></span> (阻值范围0～99999.9Ω)；导线若干.要求利用所给器材先组装一个量程为1mA的直流电流表，在此基础上再将它改装成量程为3V的直流电压表.组装好的多用电表有电流1mA和电压3V两挡.
+
+回答下列问题:
+
+<img class="qimg" src="img/L12/p-67.jpg">
+
+(1）在虚线框内画出电路图并标出 <span class="tex" data-tex="R _ { 1 }"></span> 和 <span class="tex" data-tex="R _ { 2 }"></span> ，其中\*为公共接线柱，a和b分别是电流挡和电压挡的接线柱.
+
+(（2)电阻箱的阻值应取R₁= Ω， <span class="tex" data-tex="R _ { 2 } ="></span> <span class="tex" data-tex="\Omega"></span> (保留到个位).</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）</b></p><p class="aexp">（1）微安表并联一个小电阻改装成大量程得电流表，串联一个大电阻改装成大量程的电压表.</p><p class="aexp">改装图如图所示:</p><p class="aexp"><img class="qimg" src="img/L12/p-69.jpg"></p><p class="aexp">(2）当接o、a接线柱时当电流表用，</p><p class="aexp">根据并联电路特点得: <span class="tex" data-tex="I _ { g } R _ { g } = ( I - I _ { g } ) R _ { 1 }"></span></p><p class="aexp">代入数据解得: <span class="tex" data-tex="R_{1}=\frac{I_{g}R_{g}}{I-I_{g}}=\frac{100\times10^{-6}\times900}{1\times10^{-3}-100\times10^{-6}}\Omega=100\Omega"></span> 1</p><p class="aexp">当接o、b接线柱时当电压表用，</p><p class="aexp">根据串联电路得特点得: <span class="tex" data-tex="I _ { g } R _ { g } + I R _ { 2 } = U"></span></p><p class="aexp">解得 <span class="tex" data-tex="R_{2}=\frac{U-I_{g}R_{g}}{I}=\frac{3-100\times10^{-6}\times900}{1\times10^{-3}}\Omega=2910\Omega"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="23" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">23.</b> 某同学组装一个多用电表，可选用的器材有:微安表头（量程100\muA，内阻900Ω）；电阻箱<span class="tex" data-tex="R _ { 1 }"></span> (阻值范围0～999.9Ω)；电阻箱 <span class="tex" data-tex="R _ { 2 }"></span> （阻值范围0～99999.9Ω）；导线若干.要求利用所给器材先组装一个量程为1mA的直流电流表，在此基础上再将它改装成量程为3V的直流电压表.组装好的多用电表有电流1mA和电压3V两挡.
+
+回答下列问题:
+
+<img class="qimg" src="img/L12/p-70.jpg">
+
+(1）在虚线框内画出电路图并标出 <span class="tex" data-tex="R _ { 1 }"></span> 和 <span class="tex" data-tex="R _ { 2 }"></span> ，其中\*为公共接线柱，a和b分别是电流挡和电压挡的接线柱.
+
+（2)电阻箱的阻值应取R₁ = Ω， <span class="tex" data-tex="R _ { 2 } ="></span> Ω（保留到个位）.</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）</b></p><p class="aexp">（1）微安表并联一个小电阻改装成大量程得电流表，串联一个大电阻改装成大量程的电压表.</p><p class="aexp">改装图如图所示:</p><p class="aexp"><img class="qimg" src="img/L12/p-72.jpg"></p><p class="aexp">(2）当接o、a接线柱时当电流表用，</p><p class="aexp">根据并联电路特点得: <span class="tex" data-tex="I _ { g } R _ { g } = ( I - I _ { g } ) R _ { 1 }"></span> 1</p><p class="aexp">代入数据解得 <span class="tex" data-tex="R_{1}=\frac{I_{g}R_{g}}{I-I_{g}}=\frac{100\times10^{-6}\times900}{1\times10^{-3}-100\times10^{-6}}\Omega=100\Omega"></span> 1</p><p class="aexp">当接o、b接线柱时当电压表用，</p><p class="aexp">根据串联电路得特点得: <span class="tex" data-tex="I _ { g } R _ { g } + I R _ { 2 } = U"></span></p><p class="aexp">解得 <span class="tex" data-tex="R_{2}=\frac{U-I_{g}R_{g}}{I}=\frac{3-100\times10^{-6}\times900}{1\times10^{-3}}\Omega=2910\Omega"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="24" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">24.</b> 为了测量某种材料制成的电阻丝R的电阻率，提供的器材有:</p><p class="qopt">A.电流表G（满偏电流 <span class="tex" data-tex="I_{\mathrm{g}} = 6\mathrm{mA}"></span> ，内阻 <span class="tex" data-tex="R _ { \mathrm { g } } = 1 2 0 \Omega )"></span></p><p class="qopt">B.电压表V(量程为6V，内阻约为2000Ω)</p><p class="qopt">C.螺旋测微器，毫米刻度尺</p><p class="qopt">D.电阻箱 <span class="tex" data-tex="R_{0}   (   0 - 99.99\Omega   )"></span> E.滑动变阻器R(最大阻值为5Ω）F.电池组E(电动势为6V，内阻约为0.05Ω）G.一个开关S和导线若干
+
+（1）用多用电表粗测电阻丝的阻值，当用 <span class="tex" data-tex="`` \times 1 0 &#x27;&#x27;"></span> 档时发现指针偏转角度过大，应该换用\_\_档（填“×1”或 <span class="tex" data-tex="\text{&quot; } \times 100 \text{&quot; } \text{ )}"></span> ，进行一系列正确操作后，指针静止时位置如图所示.
+
+<img class="qimg" src="img/L12/p-73.jpg">
+
+(2）为了用改装好的电流表测量电阻丝 <span class="tex" data-tex="R _ { x }"></span> 的阻值，请根据提供的器材和实验需要，将图中电路图补画完整.
+
+<img class="qimg" src="img/L12/p-74.jpg">
+
+(3）测得电阻丝的长度为L，电阻丝的直径为d，电路闭合后，调节滑动变阻器的滑片到合适位置，电压表V的示数为U，电流表G的示数为I.电阻箱的阻值为 <span class="tex" data-tex="R _ { 0 }"></span> ，请用已知量和测量量的字母号，写出计算电阻率的表达式ρ=</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）×1</b></p><p class="aexp">（1）因欧姆表不均匀，要求欧姆表指针指在欧姆表中值电阻附近时读数较准，当用<span class="tex" data-tex="\times 1 0 \Omega ^ { \prime \prime }"></span> 挡时发现指针偏转角度过大，说明倍率较大，应选择 <span class="tex" data-tex="\mathbf { \nabla } ^ { \prime } \times \mathbf { 1 } ^ { \prime \prime }"></span> 倍率.</p><p class="aexp">（2）由如图所示可知，待测电阻阻值为: <span class="tex" data-tex="1 5 \times 1 = 1 5 \Omega"></span> ，电压表内阻很大，约为几千甚至几万欧姆，电压表内阴远大于电流表内阻，电流表应采用外接法，滑动变阴器最大阻值为5Ω远小于待测电阻阻值，为测多组实验数据，滑动变阻器应采用分压接法，电路图如图所示:</p><p class="aexp"><img class="qimg" src="img/L12/p-76.jpg"></p><p class="aexp">（3）由电阻定律可知，电阻 <span class="tex" data-tex="\stackrel { \rightharpoonup \cdots } { R } = \rho \frac { L } { S } = \rho \frac { L } { \pi \bigg ( \displaystyle \frac { d } { 2 } \bigg ) ^ { 2 } } ."></span>则电阻率 <span class="tex" data-tex="\rho = { \frac { \pi d ^ { 2 } R } { 4 L } }"></span>根据欧姆定律得 <span class="tex" data-tex="R = \frac{U_{R}}{I_{R}} = \frac{\frac{U}{R_{0} + R_{g}}}{R_{0}}I = \frac{UR_{0}}{I(R_{0} + R_{g})}"></span>解得电阻率为: <span class="tex" data-tex="\rho = \frac{\pi d^{2}UR_{0}}{4IL(R_{0} + R_{g})}"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="25" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">25.</b> 为了测量某种材料制成的电阻丝R的电阻率，提供的器材有:</p><p class="qopt">A.电流表G（满偏电流 <span class="tex" data-tex="I _ { \mathrm { g } } = 6 \mathrm { m A }"></span> ，内阻 <span class="tex" data-tex="R _ { \mathrm { g } } = 1 2 0 \Omega )"></span></p><p class="qopt">B.电压表V（量程为6V，内阻约为2000Ω)</p><p class="qopt">C.螺旋测微器，毫米刻度尺</p><p class="qopt">D.电阻箱 <span class="tex" data-tex="R_{0} \left( 0 - 99.99\Omega \right)"></span> \_
+
+E.滑动变阻器R(最大阻值为5Ω) F.电池组E(电动势为6V，内阻约为0.05Ω）G.一个开关S和导线若干
+
+（1）用多用电表粗测电阻丝的阻值，当用 <span class="tex" data-tex="`` \times 1 0 &#x27;&#x27;"></span> 档时发现指针偏转角度过大，应该换用\_\_\_档(填 <span class="tex" data-tex="`` \times 1 &#x27;&#x27;"></span> 或 <span class="tex" data-tex="`` \times 100 &#x27;&#x27;"></span> ），进行一系列正确操作后，指针静止时位置如图所示.
+
+<img class="qimg" src="img/L12/p-77.jpg">
+
+（2）为了用改装好的电流表测量电阻丝 <span class="tex" data-tex="R _ { x }"></span> 的阻值，请根据提供的器材和实验需要，将图中电路图补画完整.
+
+<img class="qimg" src="img/L12/p-78.jpg">
+
+(3）测得电阻丝的长度为L，电阻丝的直径为d，电路闭合后，调节滑动变阻器的滑片到合适位置，电压表V的示数为U，电流表G的示数为I.电阻箱的阻值为 <span class="tex" data-tex="R _ { 0 }"></span> ，请用已知量和测量量的字母号，写出计算电阻率的表达式ρ=</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）×1</b></p><p class="aexp">（1）因欧姆表不均匀，要求欧姆表指针指在欧姆表中值电阻附近时读数较准，当用<span class="tex" data-tex="\times 1 0 \Omega ^ { \prime \prime }"></span> 挡时发现指针偏转角度过大，说明倍率较大，应选择 <span class="tex" data-tex="\mathbf { \nabla } \times \mathbf { 1 } \mathbf { \nabla } ^ { \prime \prime }"></span> 倍率.</p><p class="aexp">（2）由如图所示可知，待测电阻阻值为: <span class="tex" data-tex="1 5 \times 1 = 1 5 \Omega"></span> ，电压表内阻很大，约为几千甚至几万欧姆，电压表内阻远大于电流表内阻，电流表应采用外接法，滑动变阻器最大阻值为5Ω，远小于待测电阻阻值，为测多组实验数据，滑动变阻器应采用分压接法，电路图如图所示:</p><p class="aexp"><img class="qimg" src="img/L12/p-80.jpg"></p><p class="aexp">（3）由电阻定律可知，电阻 <span class="tex" data-tex="\stackrel { \rightharpoonup \cdots } { R } = \rho \frac { L } { S } = \rho \frac { L } { \pi \bigg ( \displaystyle \frac { d } { 2 } \bigg ) ^ { 2 } } ."></span>则电阻率: <span class="tex" data-tex="\rho = { \frac { \pi d ^ { 2 } R } { 4 L } }"></span> J U根据欧姆定律得 <span class="tex" data-tex="R = \frac{U_{R}}{I_{R}} = \frac{\overline{R_{0} + R_{g}}}{R_{0}}I = \frac{UR_{0}}{I(R_{0} + R_{g})}"></span>解得电阻率为 <span class="tex" data-tex="\rho = \frac{\pi d^{2}UR_{0}}{4IL(R_{0} + R_{g})}"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="26" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">26.</b> 实验室有一灵敏电流计G的量程为1mA，现要精确测量G的内阻 <span class="tex" data-tex="| r _ { g } |"></span> .实验室中可供选择的器材有:
+
+<img class="qimg" src="img/L12/p-81.jpg">
+
+待测灵敏电流计G；
+
+多用电表（仅使用欧姆档）
+
+电流表 <span class="tex" data-tex="\mathbf { \cdot A _ { 1 } }"></span> :量程为3mA，内阻约为200Ω；
+
+电流表 <span class="tex" data-tex="\mathbf { A _ { 2 } }"></span> :量程为0.6A，内阻约为0.1Ω；
+
+电压表V:量程15V，内阻约为2kΩ
+
+定值电阻 <span class="tex" data-tex="R _ { 1 }"></span> :阻值为10Ω；
+
+定值电阻 <span class="tex" data-tex="R _ { 2 }"></span> :阻值为300Ω；
+
+滑动变阻器 <span class="tex" data-tex="R _ { 3 }"></span> :最大电阻20Ω，额定电流1.5A；
+
+直流电源:电动势1.5V，内阻0.5Ω；开关，导线若干.
+
+(1）先用多用电表粗测G的内阻:正确的操作中应该使多用电表的红表笔接灵敏电流计 <span class="tex" data-tex="G"></span>的\_接线柱（填“正”或“负”），黑表笔接另一个接线柱
+
+（2）粗测G的内阻 <span class="tex" data-tex="r _ { g } ;"></span> 约为300Ω，为了精确测量G的内阻，实验小组的同学选择了如图所示的电路，则电表1为\_，电表2为\_（以上两空填 <span class="tex" data-tex="G 、 \mathrm{A_1 、 A_2 、 V&#x27;&#x27;}"></span> 等电表符号），定值电阻 <span class="tex" data-tex="R _ { x }"></span> 为（填 <span class="tex" data-tex="&quot; R_{1} &quot;"></span> 或 <span class="tex" data-tex="{ &#x27;&#x27; }R_{2} { &#x27;&#x27; } \quad )"></span>
+
+（3）按照上述设计的电路进行实验，测得电表1的示数为 <span class="tex" data-tex="| a _ { 1 }"></span> ，电表2的示数为 <span class="tex" data-tex="| a _ { 2 } |"></span> ，则电流表G的内阻的表达式为 <span class="tex" data-tex="r _ { g } ="></span> .（用 <span class="tex" data-tex="{ &#x27;&#x27; a_{1} , ~ a_{2} , ~ R_{x} &#x27;&#x27; }"></span> 表达）</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）负（2）</b></p><p class="aexp">（1）欧姆表的黑表笔与欧姆表内置电源正极相连，红表笔与内置电源负极相连，电压表的正接线柱应接高电势点，负接线柱应接低电势点，因此将多用电表的红表笔和电压表的负接线柱相连，黑表笔.</p><p class="aexp">(2）本题中给出的电压表的量程为15V，远大于电源的电动势1.5V，故电压表不能用，同时电流表 <span class="tex" data-tex="\mathbf { A _ { 2 } }"></span> 的量程太大，故电表1为G，电表2为 <span class="tex" data-tex="| \mathbf { A _ { 1 } }"></span> ，同时电阻 <span class="tex" data-tex="R _ { x }"></span> 应与G的内阻相差不大，故电阻 <span class="tex" data-tex="R _ { x }"></span> 应选用 <span class="tex" data-tex="R _ { 2 }"></span> ，这样采用“半偏法”即可较准确的测量出G的内阻</p><p class="aexp">(3）由于电表1与电阻 <span class="tex" data-tex="R _ { x }"></span> 并联，则两端的电压相等，则: <span class="tex" data-tex="(a_{2}-a_{1})R_{x}=a_{1}r"></span> 1整理可以得到内阻为 <span class="tex" data-tex="r = \frac { ( a _ { 2 } - a _ { 1 } ) R _ { x } } { a _ { 1 } }"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="27" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">27.</b> 实验室有一灵敏电流计G的量程为1mA，现要精确测量G的内阻 <span class="tex" data-tex="r _ { g }"></span> .实验室中可供选择的器材有:
+
+<img class="qimg" src="img/L12/p-82.jpg">
+
+待测灵敏电流计G；
+
+多用电表（仅使用欧姆档）
+
+电流表 <span class="tex" data-tex="\mathbf { A _ { 1 } }"></span> :量程为3mA，内阻约为200Ω；
+
+电流表 <span class="tex" data-tex="\mathbf { A _ { 2 } }"></span> :量程为0.6A，内阻约为0.1Ω；
+
+电压表V:量程15V，内阻约为2kΩ
+
+定值电阻 <span class="tex" data-tex="R _ { 1 }"></span> :阻值为10Ω；
+
+定值电阻 <span class="tex" data-tex="R _ { 2 }"></span> :阻值为300Ω；
+
+滑动变阻器 <span class="tex" data-tex="R _ { 3 }"></span> :最大电阻20Ω，额定电流1.5A；
+
+直流电源:电动势1.5V，内阻0.5Ω；开关，导线若干.
+
+(1）先用多用电表粗测G的内阻:正确的操作中应该使多用电表的红表笔接灵敏电流计G的\_接线柱（填“正”或“负”），黑表笔接另一个接线柱
+
+（2）粗测G的内阻 <span class="tex" data-tex="| r _ { g }"></span> 约为300Ω，为了精确测量G的内阻，实验小组的同学选择了如图所示的电路，则电表1为\_，电表2为\_（以上两空填 <span class="tex" data-tex="G 、 \mathrm{A_1 、 A_2 、 V&#x27;&#x27;}"></span> 等电表符号），定值电阻 <span class="tex" data-tex="R _ { x }"></span> 为（填 <span class="tex" data-tex="{ &#x27;&#x27; } R _ { 1 } { &#x27;&#x27; }"></span> 或 <span class="tex" data-tex="{ &#x27;&#x27; }R_{2} { &#x27;&#x27; } \quad )"></span>
+
+(3）按照上述设计的电路进行实验，测得电表1的示数为 <span class="tex" data-tex="a _ { 1 }"></span> ，电表2的示数为 <span class="tex" data-tex="a _ { 2 }"></span> ，则电流表G的内阻的表达式为 <span class="tex" data-tex="r _ { g } ="></span> .（用 <span class="tex" data-tex="{ &#x27;&#x27; a_{1} , ~ a_{2} , ~ R_{x} &#x27;&#x27; }"></span> 表达）</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）负</b></p><p class="aexp">（1）欧姆表的黑表笔与欧姆表内置电源正极相连，红表笔与内置电源负极相连，电压表的正接线柱应接高电势点，负接线柱应接低电势点，因此将多用电表的红表笔和电压表的负接线柱相连，黑表笔</p><p class="aexp">(2）本题中给出的电压表的量程为15V，远大于电源的电动势1.5V，故电压表不能用，同时电流表 <span class="tex" data-tex="\mathbf { A _ { 2 } }"></span> 的量程太大，故电表1为 <span class="tex" data-tex="| G |"></span> ，电表2为 <span class="tex" data-tex="\mathbf { A _ { 1 } }"></span> ，同时电阻 <span class="tex" data-tex="R _ { x }"></span> 应与G的内阻相差不大，故电阻 <span class="tex" data-tex="R _ { x }"></span> 应选用 <span class="tex" data-tex="R _ { 2 }"></span> ，这样采用“半偏法”即可较准确的测量出G的内阻</p><p class="aexp">（3）由于电表1与电阻 <span class="tex" data-tex="R _ { x }"></span> 并联，则两端的电压相等，则: <span class="tex" data-tex="( a _ { 2 } - a _ { 1 } ) R _ { x } = a _ { 1 } r"></span></p><p class="aexp">整理可以得到内阻为 <span class="tex" data-tex="r = \frac { ( a _ { 2 } - a _ { 1 } ) R _ { x } } { a _ { 1 } }"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="28" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">28.</b> 某同学为了测量一个量程为3V的电压表的内阻，进行了如下实验
+
+（1）
+
+他先用多用表进行了正确的测量，测量时指针位置如图1所示，得到电压表的内阻为<span class="tex" data-tex="\mathbf { 3 . 0 0 \times 1 0 ^ { 3 } \Omega }"></span> ，此时电压表的指针也偏转了.已知多用表欧姆挡表盘中央刻度值为“15”，表内电池电动势为1.5V，则电压表的示数应为V(结果保留两位有效数字)
+
+<img class="qimg" src="img/L12/p-83.jpg">
+
+图1
+
+(2）为了更准确地测量该电压表的内阻 <span class="tex" data-tex="R _ { \mathrm { V } }"></span> ，该同学设计了图2所示的电路图，实验步骤如下:
+
+<img class="qimg" src="img/L12/p-84.jpg">
+
+图2</p><p class="qopt">A.断开开关S，按图2连接好电路；</p><p class="qopt">B.把滑动变阻器R的滑片P滑到b端；</p><p class="qopt">C.将电阻箱 <span class="tex" data-tex="R _ { 0 }"></span> 的阻值调到零；</p><p class="qopt">D.闭合开关S；
+
+E.移动滑动变阻器R的滑片P的位置，使电压表的指针指到3V的位置；
+
+F.保持滑动变阻器R的滑片P位置不变，调节电阻箱 <span class="tex" data-tex="R _ { 0 }"></span> 的阻值使电压表指针指到1.5V位置，读出此时电阻箱 <span class="tex" data-tex="R _ { 0 }"></span> 的阻值，此值即为电压表内阻 <span class="tex" data-tex="R _ { \mathrm { V } }"></span> 的测量值；G.断开开关S.实验中可供选择的实验器材有:
+
+按照这位同学设计的实验方法，回答下列问题:
+
+①要使测量更精确，除了选用电池组、导线、开关和待测电压表外，还应从提供的滑动变阻器中选用\_（填 <span class="tex" data-tex="{ { } ^ { \prime } b } ^ { \prime \prime }"></span> 或 <span class="tex" data-tex="\text{&quot; }c &quot;  \text{&quot; })"></span> ，电阻选用（填 <span class="tex" data-tex="{ } ^ { \prime } d ^ { \prime \prime }"></span> 或 <span class="tex" data-tex="\text{&quot; }e \text{&quot; } \quad  )"></span>
+
+②电压表内阻 <span class="tex" data-tex="R _ { \mathrm { V } }"></span> 的测量值 <span class="tex" data-tex="R_{ 测 }"></span> 和真实值 <span class="tex" data-tex="R_{ 真 }"></span> 相比， <span class="tex" data-tex="R_{ 测 }"></span> <span class="tex" data-tex="R_{ 真 }"></span> (填 <span class="tex" data-tex="\text{&quot; }&gt;  \text{&quot; }"></span> 或 <span class="tex" data-tex="^ { n } &lt;"></span>”）；若 <span class="tex" data-tex="R _ { \mathrm { V } }"></span> 越大，则 <span class="tex" data-tex="\frac{\left|R_{ 测 }-R_{ 真 }\right|}{R_{ 真 }}"></span> 越.（填“大”或“小”)</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）1.0</b></p><p class="aexp">（1）由题知欧姆表的内阻为 <span class="tex" data-tex="r = 1 . 5 \times 1 0 ^ { 3 } \Omega"></span> 欧姆表内电池电动势为1.5V，根据闭合电路欧姆定律可知， <span class="tex" data-tex="E = U + { \frac { U } { R _ { \mathrm { V } } } } r"></span> ，解得 <span class="tex" data-tex="U = 1 . 0 \mathrm { V }"></span></p><p class="aexp">(2)① 由于滑动变阻器连接采用的是分压接法，为了使电路电压调节变化尽可能均匀，应选用最大阻值较小的滑动变阻器c，由于串联电阻箱的电阻约为3000Ω，因此电阻箱应选用最大阻值超过3000Ω的电阻箱d</p><p class="aexp">② 由于将电阻箱的阻值调大，因此滑动变阻器与电阻箱串联部分电路两端的电压会大于3V，即当电压表的示数为1.5V时，电阻箱两端的电压大于1.5V，即电阻箱接入电路的电阻值大于电压表的内阻，因此电压表内阻的测量值大于真实值，即 <span class="tex" data-tex="R_{ 测 } &gt; R_{ 真 }"></span> ;当<span class="tex" data-tex="R _ { \mathrm { V } }"></span> 趋于无穷大时， <span class="tex" data-tex="\frac{\left|R_{ 测 }-R_{ 真 }\right|}{R_{ 真 }}"></span> 趋于零，因此 <span class="tex" data-tex="_ { \mathrm { { } } } \mathrm { { } } _ { \mathrm { { } } } R _ { \mathrm { { V } } }"></span> 越大 <span class="tex" data-tex="\frac{\left|R_{ 测 }-R_{ 真 }\right|}{R_{ 真 }}"></span> 越小.</p></div></div>
   <div class="qhint">点一下看答案</div>
 </figure>
 <figure class="figure q r" data-q="29" tabindex="0" role="button">
@@ -440,16 +1021,8 @@ F.保持滑动变阻器R的滑片P位置不变，调节电阻箱 <span class="te
 
 ①要使测量更精确，除了选用电池组、导线、开关和待测电压表外，还应从提供的滑动变阻器中选用\_（填 <span class="tex" data-tex="{ { } ^ { \prime } b } ^ { \prime \prime }"></span> 或 <span class="tex" data-tex="{ } ^ { n } c ^ { \prime \prime }"></span> ），电阻选用（填 <span class="tex" data-tex="{ } ^ { \prime } d ^ { \prime \prime }"></span> 或“e"）.
 
-②电压表内阻 <span class="tex" data-tex="R _ { \mathrm { V } }"></span> 的测量值 <span class="tex" data-tex="R_{ 测 }"></span> 和真实值 <span class="tex" data-tex="R_{ 真 }"></span> 相比， <span class="tex" data-tex="R_{ 测 }"></span> <span class="tex" data-tex="R_{ 真 }"></span> (填 <span class="tex" data-tex="\text{&quot; }&gt;  \text{&quot; }"></span> 或 <span class="tex" data-tex="^ { n }  ; 小"></span>
-
-【解析】（1）由题知欧姆表的内阻为 <span class="tex" data-tex="\boldsymbol { r } = 1 . 5 \times 1 0 ^ { 3 } \Omega"></span> 欧姆表内电池电动势为1.5V，根据闭合电路欧姆定律可知， <span class="tex" data-tex="E = U + { \frac { U } { R _ { \mathrm { V } } } } r"></span> ，解得 <span class="tex" data-tex="U = 1 . 0 \mathrm { V }"></span>
-
-(2)①由于滑动变阻器连接采用的是分压接法，为了使电路电压调节变化尽可能均匀，应选用最大阻值较小的滑动变阻器c，由于串联电阻箱的电阻约为3000Ω，因此电阻箱应选用最大阻值超过3000Ω的电阻箱d
-
-②由于将电阻箱的阻值调大，因此滑动变阻器与电阻箱串联部分电路两端的电压会大于3V，即当电压表的示数为1.5V时，电阻箱两端的电压大于1.5V，即电阻箱接入电路的电阻值大于电压表的内阻，因此电压表内阻的测量值大于真实值，即 <span class="tex" data-tex="R_{ 测 } &gt; R_{ 真 }"></span> ;当<span class="tex" data-tex="R _ { \mathrm { V } }"></span> 趋于无穷大时， <span class="tex" data-tex="\frac{\left|R_{ 测 }-R_{ 真 }\right|}{R_{ 真 }}"></span> 趋于零，因此 <span class="tex" data-tex="_ { \mathrm { i } R _ { \mathrm { V } } }"></span> 越大 <span class="tex" data-tex="\frac{\left|R_{ 测 }-R_{ 真 }\right|}{R_{ 真 }}"></span> 越小.
-
-【标注】【知识点】伏安法测电阻；用多用电表测量电学中的物理量</p><div style="clear:both"></div></div>
-  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+②电压表内阻 <span class="tex" data-tex="R _ { \mathrm { V } }"></span> 的测量值 <span class="tex" data-tex="R_{ 测 }"></span> 和真实值 <span class="tex" data-tex="R_{ 真 }"></span> 相比， <span class="tex" data-tex="R_{ 测 }"></span> <span class="tex" data-tex="R_{ 真 }"></span> (填 <span class="tex" data-tex="\text{&quot; }&gt;  \text{&quot; }"></span> 或 <span class="tex" data-tex="^ { n } &lt;"></span>”）；若 <span class="tex" data-tex="R _ { \mathrm { V } }"></span> 越大，则 <span class="tex" data-tex="\frac{\left|R_{ 测 }-R_{ 真 }\right|}{R_{ 真 }}"></span> 越.(填“大”或“小”)</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）1.0</b></p><p class="aexp">（1）由题知欧姆表的内阻为 <span class="tex" data-tex="\boldsymbol { r } = 1 . 5 \times 1 0 ^ { 3 } \Omega"></span> 欧姆表内电池电动势为1.5V，根据闭合电路欧姆定律可知， <span class="tex" data-tex="E = U + { \frac { U } { R _ { \mathrm { V } } } } r"></span> ，解得 <span class="tex" data-tex="U = 1 . 0 \mathrm { V }"></span></p><p class="aexp">(2)①由于滑动变阻器连接采用的是分压接法，为了使电路电压调节变化尽可能均匀，应选用最大阻值较小的滑动变阻器c，由于串联电阻箱的电阻约为3000Ω，因此电阻箱应选用最大阻值超过3000Ω的电阻箱d</p><p class="aexp">②由于将电阻箱的阻值调大，因此滑动变阻器与电阻箱串联部分电路两端的电压会大于3V，即当电压表的示数为1.5V时，电阻箱两端的电压大于1.5V，即电阻箱接入电路的电阻值大于电压表的内阻，因此电压表内阻的测量值大于真实值，即 <span class="tex" data-tex="R_{ 测 } &gt; R_{ 真 }"></span> ;当<span class="tex" data-tex="R _ { \mathrm { V } }"></span> 趋于无穷大时， <span class="tex" data-tex="\frac{\left|R_{ 测 }-R_{ 真 }\right|}{R_{ 真 }}"></span> 趋于零，因此 <span class="tex" data-tex="_ { \mathrm { i } R _ { \mathrm { V } } }"></span> 越大 <span class="tex" data-tex="\frac{\left|R_{ 测 }-R_{ 真 }\right|}{R_{ 真 }}"></span> 越小.</p></div></div>
   <div class="qhint">点一下看答案</div>
 </figure>
 </div></section>
