@@ -1,0 +1,632 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>热学基础 · 网页课件</title>
+<link rel="stylesheet" href="../lib/katex.min.css">
+<style>:root{
+  --bg:#f7f8fb; --panel:#ffffff; --ink:#16202f; --ink2:#33415a; --dim:#5f6f86;
+  --line:#e2e7f0; --line2:#cfd7e4;
+  --cyan:#0d9c84; --cyan-d:#0a7d6a; --soft-cyan:#e9f7f4;
+  --amber:#d07a1c; --amber-d:#a85f10; --soft-amber:#fdf3e6;
+  --blue:#2f6fd0; --soft-blue:#ecf2fc;
+  --red:#c9433c; --violet:#6b4ec9;
+  --shadow:0 10px 30px rgba(22,32,47,.07);
+  --shadow-lg:0 22px 60px rgba(22,32,47,.16);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);line-height:1.72;
+  font-family:"Microsoft YaHei","PingFang SC","Source Han Sans SC",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+img,svg,canvas{max-width:100%}
+
+/* ---------- 进度条 ---------- */
+#progress{position:fixed;left:0;top:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,var(--cyan),var(--blue));transition:width .12s linear}
+
+/* ---------- 页面 ---------- */
+.page{padding:72px 0 64px;position:relative}
+.page .wrap{max-width:1040px;margin:0 auto;padding:0 48px;position:relative}
+.page.fresh{border-top:1px solid var(--line)}
+
+.cover{padding:0;min-height:92vh;display:flex;align-items:center;
+  background:linear-gradient(160deg,#ffffff 0%,#f2f6fc 55%,#eaf3f8 100%)}
+.cover .wrap{padding-top:40px;padding-bottom:40px}
+.cover .eyebrow{font-size:15px;letter-spacing:4px;color:var(--cyan-d);font-weight:700}
+.cover h1{font-size:76px;line-height:1.12;margin:18px 0 18px;letter-spacing:2px;font-weight:800}
+.cover .lead{font-size:22px;color:var(--ink2);max-width:760px}
+.cover .rule{width:92px;height:5px;border-radius:3px;margin:26px 0 0;
+  background:linear-gradient(90deg,var(--cyan),var(--blue))}
+
+.divider .bignum{font-size:120px;font-weight:900;line-height:.92;color:#e9eef7;
+  letter-spacing:-2px;margin-bottom:-6px}
+.divider h2{font-size:46px;margin-bottom:12px}
+.divider .lead{font-size:20px;color:var(--dim);max-width:720px}
+
+/* ---------- 标题层级 ---------- */
+.tag{display:inline-block;font-size:13px;letter-spacing:3px;color:var(--cyan-d);
+  font-weight:700;margin-bottom:10px}
+h2{font-size:38px;line-height:1.28;font-weight:800;letter-spacing:.3px;margin-bottom:22px}
+h3{font-size:19px;font-weight:700;color:var(--ink);margin-bottom:8px}
+p{font-size:18px;color:var(--ink2);margin-bottom:14px}
+.lead{font-size:21px;color:var(--ink2)}
+.small{font-size:15.5px;color:var(--dim);line-height:1.85}
+.hl{color:var(--cyan-d);font-weight:700}
+.hl2{color:var(--amber-d);font-weight:700}
+.hl3{color:var(--blue);font-weight:700}
+.warn{color:var(--red);font-weight:700}
+b{font-weight:700;color:var(--ink)}
+
+/* ---------- 版式 ---------- */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.cols.w6{grid-template-columns:1.05fr .95fr}
+.cols.w3{grid-template-columns:repeat(3,1fr)}
+.cols>*{min-width:0}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.stack{display:flex;flex-direction:column;gap:14px}
+.mt{margin-top:20px}.mt2{margin-top:32px}
+.ctr{display:flex;align-items:center;justify-content:center}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;
+  padding:20px 22px;box-shadow:var(--shadow)}
+.card.cy{background:var(--soft-cyan);border-color:#c7e9e2}
+.card.am{background:var(--soft-amber);border-color:#f0dcc0}
+.card p,.card li{font-size:16px;line-height:1.72;color:var(--ink2);margin-bottom:0}
+.card p+p{margin-top:8px}
+
+.figure{background:var(--panel);border:1px solid var(--line);border-radius:18px;
+  padding:14px 16px 8px;box-shadow:var(--shadow)}
+.figure figcaption{font-size:14px;color:var(--dim);text-align:center;padding:8px 0 6px}
+
+/* ---------- 题目卡（点击出答案） ---------- */
+.figure.q{cursor:pointer;padding:0;overflow:hidden;transition:border-color .18s,box-shadow .18s}
+.figure.q:hover{border-color:var(--cyan);box-shadow:0 12px 30px rgba(13,156,132,.13)}
+.figure.q:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.figure.q .qimg{padding:14px 16px 4px}
+.figure.q .qimg img{width:100%;display:block}
+.figure.q .ans{display:none;border-top:1px dashed var(--line2);background:#fbfcfe;padding:12px 16px 14px}
+.figure.q .ans img{width:100%;display:block}
+
+/* 题目图：加载中占位（宽高已由属性占好，不会跳动） */
+.figure.q img.lazy-q{background:linear-gradient(100deg,#f1f4f9 25%,#e6edf6 45%,#f1f4f9 65%);
+  background-size:220% 100%;animation:qload 1.5s linear infinite;border-radius:6px}
+.figure.q img.lazy-q.ready{background:none;animation:none}
+@keyframes qload{0%{background-position:120% 0}100%{background-position:-40% 0}}
+
+.figure.q.open .ans{display:block}
+.figure.q .qhint{font-size:13.5px;font-weight:700;color:var(--cyan-d);text-align:right;
+  padding:4px 16px 12px}
+.figure.q .qhint::after{content:" ↓"}
+.figure.q.open .qhint::after{content:" ↑"}
+
+/* ---------- 列表 ---------- */
+ul.dot{list-style:none;display:flex;flex-direction:column;gap:11px}
+ul.dot>li{font-size:17.5px;line-height:1.7;color:var(--ink2);padding-left:24px;position:relative}
+ul.dot>li::before{content:"";position:absolute;left:2px;top:.66em;width:8px;height:8px;
+  border-radius:2px;background:var(--cyan);transform:rotate(45deg)}
+ul.num{list-style:none;counter-reset:n;display:flex;flex-direction:column;gap:13px}
+ul.num>li{counter-increment:n;position:relative;padding-left:50px;font-size:17.5px;
+  line-height:1.7;color:var(--ink2)}
+ul.num>li::before{content:counter(n);position:absolute;left:0;top:2px;width:30px;height:30px;
+  border-radius:9px;background:var(--soft-cyan);border:1px solid #bfe4dc;color:var(--cyan-d);
+  font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center}
+
+/* ---------- 公式 ---------- */
+.fml{font-family:"Cambria Math",Georgia,"Times New Roman",serif;font-size:30px;line-height:1.7;
+  text-align:center;color:var(--ink);background:var(--soft-cyan);border:1px solid #c7e9e2;
+  border-radius:14px;padding:14px 20px;margin:16px 0;overflow-x:auto}
+.fml i{font-style:italic;color:var(--cyan-d);padding:0 1px}
+.fml.big{font-size:38px;padding:18px 22px;background:var(--panel);border-color:#cfe9e4;
+  box-shadow:var(--shadow)}
+.fml.am{background:var(--soft-amber);border-color:#f0dcc0}
+.fml.am i{color:var(--amber-d)}
+.fml .op{color:var(--dim);padding:0 6px;font-style:normal}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.72em;line-height:1.18;margin:0 4px}
+.frac>span:first-child{border-bottom:1.5px solid rgba(22,32,47,.5);padding:0 6px 2px}
+
+/* ---------- 表格 ---------- */
+.tbl{width:100%;border-collapse:collapse;font-size:16.5px;background:var(--panel);
+  border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:10px}
+.tbl th{text-align:left;font-weight:700;color:var(--ink);padding:13px 14px;
+  background:#f1f4fa;border-bottom:1px solid var(--line);font-size:15.5px}
+.tbl td{padding:13px 14px;border-bottom:1px solid var(--line);color:var(--ink2);line-height:1.6}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .k{color:var(--amber-d);font-weight:700}
+.tbl.center td,.tbl.center th{text-align:center}
+
+/* ---------- 滚动出现 ---------- */
+.r{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.3,1)}
+.r.on{opacity:1;transform:none}
+
+/* ---------- 备注 ---------- */
+.note{display:none;margin-top:26px;padding:16px 18px;border-radius:12px;
+  background:#fffbe9;border:1px dashed #e8d9a8;font-size:15px;line-height:1.8;color:#6b5c2e}
+.note::before{content:"讲授要点";display:block;font-size:11.5px;letter-spacing:2px;
+  color:#a8873a;font-weight:700;margin-bottom:6px}
+body.show-notes .note{display:block}
+
+/* ---------- 浮动按钮 ---------- */
+#fabs{position:fixed;right:26px;bottom:26px;z-index:55;display:flex;flex-direction:column;
+  gap:10px;align-items:flex-end}
+a.fab{text-decoration:none}
+.fab{display:inline-flex;align-items:center;gap:9px;font-size:14.5px;font-weight:700;
+  color:#fff;background:linear-gradient(180deg,#12a88e,#0b8f79);border:none;border-radius:999px;
+  padding:12px 20px;cursor:pointer;box-shadow:0 10px 26px rgba(11,143,121,.32);
+  transition:transform .15s,box-shadow .15s;font-family:inherit}
+.fab:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(11,143,121,.4)}
+.fab.ghost{background:#fff;color:var(--ink2);border:1px solid var(--line2);
+  box-shadow:0 8px 22px rgba(22,32,47,.1);font-weight:600}
+.fab .dot{width:8px;height:8px;border-radius:50%;background:#fff;opacity:.9}
+.fab.ghost .dot{background:var(--line2)}
+
+/* ---------- 三维演示浮层 ---------- */
+
+/* ---------- 小按钮 ---------- */
+.ctl{display:inline-flex;align-items:center;gap:9px;font-family:inherit;font-size:15px;
+  color:var(--ink2);background:var(--panel);border:1px solid var(--line2);border-radius:10px;
+  padding:9px 16px;cursor:pointer;transition:.15s;margin-top:6px}
+.ctl:hover{border-color:var(--cyan);color:var(--cyan-d)}
+.ctl .dot{width:8px;height:8px;border-radius:50%;background:var(--cyan)}
+.ck{color:var(--cyan-d);font-weight:700}
+
+/* ---------- 打印 ---------- */
+@media print{
+  #fabs,#progress{display:none}
+  .page{page-break-after:always;padding:24px 0}
+  .r{opacity:1;transform:none}
+}
+
+@media (max-width:860px){
+  .page .wrap{padding:0 26px}
+  .cols,.cols.w6,.cols.w3{grid-template-columns:1fr}
+  .cover h1{font-size:48px}
+  h2{font-size:28px}
+  .fml{font-size:23px}
+  .fml.big{font-size:27px}
+  #fabs{right:14px;bottom:14px}
+}
+
+/* ---------- 表格（对比 / 步骤） ---------- */
+table{width:100%;border-collapse:separate;border-spacing:0 9px;margin:4px 0 2px}
+thead th{font-size:13.5px;color:var(--dim);font-weight:700;text-align:left;padding:2px 16px 0}
+tbody td{padding:14px 16px;background:var(--panel);font-size:19px;color:var(--ink2);
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);vertical-align:middle}
+tbody td:first-child{border-left:1px solid var(--line);border-radius:13px 0 0 13px;
+  font-weight:700;color:var(--cyan-d);white-space:nowrap}
+tbody td:last-child{border-right:1px solid var(--line);border-radius:0 13px 13px 0}
+tbody tr{box-shadow:var(--shadow)}
+
+/* ---------- 题目正文（文字 + 裁剪配图） ---------- */
+.figure.q .qtext{font-size:17.5px;line-height:1.85;color:var(--ink)}
+.figure.q .qline{margin:0 0 8px;text-align:justify}
+.figure.q .qline .qno{color:var(--cyan-d);margin-right:2px}
+.figure.q .qopt{display:inline-block;width:48%;vertical-align:top;margin:0 0 2px;font-size:17.5px}
+.figure.q .qfigs{margin:12px 0 10px;display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end}
+.figure.q .qfigs img{display:block;max-width:100%;height:auto}
+
+.figure.q .qfigs .cap{font-size:14px;color:var(--dim);text-align:center;margin-top:4px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.86em;line-height:1.15;margin:0 .18em}
+.fr>span:first-child{border-bottom:1px solid currentColor;padding:0 .18em}
+.fr>span:last-child{padding:0 .18em}
+.rt{border-top:1px solid currentColor;padding:0 1px;margin-right:-1px}
+
+/* ---------- 文字版答案 ---------- */
+.figure.q .atext{font-size:16.5px;line-height:1.9;color:var(--ink2)}
+.figure.q .atext .alab{color:var(--blue);font-weight:700;margin:0 0 8px}
+.figure.q .atext .alab b{color:var(--cyan-d)}
+.figure.q .atext .aexp{margin:0 0 6px;text-align:justify}
+.figure.q .atext .aexp:last-child{margin-bottom:0}
+
+/* ---------- 题目卡内边距（别贴着边框） ---------- */
+.figure.q .qtext{padding:22px clamp(18px,2.4vw,30px) 6px}
+.figure.q .qhint{padding-right:clamp(18px,2.4vw,30px)}
+.figure.q .atext{padding:4px 2px}
+
+/* ---------- 不同屏幕适配 ---------- */
+.page .wrap{padding:0 clamp(18px,4vw,52px)}
+h2{font-size:clamp(26px,3.1vw,38px)}
+.cover h1{font-size:clamp(36px,6.4vw,76px)}
+.cover .lead{font-size:clamp(17px,1.6vw,22px)}
+.figure.q .qtext{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .qopt{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .atext{font-size:clamp(15px,.4vw + 13px,17.5px)}
+
+.figure.q .qfigs{gap:clamp(10px,1.6vw,22px)}
+.fml{overflow-x:auto;overflow-y:hidden}
+table{display:table;width:100%}
+.tblwrap{overflow-x:auto}
+
+@media (max-width:760px){
+  .page{padding:48px 0 44px}
+  .figure.q .qopt{display:block;width:100%}
+  .figure.q .qfigs{justify-content:flex-start}
+  
+  tbody td{font-size:16px;padding:11px 12px}
+  thead th{padding:2px 12px 0}
+  .note{font-size:14px}
+}
+@media (max-width:480px){
+  .figure.q .qtext{padding:16px 14px 4px}
+  .figure.q .qhint{padding-right:14px}
+  
+}
+
+.m_img img{max-width:100%}
+.qtext img.qimg{max-width:100%;display:block;margin:10px 0}
+.tex-raw{font-family:ui-monospace,Consolas,monospace;font-size:.92em;color:#33415a;background:#f1f5fa;border-radius:4px;padding:0 3px}
+</style></head><body>
+<div id="progress"></div>
+<section class="page cover"><div class="wrap"><div class="tag">高中物理</div><h1>热学基础</h1><div class="rule"></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>热学基础</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>一、分子动理论</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>知识讲解</h2></div><p>冷热变化是最早引起人们关注的自然现象之一。春夏秋冬、温暑寒凉，处处与冷热相关。本节我们来学习有关热学的基础知识。</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><h2>习题</h2></div><figure class="figure q r" data-q="01" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">1.</b> 物体是由大量分子组成的，通过什么途径可以知道分子的大小呢？
+
+油酸分子
+
+<img class="qimg" src="img/L08/p-01.jpg">
+
+(1)用油膜法估测分子的大小
+
+把很小一滴油酸滴在水面上，水面上会形成一块油酸薄膜，薄膜是由单层油酸分子组成的。在估算时我们忽略油酸分子的形状，把它简化为球形。测出一滴液体中油酸所占的体积V，油膜的面积S，就能估算出油酸的分子直径 <span class="tex" data-tex="d = { \frac { V } { S } }"></span>
+
+因此，估测油酸分子的直径，要解决两个问题:①获得很小一滴油酸并测得它的体积；②测量这滴油酸在水面上形成的油膜面积。
+
+①首先，配置一定浓度的油酸酒精溶液，例如可以向1ml油酸中加酒精，直至总量达到500ml。用注射器吸取这样的油酸溶液，把它一滴一滴地滴入小量筒中，记下液滴的总滴数和它们的总体积，这样便知道1滴溶液的体积了。例如，100滴溶液的体积是1ml，1滴的体积就是 <span class="tex" data-tex="\mathbf { . 1 0 ^ { - 2 } } m l _ { \circ }"></span> ，根据这些数据就可以计算出一滴溶液中所含纯油酸的体积。例如，上述数据中，1滴溶液含油酸。如果把1滴这样的溶液滴在水面，溶液中的酒精将溶于水并很快挥发，液面上的油膜便是纯油酸形成的。
+
+②先在浅盘里倒入约2cm深的水，然后将痱子粉或细石膏粉均匀地洒在水面上。用注射器往水面上滴1滴油酸酒精溶液，油酸立即在水面散开，形成一块薄膜。薄膜上没有痱子粉，可以清楚地看出它的轮廓。待油酸薄膜形状稳定后，将事先准备好的玻璃板放在浅盘上，在玻璃板上描下油酸膜的形状。将画有油酸膜轮廓的玻璃板放在坐标纸上，计算轮廓范围内的正方形个数，不足半个的舍去，多于半个的算一个。把正方形的个数乘以单个正方形的面积就得到油膜的面积。
+
+(2)分子的大小:除了一些有机物质的大分子外，多数分子尺寸的数量级为 <span class="tex" data-tex="1 0 ^ { - 1 0 } m"></span>
+
+## (3)阿伏加德罗常数:
+
+2018年在法国凡尔赛召开的国际计量大会第26次会议将物质的量的定义修改为:“1摩尔包含<span class="tex" data-tex="6 . 0 2 2 1 4 0 7 6 \times 1 0 ^ { 2 3 } ."></span> 个基本单位”。新定义于2019年5月20日正式生效--一个令人开心或忧伤的日子。
+
+阿伏加德罗常数是一个重要的常数，它把摩尔质量、摩尔体积这些宏观物理量与分子质量、分子大小等微观物理量联系起来，物理学中定量研究热现象时经常用到它。
+
+## 2.分子永不停息地做无规则热运动
+
+物体里的分子永不停息地做无规则运动，这种运动跟温度有关，所以通常把分子的这种运动叫做热运动。
+
+## (1)扩散现象
+
+从实验和生活现象中我们都会发现，不同物质能够彼此进入对方，物理学把这类现象叫做扩散。
+
+## (2)布朗运动
+
+19世纪初，一些人观察到，悬浮在液体中的小颗粒总在不停的运动。1827年，英国植物学家布朗首先在显微镜下研究了这种运动。下面我们来做类似的实验。
+
+把墨汁用水稀释后取出一滴放在高倍显微镜下观察，可以看到悬浮在液体中的小碳粒在不停地做无规则运动，追踪一个小碳粒的运动，每隔30s把碳粒的位置记录下来，然后用直线把这些位置按时间顺序依次连接起来，就得到类似右下图所示的微粒运动的位置连线。可以看出，微粒的运动是无规则的。实际上，就是在短短的30s内，微粒的运动也是极不规则的。
+
+<img class="qimg" src="img/L08/p-02.jpg">
+
+甲 实验装置
+
+<img class="qimg" src="img/L08/p-03.jpg">
+
+乙显微镜下看到的微粒
+
+<img class="qimg" src="img/L08/p-04.jpg">
+
+布朗运动是怎样产生的呢？
+
+在显微镜下看起来连成一片的液体，实际上是由许多分子组成的。液体分子不停地做无规则运动，不断地撞击微粒。如图为一颗微粒受到周围液体分子撞击的情景。悬浮微粒足够小时，来自各个方向的液体分子撞击作用的不平衡性便表现出来了。在某一瞬间，微粒在某个方向受到的撞击作用较强；在下一瞬间，微粒受到另一个方向的撞击作用较强，这样，就引起了微粒的无规则运动。
+
+<img class="qimg" src="img/L08/p-05.jpg">
+
+关于布朗运动，要注意以下几点:
+
+①形成条件是只要微粒足够小；
+
+②温度越高，布朗运动越激烈；
+
+③观察到的是固体微粒（不是液体，不是固体分子）的无规则运动，反映的是液体分子运动的无规则性；
+
+④实验中描绘出的是某固体微粒每隔30s的位置的连线，不是该微粒的运动轨迹。
+
+扩散现象和布朗运动都可以很好地证明分子的热运动。
+
+## 3.分子间的作用力
+
+气体很容易被压缩，说明气体分子间存在着很大的空隙。水和酒精混合后总体积会减小，说明液体分子间存在着空隙。压在一起的金片和铅片，各自的分子能扩散到对方的内部，说明固体分子间也存在着空隙。
+
+分子间虽然有空隙，大量分子却能聚集在一起形成固体或液体，说明分子之间存在着引力；用力压所物体，物体内会产生反抗压缩的弹力，说明分子间还存在着斥力。
+
+(1）分子间同时存在引力和斥力，实际表现的分子力是它们的合力；
+
+(2）分子力特点:引力和斥力都随着距离的增大而减小；斥力比引力减小得快；
+
+<img class="qimg" src="img/L08/p-06.jpg">
+
+<img class="qimg" src="img/L08/p-07.jpg">
+
+(3)分子间作用力随分子间距离而变化的规律:
+
+① <span class="tex" data-tex="r  r _ { 0 }"></span> 时表现为引力；
+
+④ <span class="tex" data-tex="r   &gt;   1 0 r _ { 0 }"></span> 以后，变得十分微弱，可以忽略不计。
+
+通过前面的学习我们知道:物体是由大量分子组成的，分子在做永不停息的无规则运动，分子之间存在着引力和斥力。这就是分子动理论的主要内容。
+
+思考1:用分子动理论的知识解释下列现象:
+
+(1)洒在屋里的一点香水，很快就会在屋里的其他地方被闻到；
+
+(2)水和酒精混合后，总体积减小；
+
+(3)高压下的油会透过钢壁渗出；
+
+(4)固体不容易被压缩和拉伸。
+
+思考2:把一块洗净的玻璃板吊在橡皮筋的下端，使玻璃板水平地接触水面。如果你想使玻璃板离开水面，用手向上拉橡皮筋，拉动玻璃板的力是否大于玻璃板受的重力?动手试一试，并解释为什么？(拉力会大于玻璃板的重力。玻璃板离开水面时水会发生分裂，由于水分子之间有引力存在，外力要克服这些分子引力造成外界拉力大于玻璃板的重力。玻璃板离开水面后，可以看到玻璃板下表面上仍有水，说明玻璃板离开水时，水层发生断裂）
+
+<img class="qimg" src="img/L08/p-08.jpg">
+
+## 随堂巩固</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="01" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">1.</b> 在做“用油膜法估测分子直径的大小”的实验中，试验简要步骤如下:</p><p class="qopt">A.将画有油膜轮廓的玻璃板放在坐标纸上，数出轮廓内的方格数（不足半个的舍去，多于半个的算一个），再根据方格的边长求出油膜的面积S</p><p class="qopt">B.将一滴油酸酒精溶液滴在水面上，待油酸薄膜的形状稳定后，将玻璃板放在浅盘上，用彩笔将薄膜的形状描画在玻璃板上</p><p class="qopt">C.用浅盘装入约2cm深的水，然后用痱子粉或石膏均匀在撒在水面上</p><p class="qopt">D.用公式 <span class="tex" data-tex="L = { \frac { V } { S } }"></span> 求出薄膜厚度，即油酸分子的大小E.根据酒精油酸溶液的浓度，算出一滴溶液中纯油酸的体积V F.用注射器或滴管将事先配置好的酒精油酸溶液一滴一滴地滴入量筒，记下量筒内增加一定体积时的滴数.上述试验步骤的合理顺序是
+
+##</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>CFEBAD</b></p><p class="aexp">先用浅盘装入约2cm深的水，然后用痱子粉或石膏粉均匀的撒在水面；用注射器或滴管将事先配制好的酒精油酸溶液一滴一滴地滴入量筒，记下量筒内增加一定体积的滴数；根据酒精油酸溶液浓度，算出一滴溶液中纯油酸的体积V；一滴油酸酒精溶液滴在水面上，待油酸薄膜的形状稳定后，将玻璃板放在浅盘上，用彩笔将薄膜的形状描画在玻璃板上；将画有油膜轮廓的玻璃板放在坐标纸上，数出轮廓内的方格数（不足半个的舍去，多于半个的算一个），再根据方格的边长求出油膜的面积S；用公式 <span class="tex" data-tex="i d = { \frac { V } { S } }"></span> 求出薄膜厚度，即油酸分子的大小.故顺序为:CFEBA D.</p><p class="aexp">如何测量油膜的面积？</p><p class="aexp">浮在水面上的痱子粉油酸膜</p><p class="aexp"><img class="qimg" src="img/L08/p-09.jpg"></p><p class="aexp">实验中的油酸薄膜是无色透明的，怎样才能看清它？</p><p class="aexp">先往边长30～40 cm的浅盘里倒入约2 cm深的水，然后将痱子粉或细石膏粉均匀地撒在水面上.用注射器往水面上滴1滴油酸酒精溶液，油酸立即在水面散开，形成一块薄膜，薄膜上没有痱子粉，可以清楚地看出它的轮廓，如图所示:</p><p class="aexp">待油酸薄膜形状稳定后，将事先准备好的玻璃板放在浅盘上，在玻璃板上描下油酸膜的形状将画有油酸膜轮廓的玻璃板放在坐标纸上，计算轮廓范围内正方形的个数，不足半个的舍去，多于半个的算一个.把正方形的个数乘以单个正方形的面积就得到油膜的面积.这样，根据1滴油酸的体积V和油膜面积S就可以算出油膜厚度 <span class="tex" data-tex="i d = { \frac { V } { S } }"></span> ，即油酸分子的大小</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="02" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">2.</b> 用单分子油膜法测出油酸分子（视为球形）的直径后，还需要下列哪一个物理量就可以计算出阿伏伽德罗常数()</p><p class="qopt">A. 油滴的体积</p><p class="qopt">B. 油滴的质量</p><p class="qopt">C. 油酸的摩尔体积</p><p class="qopt">D. 油酸的摩尔质量</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C解析】已知分子直径，可以求出分子的体积，因此，只要知道摩尔体积，就可以求出阿伏伽德罗常数.故选C.求出一个油分子的体积，只要知道了油的摩尔体积即可求出阿伏加德罗常数，如果知道油的摩尔量和密度可求出摩尔体积.故选C.</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="03" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">3.</b> 假如全世界60亿人同时数1g水的分子个数，每人每小时可以数5000个，不间断地数，则完成任务所需时间最接近(阿伏加德罗常数 <span class="tex" data-tex="N_{\mathrm{A}}  取  6 \times 10^{23}  mol ^{-1}"></span> （）</p><p class="qopt">A. 10年</p><p class="qopt">B. 1千年</p><p class="qopt">C. 10万年</p><p class="qopt">D. 1千万年</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">1g水的分子个数 <span class="tex" data-tex="N = { \frac { 1 } { 1 8 } } \times N _ { \mathrm { A } } \approx 3 \times 1 0 ^ { 2 2 }"></span> 个， <span class="tex" data-tex="60亿=6\times10^{9}"></span> 则完成任务所需时间<span class="tex" data-tex="t = \frac{3 \times 10^{22}}{6 \times 10^{9} \times 5000 \times 24 \times 365} \approx 114155  年"></span> ，最接近10万年。</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="04" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">4.</b> 做布朗运动实验，得到某个观测记录如图所示，下列说法正确的是（）i\_\_\_L\_i\_\_i</p><p class="qopt">A. 图中记录的是分子无规则运动的情况</p><p class="qopt">B. 图中记录的是某个微粒做布朗运动的轨迹</p><p class="qopt">C. 布朗运动反映了液体分子的无规则运动</p><p class="qopt">D. 悬浮在液体或气体中的颗粒越大，布朗运动越明显
+
+<img class="qimg" src="img/L08/p-10.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">A选项:图中记录的是小颗粒无规则运动的情况，故A错误；B选项:图中记录的是某个微粒做布朗运动在相同时间间隔的位置的连线，而不是运动轨迹，故B错误；C选项:布朗运动是小颗粒受到不同方向的液体分子无规则运动产生的撞击力不平衡引起的，它间接证明了分子永不停息地做无规则运动，故C正确；D选项:布朗运动是小颗粒受到不同方向的液体分子无规则运动产生的撞击力不平衡引起的，颗粒越小，撞击的不平衡性越明显，布朗运动越剧烈，故D错误；故选C。</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="05" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">5.</b> 在一杯清水中滴一滴墨汁，制成悬浊液在显微镜下进行观察.若追踪一个小碳粒的运动，每隔30s把观察到的碳粒的位置记录下来，然后用直线把这些位置依次连接起来，就得到如图所示的折线.则以下判断正确的是()
+
+<img class="qimg" src="img/L08/p-11.jpg"></p><p class="qopt">A. 图中折线为小碳粒运动的轨迹</p><p class="qopt">B. 可以看出小碳粒的运动是无规则的</p><p class="qopt">C. 反映的是液体分子运动的无规则性</p><p class="qopt">D. 可以看出碳粒越大布朗运动越明显</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BC</b></p><p class="aexp">A.记录下来的是小碳粒的每隔30s固体微粒的位置，不是轨迹，故A错误；BC.从这里可以看出固体小颗粒运动的杂乱无章、无规则，反应的是液体分子运动的无规则性BC正确；不能看出布朗运动与颗粒大小的关系，而实际上，颗粒越小布朗运动越明显，D错误故选BC.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="06" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">6.</b> 不容易观察到较大的颗粒做布朗运动是因为()</p><p class="qopt">A. 液体分子停止运动</p><p class="qopt">B. 液体温度太低</p><p class="qopt">C. 跟颗粒碰撞的分子数较多，各方向的撞击作用相互平衡</p><p class="qopt">D. 分子冲击力很难改变颗粒的运动状态</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>CD</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="07" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">7.</b> 在较暗的房间里，从射进来的阳光中可以看到悬浮在空气中的微粒在不停地运动，这些微粒的运动（)</p><p class="qopt">A. 是布朗运动</p><p class="qopt">B. 不是布朗运动</p><p class="qopt">C. 是自由落体运动</p><p class="qopt">D. 是由气流和重力引起的运动</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BD</b></p><p class="aexp">布朗运动是布朗粒子的运动情况，需要在光学显微镜下才能观察到，用肉眼观察到的空气中微粒的运动是在重力和气流作用下的运动，不是布朗运动.故选BD.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="08" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">8.</b> 如图所示，两个接触面平滑的铅柱压紧后悬挂起来，下面的铅柱不脱落，主要原因是（）铅柱钩码4</p><p class="qopt">A. 铅分子做无规则热运动</p><p class="qopt">B. 铅柱受到大气压力作用</p><p class="qopt">C. 铅柱间存在万有引力作用</p><p class="qopt">D. 铅柱间存在分子引力作用</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">分子间的引力的斥力是同时存在的，但它们的大小与分子间的距离有关。距离稍大时表现为引力，距离很近时则表现为斥力，两铅块紧密结合，是分子间引力发挥了主要作用。故选:D。</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="09" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">9.</b> 将橡皮筋拉伸时，橡皮筋内分子间的()</p><p class="qopt">A. 引力增大，斥力减小</p><p class="qopt">B. 斥力增大，引力减小</p><p class="qopt">C. 引力和斥力都增大</p><p class="qopt">D. 引力和斥力都减小</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">分子间的引力和斥力都是随着分子间距离增大而减小故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="10" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">10.</b> 分子之间存在相互作用的引力和斥力，下列说法正确的是（)</p><p class="qopt">A. 引力总大于斥力，其合力总表现为引力</p><p class="qopt">B. 分子之间的距离越小，引力越小，斥力越大</p><p class="qopt">C. 分子之间的距离越小，引力越大，斥力越小</p><p class="qopt">D. 分子之间的距离大于平衡位置间的距离时，引力大于斥力</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">A、当 <span class="tex" data-tex="F_{ 弓 }"></span> 大于 <span class="tex" data-tex="F_{ 厍 }"></span> 时，分子力表现为引力；当 <span class="tex" data-tex="F _ { \exists } ["></span> 小于 <span class="tex" data-tex="F_{ 厍 }"></span> 时，分子力表现为斥力；当 <span class="tex" data-tex="F_{ 弓 }"></span>等于 <span class="tex" data-tex="F_{ 厍 }"></span> 时，分子力为零.故A错误. BCD、分子之间的距离大于平衡位置间的距离时，分子间的引力和斥力都随着分子间距离减小而增大，且引力大于斥力，故BC错误，D正确.故选:D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="11" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">11.</b> 分子间同时存在吸引力和排斥力，下列说法正确的是()</p><p class="qopt">A. 固体分子间的吸引力总是大于排斥力</p><p class="qopt">B. 气体分子能充满任何容器是因为分子间的排斥力大于吸引力</p><p class="qopt">C. 分子间的吸引力和排斥力都随分子间距离的增大而减小</p><p class="qopt">D. 分子间的吸引力随分子间距离的增大而增大，而排斥力随距离的增大而减小</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">A选项:固体分子间也满足分子力与分子间距离的关系，故A错误；B选项:气体分子能充满任何容器是因为气体分子做无规则热运动，故B错误；C选项，D选项:根据分子力与分子间距离的关系可知，C正确，D错误.故选C. A选项:固体分子之间的距离在 <span class="tex" data-tex="r _ { 0 }"></span> 附近，在一般情况下分子引力与斥力平衡，故A错误；B选项:气体充满容器是由气体分子热运动所致，故B错误；</p><p class="aexp">C选项，D选项:物体分子之间同时存在斥力和引力；这两个力都随着分子间距的增大而减小，故C正确，故D错误，故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="12" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">12.</b> 下列说法中正确的是()</p><p class="qopt">A. 温度是分子平均动能的标志，物体温度高，则分子的平均动能大</p><p class="qopt">B. 温度是分子平均动能的标志，温度越高，则物体的每一个分子的动能都增大</p><p class="qopt">C. 某物体当其内能增大时，则物体的温度一定升高</p><p class="qopt">D. 甲物体的温度比乙物体高，则甲物体分子平均速率比乙物体分子平均速率大</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="13" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">13.</b> 关于温度的概念，下述说法中正确的是()</p><p class="qopt">A. 对于温度不同的物体，温度低的物体内能一定小</p><p class="qopt">B. 温度的高低可以由人的感觉确定</p><p class="qopt">C. 分子的平均动能越大，物体的温度越高</p><p class="qopt">D. 运动快的分子温度高，运动慢的分子温度低</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="14" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">14.</b> 关于物体的内能，下列说法中正确的是()</p><p class="qopt">A. 一个分子的动能和分子势能的和叫物体的内能</p><p class="qopt">B. 物体所有分子的动能与分子势能的总和叫物体的内能</p><p class="qopt">C. 一个物体当它的机械能发生变化时，其内能也一定发生变化</p><p class="qopt">D. 一个物体内能的多少，与它的机械能多少无关</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BD</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="15" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">15.</b> 将甲分子固定在坐标原点O，乙分子位于x轴上，甲、乙分子间作用力与距离间关系的函数图象如图所示。若把乙分子从r3处由静止释放，仅在分子力作用下，则乙分子从r3到r₁的过程中（）
+
+<img class="qimg" src="img/L08/p-13.jpg"></p><p class="qopt">A. 两分子的势能一直增大</p><p class="qopt">B. 两分子的势能先增大后减小</p><p class="qopt">C. 乙分子的动能先减小后增大</p><p class="qopt">D. 乙分子的动能一直增大</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="16" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">16.</b> 分子间有相互作用的势能，规定两分子相距无穷远时分子势能为零，并已知两分子相距r时分子间的引力与斥力大小相等.设分子a和分子b从相距无穷远处分别以一定的初速度在同一直线上相向运动，直到它们之间的距离达到最小.在此过程中下列说法正确的是()</p><p class="qopt">A. a和b之间的势能先增大，后减小</p><p class="qopt">B. a和b的总动能先增大，后减小</p><p class="qopt">C. 两分子相距ro时，a和的加速度均不为零</p><p class="qopt">D. 两分子相距r₀时，a和b之间的势能大于零</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">AB.分子间距大于r，分子力为引力，因此引力做正功使分子势能逐渐减小；分子间距小于r，分子力为斥力，因此斥力做负功使分子势能逐渐增大，故分子势能先减小后增大，根据能量守恒，动能先增大后减小，故A错误，B正确；C.两分子相距r时，分子间的引力与斥力大小相等，分子力的合力为零，加速度为零，故C错误；D.题设中规定两分子相距无穷远时分子势能为零，故两分子相距为r时，a和b之间的分子势能是负值，且势能最小，故D错误故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="02" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">2.</b> 热力学第一定律
+
+(1）内容:一个热力学系统的内能增量等于外界向它传递的热量与外界对它做功之和
+
+（2)表达式: <span class="tex" data-tex="\Delta U = W + Q"></span>
+
+①外界对系统做功， <span class="tex" data-tex="W &gt; 0"></span> ；系统对外界做功 <span class="tex" data-tex="W    0"></span> ；系统向外界放出热量 <span class="tex" data-tex="Q    0"></span> ，系统内能减少， <span class="tex" data-tex="\Delta U  0"></span> <span class="tex" data-tex="\Delta U &gt; 0"></span>
+
+故选A.
+
+【标注】【知识点】温度和内能
+
+## 四、热力学第二定律
+
+## 知识讲解
+
+1.第二定律的克劳修斯表述:热量不可能自发地由低温物体传到高温物体
+
+2.热力学第二定律的开尔文表述:不可能从单一热库吸收热量，使之完全变成功，而不产生其它影响热力学第二定律的开尔文表述，阐述了机械能与内能转化的方向性，机械能可以全部转化为内能，而内能无法全部用来做功以转化成机械能。因此，一切热机输出的机械功总要小于燃料产生的热量Q，即效率 <span class="tex" data-tex="i \eta = \frac { W } { Q }"></span> 总是小于100%。
+
+## 3.热力学第二定律的实质
+
+热力学第二定律的两种表述是等价的，无论什么表述方式，都揭示了自然界的基本规律:一切与热现象有关的宏观过程都具有方向性，即一切与热现象有关的宏观自然过程都是不可逆的。
+
+地球上海水的总量达1 <span class="tex" data-tex=". 4 \times 1 0 ^ { 2 1 } k g ."></span> 。如果把这些海水的温度降低1 <span class="tex" data-tex="1 \circ C"></span> ，放出的热量足够全世界使用4000年，这个设想不违反能量守恒定律，但是不能实现，所以叫做第二类永动机（前面学到的违反能量守恒的永动机叫第一类永动机）。学习了热力学第二定律后，同学们应该清楚第二类永动机也是不可能实现的。
+
+人们在20世纪初总结了一条新的规律，不可能通过有限的过程把一个物体冷却到绝对零度，这个规律称为热力学第三定律。</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="20" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">20.</b> 根据热力学第二定律，下列判断正确的是()</p><p class="qopt">A. 电流的能不可能全部变为内能</p><p class="qopt">B. 在火力发电机中，燃气的内能不可能全部变为电能</p><p class="qopt">C. 热机中，燃气内能不可能全部变为机械能</p><p class="qopt">D. 在热传导中，热量不可能自发地从低温物体传递给高温物体</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BCD</b></p><p class="aexp">根据热力学第二定律可知，凡与热现象有关的宏观过程都具有方向性，电流的能可全部变为内能（由焦耳定律可知），但内能不可能全部变成电流的能，不产生其他影响.机械能可全部转变为内能，而内能不可能全部转变成机械能.在热传导中，热量只能自发地从高温物体传递给低温物体，而不能自发地从低温物体传递给高温物体故选BCD.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="21" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">21.</b> 下列叙述和热力学定律相关，其中正确的是()</p><p class="qopt">A. 第二类永动机不可能制成，是因为违背了热力学第一定律</p><p class="qopt">B. 能量耗散过程中能量不守恒</p><p class="qopt">C. 夏天打开电冰箱的门，可以起到室内降温作用</p><p class="qopt">D. 一切自发过程总是沿着分子无序性增大的方向进行</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">【详解】A.第二类永动机不可能制成，是因为违背了热力学第二定律，选项A错误；B.能量耗散过程中能量也是守恒的，选项B错误；C.电冰箱制冷机工作后，冰箱冷冻室内的蒸发器温度降低，吸收空气中的热量，而与此同时，冰箱外部的冷凝器温度升高，将热量传给空气，室内空气的热量只是被冰箱吸收后又被放出，所以室温不会下降，不可以起到室内降温作用，选项C错误；D.根据熵原理，一切自发过程总是沿着分子无序性增大的方向进行，选项D正确。故选D。</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="22" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">22.</b> 分析电冰箱的工作原理，说明它并不违反热力学第二定律</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>电冰箱内部温度比外部低，但是制冷系统还能不断地把箱内的热量传给外界的空气，这是因为电冰箱消耗了电能，对制冷系统做了功.这个过程不是自发进行的，它引起了其他变化，因此它不违反热力学第二定律.</b></p><p class="aexp">略</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+</div></section>
+<div id="fabs"><button class="fab ghost" id="fab-note"><span class="dot"></span><span class="t">讲授要点</span></button></div>
+<script src="../lib/katex.min.js"></script>
+<script>/* 课件：滚动阅读 + 三维演示开关 + 备注 */
+(function () {
+  'use strict';
+
+  /* ---------- 滚动出现 ---------- */
+  const io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) {
+        e.target.classList.add('on');
+        io.unobserve(e.target);
+      }
+    });
+  }, { rootMargin: '0px 0px -10% 0px', threshold: 0.05 });
+  document.querySelectorAll('.r').forEach(function (el) { io.observe(el); });
+
+  /* ---------- 题目图：按顺序一张一张加载（前面的先来） ---------- */
+  const qimgs = Array.prototype.slice.call(document.querySelectorAll('img.lazy-q'));
+  let busy = false;
+
+  function pickNext() {
+    const vh = window.innerHeight || 800;
+    // 视口附近优先，其余按文档顺序（从头往后）
+    const near = qimgs.find(function (im) {
+      if (im.dataset.loaded) return false;
+      const r = im.getBoundingClientRect();
+      return r.top < vh + 700 && r.bottom > -400;
+    });
+    if (near) return near;
+    return qimgs.find(function (im) { return !im.dataset.loaded; });
+  }
+
+  function pump() {
+    if (busy) return;
+    const im = pickNext();
+    if (!im) return;
+    busy = true;
+    im.dataset.loaded = '1';
+    im.addEventListener('load', function () {
+      busy = false;
+      im.classList.add('ready');
+      setTimeout(pump, 35);
+    }, { once: true });
+    im.addEventListener('error', function () {
+      busy = false;
+      setTimeout(pump, 500);
+    }, { once: true });
+    im.src = im.dataset.src;
+  }
+
+  let tick = 0;
+  window.addEventListener('scroll', function () {
+    if (++tick % 5) return;
+    if (!busy) pump();
+  }, { passive: true });
+
+  if (qimgs.length) {
+    if (document.readyState === 'complete') setTimeout(pump, 120);
+    else window.addEventListener('load', function () { setTimeout(pump, 120); });
+  }
+
+
+  /* ---------- 顶部进度 ---------- */
+  const bar = document.getElementById('progress');
+  function onScroll() {
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0).toFixed(2) + '%';
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+
+  /* ---------- 备注 ---------- */
+  const noteBtn = document.getElementById('fab-note');
+  function toggleNotes() {
+    const on = document.body.classList.toggle('show-notes');
+    if (noteBtn) noteBtn.querySelector('.t').textContent = on ? '隐藏要点' : '讲授要点';
+  }
+
+  if (noteBtn) noteBtn.addEventListener('click', toggleNotes);
+
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'n' || e.key === 'N') toggleNotes();
+  });
+
+  /* ---------- 题目卡：点一下出答案 ---------- */
+  document.querySelectorAll('.figure.q').forEach(function (fig) {
+    function toggle() {
+      const open = fig.classList.toggle('open');
+      const img = fig.querySelector('.ans img');
+      if (open && img && !img.getAttribute('src')) img.setAttribute('src', img.getAttribute('data-src'));
+      const hint = fig.querySelector('.qhint');
+      if (hint) hint.textContent = open ? '收起答案' : '点一下看答案';
+    }
+    fig.addEventListener('click', toggle);
+    fig.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    });
+  });
+
+  /* ---------- 给验收脚本用 ---------- */
+  window.__deck = {
+    count: document.querySelectorAll('.page').length,
+    notes: toggleNotes,
+    labUrl: (document.getElementById('fab-lab') || {}).href || '',
+    state: function () {
+      return { notes: document.body.classList.contains('show-notes') };
+    }
+  };
+})();
+
+
+/* ---------- 公式渲染（KaTeX） ---------- */
+(function () {
+  if (typeof katex === 'undefined') return;
+  var list = document.querySelectorAll('.tex');
+  for (var i = 0; i < list.length; i++) {
+    var el = list[i];
+    var src = el.getAttribute('data-tex') || '';
+    if (!src) continue;
+    try {
+      katex.render(src, el, { throwOnError: true, displayMode: false, strict: false });
+    } catch (e) {
+      el.textContent = src;
+      el.classList.add('tex-raw');
+    }
+  }
+})();
+</script></body></html>

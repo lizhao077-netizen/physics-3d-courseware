@@ -1,0 +1,534 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>高二寒假结课测 · 网页课件</title>
+<link rel="stylesheet" href="../lib/katex.min.css">
+<style>:root{
+  --bg:#f7f8fb; --panel:#ffffff; --ink:#16202f; --ink2:#33415a; --dim:#5f6f86;
+  --line:#e2e7f0; --line2:#cfd7e4;
+  --cyan:#0d9c84; --cyan-d:#0a7d6a; --soft-cyan:#e9f7f4;
+  --amber:#d07a1c; --amber-d:#a85f10; --soft-amber:#fdf3e6;
+  --blue:#2f6fd0; --soft-blue:#ecf2fc;
+  --red:#c9433c; --violet:#6b4ec9;
+  --shadow:0 10px 30px rgba(22,32,47,.07);
+  --shadow-lg:0 22px 60px rgba(22,32,47,.16);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);line-height:1.72;
+  font-family:"Microsoft YaHei","PingFang SC","Source Han Sans SC",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+img,svg,canvas{max-width:100%}
+
+/* ---------- 进度条 ---------- */
+#progress{position:fixed;left:0;top:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,var(--cyan),var(--blue));transition:width .12s linear}
+
+/* ---------- 页面 ---------- */
+.page{padding:72px 0 64px;position:relative}
+.page .wrap{max-width:1040px;margin:0 auto;padding:0 48px;position:relative}
+.page.fresh{border-top:1px solid var(--line)}
+
+.cover{padding:0;min-height:92vh;display:flex;align-items:center;
+  background:linear-gradient(160deg,#ffffff 0%,#f2f6fc 55%,#eaf3f8 100%)}
+.cover .wrap{padding-top:40px;padding-bottom:40px}
+.cover .eyebrow{font-size:15px;letter-spacing:4px;color:var(--cyan-d);font-weight:700}
+.cover h1{font-size:76px;line-height:1.12;margin:18px 0 18px;letter-spacing:2px;font-weight:800}
+.cover .lead{font-size:22px;color:var(--ink2);max-width:760px}
+.cover .rule{width:92px;height:5px;border-radius:3px;margin:26px 0 0;
+  background:linear-gradient(90deg,var(--cyan),var(--blue))}
+
+.divider .bignum{font-size:120px;font-weight:900;line-height:.92;color:#e9eef7;
+  letter-spacing:-2px;margin-bottom:-6px}
+.divider h2{font-size:46px;margin-bottom:12px}
+.divider .lead{font-size:20px;color:var(--dim);max-width:720px}
+
+/* ---------- 标题层级 ---------- */
+.tag{display:inline-block;font-size:13px;letter-spacing:3px;color:var(--cyan-d);
+  font-weight:700;margin-bottom:10px}
+h2{font-size:38px;line-height:1.28;font-weight:800;letter-spacing:.3px;margin-bottom:22px}
+h3{font-size:19px;font-weight:700;color:var(--ink);margin-bottom:8px}
+p{font-size:18px;color:var(--ink2);margin-bottom:14px}
+.lead{font-size:21px;color:var(--ink2)}
+.small{font-size:15.5px;color:var(--dim);line-height:1.85}
+.hl{color:var(--cyan-d);font-weight:700}
+.hl2{color:var(--amber-d);font-weight:700}
+.hl3{color:var(--blue);font-weight:700}
+.warn{color:var(--red);font-weight:700}
+b{font-weight:700;color:var(--ink)}
+
+/* ---------- 版式 ---------- */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.cols.w6{grid-template-columns:1.05fr .95fr}
+.cols.w3{grid-template-columns:repeat(3,1fr)}
+.cols>*{min-width:0}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.stack{display:flex;flex-direction:column;gap:14px}
+.mt{margin-top:20px}.mt2{margin-top:32px}
+.ctr{display:flex;align-items:center;justify-content:center}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;
+  padding:20px 22px;box-shadow:var(--shadow)}
+.card.cy{background:var(--soft-cyan);border-color:#c7e9e2}
+.card.am{background:var(--soft-amber);border-color:#f0dcc0}
+.card p,.card li{font-size:16px;line-height:1.72;color:var(--ink2);margin-bottom:0}
+.card p+p{margin-top:8px}
+
+.figure{background:var(--panel);border:1px solid var(--line);border-radius:18px;
+  padding:14px 16px 8px;box-shadow:var(--shadow)}
+.figure figcaption{font-size:14px;color:var(--dim);text-align:center;padding:8px 0 6px}
+
+/* ---------- 题目卡（点击出答案） ---------- */
+.figure.q{cursor:pointer;padding:0;overflow:hidden;transition:border-color .18s,box-shadow .18s}
+.figure.q:hover{border-color:var(--cyan);box-shadow:0 12px 30px rgba(13,156,132,.13)}
+.figure.q:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.figure.q .qimg{padding:14px 16px 4px}
+.figure.q .qimg img{width:100%;display:block}
+.figure.q .ans{display:none;border-top:1px dashed var(--line2);background:#fbfcfe;padding:12px 16px 14px}
+.figure.q .ans img{width:100%;display:block}
+
+/* 题目图：加载中占位（宽高已由属性占好，不会跳动） */
+.figure.q img.lazy-q{background:linear-gradient(100deg,#f1f4f9 25%,#e6edf6 45%,#f1f4f9 65%);
+  background-size:220% 100%;animation:qload 1.5s linear infinite;border-radius:6px}
+.figure.q img.lazy-q.ready{background:none;animation:none}
+@keyframes qload{0%{background-position:120% 0}100%{background-position:-40% 0}}
+
+.figure.q.open .ans{display:block}
+.figure.q .qhint{font-size:13.5px;font-weight:700;color:var(--cyan-d);text-align:right;
+  padding:4px 16px 12px}
+.figure.q .qhint::after{content:" ↓"}
+.figure.q.open .qhint::after{content:" ↑"}
+
+/* ---------- 列表 ---------- */
+ul.dot{list-style:none;display:flex;flex-direction:column;gap:11px}
+ul.dot>li{font-size:17.5px;line-height:1.7;color:var(--ink2);padding-left:24px;position:relative}
+ul.dot>li::before{content:"";position:absolute;left:2px;top:.66em;width:8px;height:8px;
+  border-radius:2px;background:var(--cyan);transform:rotate(45deg)}
+ul.num{list-style:none;counter-reset:n;display:flex;flex-direction:column;gap:13px}
+ul.num>li{counter-increment:n;position:relative;padding-left:50px;font-size:17.5px;
+  line-height:1.7;color:var(--ink2)}
+ul.num>li::before{content:counter(n);position:absolute;left:0;top:2px;width:30px;height:30px;
+  border-radius:9px;background:var(--soft-cyan);border:1px solid #bfe4dc;color:var(--cyan-d);
+  font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center}
+
+/* ---------- 公式 ---------- */
+.fml{font-family:"Cambria Math",Georgia,"Times New Roman",serif;font-size:30px;line-height:1.7;
+  text-align:center;color:var(--ink);background:var(--soft-cyan);border:1px solid #c7e9e2;
+  border-radius:14px;padding:14px 20px;margin:16px 0;overflow-x:auto}
+.fml i{font-style:italic;color:var(--cyan-d);padding:0 1px}
+.fml.big{font-size:38px;padding:18px 22px;background:var(--panel);border-color:#cfe9e4;
+  box-shadow:var(--shadow)}
+.fml.am{background:var(--soft-amber);border-color:#f0dcc0}
+.fml.am i{color:var(--amber-d)}
+.fml .op{color:var(--dim);padding:0 6px;font-style:normal}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.72em;line-height:1.18;margin:0 4px}
+.frac>span:first-child{border-bottom:1.5px solid rgba(22,32,47,.5);padding:0 6px 2px}
+
+/* ---------- 表格 ---------- */
+.tbl{width:100%;border-collapse:collapse;font-size:16.5px;background:var(--panel);
+  border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:10px}
+.tbl th{text-align:left;font-weight:700;color:var(--ink);padding:13px 14px;
+  background:#f1f4fa;border-bottom:1px solid var(--line);font-size:15.5px}
+.tbl td{padding:13px 14px;border-bottom:1px solid var(--line);color:var(--ink2);line-height:1.6}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .k{color:var(--amber-d);font-weight:700}
+.tbl.center td,.tbl.center th{text-align:center}
+
+/* ---------- 滚动出现 ---------- */
+.r{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.3,1)}
+.r.on{opacity:1;transform:none}
+
+/* ---------- 备注 ---------- */
+.note{display:none;margin-top:26px;padding:16px 18px;border-radius:12px;
+  background:#fffbe9;border:1px dashed #e8d9a8;font-size:15px;line-height:1.8;color:#6b5c2e}
+.note::before{content:"讲授要点";display:block;font-size:11.5px;letter-spacing:2px;
+  color:#a8873a;font-weight:700;margin-bottom:6px}
+body.show-notes .note{display:block}
+
+/* ---------- 浮动按钮 ---------- */
+#fabs{position:fixed;right:26px;bottom:26px;z-index:55;display:flex;flex-direction:column;
+  gap:10px;align-items:flex-end}
+a.fab{text-decoration:none}
+.fab{display:inline-flex;align-items:center;gap:9px;font-size:14.5px;font-weight:700;
+  color:#fff;background:linear-gradient(180deg,#12a88e,#0b8f79);border:none;border-radius:999px;
+  padding:12px 20px;cursor:pointer;box-shadow:0 10px 26px rgba(11,143,121,.32);
+  transition:transform .15s,box-shadow .15s;font-family:inherit}
+.fab:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(11,143,121,.4)}
+.fab.ghost{background:#fff;color:var(--ink2);border:1px solid var(--line2);
+  box-shadow:0 8px 22px rgba(22,32,47,.1);font-weight:600}
+.fab .dot{width:8px;height:8px;border-radius:50%;background:#fff;opacity:.9}
+.fab.ghost .dot{background:var(--line2)}
+
+/* ---------- 三维演示浮层 ---------- */
+
+/* ---------- 小按钮 ---------- */
+.ctl{display:inline-flex;align-items:center;gap:9px;font-family:inherit;font-size:15px;
+  color:var(--ink2);background:var(--panel);border:1px solid var(--line2);border-radius:10px;
+  padding:9px 16px;cursor:pointer;transition:.15s;margin-top:6px}
+.ctl:hover{border-color:var(--cyan);color:var(--cyan-d)}
+.ctl .dot{width:8px;height:8px;border-radius:50%;background:var(--cyan)}
+.ck{color:var(--cyan-d);font-weight:700}
+
+/* ---------- 打印 ---------- */
+@media print{
+  #fabs,#progress{display:none}
+  .page{page-break-after:always;padding:24px 0}
+  .r{opacity:1;transform:none}
+}
+
+@media (max-width:860px){
+  .page .wrap{padding:0 26px}
+  .cols,.cols.w6,.cols.w3{grid-template-columns:1fr}
+  .cover h1{font-size:48px}
+  h2{font-size:28px}
+  .fml{font-size:23px}
+  .fml.big{font-size:27px}
+  #fabs{right:14px;bottom:14px}
+}
+
+/* ---------- 表格（对比 / 步骤） ---------- */
+table{width:100%;border-collapse:separate;border-spacing:0 9px;margin:4px 0 2px}
+thead th{font-size:13.5px;color:var(--dim);font-weight:700;text-align:left;padding:2px 16px 0}
+tbody td{padding:14px 16px;background:var(--panel);font-size:19px;color:var(--ink2);
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);vertical-align:middle}
+tbody td:first-child{border-left:1px solid var(--line);border-radius:13px 0 0 13px;
+  font-weight:700;color:var(--cyan-d);white-space:nowrap}
+tbody td:last-child{border-right:1px solid var(--line);border-radius:0 13px 13px 0}
+tbody tr{box-shadow:var(--shadow)}
+
+/* ---------- 题目正文（文字 + 裁剪配图） ---------- */
+.figure.q .qtext{font-size:17.5px;line-height:1.85;color:var(--ink)}
+.figure.q .qline{margin:0 0 8px;text-align:justify}
+.figure.q .qline .qno{color:var(--cyan-d);margin-right:2px}
+.figure.q .qopt{display:inline-block;width:48%;vertical-align:top;margin:0 0 2px;font-size:17.5px}
+.figure.q .qfigs{margin:12px 0 10px;display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end}
+.figure.q .qfigs img{display:block;max-width:100%;height:auto}
+
+.figure.q .qfigs .cap{font-size:14px;color:var(--dim);text-align:center;margin-top:4px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.86em;line-height:1.15;margin:0 .18em}
+.fr>span:first-child{border-bottom:1px solid currentColor;padding:0 .18em}
+.fr>span:last-child{padding:0 .18em}
+.rt{border-top:1px solid currentColor;padding:0 1px;margin-right:-1px}
+
+/* ---------- 文字版答案 ---------- */
+.figure.q .atext{font-size:16.5px;line-height:1.9;color:var(--ink2)}
+.figure.q .atext .alab{color:var(--blue);font-weight:700;margin:0 0 8px}
+.figure.q .atext .alab b{color:var(--cyan-d)}
+.figure.q .atext .aexp{margin:0 0 6px;text-align:justify}
+.figure.q .atext .aexp:last-child{margin-bottom:0}
+
+/* ---------- 题目卡内边距（别贴着边框） ---------- */
+.figure.q .qtext{padding:22px clamp(18px,2.4vw,30px) 6px}
+.figure.q .qhint{padding-right:clamp(18px,2.4vw,30px)}
+.figure.q .atext{padding:4px 2px}
+
+/* ---------- 不同屏幕适配 ---------- */
+.page .wrap{padding:0 clamp(18px,4vw,52px)}
+h2{font-size:clamp(26px,3.1vw,38px)}
+.cover h1{font-size:clamp(36px,6.4vw,76px)}
+.cover .lead{font-size:clamp(17px,1.6vw,22px)}
+.figure.q .qtext{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .qopt{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .atext{font-size:clamp(15px,.4vw + 13px,17.5px)}
+
+.figure.q .qfigs{gap:clamp(10px,1.6vw,22px)}
+.fml{overflow-x:auto;overflow-y:hidden}
+table{display:table;width:100%}
+.tblwrap{overflow-x:auto}
+
+@media (max-width:760px){
+  .page{padding:48px 0 44px}
+  .figure.q .qopt{display:block;width:100%}
+  .figure.q .qfigs{justify-content:flex-start}
+  
+  tbody td{font-size:16px;padding:11px 12px}
+  thead th{padding:2px 12px 0}
+  .note{font-size:14px}
+}
+@media (max-width:480px){
+  .figure.q .qtext{padding:16px 14px 4px}
+  .figure.q .qhint{padding-right:14px}
+  
+}
+
+.m_img img{max-width:100%}
+.qtext img.qimg{max-width:100%;display:block;margin:10px 0}
+.tex-raw{font-family:ui-monospace,Consolas,monospace;font-size:.92em;color:#33415a;background:#f1f5fa;border-radius:4px;padding:0 3px}
+</style></head><body>
+<div id="progress"></div>
+<section class="page cover"><div class="wrap"><div class="tag">高中物理</div><h1>高二寒假结课测</h1><div class="rule"></div></section><section class="page fresh"><div class="wrap"><div class="hd"><h2>习题</h2></div><figure class="figure q r" data-q="01" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">1.</b> 如图所示，MN和PQ是同一水平面内的平行光滑金属导轨，相距L= 0.50m.CD和EF是置于导轨上的两根金属棒，它们的质量均为 <span class="tex" data-tex="m = 0 . 1 0 \mathrm { k g }"></span> ，电阻均为r=1.0Ω，其余电阻可忽略不计.整个装置处在磁感应强度 <span class="tex" data-tex="B = 1 . 0 \mathrm { T }"></span> 、方向竖直向下的匀强磁场中.某时刻，金属棒CD突然获得一个瞬时冲量，以 <span class="tex" data-tex="v = 4 . 0 \mathrm { m / s }"></span> 的速度开始向右运动，求:
+
+<img class="qimg" src="img/L12/p-01.jpg">
+
+（1）金属棒EF所能达到的最大速度 <span class="tex" data-tex="\mathbf { \dot { \boldsymbol { v } } _ { m } }"></span>
+
+（2）在整个过程中，金属棒EF产生的热量 <span class="tex" data-tex="\boldsymbol { Q }"></span></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）</b></p><p class="aexp">（1）当两金属棒达到共速时，金属棒达到最大速度.取两金属棒为系统，从开始运动到达到共速的过程中，系统所受合外力为零，由动量守恒定律<span class="tex" data-tex="m v + 0 = 2 m v _ { \mathrm { m } }"></span>所以 <span class="tex" data-tex="v _ { \mathrm { m } } = { \frac { v } { 2 } } = 2 . 0 \mathrm { m / s }"></span></p><p class="aexp">（2）在此过程中，系统损失的机械能转化为电能，再以电流做功的形式转化为内能.因为两金属棒电阻相等，所以两棒上产生的热量也相等，设为Q.根据能量转化与守恒定律<span class="tex" data-tex="\begin{aligned} &amp;\frac{1}{2}mv^{2} = \frac{1}{2}(2m)v_{ m }^{2} + 2Q , \\&amp; 所以  \qquad Q = 0.20 J  .\\ \end{aligned}"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="02" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">2.</b> </p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）4倍</b></p><p class="aexp">（1）设磁场的磁感应强度大小为B，cd边刚进磁场时，线框做匀速运动的速度为 <span class="tex" data-tex="| v _ { 1 }"></span> ,cd
+   边上的感应电动势为 <span class="tex" data-tex="E _ { 1 }"></span> ，由法拉第电磁感应定律有
+   <span class="tex" data-tex="E _ { 1 } = 2 B l v _ { 1 }"></span> ①
+   设线框总电阻为R，此时线框中电流为 <span class="tex" data-tex="I _ { 1 }"></span> ，由闭合电路欧姆定律，有
+   <span class="tex" data-tex="I _ { 1 } = \frac { E _ { 1 } } { R }"></span> ②
+   设此时线框所受安培力为 <span class="tex" data-tex="F _ { 1 }"></span> ，有
+   <span class="tex" data-tex="F _ { 1 } = 2 I _ { 1 } l B"></span> ③
+   由于线框做匀速运动，其受力平衡，有
+   <span class="tex" data-tex="m g = F _ { 1 }"></span> ④</p><p class="aexp">如图所示，“凸”字形硬质金属线框质量为m，相邻各边互相垂直，且处于同一竖直平面内，ab边长为l，cd边长为2l，ab与cd平行，间距为2l.匀强磁场区域的上下边界均水平，磁场方向垂直于线框所在平面.开始时，cd边到磁场上边界的距离为2l，线框由静止释放，从cd边进入磁场直到ef、pq边进入磁场前，线框做匀速运动，在ef、pq边离开磁场后，ab边离开磁场之前，线框又做匀速运动.线框完全穿过磁场过程中产生的热量为Q.线框在下落过程中始终处于原竖直平面内，且ab、cd边保持水平，重力加速度为g；求</p><p class="aexp"><img class="qimg" src="img/L12/p-02.jpg"></p><p class="aexp">磁场区</p><p class="aexp">(1）线框ab边将离开磁场时做匀速运动的速度大小是cd边刚进入磁场时的几倍；</p><p class="aexp">(2）磁场上下边界间的距离H.</p><p class="aexp">由①②③④式得 <span class="tex" data-tex="v _ { 1 } = \frac { m g R } { 4 B ^ { 2 } l ^ { 2 } }"></span> ⑤设ab边离开磁场之前，线框做匀速运动的速度为 <span class="tex" data-tex="v _ { 2 }"></span> ，同理可得<span class="tex" data-tex="v _ { 2 } = \frac { m g R } { B ^ { 2 } l ^ { 2 } }"></span> 6由⑤⑥式得 <span class="tex" data-tex="\cdot v _ { 2 } = 4 v _ { 1 }"></span> ⑦</p><p class="aexp">（2）线框自释放直到cd边进入磁场前，由机械能守恒定律，有<span class="tex" data-tex="2 m g l = m { \frac { v _ { 1 } ^ { 2 } } { 2 } }"></span> ⑧线框完全穿过磁场的过程中，由能量守恒定律，有<span class="tex" data-tex="mg(2l + H) = \frac{1}{2}mv_{2}^{2} - \frac{1}{2}mv_{1}^{2} + Q"></span>由⑦⑧⑨式得 <span class="tex" data-tex="\stackrel { - } { H = \frac { Q } { m g } + 2 8 l }"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="03" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">3.</b> 某电阻元件在正常工作时，通过它的电流按如图所示的规律变化.今与这个电阻元件串联一个多用电表（已调至交流电流档），则多用电表的示数为（）↑IA 8 0 T/2 Ti 3T/2 t/s -3√2</p><p class="qopt">A. <span class="tex" data-tex="4 { \sqrt { 2 } } \mathrm { A }"></span></p><p class="qopt">B. 4A</p><p class="qopt">C. 5A</p><p class="qopt">D. <span class="tex" data-tex="5 { \sqrt { 2 } } \mathrm { A }"></span>
+
+<img class="qimg" src="img/L12/p-03.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">一个周期内产生的焦耳热为 <span class="tex" data-tex="{ \bf \nabla } _ { { \bf \nabla } } ^ { 2 } Q = { ( \frac { 8 } { \sqrt { 2 } } ) } ^ { 2 } R \frac { T } { 2 } + { ( 3 \sqrt { 2 } ) } ^ { 2 } R \frac { T } { 2 }"></span> 令 <span class="tex" data-tex="Q = I ^ { 2 } R T"></span> ，解得<span class="tex" data-tex="I = 5 \mathbf { A }"></span> ，所以C正确.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="04" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">4.</b> 如图所示，电阻为R，匝数为N，面积为S的矩形线圈在磁感应强度为B的匀强磁场中绕垂直于磁场的轴以某一角速度ω匀速转动，接入电路中变阻器的阻值为R.t= 0时，线圈平面与磁场垂直，各电表均为理想交流电表，则()
+
+<img class="qimg" src="img/L12/p-04.jpg"></p><p class="qopt">A. t = 0时，线圈中的感应电动势 <span class="tex" data-tex="E = N B S \omega"></span></p><p class="qopt">B. 电压表的示数为 <span class="tex" data-tex="\frac { N B S \omega } { R + r }"></span></p><p class="qopt">C. 滑片P向下滑动时，电流表的读数变大</p><p class="qopt">D. 线圈匀速运动的角速度ω变大时，电流表的读数变大</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">A选项:t=0时，线圈位于中性面，此时感应电动势为零，故A错误；B 选项:电压表的示数为路端电压的有效值，即 <span class="tex" data-tex="U = \frac { N B S \omega } { \sqrt { 2 } ( R + r ) }"></span> ·R，故B错误；C选项:滑片P向下滑动时，电阻增大，电流减小，所以电流表读数变小，故C错误；D选项:线圈匀速转动的角速度ω变大时，电动势的最大值 <span class="tex" data-tex="E _ { \mathrm { m } } = N B S \omega _ { \mathrm { i } }"></span> 增大，电动势有效值增大，电流表的读数变大，故D正确故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="05" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">5.</b> 如图甲所示的电路中，变压器原、副线圈匝数比为3:1，图乙是该变压器cd输入端交变电压U的图象， <span class="tex" data-tex="\mathbf { L } _ { 1 } , \mathbf { L } _ { 2 } , \mathbf { L } _ { 3 } , \mathbf { L } _ { 4 }"></span> 为四只规格均为 <span class="tex" data-tex="\text{&quot; }9 V  \quad 6 W  \text{&quot; }"></span> 的相同灯泡，各电表均为理想交流电表，开关K闭合.以下说法正确的是()
+
+<img class="qimg" src="img/L12/p-05.jpg">
+
+<img class="qimg" src="img/L12/p-06.jpg">
+
+甲
+
+<img class="qimg" src="img/L12/p-07.jpg">
+
+乙</p><p class="qopt">A. 电流表的示数为2A</p><p class="qopt">B. ab输入端输入功率 <span class="tex" data-tex="P _ { a b } = 1 8 \mathrm { W }"></span></p><p class="qopt">C. ab输入端电压的瞬时值表达式为 <span class="tex" data-tex="U _ { a b } = 2 7 { \sqrt { 2 } }"></span> sin <span class="tex" data-tex="1 0 0 \pi t ( \mathrm { V } )"></span></p><p class="qopt">D. 四只灯泡中除 <span class="tex" data-tex="\mathrm { L _ { 1 } }"></span> 外，其余均能正常发光</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p><p class="aexp">由输入端交变电压U的图象，可知其最大值为 <span class="tex" data-tex="1 2 7 { \sqrt { 2 } } \mathrm { V }"></span> ，有效值是27V副线圈电压为: <span class="tex" data-tex="U ^ { \prime } = { \frac { 1 } { 3 } } \times U _ { 1 } = { \frac { 1 } { 3 } } \times 2 7 = 9 \mathrm { V } ."></span>所以副线圈三只灯泡均能正常发光灯泡的额定电流； <span class="tex" data-tex="I_{0}=\frac{P}{U}=\frac{6}{9}=\frac{2}{3}\mathrm{A}"></span> J电流表的读数为 <span class="tex" data-tex="I _ { 2 } = 3 \times { \frac { 2 } { 3 } } \mathrm { A } = 2 \mathrm { A }"></span>原线圈电流为 <span class="tex" data-tex="I _ { 1 } = \frac { n _ { 2 } } { n _ { 1 } } \times \stackrel { \circ } { I _ { 2 } } = \frac { 1 } { 3 } \times 2 \mathrm { A } = \frac { 2 } { 3 } \mathrm { A }"></span>所以原线圈的灯泡也能正常发光，ab输入端电压为 <span class="tex" data-tex="U _ { a b } = U + U _ { 2 } = 9 + 2 7 = 3 6 \mathrm { V }"></span>输入端电压的瞬时值表达式为 <span class="tex" data-tex="U_{ab} = 36\sqrt{2}\sin100\pi t(V)"></span>四个灯泡都正常发光，所以ab输入端输入功率 <span class="tex" data-tex="P_{ab} = 4 \times 6 = 24 W"></span>故A正确，BCD错误.故选A.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="06" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">6.</b> 如图所示，某理想变压器有两个副线圈，副线圈匝数相同，所接电阻 <span class="tex" data-tex="R _ { 1 } = R _ { 2 }"></span> ，电表均为理想交流电表，D为二极管，原线圈接正弦交流电源，闭合开关S，稳定后()
+
+<img class="qimg" src="img/L12/p-08.jpg"></p><p class="qopt">A. 电压表示数比闭合S前大</p><p class="qopt">B. <span class="tex" data-tex="R _ { 2 }"></span> 的功率小于 <span class="tex" data-tex="R _ { 1 }"></span> 的功率</p><p class="qopt">C. 通过 <span class="tex" data-tex="R _ { 2 }"></span> 的电流为零</p><p class="qopt">D. 电流表示数与闭合S前相同</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">A.因为原线圈电压及匝数比不变，根据 <span class="tex" data-tex="\frac { U _ { 1 } } { U _ { 2 } } = \frac { n _ { 1 } } { n _ { 2 } }"></span> 知，副线圈两端电压不变，电压表示数不变，故A错误；B.两个副线圈的电压相同， <span class="tex" data-tex="R _ { 2 }"></span> 只有一半时间有电流通过，所以消耗的功率 <span class="tex" data-tex="R _ { 2 }"></span> 只有 <span class="tex" data-tex="R _ { 1 }"></span> 的一半，即<span class="tex" data-tex="R _ { 2 }"></span> 的功率小于 <span class="tex" data-tex="R _ { 1 }"></span> 的功率，故B正确；</p><p class="aexp">C.因为是交流电，二极管具有单向导电性，在半个周期有电流通过 <span class="tex" data-tex="R _ { 2 }"></span> ，故C错误；D.闭合S稳定后，输出功率增大，根据输入功率等于输出功率，知输入功率增大，由 <span class="tex" data-tex="P _ { 1 } = U _ { 1 } I _ { 1 }"></span>知，原线圈电流增大，电流表示数比闭合S前增大，故D错误.故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="07" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">7.</b> 图甲为远距离输电示意图，升压变压器原、副线圈匝数比为1:100，远距离输电线的总电阻为100Ω，若升压变压器的输入电压如图乙所示，输入功率为750kW.下列说法正确的有（)
+
+<img class="qimg" src="img/L12/p-09.jpg">
+
+甲
+
+<img class="qimg" src="img/L12/p-10.jpg">
+
+乙</p><p class="qopt">A. 用户端交变电流的频率50Hz</p><p class="qopt">B. 用户端电压为250V</p><p class="qopt">C. 输电线中的电流为30A</p><p class="qopt">D. 输电线路损耗功率为180kW</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>AC</b></p><p class="aexp">升压变压器的输入电压有效值为250V，功率为750kW，电流大小为3000A，故升压变压器副线圈处电流大小为30A，电压大小为25000V，则降压变压器处原线圈电压大小为<span class="tex" data-tex="( 2 5 0 0 0 - 3 0 \times 1 0 0 ) \mathrm { V }"></span> ，根据线圈匝数比可以看出用户处电压为220V，频率为50Hz，输电电流为30A，损耗功率为 <span class="tex" data-tex="P = I^{2}R = 90000\mathrm{W}"></span>故选AC.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="08" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">8.</b> 某质点做简谐运动的振动图像如图所示，则（)
+
+<img class="qimg" src="img/L12/p-11.jpg"></p><p class="qopt">A. t = 0.2s时，质点速度方向沿x正方向</p><p class="qopt">B. t = 0.2s时，质点加速度方向沿x负方向</p><p class="qopt">C. 0.2s～ 0.4s内质点的速度先减小后增大</p><p class="qopt">D. 0.2s～0.4s内质点的加速度先增大后减小</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">A 选项:t=0.2s时，图像切线的斜率为负值，质点速度方向沿x负方向，故A错误；B 选项:t = 0.2s时，质点的位移为正，由加速度 <span class="tex" data-tex="i a = - { \frac { k x } { m } }"></span> ，可知加速度沿x负方向，故B正确；C选项:在0.2s～0.4s内，图象切线的斜率先增大后减小，则质点的速度先增大后减小，故C错误；D选项:在0.2s～0.4s内，位移先减小后增大，由 <span class="tex" data-tex="a = - { \frac { k x } { m } }"></span> ，可知质点的加速度先减小后增大，故D错误.故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="09" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">9.</b> 如图所示，A、B、C、D四个单摆的摆长分别为l、2l、 <span class="tex" data-tex="l , \frac { l } { 2 }"></span> ，摆球的质量分别为2m、2m、m <span class="tex" data-tex="\cdot \frac { m } { 2 }"></span> ，四个单摆静止地悬挂在一根水平细线上.现让A球振动起来，通过水平细线迫使B、C、D也振动起来，则下列说法正确的是（）
+
+<img class="qimg" src="img/L12/p-12.jpg"></p><p class="qopt">A. <span class="tex" data-tex="2 \pi { \sqrt { \frac { L } { g } } }"></span> A球振动周期为</p><p class="qopt">B. A、B、C、D四个单摆的周期均相同</p><p class="qopt">C. B、C、D中因D的质量最小，故其振幅是最大的</p><p class="qopt">D. B、C、D中C的振幅最大E. B、C、D中C的振幅最小</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>ABD</b></p><p class="aexp"><span class="tex" data-tex="2 \pi { \sqrt { \frac { l } { g } } } ."></span> A选项，B选项:由题意，A做自由振动，其振动周期就等于其固有周期 ，而B、C、D在A产生的驱动力作用下做受迫振动，受迫振动的周期等于驱动力的周期，即等于A的固有周期，所以三个单摆的振动周期相等，故AB正确；</p><p class="aexp">C选项，D选项，E选项:振幅大小与质量大小无关；由于C、A的摆长相等，则C的固有周期与驱动力周期相等，产生共振，其振幅比B，D摆大，故D正确；故CE错误故选ABD.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="10" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">10.</b> 一列横波沿x轴传播， <span class="tex" data-tex="t _ { 1 }"></span> 一 <span class="tex" data-tex="t _ { 2 }"></span> 时刻波的图象分别如图所示虚线和实线，已知 <span class="tex" data-tex="t _ { 2 } - t _ { 1 } = { \frac { 7 } { 8 } } \mathbf { s }"></span> ，波速<span class="tex" data-tex="v = 1 2 \mathrm { m / s }"></span> ，则（）
+
+<img class="qimg" src="img/L12/p-13.jpg"></p><p class="qopt">A. 该波沿x轴正方向传播</p><p class="qopt">B. 图中P质点在 <span class="tex" data-tex="t _ { 1 }"></span> 时刻运动方向水平向左</p><p class="qopt">C. 图中P质点在1s内向左平移12m</p><p class="qopt">D. 图中P质点在1s内通过的路程为0.8m</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">A.由图象读出波长为λ= 6m，则该波的周期为 <span class="tex" data-tex="T = { \frac { \lambda } { v } } = { \frac { 6 } { 1 2 } } \mathrm { s } = 0 . 5 \mathrm { s } ."></span> .因为<span class="tex" data-tex="\frac { t _ { 2 } - t _ { 1 } } { T } = \frac { \frac { 7 } { 8 } } { 0 . 5 } = 1 \frac { 3 } { 4 }"></span> ，即 <span class="tex" data-tex="t _ { 2 } - t _ { 1 } = 1 \frac { 3 } { 4 } T"></span> 根据波形的平移法得知，该波沿x轴负方向传播.故A错误；B.C.简谐横波横波沿æ轴传播的过程中，介质中质点不向前移动，只在各自的平衡位置附近振动，运动方向应与x轴垂直，不可能向左.故BC错误；D.时间 <span class="tex" data-tex="t = 1 \mathrm { s } = 2 T"></span> ，根据质点做简谐运动时，在一个周期内通过的路程是四个振幅，可得质点P在1s内通过的路程为 <span class="tex" data-tex="S = 8A = 8 \times 0.1  m  = 0.8  m"></span> .故D正确.故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="11" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">11.</b> 一列简谐横波沿直线由a向b传播，相距10.5m的a、6两处的质点振动图象如图中a、b所示，则()
+
+<img class="qimg" src="img/L12/p-14.jpg"></p><p class="qopt">A. 该波的振幅可能是20cm</p><p class="qopt">B. 该波的波长可能是8.4m</p><p class="qopt">C. 该波的波速可能是1.5m/s</p><p class="qopt">D. 该波由a传播到b可能历时5.0s</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">A.由图读出，该波的振幅为A=10cm，故A错误；BC.由图看出，在t= 0时刻，质点b经过平衡位置向上运动，质点a位于波谷，波由a向b传播结合波形得到:a、6间距离与波长的关系为: <span class="tex" data-tex="\Delta x = 1 0 . 5 \mathrm { m } = \left( n + \frac { 3 } { 4 } \right) \lambda \quad , \quad ( \quad n = 0 , 1 , 2 \ldots ,"></span>），得到波长为: <span class="tex" data-tex="\lambda = \frac { 4 2 } { 4 n + 3 } \mathrm { m }"></span> ，n是整数，λ不可能等于8.4m；波速为:42 <span class="tex" data-tex="v = \frac{\lambda}{T} = \frac{\overline{4n + 3}}{4} = \frac{10.5}{4n + 3}  m/s"></span> ，当n = 1时， <span class="tex" data-tex="v = 1 . 5 \mathrm { m / s }"></span> ，故B错误，C正确；D.该波由a传播到b的时间为 <span class="tex" data-tex="\stackrel { \circ } { t } = \left( n + \frac { 3 } { 4 } \right) T = ( 4 n + 3 ) \mathbf { s }"></span> <span class="tex" data-tex="( \; n = 0 , 1 , 2 , \dots )"></span> ，由于n是整数，t坏可能等于5s，故D错误故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="12" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">12.</b> 如图所示，在水中有一厚度不计的薄玻璃片做成的中空三棱镜，里面是空气，一束白光A从三棱镜左边射入，从三棱镜右边射出时发生色散，散出的可见光分布在a点和b点之间，则（）
+
+<img class="qimg" src="img/L12/p-15.jpg"></p><p class="qopt">A. 从a点射出的是红光，从b点射出的是紫光</p><p class="qopt">B. 从a点射出的是紫光，从b点射出的是红光</p><p class="qopt">C. 从a点和b点射出的都是红光</p><p class="qopt">D. 从a点和b点射出的都是紫光</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">如图所示，由 <span class="tex" data-tex="n_{ 紫 } &gt; n_{ 红 }"></span> ，所以紫光偏得最厉害，所以从a点射出的是紫光，从b点射出的是红光.</p><p class="aexp"><img class="qimg" src="img/L12/p-16.jpg"></p><p class="aexp">故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="13" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">13.</b> 一束光线从折射率为1.5的玻璃射向空气，入射角为 <span class="tex" data-tex="1 4 5 ^ { \circ }"></span> .下列四幅光路图中正确的是（）</p><p class="qopt">A.
+
+<img class="qimg" src="img/L12/p-17.jpg"></p><p class="qopt">B.
+
+<img class="qimg" src="img/L12/p-18.jpg"></p><p class="qopt">C.
+
+<img class="qimg" src="img/L12/p-19.jpg"></p><p class="qopt">D.
+
+<img class="qimg" src="img/L12/p-20.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p><p class="aexp">光从玻璃进入a空气可能发生全反射，根据反射临界角公式可计算出$\sin c = { \frac { 1 } { n } } = { \frac { 1 } { 1 . 5 } } 0为斥力，F&lt;0为引力.a、b、c、d为x轴上四个特定的位置.现把乙分子从a处由静止释放，则以下判断正确的是() ①乙分子由a到b做加速运动，由到c做减速运动②乙分子由a到c做加速运动，到达c时速度最大③乙分子由a到b的过程中，两分子间的分子势能一直减小④乙分子由到d的过程中，两分子间的分子势能一直增大</p><p class="aexp"><img class="qimg" src="img/L12/p-31.jpg"></p><p class="aexp">A. ①② B. ③④ C. ①④ D. ②③</p><p class="aexp">【答案】D</p><p class="aexp">【解析】①.从a到c，分子力一直为引力，分子力一直做正功，分子乙一直做加速运动，故①错误；②.乙分子由a到c，分子力为引力，分子力对乙做正功，乙做加速运动，c到d分子力为斥力，分子乙做减速运动，所以到达c点时速度最大.故②正确；③.乙分子由a到6的过程中，分子力一直做正功，故分子势能一直减小，故③正确；④.乙分子由到c的过程中，分子力一直做正功，故分子势能一直减小；乙分子由c到d的过程中，分子力做负功，分子势能增大，故④错误.故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="25" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">25.</b> 如图所示， <span class="tex" data-tex="p - T"></span> 图上的a → b → c表示一定质量理想气体的状态变化过程，这一过程在p - V图上的图线应是图乙中的(p、V和T分别表示气体的压强、体积和热力学温度)（)</p><p class="qopt">A.
+
+<img class="qimg" src="img/L12/p-32.jpg"></p><p class="qopt">B.
+
+<img class="qimg" src="img/L12/p-33.jpg"></p><p class="qopt">C.
+
+<img class="qimg" src="img/L12/p-34.jpg"></p><p class="qopt">D.
+
+<img class="qimg" src="img/L12/p-35.jpg">
+
+<img class="qimg" src="img/L12/p-36.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p><p class="aexp">由理想气体状态方程可知 <span class="tex" data-tex="\frac { p V } { T } = C \; , \; p = \frac { C } { V } T \; , \; p -"></span> T图的斜率表示体积的倒数 <span class="tex" data-tex="a \rightarrow b"></span>体积不变， <span class="tex" data-tex="b \rightarrow c \rangle"></span> 温度不变，且b→ c体积增大，对照p-V图象可知，选项A正确.故选A.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="26" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">26.</b> 如图所示，纵坐标表示压强p、横坐标表示热力学温度T.一定质量的理想气体，经历了<span class="tex" data-tex="A - B - C - A"></span> 的状态变化，则下列结论正确的是()
+
+<img class="qimg" src="img/L12/p-37.jpg"></p><p class="qopt">A. 状态A- B，理想气体的密度增大</p><p class="qopt">B. 状态A-B，单位时间内对单位面积器壁碰撞的分子数变少</p><p class="qopt">C. 状态B- C，外界对理想气体做正功</p><p class="qopt">D. 状态B-C，理想气体的内能增加E. 状态C-A，理想气体向外界放出热量</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BCE</b></p><p class="aexp">A选项:由图像可知，状态A-B，温度升高，压强不变，根据盖吕萨克定律 <span class="tex" data-tex="\frac{V}{T} = C  可"></span>知，体积增大，所以气体密度减小，故A错误；</p><p class="aexp">B选项:由A项分析可知，状态A一B，体积增大，所以单位时间内对单位面积器壁碰撞的分子数变少，故B正确；</p><p class="aexp">C选项:由图像可知，状态B-C，压强增大，温度不变，根据玻意耳定律 <span class="tex" data-tex="PV = C  可"></span> 知，体积减小，外界对理想气体做正功，故C正确；</p><p class="aexp">D选项:由图像可知，状态B-C，温度不变，理想气体内能不变，故D错误；</p><p class="aexp">E选项:由图像可知，状态C-A，温度降低，气体内能减小；根据理想气体状态方程 <span class="tex" data-tex="{ \frac { P V } { T } } = C"></span>可知，体积不变，气体做功为零，根据热力学第一定律可知，气体应放热，故E正确</p><p class="aexp">故选BCE.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+</div></section>
+<div id="fabs"><button class="fab ghost" id="fab-note"><span class="dot"></span><span class="t">讲授要点</span></button></div>
+<script src="../lib/katex.min.js"></script>
+<script>/* 课件：滚动阅读 + 三维演示开关 + 备注 */
+(function () {
+  'use strict';
+
+  /* ---------- 滚动出现 ---------- */
+  const io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) {
+        e.target.classList.add('on');
+        io.unobserve(e.target);
+      }
+    });
+  }, { rootMargin: '0px 0px -10% 0px', threshold: 0.05 });
+  document.querySelectorAll('.r').forEach(function (el) { io.observe(el); });
+
+  /* ---------- 题目图：按顺序一张一张加载（前面的先来） ---------- */
+  const qimgs = Array.prototype.slice.call(document.querySelectorAll('img.lazy-q'));
+  let busy = false;
+
+  function pickNext() {
+    const vh = window.innerHeight || 800;
+    // 视口附近优先，其余按文档顺序（从头往后）
+    const near = qimgs.find(function (im) {
+      if (im.dataset.loaded) return false;
+      const r = im.getBoundingClientRect();
+      return r.top < vh + 700 && r.bottom > -400;
+    });
+    if (near) return near;
+    return qimgs.find(function (im) { return !im.dataset.loaded; });
+  }
+
+  function pump() {
+    if (busy) return;
+    const im = pickNext();
+    if (!im) return;
+    busy = true;
+    im.dataset.loaded = '1';
+    im.addEventListener('load', function () {
+      busy = false;
+      im.classList.add('ready');
+      setTimeout(pump, 35);
+    }, { once: true });
+    im.addEventListener('error', function () {
+      busy = false;
+      setTimeout(pump, 500);
+    }, { once: true });
+    im.src = im.dataset.src;
+  }
+
+  let tick = 0;
+  window.addEventListener('scroll', function () {
+    if (++tick % 5) return;
+    if (!busy) pump();
+  }, { passive: true });
+
+  if (qimgs.length) {
+    if (document.readyState === 'complete') setTimeout(pump, 120);
+    else window.addEventListener('load', function () { setTimeout(pump, 120); });
+  }
+
+
+  /* ---------- 顶部进度 ---------- */
+  const bar = document.getElementById('progress');
+  function onScroll() {
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0).toFixed(2) + '%';
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+
+  /* ---------- 备注 ---------- */
+  const noteBtn = document.getElementById('fab-note');
+  function toggleNotes() {
+    const on = document.body.classList.toggle('show-notes');
+    if (noteBtn) noteBtn.querySelector('.t').textContent = on ? '隐藏要点' : '讲授要点';
+  }
+
+  if (noteBtn) noteBtn.addEventListener('click', toggleNotes);
+
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'n' || e.key === 'N') toggleNotes();
+  });
+
+  /* ---------- 题目卡：点一下出答案 ---------- */
+  document.querySelectorAll('.figure.q').forEach(function (fig) {
+    function toggle() {
+      const open = fig.classList.toggle('open');
+      const img = fig.querySelector('.ans img');
+      if (open && img && !img.getAttribute('src')) img.setAttribute('src', img.getAttribute('data-src'));
+      const hint = fig.querySelector('.qhint');
+      if (hint) hint.textContent = open ? '收起答案' : '点一下看答案';
+    }
+    fig.addEventListener('click', toggle);
+    fig.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    });
+  });
+
+  /* ---------- 给验收脚本用 ---------- */
+  window.__deck = {
+    count: document.querySelectorAll('.page').length,
+    notes: toggleNotes,
+    labUrl: (document.getElementById('fab-lab') || {}).href || '',
+    state: function () {
+      return { notes: document.body.classList.contains('show-notes') };
+    }
+  };
+})();
+
+
+/* ---------- 公式渲染（KaTeX） ---------- */
+(function () {
+  if (typeof katex === 'undefined') return;
+  var list = document.querySelectorAll('.tex');
+  for (var i = 0; i < list.length; i++) {
+    var el = list[i];
+    var src = el.getAttribute('data-tex') || '';
+    if (!src) continue;
+    try {
+      katex.render(src, el, { throwOnError: true, displayMode: false, strict: false });
+    } catch (e) {
+      el.textContent = src;
+      el.classList.add('tex-raw');
+    }
+  }
+})();
+</script></body></html>

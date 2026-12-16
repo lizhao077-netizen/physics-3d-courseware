@@ -1,0 +1,643 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>几何光学 · 网页课件</title>
+<link rel="stylesheet" href="../lib/katex.min.css">
+<style>:root{
+  --bg:#f7f8fb; --panel:#ffffff; --ink:#16202f; --ink2:#33415a; --dim:#5f6f86;
+  --line:#e2e7f0; --line2:#cfd7e4;
+  --cyan:#0d9c84; --cyan-d:#0a7d6a; --soft-cyan:#e9f7f4;
+  --amber:#d07a1c; --amber-d:#a85f10; --soft-amber:#fdf3e6;
+  --blue:#2f6fd0; --soft-blue:#ecf2fc;
+  --red:#c9433c; --violet:#6b4ec9;
+  --shadow:0 10px 30px rgba(22,32,47,.07);
+  --shadow-lg:0 22px 60px rgba(22,32,47,.16);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);line-height:1.72;
+  font-family:"Microsoft YaHei","PingFang SC","Source Han Sans SC",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+img,svg,canvas{max-width:100%}
+
+/* ---------- 进度条 ---------- */
+#progress{position:fixed;left:0;top:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,var(--cyan),var(--blue));transition:width .12s linear}
+
+/* ---------- 页面 ---------- */
+.page{padding:72px 0 64px;position:relative}
+.page .wrap{max-width:1040px;margin:0 auto;padding:0 48px;position:relative}
+.page.fresh{border-top:1px solid var(--line)}
+
+.cover{padding:0;min-height:92vh;display:flex;align-items:center;
+  background:linear-gradient(160deg,#ffffff 0%,#f2f6fc 55%,#eaf3f8 100%)}
+.cover .wrap{padding-top:40px;padding-bottom:40px}
+.cover .eyebrow{font-size:15px;letter-spacing:4px;color:var(--cyan-d);font-weight:700}
+.cover h1{font-size:76px;line-height:1.12;margin:18px 0 18px;letter-spacing:2px;font-weight:800}
+.cover .lead{font-size:22px;color:var(--ink2);max-width:760px}
+.cover .rule{width:92px;height:5px;border-radius:3px;margin:26px 0 0;
+  background:linear-gradient(90deg,var(--cyan),var(--blue))}
+
+.divider .bignum{font-size:120px;font-weight:900;line-height:.92;color:#e9eef7;
+  letter-spacing:-2px;margin-bottom:-6px}
+.divider h2{font-size:46px;margin-bottom:12px}
+.divider .lead{font-size:20px;color:var(--dim);max-width:720px}
+
+/* ---------- 标题层级 ---------- */
+.tag{display:inline-block;font-size:13px;letter-spacing:3px;color:var(--cyan-d);
+  font-weight:700;margin-bottom:10px}
+h2{font-size:38px;line-height:1.28;font-weight:800;letter-spacing:.3px;margin-bottom:22px}
+h3{font-size:19px;font-weight:700;color:var(--ink);margin-bottom:8px}
+p{font-size:18px;color:var(--ink2);margin-bottom:14px}
+.lead{font-size:21px;color:var(--ink2)}
+.small{font-size:15.5px;color:var(--dim);line-height:1.85}
+.hl{color:var(--cyan-d);font-weight:700}
+.hl2{color:var(--amber-d);font-weight:700}
+.hl3{color:var(--blue);font-weight:700}
+.warn{color:var(--red);font-weight:700}
+b{font-weight:700;color:var(--ink)}
+
+/* ---------- 版式 ---------- */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.cols.w6{grid-template-columns:1.05fr .95fr}
+.cols.w3{grid-template-columns:repeat(3,1fr)}
+.cols>*{min-width:0}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.stack{display:flex;flex-direction:column;gap:14px}
+.mt{margin-top:20px}.mt2{margin-top:32px}
+.ctr{display:flex;align-items:center;justify-content:center}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;
+  padding:20px 22px;box-shadow:var(--shadow)}
+.card.cy{background:var(--soft-cyan);border-color:#c7e9e2}
+.card.am{background:var(--soft-amber);border-color:#f0dcc0}
+.card p,.card li{font-size:16px;line-height:1.72;color:var(--ink2);margin-bottom:0}
+.card p+p{margin-top:8px}
+
+.figure{background:var(--panel);border:1px solid var(--line);border-radius:18px;
+  padding:14px 16px 8px;box-shadow:var(--shadow)}
+.figure figcaption{font-size:14px;color:var(--dim);text-align:center;padding:8px 0 6px}
+
+/* ---------- 题目卡（点击出答案） ---------- */
+.figure.q{cursor:pointer;padding:0;overflow:hidden;transition:border-color .18s,box-shadow .18s}
+.figure.q:hover{border-color:var(--cyan);box-shadow:0 12px 30px rgba(13,156,132,.13)}
+.figure.q:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.figure.q .qimg{padding:14px 16px 4px}
+.figure.q .qimg img{width:100%;display:block}
+.figure.q .ans{display:none;border-top:1px dashed var(--line2);background:#fbfcfe;padding:12px 16px 14px}
+.figure.q .ans img{width:100%;display:block}
+
+/* 题目图：加载中占位（宽高已由属性占好，不会跳动） */
+.figure.q img.lazy-q{background:linear-gradient(100deg,#f1f4f9 25%,#e6edf6 45%,#f1f4f9 65%);
+  background-size:220% 100%;animation:qload 1.5s linear infinite;border-radius:6px}
+.figure.q img.lazy-q.ready{background:none;animation:none}
+@keyframes qload{0%{background-position:120% 0}100%{background-position:-40% 0}}
+
+.figure.q.open .ans{display:block}
+.figure.q .qhint{font-size:13.5px;font-weight:700;color:var(--cyan-d);text-align:right;
+  padding:4px 16px 12px}
+.figure.q .qhint::after{content:" ↓"}
+.figure.q.open .qhint::after{content:" ↑"}
+
+/* ---------- 列表 ---------- */
+ul.dot{list-style:none;display:flex;flex-direction:column;gap:11px}
+ul.dot>li{font-size:17.5px;line-height:1.7;color:var(--ink2);padding-left:24px;position:relative}
+ul.dot>li::before{content:"";position:absolute;left:2px;top:.66em;width:8px;height:8px;
+  border-radius:2px;background:var(--cyan);transform:rotate(45deg)}
+ul.num{list-style:none;counter-reset:n;display:flex;flex-direction:column;gap:13px}
+ul.num>li{counter-increment:n;position:relative;padding-left:50px;font-size:17.5px;
+  line-height:1.7;color:var(--ink2)}
+ul.num>li::before{content:counter(n);position:absolute;left:0;top:2px;width:30px;height:30px;
+  border-radius:9px;background:var(--soft-cyan);border:1px solid #bfe4dc;color:var(--cyan-d);
+  font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center}
+
+/* ---------- 公式 ---------- */
+.fml{font-family:"Cambria Math",Georgia,"Times New Roman",serif;font-size:30px;line-height:1.7;
+  text-align:center;color:var(--ink);background:var(--soft-cyan);border:1px solid #c7e9e2;
+  border-radius:14px;padding:14px 20px;margin:16px 0;overflow-x:auto}
+.fml i{font-style:italic;color:var(--cyan-d);padding:0 1px}
+.fml.big{font-size:38px;padding:18px 22px;background:var(--panel);border-color:#cfe9e4;
+  box-shadow:var(--shadow)}
+.fml.am{background:var(--soft-amber);border-color:#f0dcc0}
+.fml.am i{color:var(--amber-d)}
+.fml .op{color:var(--dim);padding:0 6px;font-style:normal}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.72em;line-height:1.18;margin:0 4px}
+.frac>span:first-child{border-bottom:1.5px solid rgba(22,32,47,.5);padding:0 6px 2px}
+
+/* ---------- 表格 ---------- */
+.tbl{width:100%;border-collapse:collapse;font-size:16.5px;background:var(--panel);
+  border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:10px}
+.tbl th{text-align:left;font-weight:700;color:var(--ink);padding:13px 14px;
+  background:#f1f4fa;border-bottom:1px solid var(--line);font-size:15.5px}
+.tbl td{padding:13px 14px;border-bottom:1px solid var(--line);color:var(--ink2);line-height:1.6}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .k{color:var(--amber-d);font-weight:700}
+.tbl.center td,.tbl.center th{text-align:center}
+
+/* ---------- 滚动出现 ---------- */
+.r{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.3,1)}
+.r.on{opacity:1;transform:none}
+
+/* ---------- 备注 ---------- */
+.note{display:none;margin-top:26px;padding:16px 18px;border-radius:12px;
+  background:#fffbe9;border:1px dashed #e8d9a8;font-size:15px;line-height:1.8;color:#6b5c2e}
+.note::before{content:"讲授要点";display:block;font-size:11.5px;letter-spacing:2px;
+  color:#a8873a;font-weight:700;margin-bottom:6px}
+body.show-notes .note{display:block}
+
+/* ---------- 浮动按钮 ---------- */
+#fabs{position:fixed;right:26px;bottom:26px;z-index:55;display:flex;flex-direction:column;
+  gap:10px;align-items:flex-end}
+a.fab{text-decoration:none}
+.fab{display:inline-flex;align-items:center;gap:9px;font-size:14.5px;font-weight:700;
+  color:#fff;background:linear-gradient(180deg,#12a88e,#0b8f79);border:none;border-radius:999px;
+  padding:12px 20px;cursor:pointer;box-shadow:0 10px 26px rgba(11,143,121,.32);
+  transition:transform .15s,box-shadow .15s;font-family:inherit}
+.fab:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(11,143,121,.4)}
+.fab.ghost{background:#fff;color:var(--ink2);border:1px solid var(--line2);
+  box-shadow:0 8px 22px rgba(22,32,47,.1);font-weight:600}
+.fab .dot{width:8px;height:8px;border-radius:50%;background:#fff;opacity:.9}
+.fab.ghost .dot{background:var(--line2)}
+
+/* ---------- 三维演示浮层 ---------- */
+
+/* ---------- 小按钮 ---------- */
+.ctl{display:inline-flex;align-items:center;gap:9px;font-family:inherit;font-size:15px;
+  color:var(--ink2);background:var(--panel);border:1px solid var(--line2);border-radius:10px;
+  padding:9px 16px;cursor:pointer;transition:.15s;margin-top:6px}
+.ctl:hover{border-color:var(--cyan);color:var(--cyan-d)}
+.ctl .dot{width:8px;height:8px;border-radius:50%;background:var(--cyan)}
+.ck{color:var(--cyan-d);font-weight:700}
+
+/* ---------- 打印 ---------- */
+@media print{
+  #fabs,#progress{display:none}
+  .page{page-break-after:always;padding:24px 0}
+  .r{opacity:1;transform:none}
+}
+
+@media (max-width:860px){
+  .page .wrap{padding:0 26px}
+  .cols,.cols.w6,.cols.w3{grid-template-columns:1fr}
+  .cover h1{font-size:48px}
+  h2{font-size:28px}
+  .fml{font-size:23px}
+  .fml.big{font-size:27px}
+  #fabs{right:14px;bottom:14px}
+}
+
+/* ---------- 表格（对比 / 步骤） ---------- */
+table{width:100%;border-collapse:separate;border-spacing:0 9px;margin:4px 0 2px}
+thead th{font-size:13.5px;color:var(--dim);font-weight:700;text-align:left;padding:2px 16px 0}
+tbody td{padding:14px 16px;background:var(--panel);font-size:19px;color:var(--ink2);
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);vertical-align:middle}
+tbody td:first-child{border-left:1px solid var(--line);border-radius:13px 0 0 13px;
+  font-weight:700;color:var(--cyan-d);white-space:nowrap}
+tbody td:last-child{border-right:1px solid var(--line);border-radius:0 13px 13px 0}
+tbody tr{box-shadow:var(--shadow)}
+
+/* ---------- 题目正文（文字 + 裁剪配图） ---------- */
+.figure.q .qtext{font-size:17.5px;line-height:1.85;color:var(--ink)}
+.figure.q .qline{margin:0 0 8px;text-align:justify}
+.figure.q .qline .qno{color:var(--cyan-d);margin-right:2px}
+.figure.q .qopt{display:inline-block;width:48%;vertical-align:top;margin:0 0 2px;font-size:17.5px}
+.figure.q .qfigs{margin:12px 0 10px;display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end}
+.figure.q .qfigs img{display:block;max-width:100%;height:auto}
+
+.figure.q .qfigs .cap{font-size:14px;color:var(--dim);text-align:center;margin-top:4px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.86em;line-height:1.15;margin:0 .18em}
+.fr>span:first-child{border-bottom:1px solid currentColor;padding:0 .18em}
+.fr>span:last-child{padding:0 .18em}
+.rt{border-top:1px solid currentColor;padding:0 1px;margin-right:-1px}
+
+/* ---------- 文字版答案 ---------- */
+.figure.q .atext{font-size:16.5px;line-height:1.9;color:var(--ink2)}
+.figure.q .atext .alab{color:var(--blue);font-weight:700;margin:0 0 8px}
+.figure.q .atext .alab b{color:var(--cyan-d)}
+.figure.q .atext .aexp{margin:0 0 6px;text-align:justify}
+.figure.q .atext .aexp:last-child{margin-bottom:0}
+
+/* ---------- 题目卡内边距（别贴着边框） ---------- */
+.figure.q .qtext{padding:22px clamp(18px,2.4vw,30px) 6px}
+.figure.q .qhint{padding-right:clamp(18px,2.4vw,30px)}
+.figure.q .atext{padding:4px 2px}
+
+/* ---------- 不同屏幕适配 ---------- */
+.page .wrap{padding:0 clamp(18px,4vw,52px)}
+h2{font-size:clamp(26px,3.1vw,38px)}
+.cover h1{font-size:clamp(36px,6.4vw,76px)}
+.cover .lead{font-size:clamp(17px,1.6vw,22px)}
+.figure.q .qtext{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .qopt{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .atext{font-size:clamp(15px,.4vw + 13px,17.5px)}
+
+.figure.q .qfigs{gap:clamp(10px,1.6vw,22px)}
+.fml{overflow-x:auto;overflow-y:hidden}
+table{display:table;width:100%}
+.tblwrap{overflow-x:auto}
+
+@media (max-width:760px){
+  .page{padding:48px 0 44px}
+  .figure.q .qopt{display:block;width:100%}
+  .figure.q .qfigs{justify-content:flex-start}
+  
+  tbody td{font-size:16px;padding:11px 12px}
+  thead th{padding:2px 12px 0}
+  .note{font-size:14px}
+}
+@media (max-width:480px){
+  .figure.q .qtext{padding:16px 14px 4px}
+  .figure.q .qhint{padding-right:14px}
+  
+}
+
+.m_img img{max-width:100%}
+.qtext img.qimg{max-width:100%;display:block;margin:10px 0}
+.tex-raw{font-family:ui-monospace,Consolas,monospace;font-size:.92em;color:#33415a;background:#f1f5fa;border-radius:4px;padding:0 3px}
+</style></head><body>
+<div id="progress"></div>
+<section class="page cover"><div class="wrap"><div class="tag">高中物理</div><h1>几何光学</h1><div class="rule"></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>几何光学</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>1. 知识引入</h2></div><p>阳光能够照亮水中的鱼和水草，同时我们也能通过水面看到太阳的倒影，这说明什么呢？均匀介质中光沿直线传播和光的反射的知识我们已经学习过，大家还记得吗？那么光的折射遵循什么规律呢？</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>2. 知识导图</h2></div><p><img class="qimg" src="img/L01/p-01.jpg"></p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>3. 学习目标</h2></div><p>1.认识光的折射现象和反射现象，知道法线、入射角、反射角、折射角的含义。</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><h2>习题</h2></div><figure class="figure q r" data-q="02" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">2.</b> 理解折射定律，会利用折射率的公式解决一些计算问题，认识全反射现象，了解全反射发生的条件，能列举生活中全反射现象的实例。</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="03" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">3.</b> 认识光的色散现象，理解光的色散现象发生的原因。
+
+## 一、光的折射
+
+## 1. 核心知识
+
+光从空气射到水面时，一部分进入水中，另一部分光返回空气中.一般来说，光从第1种介质射到它与第2种介质的界面时，一部分光会返回到第1种介质，这个现象叫做光的反射；另一部分会进入第2种介质，这个现象叫做光的折射.在反射和折射现象中，光路是可逆的
+
+<img class="qimg" src="img/L01/p-02.jpg">
+
+## 1.光沿直线传播及光的反射定律复习
+
+(1)光在同一种均匀介质中沿直线传播.光在真空中的传播速度最大，约为 <span class="tex" data-tex="c = 3 \times 1 0 ^ { 8 } \mathrm { m / s }"></span>
+
+(2)光从一种介质射到两种介质的分界面时会发生反射，反射光线与入射光线、法线处在同一平面内，反射光线与入射光线分别位于法线的两侧；反射角等于入射角.这就是光的反射定律.
+
+## 2.光的折射定律
+
+荷兰数学家斯涅耳通过大量的实验数据分析，得到了以下结论:
+
+折射光线与入射光线、法线处在同一平面内，折射光线与入射光线分别位于法线的两侧，入射角的正弦跟折射角的正弦成正比.这就是光的折射定律.即 <span class="tex" data-tex="{ \frac { \sin \theta _ { 1 } } { \sin \theta _ { 2 } } } = n"></span>
+
+## 3.折射率
+
+## (1)折射率的定义
+
+光从真空射入某种介质发生折射时，入射角 <span class="tex" data-tex="| \theta _ { 1 } |"></span> 的正弦跟折射角 <span class="tex" data-tex="\theta _ { 2 }"></span> 的正弦之比是一个常数，这个常数仅由两种介质的性质决定，叫做这种介质的绝对折射率，简称折射率，用符号n表示
+
+$<span class="tex" data-tex="
+n = \frac{\sin \theta_{1}}{\sin \theta_{2}}
+"></span><span class="tex" data-tex="
+
+在实际应用中，我们遇到最多的情况是光从空气射入某种介质，或从某种介质射入空气.而空气对光的传播影响很小，可以作为真空处理
+
+## (2)折射率与光速的关系
+
+研究表明，光在不同介质中的速度不同；某种介质的折射率等于光在真空中的传播速度c与光在这种介质中的传播速度v之比，即 "></span>n = { \frac { c } { v } }$
+
+任何介质的折射率都大于1
+
+## (3)几种介质的折射率
+
+| 介质 | 金刚石 | 玻璃 | 酒精 | 水 | 空气 |
+| --- | --- | --- | --- | --- | --- |
+| 折射率 | 2.42 | 1.5-1.8 | 1.36 | 1.33 | 1.00028 |
+
+提示:在讲完这部分内容后，教师可以让学生自己画出平行玻璃砖和三棱镜这两种重要光学元件的折射光路图.
+
+## 2. 例题讲解
+
+## 折射定律</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="01" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">1.</b> 空气中一束会聚光束会聚于一点，如图所示，若在虚线位置插入厚平行玻璃砖时，则会聚点将(）
+
+<img class="qimg" src="img/L01/p-03.jpg"></p><p class="qopt">A. 在原位置</p><p class="qopt">B. 向上移动</p><p class="qopt">C. 向下移动</p><p class="qopt">D. 向右移动</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="02" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">2.</b> 光从某种玻璃中射向空气，入射角 <span class="tex" data-tex="| \theta _ { 1 } |"></span> 从零开始增大到某一值的过程中，折射角 <span class="tex" data-tex="| \theta _ { 2 }"></span> ，也随之增大，则下列说法正确的是()</p><p class="qopt">A. 比值 <span class="tex" data-tex="\frac { \theta _ { 1 } } { \theta _ { 2 } }"></span> 不变</p><p class="qopt">B. 比值 <span class="tex" data-tex="\frac { \sin \theta _ { 1 } } { \sin \theta _ { 2 } }"></span> 是一个大于1的常数</p><p class="qopt">C. 比值 <span class="tex" data-tex="\frac { \sin \theta _ { 1 } } { \sin \theta _ { 2 } }"></span> 不变</p><p class="qopt">D. 比值 <span class="tex" data-tex="\frac { \sin \theta _ { 1 } ^ { - } } { \sin \theta _ { 2 } }"></span> 是一个小于1的常数</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>CD</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="03" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">3.</b> 根据图中的漫画，判断下列说法中正确的是()
+
+<img class="qimg" src="img/L01/p-04.jpg"></p><p class="qopt">A. 人看到的是鱼的实像，位置变浅了些</p><p class="qopt">B. 人看到的是鱼的虚像，位置变浅了些</p><p class="qopt">C. 鱼看到的是人的实像，位置偏低了些</p><p class="qopt">D. 鱼看到的是人的虚像，位置偏高了</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BD</b></p><p class="aexp">略.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="04" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">4.</b> 如图所示，某同学记录了光线在空气和某介质的分界面上发生的光路变化，思考后回答以下问题.
+
+<img class="qimg" src="img/L01/p-05.jpg">
+
+分界面是
+
+入射光线是
+
+介质折射率为
+
+光在介质中传播速度为</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>$N</b></p><p class="aexp">根据反射定律知反射光线与入射光线关于法线对称，故 <span class="tex" data-tex="M M ^ { \prime }"></span> 是法线， <span class="tex" data-tex="N N ^ { \prime } ,"></span> 是分界面；光线 <span class="tex" data-tex="L _ { 3 }"></span> 为入射光线，光线 <span class="tex" data-tex="L _ { 1 }"></span> 为折射光线，光线从介质射向空气，则知入射角为 <span class="tex" data-tex="i = 3 0 ^ { \circ }"></span> ，折射角为 <span class="tex" data-tex="r = 6 0 ^ { \circ }"></span> ，介质的折射率为: <span class="tex" data-tex="n = { \frac { \sin r } { \sin i } } = { \sqrt { 3 } }"></span> 。1光在该介质中的传速度是 <span class="tex" data-tex="v = { \frac { c } { n } } = { \frac { 3 \times 1 0 ^ { 8 } { \mathrm { m / s } } } { \sqrt { 3 } } } \approx 1 . 7 3 \times 1 0 ^ { 8 } { \mathrm { m / s } }"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="05" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">5.</b> 如图所示，一截面为正三角形的棱镜，其折射率为 <span class="tex" data-tex="\sqrt { 3 }"></span> .今有一束单色光射到它的一个侧面，经折射后与底边平行，再射向另一侧面后射出.那么，出射光线相对于第一次射向棱镜的入射光线偏离的角度为
+
+<img class="qimg" src="img/L01/p-06.jpg"></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>$6</b></p><p class="aexp">由题意知折射角 <span class="tex" data-tex="\gamma = 3 0 ^ { \circ }"></span> ，所以入射角sin <span class="tex" data-tex="i = n \sin \gamma = \frac{\sqrt{3}}{2}"></span> ，即 <span class="tex" data-tex="i = 6 0 ^ { \circ }"></span> .再由几何关系</p><p class="aexp">可以得到光线的偏向角为 <span class="tex" data-tex="1 \theta = 6 0 ^ { \circ }"></span> ，如图.</p><p class="aexp"><img class="qimg" src="img/L01/p-07.jpg"></p><p class="aexp">故答案为: <span class="tex" data-tex="6 0 ^ { \circ }"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="06" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">6.</b> 一半径为R的 <span class="tex" data-tex="\frac { 1 } { 4 }"></span> 球体放置在水平桌面上，球体由折射率为 <span class="tex" data-tex="\sqrt { 3 }"></span> 的透明材料制成.在过球心O的竖直平面内有一束光线，平行于桌面射到球体表面上，折射入球体后再从竖直表面射出.如图所示，已知入射光线与桌面的距离为 <span class="tex" data-tex="\frac { \sqrt { 3 } R } { 2 }"></span> ，求出射角θ？
+
+<img class="qimg" src="img/L01/p-08.jpg"></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>光线在竖直表面的出射角是</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="01" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">1.</b> 光疏介质和光密介质
+
+不同介质的折射率不同，我们把折射率较小的介质叫做光疏介质，折射率较大的介质叫做光密介质
+
+(1)光疏介质与光密介质是相对的.例如水晶对水来说是光密介质，对金刚石来说则是光疏介质
+
+(2)光从光疏介质射入光密介质时，折射角小于入射角；光从光密介质射入光疏介质时，折射角大于入射角.
+
+## 2.全反射
+
+光从光密介质射入光疏介质时，在界面处有一部分光反射回原介质中，另一部分光折射到光疏介质中.随着入射角的增大，折射角也会逐渐增大，且折射光线越来越弱，反射光线越来越强.入射角增大到某一角度（通常称为临界角C），使折射角达到90°时，折射光线会完全消失，只剩下反射光线，这种现象叫做全反射.
+
+<img class="qimg" src="img/L01/p-09.jpg">
+
+(1)发生全反射的条件:
+
+①光从光密介质射入光疏介质.
+
+②入射角等于或大于临界角.
+
+(2)临界角的计算:
+
+光从介质射入真空时，临界角满足: <span class="tex" data-tex="\frac{\sin 90^{\circ}}{\sin C} = n"></span> ，即 <span class="tex" data-tex="\sin C = { \frac { 1 } { n } }"></span>
+
+(3)应用:
+
+海市蜃楼和我们常用的光导纤维，都是利用了全反射的原理
+
+## 2. 例题讲解</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="07" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">7.</b> 光纤通信中，光导纤维传递光信号的物理原理是利用光的 现象.要产生这种现象，必须满足的条件是:光从光密介质射向\_，且入射角等于或大于</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>全反射；光疏介质；临界角</b></p><p class="aexp">略.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="08" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">8.</b> 某种介质对空气的折射率是 <span class="tex" data-tex="\sqrt { 2 }"></span> ，一束光从该介质射向空气，入射角是 <span class="tex" data-tex="\cdot 6 0 ^ { \circ }"></span> ，则下列光路图中正确的是（图中I为空气，ⅡI为介质）（）</p><p class="qopt">A.
+
+<img class="qimg" src="img/L01/p-10.jpg"></p><p class="qopt">B.
+
+<img class="qimg" src="img/L01/p-11.jpg"></p><p class="qopt">C.
+
+<img class="qimg" src="img/L01/p-12.jpg"></p><p class="qopt">D.
+
+<img class="qimg" src="img/L01/p-13.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">由题意知，光由光密介质射向光疏介质，由sin <span class="tex" data-tex="C = { \frac { 1 } { n } } = { \frac { 1 } { \sqrt { 2 } } }"></span> ，得 $C = 4 5 ^ { \circ } n红，所以紫光偏得最厉害，所以从a点射出的是紫光，从b点射出的是红光.</p><p class="aexp"><img class="qimg" src="img/L01/p-23.jpg"></p><p class="aexp">故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="17" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">17.</b> 固定的半圆形玻璃砖的横截面如图，O点为圆心， <span class="tex" data-tex="o o ^ { \prime }"></span> 为直径MN的垂线.足够大的光屏PQ紧靠玻璃砖右侧且垂直于MN，由A、B两种单色光组成的一束光沿半径方向射向O点，入射光线与<span class="tex" data-tex="o o ^ { \prime }"></span> 夹角θ较小时，光屏NQ区域出现两个光斑，逐渐增大0角，当θ= α时，光屏NQ区域A光的光斑消失，继续增大θ角，当θ=β时，光屏NQ区域B光的光斑消失，则（)
+
+<img class="qimg" src="img/L01/p-24.jpg"></p><p class="qopt">A. 玻璃砖对A光的折射率比对B光的大</p><p class="qopt">B. A光在玻璃砖中传播速度比B光的大</p><p class="qopt">C. <span class="tex" data-tex="\alpha  n _ { B }"></span> ，故A正确；B.由 <span class="tex" data-tex="n = { \frac { c } { v } }"></span> 得 <span class="tex" data-tex="{ \cdot } v _ { A } &gt; v _ { B }"></span> ，故B错误；C.当 <span class="tex" data-tex="\alpha  \beta \mathbb { H }"></span> 寸，A、B两种单色光在NQ区域的光斑都消失了，说明两种单色光在MN界面均发生了全反射，所以A光与B光的反射光为一束光，在NP区域形成一个光斑，故D正确故选AD.方法二:A.根据题意:“当 <span class="tex" data-tex="\theta = \alpha  时"></span> ，光屏NQ区域A光的光斑消失，继续增大θ角，当 <span class="tex" data-tex="| \theta = \beta"></span>时，光屏NQ区域B光的光斑消失”，说明A光先发生了全反射，A光的临界角小于B光的临界角，而发生全反射的临界角C满足: <span class="tex" data-tex="\sin C = { \frac { 1 } { n } }"></span> ，可知，玻璃砖对A光的折射率比对B光的大，故A正确；B.玻璃砖对A光的折射率比对B光的大，由 <span class="tex" data-tex="n = { \frac { c } { v } }"></span> 知，A光在玻璃砖中传播速度比B光的小.故B错误.
+
+C.据题可知:A光的临界角 <span class="tex" data-tex="c _ { A } = \alpha"></span> .B光的临界角 <span class="tex" data-tex="c _ { B } = \beta"></span>
+
+当 <span class="tex" data-tex="\alpha &lt; \theta &lt;"></span> β时，B光尚未发生全反射现象，故光屏上应该看到2个亮斑，其中包含NP侧的反射光斑（A、B重合）以及NQ一侧的B光的折射光线形成的光斑.故C错误.</p><p class="qopt">D.当 <span class="tex" data-tex="\beta &lt; \theta &lt; 9 0 ^ { \circ }"></span> 时，A、B两光均发生了全反射，故仅能看到NP侧的反射光斑（A、B重合）.故D正确.故选AD.【标注】【素养】科学推理【知识点】光导纤维【知识点】光的全反射现象</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="18" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">18.</b> 公园里灯光喷泉的水池中有处于同一深度若干彩灯，在晚上观察不同颜色彩灯的深度和水面上被照亮的面积，下列说法正确的是()</p><p class="qopt">A. 红灯看起来较浅，红灯照亮的水面面积较小</p><p class="qopt">B. 红灯看起来较深，红灯照亮的水面面积较小</p><p class="qopt">C. 红灯看起来较浅，红灯照亮的水面面积较大</p><p class="qopt">D. 红灯看起来较深，红灯照亮的水面面积较大</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">光源在水中的视深为 <span class="tex" data-tex="h_{ 视 } = \frac{h_{ 实 }}{n}"></span> ，因为红光的折射率最小，则红灯看起来较深.根据<span class="tex" data-tex="\sin C = { \frac { 1 } { n } }"></span> 知，红光的折射率最小，则红光发生全反射的临界角最大，在红光照在水面上产生的圆的半径最大，则被照亮的水面面积较大.故D正确，A、B、C错误.故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="19" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">19.</b> 为了测量池塘里水的折射率，他设计了一个实验，操作如下:在一个半径为r的软木塞的圆心处插上一枚大头针，让木塞浮在水面上.调整大头针插入软木塞的深度，使它露在外面的长度为h，如图所示.这时从水面上方的各个方向往液体中看，恰好看不到大头针.利用测得的数据r和h，即可求出水的折射率.请写明他的分析过程和结论.（提示:应用全反射知识求解）
+
+<img class="qimg" src="img/L01/p-25.jpg"></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>$\frac</b></p><p class="aexp">略.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="20" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">20.</b> 由红光和紫光组成的复合光束，从某种介质射到介质和真空的界面后，光的路径可能是下面图中的（）
+
+A.
+
+C.
+
+<img class="qimg" src="img/L01/p-26.jpg">
+
+B.
+
+D.
+
+<img class="qimg" src="img/L01/p-27.jpg"></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p><p class="aexp">CD.光在界面上会发生反射，因反射光线与入射光线一定关于法线对称，故反射后的光为复合光，故CD错误；AB.光经界面折射后，会到达真空中，由于紫光的频率较高，故其临界角要小，故紫光比红光易发生全反射，若只有一束光射出的话，只能是红光，故A正确，B错误.故选A.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="21" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">21.</b> 如图所示，截面为等腰三角形的棱镜顶角 <span class="tex" data-tex="\alpha = 4 1 . 3 0 ^ { \circ }"></span> ，一束白光以较大的入射角θ从棱镜的一侧射入，通过棱镜后从另一个侧面射出，在光屏上形成由红到紫的彩色光带.当入射角θ逐渐减小到零的过程中，请根据下表中该棱镜材料对各种色光的折射率和发生全反射的临界角，判断光屏上彩色光带的变化情况(）
+
+<img class="qimg" src="img/L01/p-28.jpg">
+
+光屏
+
+| 色光 | 红 | 橙 | 黄 | 绿 | 蓝 | 紫 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 折射率 | 1.513 | 1.514 | 1.517 | 1.519 | 1.528 | 1.532 |
+| 临界角 | 41.37° | 41.31° | 41.23° | 41.17° | 40.88° | <span class="tex" data-tex="4 0 . 7 5 ^ { \circ }"></span> |</p><p class="qopt">A. 红光最先消失，最后光屏上剩下黄、绿、蓝、紫四种色光</p><p class="qopt">B. 紫光最先消失，最后光屏上只剩下红、橙两种色光</p><p class="qopt">C. 紫光最先消失，最后光屏上没有任何色光</p><p class="qopt">D. 红光最先消失，最后光屏上没有任何色光</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">由题意，从棱镜右侧面出射时的入射角会由小到大变化，而紫光对应的临界角最小，故最先达到，紫光先消失；当入射角最大时，光线垂直于左侧面入射，此时右侧面的入射角大小正好等于棱镜顶角，小于橙光的临界角，故红光和橙光未消失；故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="22" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">22.</b> 光从某种玻璃中射向空气，入射角 <span class="tex" data-tex="| \theta _ { 1 }"></span> 从零开始增大到某一值的过程中，折射角 <span class="tex" data-tex="| \theta _ { 2 } |"></span> 也随之增大，则下列说法正确的是()</p><p class="qopt">A. 比值 <span class="tex" data-tex="[ \theta _ { 1 } / \theta _ { 2 } ]"></span> 不变</p><p class="qopt">B. 比值sin <span class="tex" data-tex="\theta _ { 1 } / \sin \theta _ { 2 }"></span> 是一个大于1的常数</p><p class="qopt">C. 比值 <span class="tex" data-tex="\sin \theta _ { 1 } / \sin \theta _ { 2 }"></span> 不变</p><p class="qopt">D. 比值sin <span class="tex" data-tex="\theta _ { 1 } / \sin \theta _ { 2 }"></span> 是一个小于1的常数</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>CD</b></p><p class="aexp">略</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="23" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">23.</b> 如图，玻璃棱镜的截面为等腰三角形，顶角α为 <span class="tex" data-tex="1 3 0 ^ { \circ }"></span> .一束光线垂直于ab面射入棱镜，又从ac面射出.出射光线与入射光线之间的夹角为 <span class="tex" data-tex="1 3 0 ^ { \circ }"></span> .则此棱镜材料的折射率是（）
+
+$<span class="tex" data-tex="
+\sqrt { 3 }
+"></span><span class="tex" data-tex="
+
+"></span><span class="tex" data-tex="
+\frac { \sqrt { 3 } } { 2 }
+"></span><span class="tex" data-tex="
+
+"></span><span class="tex" data-tex="
+\frac { \sqrt { 3 } } { 3 }
+"></span><span class="tex" data-tex="
+
+&lt;img class=&quot;qimg&quot; src=&quot;img/p-29.jpg&quot;&gt;
+
+"></span><span class="tex" data-tex="
+\frac { 3 } { 2 }
+"></span>$</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p><p class="aexp">根据几何关系得入射角: <span class="tex" data-tex="i = \theta_{2} = 30^{\circ}"></span> ，折射角为: <span class="tex" data-tex="\gamma = \theta _ { 1 } + \theta _ { 2 } = 3 0 ^ { \circ } + 3 0 ^ { \circ } = 6 0 ^ { \circ }"></span>由折射定律得折射率为 <span class="tex" data-tex="n = \frac{\sin \gamma}{\sin i} = \frac{\sin 60^{\circ}}{\sin 30^{\circ}} = \sqrt{3}"></span> ，所以A正确</p><p class="aexp"><img class="qimg" src="img/L01/p-30.jpg"></p><p class="aexp">故选A.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="24" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">24.</b> 一束复色光由空气射向一块平行平面玻璃砖，经折射分成两束单色光a、b.已知a是紫光，b是红光，则下列光路图中正确的是（）</p><p class="qopt">A.</p><p class="qopt">B.
+
+<img class="qimg" src="img/L01/p-31.jpg">
+
+<img class="qimg" src="img/L01/p-32.jpg"></p><p class="qopt">C.</p><p class="qopt">D.
+
+<img class="qimg" src="img/L01/p-33.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p><p class="aexp">因为a光的频率大于b光的频率，所以b光的波长大于a光的波长，即玻璃砖对a光的折射率大于对的折射率，所以进入玻璃砖后相对于法线b在外侧，a光在内侧，从玻璃砖射出后，根据折射定律，从玻璃砖中射出光的折射角是相同的，即平行关系</p><p class="aexp">故选A.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+</div></section>
+<div id="fabs"><button class="fab ghost" id="fab-note"><span class="dot"></span><span class="t">讲授要点</span></button></div>
+<script src="../lib/katex.min.js"></script>
+<script>/* 课件：滚动阅读 + 三维演示开关 + 备注 */
+(function () {
+  'use strict';
+
+  /* ---------- 滚动出现 ---------- */
+  const io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) {
+        e.target.classList.add('on');
+        io.unobserve(e.target);
+      }
+    });
+  }, { rootMargin: '0px 0px -10% 0px', threshold: 0.05 });
+  document.querySelectorAll('.r').forEach(function (el) { io.observe(el); });
+
+  /* ---------- 题目图：按顺序一张一张加载（前面的先来） ---------- */
+  const qimgs = Array.prototype.slice.call(document.querySelectorAll('img.lazy-q'));
+  let busy = false;
+
+  function pickNext() {
+    const vh = window.innerHeight || 800;
+    // 视口附近优先，其余按文档顺序（从头往后）
+    const near = qimgs.find(function (im) {
+      if (im.dataset.loaded) return false;
+      const r = im.getBoundingClientRect();
+      return r.top < vh + 700 && r.bottom > -400;
+    });
+    if (near) return near;
+    return qimgs.find(function (im) { return !im.dataset.loaded; });
+  }
+
+  function pump() {
+    if (busy) return;
+    const im = pickNext();
+    if (!im) return;
+    busy = true;
+    im.dataset.loaded = '1';
+    im.addEventListener('load', function () {
+      busy = false;
+      im.classList.add('ready');
+      setTimeout(pump, 35);
+    }, { once: true });
+    im.addEventListener('error', function () {
+      busy = false;
+      setTimeout(pump, 500);
+    }, { once: true });
+    im.src = im.dataset.src;
+  }
+
+  let tick = 0;
+  window.addEventListener('scroll', function () {
+    if (++tick % 5) return;
+    if (!busy) pump();
+  }, { passive: true });
+
+  if (qimgs.length) {
+    if (document.readyState === 'complete') setTimeout(pump, 120);
+    else window.addEventListener('load', function () { setTimeout(pump, 120); });
+  }
+
+
+  /* ---------- 顶部进度 ---------- */
+  const bar = document.getElementById('progress');
+  function onScroll() {
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0).toFixed(2) + '%';
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+
+  /* ---------- 备注 ---------- */
+  const noteBtn = document.getElementById('fab-note');
+  function toggleNotes() {
+    const on = document.body.classList.toggle('show-notes');
+    if (noteBtn) noteBtn.querySelector('.t').textContent = on ? '隐藏要点' : '讲授要点';
+  }
+
+  if (noteBtn) noteBtn.addEventListener('click', toggleNotes);
+
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'n' || e.key === 'N') toggleNotes();
+  });
+
+  /* ---------- 题目卡：点一下出答案 ---------- */
+  document.querySelectorAll('.figure.q').forEach(function (fig) {
+    function toggle() {
+      const open = fig.classList.toggle('open');
+      const img = fig.querySelector('.ans img');
+      if (open && img && !img.getAttribute('src')) img.setAttribute('src', img.getAttribute('data-src'));
+      const hint = fig.querySelector('.qhint');
+      if (hint) hint.textContent = open ? '收起答案' : '点一下看答案';
+    }
+    fig.addEventListener('click', toggle);
+    fig.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    });
+  });
+
+  /* ---------- 给验收脚本用 ---------- */
+  window.__deck = {
+    count: document.querySelectorAll('.page').length,
+    notes: toggleNotes,
+    labUrl: (document.getElementById('fab-lab') || {}).href || '',
+    state: function () {
+      return { notes: document.body.classList.contains('show-notes') };
+    }
+  };
+})();
+
+
+/* ---------- 公式渲染（KaTeX） ---------- */
+(function () {
+  if (typeof katex === 'undefined') return;
+  var list = document.querySelectorAll('.tex');
+  for (var i = 0; i < list.length; i++) {
+    var el = list[i];
+    var src = el.getAttribute('data-tex') || '';
+    if (!src) continue;
+    try {
+      katex.render(src, el, { throwOnError: true, displayMode: false, strict: false });
+    } catch (e) {
+      el.textContent = src;
+      el.classList.add('tex-raw');
+    }
+  }
+})();
+</script></body></html>
