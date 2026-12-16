@@ -1,0 +1,544 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>机械能守恒 · 网页课件</title>
+<link rel="stylesheet" href="../lib/katex.min.css">
+<style>:root{
+  --bg:#f7f8fb; --panel:#ffffff; --ink:#16202f; --ink2:#33415a; --dim:#5f6f86;
+  --line:#e2e7f0; --line2:#cfd7e4;
+  --cyan:#0d9c84; --cyan-d:#0a7d6a; --soft-cyan:#e9f7f4;
+  --amber:#d07a1c; --amber-d:#a85f10; --soft-amber:#fdf3e6;
+  --blue:#2f6fd0; --soft-blue:#ecf2fc;
+  --red:#c9433c; --violet:#6b4ec9;
+  --shadow:0 10px 30px rgba(22,32,47,.07);
+  --shadow-lg:0 22px 60px rgba(22,32,47,.16);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);line-height:1.72;
+  font-family:"Microsoft YaHei","PingFang SC","Source Han Sans SC",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+img,svg,canvas{max-width:100%}
+
+/* ---------- 进度条 ---------- */
+#progress{position:fixed;left:0;top:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,var(--cyan),var(--blue));transition:width .12s linear}
+
+/* ---------- 页面 ---------- */
+.page{padding:72px 0 64px;position:relative}
+.page .wrap{max-width:1040px;margin:0 auto;padding:0 48px;position:relative}
+.page.fresh{border-top:1px solid var(--line)}
+
+.cover{padding:0;min-height:92vh;display:flex;align-items:center;
+  background:linear-gradient(160deg,#ffffff 0%,#f2f6fc 55%,#eaf3f8 100%)}
+.cover .wrap{padding-top:40px;padding-bottom:40px}
+.cover .eyebrow{font-size:15px;letter-spacing:4px;color:var(--cyan-d);font-weight:700}
+.cover h1{font-size:76px;line-height:1.12;margin:18px 0 18px;letter-spacing:2px;font-weight:800}
+.cover .lead{font-size:22px;color:var(--ink2);max-width:760px}
+.cover .rule{width:92px;height:5px;border-radius:3px;margin:26px 0 0;
+  background:linear-gradient(90deg,var(--cyan),var(--blue))}
+
+.divider .bignum{font-size:120px;font-weight:900;line-height:.92;color:#e9eef7;
+  letter-spacing:-2px;margin-bottom:-6px}
+.divider h2{font-size:46px;margin-bottom:12px}
+.divider .lead{font-size:20px;color:var(--dim);max-width:720px}
+
+/* ---------- 标题层级 ---------- */
+.tag{display:inline-block;font-size:13px;letter-spacing:3px;color:var(--cyan-d);
+  font-weight:700;margin-bottom:10px}
+h2{font-size:38px;line-height:1.28;font-weight:800;letter-spacing:.3px;margin-bottom:22px}
+h3{font-size:19px;font-weight:700;color:var(--ink);margin-bottom:8px}
+p{font-size:18px;color:var(--ink2);margin-bottom:14px}
+.lead{font-size:21px;color:var(--ink2)}
+.small{font-size:15.5px;color:var(--dim);line-height:1.85}
+.hl{color:var(--cyan-d);font-weight:700}
+.hl2{color:var(--amber-d);font-weight:700}
+.hl3{color:var(--blue);font-weight:700}
+.warn{color:var(--red);font-weight:700}
+b{font-weight:700;color:var(--ink)}
+
+/* ---------- 版式 ---------- */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.cols.w6{grid-template-columns:1.05fr .95fr}
+.cols.w3{grid-template-columns:repeat(3,1fr)}
+.cols>*{min-width:0}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.stack{display:flex;flex-direction:column;gap:14px}
+.mt{margin-top:20px}.mt2{margin-top:32px}
+.ctr{display:flex;align-items:center;justify-content:center}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;
+  padding:20px 22px;box-shadow:var(--shadow)}
+.card.cy{background:var(--soft-cyan);border-color:#c7e9e2}
+.card.am{background:var(--soft-amber);border-color:#f0dcc0}
+.card p,.card li{font-size:16px;line-height:1.72;color:var(--ink2);margin-bottom:0}
+.card p+p{margin-top:8px}
+
+.figure{background:var(--panel);border:1px solid var(--line);border-radius:18px;
+  padding:14px 16px 8px;box-shadow:var(--shadow)}
+.figure figcaption{font-size:14px;color:var(--dim);text-align:center;padding:8px 0 6px}
+
+/* ---------- 题目卡（点击出答案） ---------- */
+.figure.q{cursor:pointer;padding:0;overflow:hidden;transition:border-color .18s,box-shadow .18s}
+.figure.q:hover{border-color:var(--cyan);box-shadow:0 12px 30px rgba(13,156,132,.13)}
+.figure.q:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.figure.q .qimg{padding:14px 16px 4px}
+.figure.q .qimg img{width:100%;display:block}
+.figure.q .ans{display:none;border-top:1px dashed var(--line2);background:#fbfcfe;padding:12px 16px 14px}
+.figure.q .ans img{width:100%;display:block}
+
+/* 题目图：加载中占位（宽高已由属性占好，不会跳动） */
+.figure.q img.lazy-q{background:linear-gradient(100deg,#f1f4f9 25%,#e6edf6 45%,#f1f4f9 65%);
+  background-size:220% 100%;animation:qload 1.5s linear infinite;border-radius:6px}
+.figure.q img.lazy-q.ready{background:none;animation:none}
+@keyframes qload{0%{background-position:120% 0}100%{background-position:-40% 0}}
+
+.figure.q.open .ans{display:block}
+.figure.q .qhint{font-size:13.5px;font-weight:700;color:var(--cyan-d);text-align:right;
+  padding:4px 16px 12px}
+.figure.q .qhint::after{content:" ↓"}
+.figure.q.open .qhint::after{content:" ↑"}
+
+/* ---------- 列表 ---------- */
+ul.dot{list-style:none;display:flex;flex-direction:column;gap:11px}
+ul.dot>li{font-size:17.5px;line-height:1.7;color:var(--ink2);padding-left:24px;position:relative}
+ul.dot>li::before{content:"";position:absolute;left:2px;top:.66em;width:8px;height:8px;
+  border-radius:2px;background:var(--cyan);transform:rotate(45deg)}
+ul.num{list-style:none;counter-reset:n;display:flex;flex-direction:column;gap:13px}
+ul.num>li{counter-increment:n;position:relative;padding-left:50px;font-size:17.5px;
+  line-height:1.7;color:var(--ink2)}
+ul.num>li::before{content:counter(n);position:absolute;left:0;top:2px;width:30px;height:30px;
+  border-radius:9px;background:var(--soft-cyan);border:1px solid #bfe4dc;color:var(--cyan-d);
+  font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center}
+
+/* ---------- 公式 ---------- */
+.fml{font-family:"Cambria Math",Georgia,"Times New Roman",serif;font-size:30px;line-height:1.7;
+  text-align:center;color:var(--ink);background:var(--soft-cyan);border:1px solid #c7e9e2;
+  border-radius:14px;padding:14px 20px;margin:16px 0;overflow-x:auto}
+.fml i{font-style:italic;color:var(--cyan-d);padding:0 1px}
+.fml.big{font-size:38px;padding:18px 22px;background:var(--panel);border-color:#cfe9e4;
+  box-shadow:var(--shadow)}
+.fml.am{background:var(--soft-amber);border-color:#f0dcc0}
+.fml.am i{color:var(--amber-d)}
+.fml .op{color:var(--dim);padding:0 6px;font-style:normal}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.72em;line-height:1.18;margin:0 4px}
+.frac>span:first-child{border-bottom:1.5px solid rgba(22,32,47,.5);padding:0 6px 2px}
+
+/* ---------- 表格 ---------- */
+.tbl{width:100%;border-collapse:collapse;font-size:16.5px;background:var(--panel);
+  border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:10px}
+.tbl th{text-align:left;font-weight:700;color:var(--ink);padding:13px 14px;
+  background:#f1f4fa;border-bottom:1px solid var(--line);font-size:15.5px}
+.tbl td{padding:13px 14px;border-bottom:1px solid var(--line);color:var(--ink2);line-height:1.6}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .k{color:var(--amber-d);font-weight:700}
+.tbl.center td,.tbl.center th{text-align:center}
+
+/* ---------- 滚动出现 ---------- */
+.r{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.3,1)}
+.r.on{opacity:1;transform:none}
+
+/* ---------- 备注 ---------- */
+.note{display:none;margin-top:26px;padding:16px 18px;border-radius:12px;
+  background:#fffbe9;border:1px dashed #e8d9a8;font-size:15px;line-height:1.8;color:#6b5c2e}
+.note::before{content:"讲授要点";display:block;font-size:11.5px;letter-spacing:2px;
+  color:#a8873a;font-weight:700;margin-bottom:6px}
+body.show-notes .note{display:block}
+
+/* ---------- 浮动按钮 ---------- */
+#fabs{position:fixed;right:26px;bottom:26px;z-index:55;display:flex;flex-direction:column;
+  gap:10px;align-items:flex-end}
+a.fab{text-decoration:none}
+.fab{display:inline-flex;align-items:center;gap:9px;font-size:14.5px;font-weight:700;
+  color:#fff;background:linear-gradient(180deg,#12a88e,#0b8f79);border:none;border-radius:999px;
+  padding:12px 20px;cursor:pointer;box-shadow:0 10px 26px rgba(11,143,121,.32);
+  transition:transform .15s,box-shadow .15s;font-family:inherit}
+.fab:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(11,143,121,.4)}
+.fab.ghost{background:#fff;color:var(--ink2);border:1px solid var(--line2);
+  box-shadow:0 8px 22px rgba(22,32,47,.1);font-weight:600}
+.fab .dot{width:8px;height:8px;border-radius:50%;background:#fff;opacity:.9}
+.fab.ghost .dot{background:var(--line2)}
+
+/* ---------- 三维演示浮层 ---------- */
+
+/* ---------- 小按钮 ---------- */
+.ctl{display:inline-flex;align-items:center;gap:9px;font-family:inherit;font-size:15px;
+  color:var(--ink2);background:var(--panel);border:1px solid var(--line2);border-radius:10px;
+  padding:9px 16px;cursor:pointer;transition:.15s;margin-top:6px}
+.ctl:hover{border-color:var(--cyan);color:var(--cyan-d)}
+.ctl .dot{width:8px;height:8px;border-radius:50%;background:var(--cyan)}
+.ck{color:var(--cyan-d);font-weight:700}
+
+/* ---------- 打印 ---------- */
+@media print{
+  #fabs,#progress{display:none}
+  .page{page-break-after:always;padding:24px 0}
+  .r{opacity:1;transform:none}
+}
+
+@media (max-width:860px){
+  .page .wrap{padding:0 26px}
+  .cols,.cols.w6,.cols.w3{grid-template-columns:1fr}
+  .cover h1{font-size:48px}
+  h2{font-size:28px}
+  .fml{font-size:23px}
+  .fml.big{font-size:27px}
+  #fabs{right:14px;bottom:14px}
+}
+
+/* ---------- 表格（对比 / 步骤） ---------- */
+table{width:100%;border-collapse:separate;border-spacing:0 9px;margin:4px 0 2px}
+thead th{font-size:13.5px;color:var(--dim);font-weight:700;text-align:left;padding:2px 16px 0}
+tbody td{padding:14px 16px;background:var(--panel);font-size:19px;color:var(--ink2);
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);vertical-align:middle}
+tbody td:first-child{border-left:1px solid var(--line);border-radius:13px 0 0 13px;
+  font-weight:700;color:var(--cyan-d);white-space:nowrap}
+tbody td:last-child{border-right:1px solid var(--line);border-radius:0 13px 13px 0}
+tbody tr{box-shadow:var(--shadow)}
+
+/* ---------- 题目正文（文字 + 裁剪配图） ---------- */
+.figure.q .qtext{font-size:17.5px;line-height:1.85;color:var(--ink)}
+.figure.q .qline{margin:0 0 8px;text-align:justify}
+.figure.q .qline .qno{color:var(--cyan-d);margin-right:2px}
+.figure.q .qopt{display:inline-block;width:48%;vertical-align:top;margin:0 0 2px;font-size:17.5px}
+.figure.q .qfigs{margin:12px 0 10px;display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end}
+.figure.q .qfigs img{display:block;max-width:100%;height:auto}
+
+.figure.q .qfigs .cap{font-size:14px;color:var(--dim);text-align:center;margin-top:4px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.86em;line-height:1.15;margin:0 .18em}
+.fr>span:first-child{border-bottom:1px solid currentColor;padding:0 .18em}
+.fr>span:last-child{padding:0 .18em}
+.rt{border-top:1px solid currentColor;padding:0 1px;margin-right:-1px}
+
+/* ---------- 文字版答案 ---------- */
+.figure.q .atext{font-size:16.5px;line-height:1.9;color:var(--ink2)}
+.figure.q .atext .alab{color:var(--blue);font-weight:700;margin:0 0 8px}
+.figure.q .atext .alab b{color:var(--cyan-d)}
+.figure.q .atext .aexp{margin:0 0 6px;text-align:justify}
+.figure.q .atext .aexp:last-child{margin-bottom:0}
+
+/* ---------- 题目卡内边距（别贴着边框） ---------- */
+.figure.q .qtext{padding:22px clamp(18px,2.4vw,30px) 6px}
+.figure.q .qhint{padding-right:clamp(18px,2.4vw,30px)}
+.figure.q .atext{padding:4px 2px}
+
+/* ---------- 不同屏幕适配 ---------- */
+.page .wrap{padding:0 clamp(18px,4vw,52px)}
+h2{font-size:clamp(26px,3.1vw,38px)}
+.cover h1{font-size:clamp(36px,6.4vw,76px)}
+.cover .lead{font-size:clamp(17px,1.6vw,22px)}
+.figure.q .qtext{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .qopt{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .atext{font-size:clamp(15px,.4vw + 13px,17.5px)}
+
+.figure.q .qfigs{gap:clamp(10px,1.6vw,22px)}
+.fml{overflow-x:auto;overflow-y:hidden}
+table{display:table;width:100%}
+.tblwrap{overflow-x:auto}
+
+@media (max-width:760px){
+  .page{padding:48px 0 44px}
+  .figure.q .qopt{display:block;width:100%}
+  .figure.q .qfigs{justify-content:flex-start}
+  
+  tbody td{font-size:16px;padding:11px 12px}
+  thead th{padding:2px 12px 0}
+  .note{font-size:14px}
+}
+@media (max-width:480px){
+  .figure.q .qtext{padding:16px 14px 4px}
+  .figure.q .qhint{padding-right:14px}
+  
+}
+
+.m_img img{max-width:100%}
+.qtext img.qimg{max-width:100%;display:block;margin:10px 0}
+.tex-raw{font-family:ui-monospace,Consolas,monospace;font-size:.92em;color:#33415a;background:#f1f5fa;border-radius:4px;padding:0 3px}
+</style></head><body>
+<div id="progress"></div>
+<section class="page cover"><div class="wrap"><div class="tag">高中物理</div><h1>机械能守恒</h1><div class="rule"></div></section><section class="page fresh"><div class="wrap"><p><img class="qimg" src="img/L15/p-01.jpg"></p>
+<p><img class="qimg" src="img/L15/p-02.jpg"></p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>04机械能守恒</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>知识结构</h2></div><p>【必备知识】重力势能与弹性势能</p>
+<p>机械能守恒</p>
+<p>【必备知识】机械能守恒定律</p>
+<p>【情境问题】系统机械能守恒</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>学习目标</h2></div><p>1.明确机械能守恒定律的含义和适用条件，能判断具体的运动过程中机械能是否守恒</p>
+<p>2.能熟练地应用机械能守恒解题</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>一、 【必备知识】重力势能与弹性势能</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>1. 知识讲解</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>1. 重力势能</h2></div><p>（1）定义式: <span class="tex" data-tex="E _ { \mathrm { p } } = m g h"></span> ，其中h是物体相对零势能面的高度.重力势能是标量、状态量.</p>
+<p>(2）重力势能是相对量，大小与零势能面的选取有关，要确定重力势能，必须事先选定零势能面.</p>
+<p>（3）重力势能是物体与地球所组成的系统共有的，而不是物体单独具有的，通常说物体具有的重力势能，只是一种简化的说法.</p>
+<p>（4）重力做功与重力势能的关系</p>
+<p>①重力对物体做正功，物体的重力势能减少；重力对物体做负功（物体克服重力做功），物体的重力势能增加.</p>
+<p>②重力对物体所做的功等于物体重力势能的减小量，即 <span class="tex" data-tex="W _ { G } = - \Delta E _ { \mathrm { p } } = E _ { \mathrm { p 1 } } - E _ { \mathrm { p 2 } }"></span></p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><h2>习题</h2></div><figure class="figure q r" data-q="02" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">2.</b> 弹性势能
+
+（1）弹簧弹性势能的表达式: <span class="tex" data-tex="E _ { \mathrm { p } } = { \frac { 1 } { 2 } } k x ^ { 2 }"></span> ，其中k为弹簧的劲度系数， <span class="tex" data-tex="\pmb { x } )"></span> 为形变量.对于同一个弹簧，压缩和伸长相同形变量时弹性势能是一样的.
+
+（2）弹性势能具有相对性，其大小与零势能面的选取有关，通常规定弹簧处于原长时的弹性势能为零.
+
+（3）弹性势能是发生弹性形变的物体上所有质点因相对位置改变而具有的能量，因此弹性势能也是系统共有的.
+
+（4）弹簧弹力做功与弹性势能变化的关系
+
+弹簧的弹力做正功时，弹簧的弹性势能减少；弹簧的弹力做负功时（克服弹力做功），弹簧的弹性势能增加.
+
+## 2. 随堂巩固</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="01" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">1.</b> 两个截面积是S的铁桶放在同一水平面上，桶内装水，水面的高度分别为 <span class="tex" data-tex="\vert h _ { 1 }"></span> 和 <span class="tex" data-tex="| h _ { 2 } |"></span> ，且 <span class="tex" data-tex="h _ { 1 } &gt; h _ { 2 }"></span> ，如图所示，现将连接两桶的水管阀门K打开，最后两桶水面高度相同，若水的密度是 <span class="tex" data-tex="\mathrm { { : } } \rho"></span> ，则（）
+
+<img class="qimg" src="img/L15/p-03.jpg">
+
+h K h2</p><p class="qopt">A. 重力对水做的功为 <span class="tex" data-tex="( h _ { 1 } - h _ { 2 } ) ^ { 2 } \rho g S"></span></p><p class="qopt">B. 重力势能减少了 <span class="tex" data-tex="\frac { ( h _ { 1 } - h _ { 2 } ) ^ { 2 } g \rho S } { 4 }"></span></p><p class="qopt">C. 重力既做正功，又做负功，其总功为零</p><p class="qopt">D. 重力势能减少，说明重力做负功</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">将连接两桶的水管阀门打开后，两桶水面的高度均为 <span class="tex" data-tex="h = \frac { h _ { 1 } + h _ { 2 } } { 2 }"></span> ，相当于左边部分液体移动到了右边而其他部分的液体位置不发生变化，此过程液体重力势能减少了<span class="tex" data-tex="\Delta E_{p}=mg\Delta h=\rho Vg\Delta h=\rho(S\Delta h)g\Delta h=\rho gS(\Delta h)^{2}=\rho gS(h_{1}-h)^{2}=\frac{(h_{1}-h_{2})^{2}g\rho S}{4}"></span>故A错误，B正确.重力势能减少，说明重力做正功.故C、D错误.故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="02" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">2.</b> 关于物体的弹性势能，下列说法中正确的是()</p><p class="qopt">A. 任何发生形变的物体都具有弹性势能</p><p class="qopt">B. 拉伸时弹性势能一定大于压缩时弹性势能</p><p class="qopt">C. 拉伸长度相同时，劲度系数k越大的弹簧，弹性势能越大</p><p class="qopt">D. 弹簧变长时，它的弹性势能一定变大</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">发生弹性形变的物体具有弹性势能；物体弹性势能的大小和弹性形变的程度有关，而不是拉伸或者压缩弹性势能的形变的程度有关，而不是看弹簧的绝对长度故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="03" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">3.</b> 如图所示，一个物体以速度v₀冲向与竖直墙壁相连的轻质弹簧，墙壁和物体间的弹簧被物体压缩，在此过程中以下说法正确的是（)
+
+<img class="qimg" src="img/L15/p-04.jpg"></p><p class="qopt">A. 物体对弹簧做的功与弹簧的压缩量成正比</p><p class="qopt">B. 物体向墙壁运动相同的位移，弹力做的功不相等</p><p class="qopt">C. 弹力做正功，弹簧的弹性势能减小</p><p class="qopt">D. 弹簧的弹力做负功，弹性势能增加</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BD</b></p><p class="aexp">A.由功的计算公式W=Flcos知，恒力做功时，做功的多少与物体的位移成正比，而弹簧对物体的弹力是一个变力F=λl，所以A错误；B.弹簧开始被压缩时弹力小，弹力做的功也少，弹簧的压缩量变大时，物体移动相同的距离做的功多，故B正确；CD.物体压缩弹簧的过程，弹簧的弹力与弹力作用点的位移方向相反，所以弹力做负功，弹簧的压缩量增大，弹性势能增大，故C错误，D正确故选BD.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="01" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">1.</b> 机械能守恒定律
+
+（1）内容:在只有重力或弹力做功的系统内，动能和势能可以相互转化，而总的机械能保持不变。
+
+（2）机械能守恒的条件:只有重力或系统内弹簧弹力做功。
+
+具体表现为以下三种情况:①只受重力或弹簧弹力；②还受其它力，但其它力不做功；③其它力做功，但做功的代数和为零。
+
+（3）机械能守恒的判断方法
+
+①根据做功条件分析
+
+②根据能量转化分析:如果只有系统内物体间动能、重力势能、弹性势能的相互转化，系统跟外界没有发生机械能的传递，则系统的机械能守恒。
+
+③有时可以直接从机械能的各种形式能量的增减情况判断。例如:动能与势能均增加或减少，则机械能不守恒；动能发生变化而势能不变，或势能发生变化而动能不变，则机械能不守恒。
+
+④对于一些绳子突然绷紧、物体间碰撞后粘合在一起的问题，除非题目特别说明，否则机械能一定不守恒。
+
+（4）机械能守恒的表达式
+
+① <span class="tex" data-tex="E _ { 1 } = E _ { 2 }"></span> ，即初态的机械能等于末态的机械能
+
+② <span class="tex" data-tex="\Delta E _ { \mathrm { k } } = - \Delta E _ { \mathrm { p } }"></span> ，即动能的增加量等于势能的减少量
+
+## 2. 随堂巩固
+
+## 重力势能与动能的转换</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="04" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">4.</b> 如图所示，长为L的均匀链条，放在光滑的水平桌面上，且使其长度的 <span class="tex" data-tex="\frac { 1 } { 4 }"></span> 垂在桌边，松手后链条从静止开始沿桌边下滑，则链条滑至刚刚离开桌边时的速度大小为多少？
+
+<img class="qimg" src="img/L15/p-05.jpg"></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>$v</b></p><p class="aexp">设桌面为零势能面，链条的总质量为m</p><p class="aexp">开始时链条的机械能为 <span class="tex" data-tex="E _ { 1 } = - \frac { 1 } { 4 } m g \cdot \frac { 1 } { 8 } L"></span></p><p class="aexp">当链条刚脱离桌面时的机械能 <span class="tex" data-tex="\stackrel { \circ } { E _ { 2 } } = \frac { 1 } { 2 } m v ^ { 2 } - m g \frac { L } { 2 }"></span></p><p class="aexp">有机械能守恒可得: <span class="tex" data-tex="E _ { 1 } = E _ { 2 }"></span></p><p class="aexp">即 <span class="tex" data-tex=": - { \frac { 1 } { 4 } } m g \cdot { \frac { 1 } { 8 } } L = { \frac { 1 } { 2 } } m v ^ { 2 } - m g { \frac { L } { 2 } }"></span>解得 <span class="tex" data-tex=": v = { \frac { 1 } { 2 } } { \sqrt { 1 5 g L } }"></span></p><p class="aexp">故答案:链条滑至刚刚离开桌面时的速度大小为 <span class="tex" data-tex="\frac { 1 } { 4 } \sqrt { 1 5 g L }"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="05" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">5.</b> 如图，表面光滑的固定斜面顶端安装一定滑轮，小物块A、B用轻绳连接并跨过滑轮（不计滑轮的质量和摩擦）.初始时刻，A、B处于同一高度并恰好静止状态.剪断轻绳后A下落、B沿斜面下滑，则从剪断轻绳到两物块着地，两物块（）
+
+<img class="qimg" src="img/L15/p-06.jpg"></p><p class="qopt">A. 速率的变化量不同</p><p class="qopt">B. 机械能的变化量不同</p><p class="qopt">C. 重力势能的变化量相同</p><p class="qopt">D. 重力做功的平均功率相同</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">方法一:A.由于AB剪断到着地的运动过程中只有重力，该过程机械能守恒，对A:<span class="tex" data-tex="m _ { A } g h = \frac { 1 } { 2 } { m _ { A } } { v _ { A } } ^ { 2 }"></span> ，对B: <span class="tex" data-tex="m _ { B } g \sin \theta L = \frac { 1 } { 2 } m _ { B } { v _ { B } } ^ { 2 }"></span> ，且 <span class="tex" data-tex="L = { \frac { h } { \sin \theta } }"></span> 综合可知， <span class="tex" data-tex="v _ { A } = v _ { B }"></span> ，故AB错误；C.剪断绳子前两者受力平衡，有 <span class="tex" data-tex="m_{A} = m_{B}g\sin\theta"></span> ，则 <span class="tex" data-tex="m _ { A }  m _ { A }"></span> A.剪断轻绳后A自由下落，B沿斜面下滑，AB都只有重力做功，根据动能定理得:<span class="tex" data-tex="\frac { 1 } { 2 } m v ^ { 2 } = m g h"></span> ，解得 <span class="tex" data-tex="\boldsymbol { \cdot } \boldsymbol { v } = \sqrt { 2 g h }"></span> ，所以 <span class="tex" data-tex="v - 0 = { \sqrt { 2 g h } }"></span> ，即速率的变化量相同，故A错误；B、剪断细线，A、B两物体都只有重力做功，机械能守恒，则机械能的变化量都为零，故B错误；C、重力势能变化量 <span class="tex" data-tex="\Delta E _ { \mathrm { p } } = m g h"></span> ，由于A、B的质量不相等，所以重力势能变化不相同，故C错误；</p><p class="aexp">D、A运动的时间为: <span class="tex" data-tex="t _ { 1 } = \sqrt { \frac { 2 h } { g } }"></span> 所以A重力做功的平均功率为 <span class="tex" data-tex="\overline { { P _ { A } } } = \frac { m _ { A } g h } { \sqrt { \frac { 2 h } { g } } }"></span> B运动有: <span class="tex" data-tex="\frac { h } { \sin \theta } = \frac { 1 } { 2 } g \sin \theta t _ { 2 } ^ { 2 }"></span> ，解得: <span class="tex" data-tex="t _ { 2 } = \frac { 1 } { \sin \theta } \sqrt { \frac { 2 h } { g } } ."></span> 所以B重力做功的平均功率为:<span class="tex" data-tex="\overline{P_{B}} = \frac{m_{B}gh\sin\theta}{\sqrt{\frac{2h}{g}}}"></span>而 <span class="tex" data-tex="m _ { B } g \sin \theta = m _ { A } g"></span> ，所以重力做功的平均功率相等，故D正确.故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="06" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">6.</b> 如图所示，一直角斜面体，固定在水平面上，左侧倾角为 <span class="tex" data-tex="1 6 0 ^ { \circ }"></span> ，右侧倾角为 <span class="tex" data-tex="1 3 0 ^ { \circ }"></span> .A、B两物体分别系于一根跨过定滑轮的轻绳的两端且分别置于斜面上，两物体的下边缘在同一高度，且处于平衡态，不计所有摩擦.剪断绳，让物体由静止下滑，下列正确的是（）
+
+<img class="qimg" src="img/L15/p-07.jpg"></p><p class="qopt">A. 着地时两物体的速度相等</p><p class="qopt">B. 着地时两物体的机械能相等</p><p class="qopt">C. 着地时两物体所受重力的功率相等</p><p class="qopt">D. 两物体沿斜面运动的时间相等</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">A.绳子剪断后，两个物体的机械能都守恒，设两个物体原来离水平面的高度为h，则对任意一物体有:<span class="tex" data-tex="m g h = \frac { 1 } { 2 } m v ^ { 2 } \; , \; v = \sqrt { 2 g h }"></span>由于初末位置高度差相等，故着地瞬间两物体的速度大小相等，但速度方向不同，所以速度不相等，故A错误；B.开始时，由于质量不同，高度相等，初位置时两个物体的重力势能不等，机械能不等.绳子剪断后，两个物体都是机械能守恒，故落地时机械能不等，故B错误；C.原来两物体均处于平衡状态，绳子对A、B的拉力大小相等，根据平衡条件得:对A有:<span class="tex" data-tex="m_{A}g\sin60^{\circ}=T"></span>对B有: <span class="tex" data-tex="m_{B}g\sin30^{\circ}=T"></span>则有 <span class="tex" data-tex="m_{A}g\sin60^{\circ}=m_{B}g\sin30^{\circ}"></span></p><p class="aexp">着地瞬间两物体所受重力的功率之比为 <span class="tex" data-tex="\frac{P_{A}}{P_{B}}=\frac{m_{A}g\sin60^{\circ}v}{m_{B}g\sin30^{\circ}v}=1"></span> ，故C正确；D.对A有: <span class="tex" data-tex="\frac { h } { \sin 6 0 ^ { \circ } } = \frac { 1 } { 2 } g \sin 6 0 ^ { \circ } t _ { A } ^ { 2 }"></span> ，对B有: <span class="tex" data-tex="\frac { h } { \sin 3 0 ^ { \circ } } = \frac { 1 } { 2 } g \sin 3 0 ^ { \circ } t _ { B } ^ { 2 }"></span>对比可知: <span class="tex" data-tex="t _ { A } \neq t _ { B }"></span> ，故D错误.故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="07" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">7.</b> 如图甲所示，质量不计的弹簧竖直固定在水平面上，t=0时刻，将一金属小球从弹簧正上方某一高度处由静止释放，小球落到弹簧上压缩弹簧到最低点，然后又被弹起离开弹簧，上升到一定高度后再下落，如此反复.通过安装在弹簧下端的压力传感器，测出这一过程弹簧弹力F随时间t变化的图象如图乙所示，则()
+
+<img class="qimg" src="img/L15/p-08.jpg">
+
+甲
+
+<img class="qimg" src="img/L15/p-09.jpg">
+
+乙</p><p class="qopt">A. <span class="tex" data-tex="t _ { 1 }"></span> 时刻小球动能最大</p><p class="qopt">B. <span class="tex" data-tex="t _ { 2 }"></span> 时刻小球动能最大</p><p class="qopt">C. <span class="tex" data-tex="t _ { 2 } \sim t _ { 3 } !"></span> 这段时间内，小球的动能先增加后减少</p><p class="qopt">D. <span class="tex" data-tex="t _ { 2 } \sim t _ { 3 }"></span> 这段时间内，小球增加的动能等于弹簧减少的弹性势能</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">ABC.弹簧弹力等于重力时，加速度为零，速度最大，故AB错误，C正确；D.根据机械能守恒，弹簧减小的弹性势能转化为小球的动能和重力势能，故D错误故选:C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="08" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">8.</b> 如图，两根相同的轻质弹簧，沿足够长的光滑斜面放置，下端固定在斜面底部挡板上，斜面固定不动.质量不同、形状相同的两物块分别置于两弹簧上端.现用外力作用在物体上，使两弹簧具有相同的压缩量，若撤去外力后，两物块由静止沿斜面向上弹出并离开弹簧，则从撤去外力到物块第一次速度减为零的过程，两物块()
+
+<img class="qimg" src="img/L15/p-10.jpg"></p><p class="qopt">A. 最大速度相同</p><p class="qopt">B. 最大加速度相同</p><p class="qopt">C. 上升的最大高度不同</p><p class="qopt">D. 重力势能的变化量不同</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">方法一:A.设斜面倾角为θ，物块速度达到最大时，有 <span class="tex" data-tex="kx = mg \sin \theta"></span> ，若 <span class="tex" data-tex="m _ { 1 }  v _ { 2 \mathrm { m a x } }"></span>此时质量为 <span class="tex" data-tex="| m _ { 1 }"></span> 的物块还没达到最大速度，因此 <span class="tex" data-tex="v_{1 max } &gt; v_{2 max }"></span> ，故A错误；B，由于撤去外力前，两弹簧具有相同的压缩量，所以撤去外力时两弹簧的弹力相同，此时两物块的加速度最大，由牛顿第二定律可得 <span class="tex" data-tex="a = \frac{F - mg \sin \theta}{m}"></span> ，因为质量不同，所以最大加速度不同，故B错误；D.由于撤去外力前，两弹簧具有相同的压缩量，所以两弹簧与物块分别组成的两系统具有相同的弹性势能，物块上升过程中系统机械能守恒，所以上升到最大高度时，弹性势能全部转化为重力势能，所以两物块重力势能的增加量相同，故D错误；C.由 <span class="tex" data-tex="E _ { \mathrm { p } } = m g h"></span> 可知，两物块的质量不同，所以上升的最大高度不同，故C正确故选C.方法二:由于物块最终会离开弹簧，那么由 <span class="tex" data-tex="\frac { 1 } { 2 } k x ^ { 2 } &gt; m g x \sin"></span> θ化简可以得出 <span class="tex" data-tex="kx &gt; 2mg\sin\theta"></span>即最开始的弹力 <span class="tex" data-tex="F &gt; 2mg\sin\theta"></span> A.物块受力平衡时具有最大速度，即: <span class="tex" data-tex="m g \sin \theta = k \Delta x"></span>则质量大的物块具有最大速度时弹簧的压缩量比较大，上升的高度比较低，即位移小，而运动过程中质量大的物块平均加速度较小，<span class="tex" data-tex="v ^ { 2 } - 0 ^ { 2 } = 2 a x"></span>加速度小的位移小，则最大速度v较小，故A错误；B、开始时物块具有最大加速度，开始弹簧形变量相同，则弹力相同，根据牛顿第二定律:<span class="tex" data-tex="a = { \frac { F - m g \sin \theta } { m } }"></span> 可见质量大的最大加速度较小，故B错误；C.D、由题意使两弹簧具有相同的压缩量，则储存的弹性势能相等，物块上升到最大高度时，弹性势能完全转化为重力势能，则物块最终的重力势能mgh相等，重力势能的变化量相等，而两物块质量不同，则上升的最大高度不同，故C正确D错误.故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="09" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">9.</b> 如图，小球套在光滑的竖直杆上，轻弹簧一端固定于O点，另一端与小球相连.现将小球从M点由静止释放，它在下降的过程中经过了N点.已知M、N两点处，弹簧对小球的弹力大小相等，<span class="tex" data-tex="\angle O N M  m _ { 2 } )"></span> ，轻轻释放后， <span class="tex" data-tex="m _ { 1 }"></span> 从轨道边缘沿圆弧滑至最低点时的速度多大？
+
+(假设绳子足够长，且 <span class="tex" data-tex="m _ { 1 }"></span> 能滑到最低点）
+
+<img class="qimg" src="img/L15/p-26.jpg"></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>$2</b></p><p class="aexp">本题有陷阱，需注意绳球模型为沿绳方向速度大小相等，当 <span class="tex" data-tex="m _ { 1 }"></span> 滑到底端的时候使用速度的合成与分解，</p><p class="aexp">设碗底所在平面为零势面， <span class="tex" data-tex="m _ { 2 }"></span> 与零势面之间的高度差为 <span class="tex" data-tex="1 h"></span> ，由机械能守恒定律:</p><p class="aexp">$<span class="tex" data-tex="
+\begin{aligned} &amp;m_{1}gR - m_{2}gh = m_{2}g(\sqrt{2}R - h) + \frac{1}{2}m_{1}(\sqrt{2}v)^{2} + \frac{1}{2}m_{2}v^{2} \\&amp;\Rightarrow v = \sqrt{\frac{2m_{1}gR - 2\sqrt{2}m_{2}gR}{2m_{1} + m_{2}}} , \\&amp;\therefore v_{1} = \sqrt{2}v = 2\sqrt{\frac{m_{1}gR - \sqrt{2}m_{2}gR}{2m_{1} + m_{2}}} . \\&amp; 故答案为  : 2\sqrt{\frac{m_{1}gR - \sqrt{2}m_{2}gR}{2m_{1} + m_{2}}} .\\ \end{aligned}
+"></span>$</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="25" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">25.</b> 如图所示，轻质弹簧的左端固定，并处于自然状态。小物块的质量为m，从A点向左沿水平地面运动，压缩弹簧后被弹回，运动到A点恰好静止。物块向左运动的最大距离为s，与地面间的动摩擦因数为μ，重力加速度为g，弹簧未超出弹性限度。在上述过程中（ )
+
+<img class="qimg" src="img/L15/p-28.jpg"></p><p class="qopt">A. 弹簧的最大弹力为μmg</p><p class="qopt">B. 物块克服摩擦力做的功为 <span class="tex" data-tex="1 2 \mu m g s"></span></p><p class="qopt">C. 弹簧的最大弹性势能为μmgs</p><p class="qopt">D. 物块在A点的初速度为 <span class="tex" data-tex="\sqrt { 2 \mu g s }"></span></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BC</b></p><p class="aexp">解:小物块压缩弹簧最短时有 <span class="tex" data-tex="F_{ 弹 } &gt; \mu mg"></span> 故A错误；全过程小物块的路程为2s，所以全过程中克服摩擦力做的功为: <span class="tex" data-tex="\mu m g \cdot 2 s"></span> ，故B正确；小物块从弹簧压缩最短处到A点由能量守恒得: <span class="tex" data-tex="E _ { \mathrm { p m a x } } = \mu m g s"></span> ，故C正确；小物块从A点返回A点由动能定理得: <span class="tex" data-tex="- \mu m g \cdot 2 s = 0 - \frac { 1 } { 2 } m { v _ { 0 } } ^ { 2 }"></span> ，解得: <span class="tex" data-tex="v _ { 0 } = 2 { \sqrt { \mu g s } }"></span> ，故D错误。</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="26" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">26.</b> 某同学参照过山车情景设计了如下模型:光滑的竖直圆轨道半径R=2m，入口的平直轨道AC和出口的平直轨道CD均是粗糙的，质量为m=2kg的小滑块（可视为质点）与水平轨道之间的动摩擦因数均为 <span class="tex" data-tex="| \mu = 0 . 5"></span> ，滑块从A点由静止开始受到水平拉力F=60N的作用，在B点撤去拉力，AB的长度为L= 5m，不计空气阻力， <span class="tex" data-tex="g = 10  m/s ^2"></span>
+
+<img class="qimg" src="img/L15/p-29.jpg">
+
+（1）若滑块恰好通过圆轨道的最高点，求:
+
+①当滑块再回到圆轨道最低点时对圆轨道的压力大小.
+
+②滑块沿着出口的平直轨道CD能滑行的最大距离
+
+(2）要使滑块能进入圆轨道运动且不脱离轨道，求平直轨道BC段的长度范围.</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1</b></p><p class="aexp">（1)①设滑块恰好通过最高点时速度为，满足 <span class="tex" data-tex="| v _ { 1 } |"></span> <span class="tex" data-tex="m g = m { \frac { v _ { 1 } ^ { 2 } } { R } }"></span>设滑块再回到圆轨道最低点C时速度为 <span class="tex" data-tex="v _ { 2 }"></span> ，由动能定理可得<span class="tex" data-tex="m g \cdot 2 R = { \frac { 1 } { 2 } } m v _ { 2 } ^ { 2 } - { \frac { 1 } { 2 } } m v _ { 1 } ^ { 2 }"></span> I</p><p class="aexp">在最低点C满足 <span class="tex" data-tex="N - m g = m { \frac { v _ { 2 } ^ { 2 } } { R } }"></span>联立可解得圆轨道对滑块的支持力为 <span class="tex" data-tex="N = 1 2 0 \mathrm { N }"></span> 由牛顿第三定律可知，滑块对轨道的压力为120N</p><p class="aexp">②设滑块沿着出口的平直轨道CD能滑行的最大距离为x，由动能定理可得<span class="tex" data-tex="- \mu m g x = 0 - \frac { 1 } { 2 } m v _ { 2 } ^ { 2 }"></span> I联立可解得 <span class="tex" data-tex="x = 1 0 \mathrm { m }"></span></p><p class="aexp">（2）要使滑块不脱离轨道，有两种可能:</p><p class="aexp">①滑块要能通过最高点，到达最高点的速度大于等于 <span class="tex" data-tex="v _ { 1 }"></span> ，即到达C点的速度大于等于 <span class="tex" data-tex="v _ { 2 }"></span> 即可，从A到C过程，由动能定理可得 <span class="tex" data-tex="\cdot F L - \mu m g ( L + l _ { 1 } ) = \frac { 1 } { 2 } m v _ { 2 } ^ { 2 }"></span>解得BC的距离 <span class="tex" data-tex="\mathbf { \mathit { l } } _ { 1 } = \mathbf { 1 5 m }"></span> ②滑块到达与圆心等高处速度为零，沿轨道返回，也不会脱离轨道，根据动能定理可得<span class="tex" data-tex="F L - \mu m g ( L + l _ { 2 } ) - m g R = 0"></span>解得BC的距离 <span class="tex" data-tex="l _ { 2 } = 2 1 \mathrm { m }"></span>另外，滑块要能够进入圆轨道，应至少能到达C点，由动能定理可得<span class="tex" data-tex="F L - \mu m g ( L + l _ { 3 } ) = 0"></span> ，解得 <span class="tex" data-tex="l _ { 3 } = 2 5 \mathrm { m }"></span> ，综上所述，要使滑块不脱离轨道，BC的长度范围为 <span class="tex" data-tex="0 \leqslant l \leqslant 15  m   或  21  m  \leqslant l &lt; 25  m"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+</div></section>
+<div id="fabs"><button class="fab ghost" id="fab-note"><span class="dot"></span><span class="t">讲授要点</span></button></div>
+<script src="../lib/katex.min.js"></script>
+<script>/* 课件：滚动阅读 + 三维演示开关 + 备注 */
+(function () {
+  'use strict';
+
+  /* ---------- 滚动出现 ---------- */
+  const io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) {
+        e.target.classList.add('on');
+        io.unobserve(e.target);
+      }
+    });
+  }, { rootMargin: '0px 0px -10% 0px', threshold: 0.05 });
+  document.querySelectorAll('.r').forEach(function (el) { io.observe(el); });
+
+  /* ---------- 题目图：按顺序一张一张加载（前面的先来） ---------- */
+  const qimgs = Array.prototype.slice.call(document.querySelectorAll('img.lazy-q'));
+  let busy = false;
+
+  function pickNext() {
+    const vh = window.innerHeight || 800;
+    // 视口附近优先，其余按文档顺序（从头往后）
+    const near = qimgs.find(function (im) {
+      if (im.dataset.loaded) return false;
+      const r = im.getBoundingClientRect();
+      return r.top < vh + 700 && r.bottom > -400;
+    });
+    if (near) return near;
+    return qimgs.find(function (im) { return !im.dataset.loaded; });
+  }
+
+  function pump() {
+    if (busy) return;
+    const im = pickNext();
+    if (!im) return;
+    busy = true;
+    im.dataset.loaded = '1';
+    im.addEventListener('load', function () {
+      busy = false;
+      im.classList.add('ready');
+      setTimeout(pump, 35);
+    }, { once: true });
+    im.addEventListener('error', function () {
+      busy = false;
+      setTimeout(pump, 500);
+    }, { once: true });
+    im.src = im.dataset.src;
+  }
+
+  let tick = 0;
+  window.addEventListener('scroll', function () {
+    if (++tick % 5) return;
+    if (!busy) pump();
+  }, { passive: true });
+
+  if (qimgs.length) {
+    if (document.readyState === 'complete') setTimeout(pump, 120);
+    else window.addEventListener('load', function () { setTimeout(pump, 120); });
+  }
+
+
+  /* ---------- 顶部进度 ---------- */
+  const bar = document.getElementById('progress');
+  function onScroll() {
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0).toFixed(2) + '%';
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+
+  /* ---------- 备注 ---------- */
+  const noteBtn = document.getElementById('fab-note');
+  function toggleNotes() {
+    const on = document.body.classList.toggle('show-notes');
+    if (noteBtn) noteBtn.querySelector('.t').textContent = on ? '隐藏要点' : '讲授要点';
+  }
+
+  if (noteBtn) noteBtn.addEventListener('click', toggleNotes);
+
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'n' || e.key === 'N') toggleNotes();
+  });
+
+  /* ---------- 题目卡：点一下出答案 ---------- */
+  document.querySelectorAll('.figure.q').forEach(function (fig) {
+    function toggle() {
+      const open = fig.classList.toggle('open');
+      const img = fig.querySelector('.ans img');
+      if (open && img && !img.getAttribute('src')) img.setAttribute('src', img.getAttribute('data-src'));
+      const hint = fig.querySelector('.qhint');
+      if (hint) hint.textContent = open ? '收起答案' : '点一下看答案';
+    }
+    fig.addEventListener('click', toggle);
+    fig.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    });
+  });
+
+  /* ---------- 给验收脚本用 ---------- */
+  window.__deck = {
+    count: document.querySelectorAll('.page').length,
+    notes: toggleNotes,
+    labUrl: (document.getElementById('fab-lab') || {}).href || '',
+    state: function () {
+      return { notes: document.body.classList.contains('show-notes') };
+    }
+  };
+})();
+
+
+/* ---------- 公式渲染（KaTeX） ---------- */
+(function () {
+  if (typeof katex === 'undefined') return;
+  var list = document.querySelectorAll('.tex');
+  for (var i = 0; i < list.length; i++) {
+    var el = list[i];
+    var src = el.getAttribute('data-tex') || '';
+    if (!src) continue;
+    try {
+      katex.render(src, el, { throwOnError: true, displayMode: false, strict: false });
+    } catch (e) {
+      el.textContent = src;
+      el.classList.add('tex-raw');
+    }
+  }
+})();
+</script></body></html>

@@ -1,0 +1,496 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>万有引力与重力 · 网页课件</title>
+<link rel="stylesheet" href="../lib/katex.min.css">
+<style>:root{
+  --bg:#f7f8fb; --panel:#ffffff; --ink:#16202f; --ink2:#33415a; --dim:#5f6f86;
+  --line:#e2e7f0; --line2:#cfd7e4;
+  --cyan:#0d9c84; --cyan-d:#0a7d6a; --soft-cyan:#e9f7f4;
+  --amber:#d07a1c; --amber-d:#a85f10; --soft-amber:#fdf3e6;
+  --blue:#2f6fd0; --soft-blue:#ecf2fc;
+  --red:#c9433c; --violet:#6b4ec9;
+  --shadow:0 10px 30px rgba(22,32,47,.07);
+  --shadow-lg:0 22px 60px rgba(22,32,47,.16);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);line-height:1.72;
+  font-family:"Microsoft YaHei","PingFang SC","Source Han Sans SC",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+img,svg,canvas{max-width:100%}
+
+/* ---------- 进度条 ---------- */
+#progress{position:fixed;left:0;top:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,var(--cyan),var(--blue));transition:width .12s linear}
+
+/* ---------- 页面 ---------- */
+.page{padding:72px 0 64px;position:relative}
+.page .wrap{max-width:1040px;margin:0 auto;padding:0 48px;position:relative}
+.page.fresh{border-top:1px solid var(--line)}
+
+.cover{padding:0;min-height:92vh;display:flex;align-items:center;
+  background:linear-gradient(160deg,#ffffff 0%,#f2f6fc 55%,#eaf3f8 100%)}
+.cover .wrap{padding-top:40px;padding-bottom:40px}
+.cover .eyebrow{font-size:15px;letter-spacing:4px;color:var(--cyan-d);font-weight:700}
+.cover h1{font-size:76px;line-height:1.12;margin:18px 0 18px;letter-spacing:2px;font-weight:800}
+.cover .lead{font-size:22px;color:var(--ink2);max-width:760px}
+.cover .rule{width:92px;height:5px;border-radius:3px;margin:26px 0 0;
+  background:linear-gradient(90deg,var(--cyan),var(--blue))}
+
+.divider .bignum{font-size:120px;font-weight:900;line-height:.92;color:#e9eef7;
+  letter-spacing:-2px;margin-bottom:-6px}
+.divider h2{font-size:46px;margin-bottom:12px}
+.divider .lead{font-size:20px;color:var(--dim);max-width:720px}
+
+/* ---------- 标题层级 ---------- */
+.tag{display:inline-block;font-size:13px;letter-spacing:3px;color:var(--cyan-d);
+  font-weight:700;margin-bottom:10px}
+h2{font-size:38px;line-height:1.28;font-weight:800;letter-spacing:.3px;margin-bottom:22px}
+h3{font-size:19px;font-weight:700;color:var(--ink);margin-bottom:8px}
+p{font-size:18px;color:var(--ink2);margin-bottom:14px}
+.lead{font-size:21px;color:var(--ink2)}
+.small{font-size:15.5px;color:var(--dim);line-height:1.85}
+.hl{color:var(--cyan-d);font-weight:700}
+.hl2{color:var(--amber-d);font-weight:700}
+.hl3{color:var(--blue);font-weight:700}
+.warn{color:var(--red);font-weight:700}
+b{font-weight:700;color:var(--ink)}
+
+/* ---------- 版式 ---------- */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.cols.w6{grid-template-columns:1.05fr .95fr}
+.cols.w3{grid-template-columns:repeat(3,1fr)}
+.cols>*{min-width:0}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.stack{display:flex;flex-direction:column;gap:14px}
+.mt{margin-top:20px}.mt2{margin-top:32px}
+.ctr{display:flex;align-items:center;justify-content:center}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;
+  padding:20px 22px;box-shadow:var(--shadow)}
+.card.cy{background:var(--soft-cyan);border-color:#c7e9e2}
+.card.am{background:var(--soft-amber);border-color:#f0dcc0}
+.card p,.card li{font-size:16px;line-height:1.72;color:var(--ink2);margin-bottom:0}
+.card p+p{margin-top:8px}
+
+.figure{background:var(--panel);border:1px solid var(--line);border-radius:18px;
+  padding:14px 16px 8px;box-shadow:var(--shadow)}
+.figure figcaption{font-size:14px;color:var(--dim);text-align:center;padding:8px 0 6px}
+
+/* ---------- 题目卡（点击出答案） ---------- */
+.figure.q{cursor:pointer;padding:0;overflow:hidden;transition:border-color .18s,box-shadow .18s}
+.figure.q:hover{border-color:var(--cyan);box-shadow:0 12px 30px rgba(13,156,132,.13)}
+.figure.q:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.figure.q .qimg{padding:14px 16px 4px}
+.figure.q .qimg img{width:100%;display:block}
+.figure.q .ans{display:none;border-top:1px dashed var(--line2);background:#fbfcfe;padding:12px 16px 14px}
+.figure.q .ans img{width:100%;display:block}
+
+/* 题目图：加载中占位（宽高已由属性占好，不会跳动） */
+.figure.q img.lazy-q{background:linear-gradient(100deg,#f1f4f9 25%,#e6edf6 45%,#f1f4f9 65%);
+  background-size:220% 100%;animation:qload 1.5s linear infinite;border-radius:6px}
+.figure.q img.lazy-q.ready{background:none;animation:none}
+@keyframes qload{0%{background-position:120% 0}100%{background-position:-40% 0}}
+
+.figure.q.open .ans{display:block}
+.figure.q .qhint{font-size:13.5px;font-weight:700;color:var(--cyan-d);text-align:right;
+  padding:4px 16px 12px}
+.figure.q .qhint::after{content:" ↓"}
+.figure.q.open .qhint::after{content:" ↑"}
+
+/* ---------- 列表 ---------- */
+ul.dot{list-style:none;display:flex;flex-direction:column;gap:11px}
+ul.dot>li{font-size:17.5px;line-height:1.7;color:var(--ink2);padding-left:24px;position:relative}
+ul.dot>li::before{content:"";position:absolute;left:2px;top:.66em;width:8px;height:8px;
+  border-radius:2px;background:var(--cyan);transform:rotate(45deg)}
+ul.num{list-style:none;counter-reset:n;display:flex;flex-direction:column;gap:13px}
+ul.num>li{counter-increment:n;position:relative;padding-left:50px;font-size:17.5px;
+  line-height:1.7;color:var(--ink2)}
+ul.num>li::before{content:counter(n);position:absolute;left:0;top:2px;width:30px;height:30px;
+  border-radius:9px;background:var(--soft-cyan);border:1px solid #bfe4dc;color:var(--cyan-d);
+  font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center}
+
+/* ---------- 公式 ---------- */
+.fml{font-family:"Cambria Math",Georgia,"Times New Roman",serif;font-size:30px;line-height:1.7;
+  text-align:center;color:var(--ink);background:var(--soft-cyan);border:1px solid #c7e9e2;
+  border-radius:14px;padding:14px 20px;margin:16px 0;overflow-x:auto}
+.fml i{font-style:italic;color:var(--cyan-d);padding:0 1px}
+.fml.big{font-size:38px;padding:18px 22px;background:var(--panel);border-color:#cfe9e4;
+  box-shadow:var(--shadow)}
+.fml.am{background:var(--soft-amber);border-color:#f0dcc0}
+.fml.am i{color:var(--amber-d)}
+.fml .op{color:var(--dim);padding:0 6px;font-style:normal}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.72em;line-height:1.18;margin:0 4px}
+.frac>span:first-child{border-bottom:1.5px solid rgba(22,32,47,.5);padding:0 6px 2px}
+
+/* ---------- 表格 ---------- */
+.tbl{width:100%;border-collapse:collapse;font-size:16.5px;background:var(--panel);
+  border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:10px}
+.tbl th{text-align:left;font-weight:700;color:var(--ink);padding:13px 14px;
+  background:#f1f4fa;border-bottom:1px solid var(--line);font-size:15.5px}
+.tbl td{padding:13px 14px;border-bottom:1px solid var(--line);color:var(--ink2);line-height:1.6}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .k{color:var(--amber-d);font-weight:700}
+.tbl.center td,.tbl.center th{text-align:center}
+
+/* ---------- 滚动出现 ---------- */
+.r{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.3,1)}
+.r.on{opacity:1;transform:none}
+
+/* ---------- 备注 ---------- */
+.note{display:none;margin-top:26px;padding:16px 18px;border-radius:12px;
+  background:#fffbe9;border:1px dashed #e8d9a8;font-size:15px;line-height:1.8;color:#6b5c2e}
+.note::before{content:"讲授要点";display:block;font-size:11.5px;letter-spacing:2px;
+  color:#a8873a;font-weight:700;margin-bottom:6px}
+body.show-notes .note{display:block}
+
+/* ---------- 浮动按钮 ---------- */
+#fabs{position:fixed;right:26px;bottom:26px;z-index:55;display:flex;flex-direction:column;
+  gap:10px;align-items:flex-end}
+a.fab{text-decoration:none}
+.fab{display:inline-flex;align-items:center;gap:9px;font-size:14.5px;font-weight:700;
+  color:#fff;background:linear-gradient(180deg,#12a88e,#0b8f79);border:none;border-radius:999px;
+  padding:12px 20px;cursor:pointer;box-shadow:0 10px 26px rgba(11,143,121,.32);
+  transition:transform .15s,box-shadow .15s;font-family:inherit}
+.fab:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(11,143,121,.4)}
+.fab.ghost{background:#fff;color:var(--ink2);border:1px solid var(--line2);
+  box-shadow:0 8px 22px rgba(22,32,47,.1);font-weight:600}
+.fab .dot{width:8px;height:8px;border-radius:50%;background:#fff;opacity:.9}
+.fab.ghost .dot{background:var(--line2)}
+
+/* ---------- 三维演示浮层 ---------- */
+
+/* ---------- 小按钮 ---------- */
+.ctl{display:inline-flex;align-items:center;gap:9px;font-family:inherit;font-size:15px;
+  color:var(--ink2);background:var(--panel);border:1px solid var(--line2);border-radius:10px;
+  padding:9px 16px;cursor:pointer;transition:.15s;margin-top:6px}
+.ctl:hover{border-color:var(--cyan);color:var(--cyan-d)}
+.ctl .dot{width:8px;height:8px;border-radius:50%;background:var(--cyan)}
+.ck{color:var(--cyan-d);font-weight:700}
+
+/* ---------- 打印 ---------- */
+@media print{
+  #fabs,#progress{display:none}
+  .page{page-break-after:always;padding:24px 0}
+  .r{opacity:1;transform:none}
+}
+
+@media (max-width:860px){
+  .page .wrap{padding:0 26px}
+  .cols,.cols.w6,.cols.w3{grid-template-columns:1fr}
+  .cover h1{font-size:48px}
+  h2{font-size:28px}
+  .fml{font-size:23px}
+  .fml.big{font-size:27px}
+  #fabs{right:14px;bottom:14px}
+}
+
+/* ---------- 表格（对比 / 步骤） ---------- */
+table{width:100%;border-collapse:separate;border-spacing:0 9px;margin:4px 0 2px}
+thead th{font-size:13.5px;color:var(--dim);font-weight:700;text-align:left;padding:2px 16px 0}
+tbody td{padding:14px 16px;background:var(--panel);font-size:19px;color:var(--ink2);
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);vertical-align:middle}
+tbody td:first-child{border-left:1px solid var(--line);border-radius:13px 0 0 13px;
+  font-weight:700;color:var(--cyan-d);white-space:nowrap}
+tbody td:last-child{border-right:1px solid var(--line);border-radius:0 13px 13px 0}
+tbody tr{box-shadow:var(--shadow)}
+
+/* ---------- 题目正文（文字 + 裁剪配图） ---------- */
+.figure.q .qtext{font-size:17.5px;line-height:1.85;color:var(--ink)}
+.figure.q .qline{margin:0 0 8px;text-align:justify}
+.figure.q .qline .qno{color:var(--cyan-d);margin-right:2px}
+.figure.q .qopt{display:inline-block;width:48%;vertical-align:top;margin:0 0 2px;font-size:17.5px}
+.figure.q .qfigs{margin:12px 0 10px;display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end}
+.figure.q .qfigs img{display:block;max-width:100%;height:auto}
+
+.figure.q .qfigs .cap{font-size:14px;color:var(--dim);text-align:center;margin-top:4px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.86em;line-height:1.15;margin:0 .18em}
+.fr>span:first-child{border-bottom:1px solid currentColor;padding:0 .18em}
+.fr>span:last-child{padding:0 .18em}
+.rt{border-top:1px solid currentColor;padding:0 1px;margin-right:-1px}
+
+/* ---------- 文字版答案 ---------- */
+.figure.q .atext{font-size:16.5px;line-height:1.9;color:var(--ink2)}
+.figure.q .atext .alab{color:var(--blue);font-weight:700;margin:0 0 8px}
+.figure.q .atext .alab b{color:var(--cyan-d)}
+.figure.q .atext .aexp{margin:0 0 6px;text-align:justify}
+.figure.q .atext .aexp:last-child{margin-bottom:0}
+
+/* ---------- 题目卡内边距（别贴着边框） ---------- */
+.figure.q .qtext{padding:22px clamp(18px,2.4vw,30px) 6px}
+.figure.q .qhint{padding-right:clamp(18px,2.4vw,30px)}
+.figure.q .atext{padding:4px 2px}
+
+/* ---------- 不同屏幕适配 ---------- */
+.page .wrap{padding:0 clamp(18px,4vw,52px)}
+h2{font-size:clamp(26px,3.1vw,38px)}
+.cover h1{font-size:clamp(36px,6.4vw,76px)}
+.cover .lead{font-size:clamp(17px,1.6vw,22px)}
+.figure.q .qtext{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .qopt{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .atext{font-size:clamp(15px,.4vw + 13px,17.5px)}
+
+.figure.q .qfigs{gap:clamp(10px,1.6vw,22px)}
+.fml{overflow-x:auto;overflow-y:hidden}
+table{display:table;width:100%}
+.tblwrap{overflow-x:auto}
+
+@media (max-width:760px){
+  .page{padding:48px 0 44px}
+  .figure.q .qopt{display:block;width:100%}
+  .figure.q .qfigs{justify-content:flex-start}
+  
+  tbody td{font-size:16px;padding:11px 12px}
+  thead th{padding:2px 12px 0}
+  .note{font-size:14px}
+}
+@media (max-width:480px){
+  .figure.q .qtext{padding:16px 14px 4px}
+  .figure.q .qhint{padding-right:14px}
+  
+}
+
+.m_img img{max-width:100%}
+.qtext img.qimg{max-width:100%;display:block;margin:10px 0}
+.tex-raw{font-family:ui-monospace,Consolas,monospace;font-size:.92em;color:#33415a;background:#f1f5fa;border-radius:4px;padding:0 3px}
+</style></head><body>
+<div id="progress"></div>
+<section class="page cover"><div class="wrap"><div class="tag">高中物理</div><h1>万有引力与重力</h1><div class="rule"></div></section><section class="page fresh"><div class="wrap"><p><img class="qimg" src="img/L02/p-01.jpg"></p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>02万有引力与重力</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>知识结构</h2></div><p>万有引力与重力</p>
+<p><img class="qimg" src="img/L02/p-02.jpg"></p>
+<p>【必备知识】万有引力与重力</p>
+<p>某星球表面的黄金代换</p>
+<p><img class="qimg" src="img/L02/p-03.jpg"></p>
+<p>学习目标</p>
+<p>掌握万有引力与重力之间的关系，熟悉重力加速度通过平抛、竖直上抛、下抛运动来求解的题型</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>一、 【必备知识】万有引力与重力</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>1. 知识讲解</h2></div><p>1.万有引力与重力</p>
+<p>重力是地面附近的物体受到地球的万有引力而产生的，但是二者不完全相等.由于地球上的物体随地球一起自转，因此万有引力一共产生两个作用效果（如图所示）:一个效果是提供物体做圆周运动的向心力，方向指向地轴与纬度平面的交点，即轨道的圆心；另一个效果就是物体的重力，方向竖直向下由于 <span class="tex" data-tex="F_{ 向 } = m \omega^{2} r"></span> ，随纬度的增大而减小，因此，物体的重力随纬度的增大而增大，即重力加速度从赤道到两极逐渐增大</p>
+<p><img class="qimg" src="img/L02/p-04.jpg"></p>
+<p>2.黄金代换公式</p>
+<p>由于F一般很小，在高中阶段，一般情况下不考虑地球自转，可以认为万有引力和重力近似相等，在地面上有 <span class="tex" data-tex="G \frac { M m } { R ^ { 2 } } = m g \Rightarrow g = G \frac { M } { R ^ { 2 } }"></span> ，即 <span class="tex" data-tex="G M = g R ^ { 2 }"></span> ，这个公式称为“黄金代换”公式</p>
+<p>3.黄金代换公式的重要应用求解重力加速度</p>
+<p>基本原理:重力等于万有引力.</p>
+<p>(1)地球表面附近的重力加速度 <span class="tex" data-tex="\mathrm { f } g : g = G { \frac { M } { R ^ { 2 } } } \approx 9 . 7 8 \mathrm { N / k g } = 9 . 7 8 \mathrm { m / s ^ { 2 } }"></span> (2)地球上空距地面h处的重力加速度 <span class="tex" data-tex="i _ { g _ { h } } ;"></span> 由重力等于万有引力可得， <span class="tex" data-tex="m g _ { h } = \frac { G M m } { \left( R + h \right) ^ { 2 } }"></span> ;又由 <span class="tex" data-tex="g = { \frac { G M } { R ^ { 2 } } }"></span>联立可得: <span class="tex" data-tex="g _ { h } = \bigg ( \frac { R } { R + h } \bigg ) ^ { 2 } g ,"></span></p>
+<p>(3)任意天体表面附近的重力加速度 <span class="tex" data-tex="\mathbf { i } g ^ { \prime }"></span> :由重力等于万有引力可得: <span class="tex" data-tex="m g ^ { \prime } = \frac { G M ^ { \prime } m } { R ^ { \prime 2 } } \; \left( \; M ^ { \prime } \right)"></span> 为该星球质量，R'为该星球半径），又由 <span class="tex" data-tex="g_{ 地 } = \frac{GM_{ 地 }}{R_{ 地 }{}^{2}}"></span> ，联立可得 <span class="tex" data-tex="{ }^{1}g^{ \prime }=\frac{M^{ \prime }}{M_{ 地 }}\cdot \bigg(\frac{R_{ 地 }}{R^{ \prime }}\bigg)^{ 2 }g_{ 地 }"></span></p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>2. 随堂巩固</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><h2>习题</h2></div><figure class="figure q r" data-q="01" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">1.</b> 地球上，在赤道的物体A和在杭州的物体B随地球自转而做匀速圆周运动，如图所示，则（）
+
+<img class="qimg" src="img/L02/p-05.jpg"></p><p class="qopt">A. A的周期大于B的周期</p><p class="qopt">B. A的向心加速度大于B的向心加速度</p><p class="qopt">C. 若两物体质量相同，则两物体所受的支持力大小相等</p><p class="qopt">D. A的动能一定大于B的动能</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="02" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">2.</b> 宇航员在一星球表面上的某高处，沿水平方向抛出一个小球.经过时间t，小球落到星球表面，测得抛出点与落地点之间的距离为l.若抛出时初速度增大到2倍，则抛出点与落地点之间的距离为 <span class="tex" data-tex="\sqrt { 3 } l"></span>已知两落地点在同一水平面上，该星球的质量为M，万有引力常数为G.求该星球的半径R</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>$\sqrt</b></p><p class="aexp">设抛出点的高度为h，第一次平抛的水平射程为x，则有 <span class="tex" data-tex="\boldsymbol { x } ^ { 2 } + \boldsymbol { h } ^ { 2 } = \boldsymbol { l } ^ { 2 }"></span> 由平抛运动规律得知，当初速度增大到2倍时，其水平射程也增大到2x，可得 <span class="tex" data-tex="\left( 2 x \right) ^ { 2 } + h ^ { 2 } = \left( \sqrt { 3 } l \right) ^ { 2 }"></span>设该星球上的重力加速度为g，由平抛运动的规律得 <span class="tex" data-tex="i h = { \frac { 1 } { 2 } } g t ^ { 2 }"></span> 由万有引力定律与牛顿第二定律得<span class="tex" data-tex="m g = G { \frac { M m } { R ^ { 2 } } }"></span> 联立以上各式解得 <span class="tex" data-tex="R = { \sqrt { \frac { { \sqrt { 3 } } G M t ^ { 2 } } { 2 l } } }"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="03" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">3.</b> 假设地球是一半径为R、质量分布均匀的球体.一矿井深度为d.已知质量分布均匀的球壳对壳内物体的引力为零.矿井底部和地面处的重力加速度大小之比为（）</p><p class="qopt">A. <span class="tex" data-tex="1 - { \frac { d } { R } }"></span></p><p class="qopt">B. <span class="tex" data-tex="1 + { \frac { d } { R } }"></span></p><p class="qopt">C. <span class="tex" data-tex="{ \big ( } { \frac { R - d } { R } } { \big ) } ^ { 2 }"></span></p><p class="qopt">D. <span class="tex" data-tex="{ \big ( \frac { R } { R - d } \big ) } ^ { 2 }"></span></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p><p class="aexp">在地球表面 <span class="tex" data-tex="m g = G \frac { M } { { \it R } ^ { 2 } } m"></span> ,又 <span class="tex" data-tex="M = \rho \frac { 4 } { 3 } \pi R ^ { 3 }"></span> ，所以 <span class="tex" data-tex="g = G { \frac { M } { R ^ { 2 } } } = { \frac { 4 } { 3 } } \pi G \rho R"></span> 因为球壳对球内物体的引力为零，所以在深为d的矿井内 <span class="tex" data-tex="m g ^ { \prime } = G \frac { \dot { M } } { \left( R - d \right) ^ { 2 } } m ."></span> 得<span class="tex" data-tex="g ^ { \prime } = G \frac { M } { \left( R - d \right) ^ { 2 } } = \frac { 4 } { 3 } \pi G \rho ( R - d ) ."></span> ，所以 <span class="tex" data-tex="\frac { g ^ { \prime } } { g } = \frac { R - \stackrel { \backprime } { d } } { R } = 1 - \frac { d } { R } ."></span> #故选A.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="04" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">4.</b> 冷战时期，前苏联科学家决定用一种简单而暴力的方式探索地球，计划钻出一个直指地心的“超级深井”（如图1），执行到井深约12300米时被停止，原因不明.已知质量分布均匀的球壳对壳内物体的引力为零，如图2所示，假设地球半径为R、地表重力加速度为g，质量分布均匀，不考虑自转.为研究位于地球内部P点 <span class="tex" data-tex="( O P = r )"></span> 的小球所受引力，可将地球视为无数个同心球壳，其中半径大于r的球壳对小球的引力为零，即小球仅受到半径为r的球体的引力作用:(球体积公式<span class="tex" data-tex="V = { \frac { 4 \pi } { 3 } } R ^ { 3 } )"></span>
+
+<img class="qimg" src="img/L02/p-06.jpg">
+
+图1
+
+<img class="qimg" src="img/L02/p-07.jpg">
+
+图2
+
+(1)求P点重力加速度g，并在图3中补充完成g～r图像（r&gt;R部分已经给出)
+
+<img class="qimg" src="img/L02/p-08.jpg">
+
+图3
+
+（2）若井深 <span class="tex" data-tex="A P = { \frac { R } { 2 } }"></span> ，从井口释放一质量为m的小球，落至P点时，速度多大</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）</b></p><p class="aexp">（2） <span class="tex" data-tex="\frac { \sqrt { 3 g _ { 0 } R } } { 2 }"></span></p><p class="aexp">【解析】（1）P点重力加速度g为 <span class="tex" data-tex="\frac { r } { R } g _ { 0 } \; , \; g \sim"></span> r图像如图所示</p><p class="aexp"><img class="qimg" src="img/L02/p-09.jpg"></p><p class="aexp">图2</p><p class="aexp"><img class="qimg" src="img/L02/p-10.jpg"></p><p class="aexp">图3</p><p class="aexp">（2）落至P点时，速度为 <span class="tex" data-tex="\frac { \sqrt { 3 g _ { 0 } R } } { 2 }"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="05" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">5.</b> 如图，P、Q为某地区水平地面上的两点，在P点正下方一球形区域内储藏有石油，假定区域周围岩石均匀分布，密度为ρ；石油密度远小于 <span class="tex" data-tex="i \rho"></span> ，可将上述球形区域视为空腔.如果没有这一空腔，则该地区重力加速度（正常值）沿竖直方向:当存在空腔时，该地区重力加速度的大小和方向会与正常情况有微小偏离.重力加速度在原竖直方向（即PO方向）上的投影相对于正常的偏离叫做“重力加速度反常”.为了探寻石油区域的位置和石油储量，常利用P点附近重力加速度反常现象.已知引力常数为G.
+
+<img class="qimg" src="img/L02/p-11.jpg">
+
+(1）设球形空腔体积为V，球心深度为d（远小于地球半径）， <span class="tex" data-tex="\overline { { P Q } } = x"></span> ，求空腔所引起的Q点处的重力加速度反常
+
+(2）若在水平地面上半径L的范围内发现:重力加速度反常值在δ与kδ <span class="tex" data-tex="( k &gt; 1 )"></span> 之间变化，且重力加速度反常的最大值出现在半径为L的范围的中心，如果这种反常是由于地下存在某一球形空腔造成的，试求此球形空腔球心的深度和空腔的体积</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）</b></p><p class="aexp">（1）如果将近地表的球形空腔填满密度为ρ的岩石，则该地区重力加速度便回到正常值.</p><p class="aexp">因此，重力加速度反常可通过填充后的球形区域产生的附加引力 <span class="tex" data-tex="\frac { G M m } { r ^ { 2 } } = m \Delta g _ { 2 }"></span> 来计算；式中m是Q点处某质点的质量，M是填充后球形区域的质量 <span class="tex" data-tex="M = \rho V"></span> I</p><p class="aexp">而r是球形空腔中心O至Q点的距离 <span class="tex" data-tex="r = { \sqrt { d ^ { 2 } + x ^ { 2 } } }"></span></p><p class="aexp"><span class="tex" data-tex="\Delta g ^ { \ddagger }"></span> 在数值上等于由于存在球形空腔所引起的Q点处重力加速度改变的大小；</p><p class="aexp">Q点处重力加速度改变的方向沿OQ方向，重力加速度反常 <span class="tex" data-tex="\Delta g ^ { \prime }"></span> 是这一改变在竖直方向上的投影 <span class="tex" data-tex="\Delta g ^ { \prime } = \frac { d } { r } \Delta g"></span> 1则由以上得 <span class="tex" data-tex="\therefore \Delta g^{\prime}=\frac{G\rho Vd}{\left(x^{2}+d^{2}\right)^{3/2}}"></span>故答案为: <span class="tex" data-tex="\Delta g ^ { \prime } = \frac { G \rho V d } { \left( x ^ { 2 } + d ^ { 2 } \right) ^ { 3 / 2 } }"></span></p><p class="aexp"><span class="tex" data-tex="\left( \begin{array} { c } 2 \\ \end{array} \right) k \delta = \frac { G \rho V } { d ^ { 2 } } , \delta = \frac { G \rho V } { d ^ { 2 } + L ^ { 2 } } \cdot \frac { d } { \sqrt { d ^ { 2 } + L ^ { 2 } } } = \frac { \rho G V d } { \left( d ^ { 2 } + L ^ { 2 } \right) ^ { 3 / 2 } } ;"></span></p><p class="aexp">解得:</p><p class="aexp">$<span class="tex" data-tex="
+d = L \sqrt { \frac { 1 } { { \it k } ^ { 2 / 3 } - 1 } } , V = \frac { { \it k } \delta L ^ { 2 } } { G \rho ( { \it k } ^ { 2 / 3 } - 1 ) } .
+"></span>$</p><p class="aexp">故答案为 <span class="tex" data-tex="d = L \sqrt { \frac { 1 } { { \it k } ^ { 2 / 3 } - 1 } } ; V = \frac { { \it k } \delta L ^ { 2 } } { G \rho ( { \it k } ^ { 2 / 3 } - 1 ) } ."></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="06" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">6.</b> 某物体在地面上受到的重力为160N，将它放置在卫星中，在卫星以加速度 <span class="tex" data-tex="i a = { \frac { 1 } { 2 } }"></span> g随火箭加速上升的过程中，当物体与卫星中的支持物的相互压力为90N时，求此时卫星距地球表面有多远？（地球半径 <span class="tex" data-tex="R = 6.4 \times 10^{3}  km , g 取  10  m/s ^{2}"></span></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>$1</b></p><p class="aexp">设此时火箭上升到离地球表面的高度为h，火箭上物体受到的支持力为N，物体受到的重力为mg，据牛顿第二定律. <span class="tex" data-tex="N - m g ^ { \prime } = m a , \textcircled { 1 }"></span>在h高处 <span class="tex" data-tex="\iota m g ^ { \prime } = G \frac { M m } { \left( R + h \right) ^ { 2 } }"></span> 2在地球表面处 <span class="tex" data-tex="\dot { \cdot m g } = G \frac { M m } { R ^ { 2 } }"></span> ③把②③代入①得 <span class="tex" data-tex="N = \frac{\overset{\frown}{mg} R^2}{\left(h + R\right)^2} + ma"></span>将 <span class="tex" data-tex="N = 9 0 \mathrm { N }"></span> <span class="tex" data-tex="m = \frac{160}{10}   kg  = 16   kg"></span> <span class="tex" data-tex="g = 10  m/s ^2"></span> <span class="tex" data-tex="a = { \frac { 1 } { 2 } } g = 5 \mathrm { m / s ^ { 2 } }"></span> 代入得<span class="tex" data-tex="h = R \bigg ( \sqrt { \frac { m g } { N - m a } } - 1 \bigg ) = 1 . 9 2 \times 1 0 ^ { 4 } \mathrm { k m } ."></span>故答案为: <span class="tex" data-tex="1 . 9 2 \times 1 0 ^ { 4 } \mathrm { k m }"></span></p><p class="aexp">##</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="07" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">7.</b> 石墨烯是近些年发现的一种新材料，其超高强度及超强导电、导热等非凡的物理化学性质有望使21世纪的世界发生革命性变化，其发现者由此获得2010年诺贝尔物理学奖.用石墨烯超级缆绳，人类搭建“太空电梯”的梦想有望在本世纪实现.科学家们设想，通过地球同步轨道站向地面垂下一条缆绳至赤道基站，电梯仓沿着这条缆绳运行，实现外太空和地球之间便捷的物质交换
+
+<img class="qimg" src="img/L02/p-12.jpg">
+
+(1）若“太空电梯”将货物从赤道基站运到距地面高度为 <span class="tex" data-tex="h _ { 1 }"></span> 的同步轨道站，求轨道站内质量为 <span class="tex" data-tex="| m _ { 1 }"></span>的货物相对地心运动的动能.设地球自转的角速度为ω，地球半径为R
+
+（2）当电梯仓停在距地面高度 <span class="tex" data-tex="h _ { 2 } = 4 ."></span> R的站点时，求仓内质量 <span class="tex" data-tex="m _ { 2 } = 5 0   \mathrm { k g }"></span> 的人对水平地板的压力大小.取地面附近的重力加速度 <span class="tex" data-tex="g = 10    m/s ^2"></span> ，地球自转的角速度 <span class="tex" data-tex="i \omega = 7 . 3 \times 1 0 ^ { - 5 } \mathrm { r a d / s }"></span> ，地球半径 <span class="tex" data-tex="R = 6 . 4 \times 1 0 ^ { 3 } \mathrm { k m }"></span></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）</b></p><p class="aexp">（1）设货物相对地心的距离为 <span class="tex" data-tex="r _ { 1 }"></span> ，线速度为 <span class="tex" data-tex="v _ { 1 }"></span> ，则</p><p class="aexp">$<span class="tex" data-tex="
+r _ { 1 } = R + h _ { 1 } \textcircled { 1 }
+"></span>$</p><p class="aexp">$<span class="tex" data-tex="
+v _ { 1 } = r _ { 1 } \omega \textcircled { 2 }
+"></span>$</p><p class="aexp">货物对地心的动能为 <span class="tex" data-tex="E _ { \mathrm { k } } = \frac { 1 } { 2 } m _ { 1 } v _ { 1 } ^ { 2 } \; ("></span> 3</p><p class="aexp">联立①②③式 <span class="tex" data-tex="E _ { \mathrm { k } } = \frac { 1 } { 2 } m _ { 1 } \omega ^ { 2 } ( R + h _ { 1 } ) ^ { 2 }"></span> 。</p><p class="aexp">（2）设地球质量为M，人相对地心的距离为 <span class="tex" data-tex="\mathbf { \mathit { 1 } } _ { \mathbf { \mathit { 1 } } } , \mathbf { \mathit { 2 } }"></span> ，相信加速度为a，受地球的万有引力为 <span class="tex" data-tex="F"></span> ，则<span class="tex" data-tex="r _ { 2 } = R + h _ { 2 }"></span> ⑤ <span class="tex" data-tex="a _ { \mathrm {  向  } } = \omega ^ { 2 } r _ { 1 } \textcircled { 6 }"></span> <span class="tex" data-tex="F = G { \frac { m _ { 2 } M } { r ^ { 2 } } }"></span> ⑦ <span class="tex" data-tex="g = \frac { G M ^ { &#x27; } } { R ^ { 2 } }   \textcircled { \textcircled { \textcircled { \textcircled { \textcircled { \textcircled { \textcircled { \textcircled { \textcircled { \textcircled { \textcircled { \textcircled { \textcircled { \textcircled { } } } } } } } } } } } } }"></span>设水平地板对人的支持力大小为N，人对水平地板的压力大小为 <span class="tex" data-tex="N ^ { \prime }"></span> ，则<span class="tex" data-tex="F - N = m_{2}a_{向}"></span> ⑨ <span class="tex" data-tex="N ^ { \prime } = N \circledast"></span>联立⑤～⑩式并代入数据得 <span class="tex" data-tex="\mathrm { { : } } N ^ { \prime } = 1 1 . 5 \; \mathrm { { N } \textcircled { \textcircled { 1 } } }"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="08" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">8.</b> 宇航员在星球A表面以一定初速度竖直上抛一个小球，经过时间t小球落回原处.若宇航员在某星球B表面以相同的初速度竖直上抛一个小球，经过时间4小球落回原处，两星球质量之比 <span class="tex" data-tex="\mathbf { \nabla } _ { \mathbf { \nabla } } \mathbf { \nabla } _ { \mathbf { \nabla } } p"></span> ，求两星球的半径之比.</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>$\frac</b></p><p class="aexp">小球竖直上抛的运动时间:</p><p class="aexp">星球A: <span class="tex" data-tex="t = \frac { 2 v _ { 0 } } { g _ { 1 } }"></span> ，星球 <span class="tex" data-tex="B : 4 t = { \frac { 2 v _ { 0 } } { g _ { 2 } } }"></span></p><p class="aexp">得: <span class="tex" data-tex="g _ { 2 } = \frac { 1 } { 4 } g _ { 1 } ."></span></p><p class="aexp">根据 <span class="tex" data-tex="\frac { \vec { G M _ { A } m } } { R _ { A } ^ { 2 } } = m g _ { 1 } \; , \; \frac { \vec { G M _ { B } m } } { R _ { B } ^ { 2 } } = m g _ { 2 }"></span></p><p class="aexp">解得 # <span class="tex" data-tex="\frac { R _ { A } } { R _ { B } } = \sqrt { \frac { M _ { A } } { 4 M _ { B } } } = \frac { \sqrt { p } } { 2 } ."></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="09" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">9.</b> 某星球的质量约为地球质量的9倍，半径约为地球半径的一半，若从地球表面高h处平抛一物体，水平射程为60m，则在该星球上，从同样高度以同样的初速度平抛同一物体，水平射程应为（）</p><p class="qopt">A. 10m</p><p class="qopt">B. 15m</p><p class="qopt">C. 90m</p><p class="qopt">D. 360m</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p><p class="aexp">物体做平抛运动，由平抛运动规律有 <span class="tex" data-tex="x = v _ { 0 } t \; , \; h = \frac { 1 } { 2 } g t ^ { 2 }"></span> ；在星球表面附近，重力等于万有引力，即 <span class="tex" data-tex="m g = G \frac { M m } { R ^ { 2 } }"></span>解得 <span class="tex" data-tex="\mathrm { t } x = v _ { 0 } { \sqrt { \frac { 2 h R ^ { 2 } } { G M } } }"></span> ，其中h、v0、G相同，即 <span class="tex" data-tex="x \propto \sqrt { \frac { R ^ { 2 } } { M } }"></span> ，所以<span class="tex" data-tex="\frac{x_{ 星 }}{x_{ 地 }}=\sqrt{\frac{R_{ 星 }^{2}}{R_{ 地 }^{2}}\cdot \frac{M_{ 地 }}{M_{ 星 }}}=\sqrt{\frac{1}{2}^{2}\cdot \frac{1}{9}}=\frac{1}{6}"></span> ，故 <span class="tex" data-tex="(x_{ 星 } = \frac{1}{6}"></span> ，故 <span class="tex" data-tex="x_{星} = \frac{1}{6}x_{地} = \frac{60}{6}  m  = 10  m"></span>故选A.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="10" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">10.</b> 设地球表面的重力加速度为g₀，物体在距离地心为4R（R为地球半径）处，由于地球的作用而产生的加速度为g，则 <span class="tex" data-tex="\frac { g } { g _ { 0 } }"></span> 等于（)</p><p class="qopt">A. 1</p><p class="qopt">B. <span class="tex" data-tex="\frac { 1 } { 9 }"></span></p><p class="qopt">C. <span class="tex" data-tex="\frac { 1 } { 4 }"></span></p><p class="qopt">D. <span class="tex" data-tex="\frac { 1 } { 1 6 }"></span></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">根据万有引力定律及行星受力分析，有 <span class="tex" data-tex="\frac { G M m } { r ^ { 2 } } = m g"></span> ，所以 <span class="tex" data-tex="\mathbf { \nabla } _ { \mathbf { \nabla } } g = { \frac { G M } { r ^ { 2 } } }"></span> ，故 <span class="tex" data-tex="{ \frac { g } { g _ { 0 } } } = { \frac { 1 } { 1 6 } }"></span>故D正确.故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="11" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">11.</b> 一物体在地球表面重100N，某时刻它在以 <span class="tex" data-tex="4 \mathrm { { m } / \mathrm { { s } ^ { 2 } } }"></span> 的加速度加速上升的火箭中的视重为65N，则此时火箭离地球表面的高度为地球半径的（地球表面 <span class="tex" data-tex="g = 10  m/s ^2"></span> （）</p><p class="qopt">A. 1倍</p><p class="qopt">B. 2倍</p><p class="qopt">C. 3倍</p><p class="qopt">D. 4倍</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p><p class="aexp"><span class="tex" data-tex="m g = 1 0 0 \mathrm { N }"></span> 其中g为地球表面的重力加速度，取 <span class="tex" data-tex="1 0 \mathrm { m } / \mathrm { s } ^ { 2 } \mathrm { : }"></span> 得出物体质量为: <span class="tex" data-tex="m = 1 0 \mathrm { k g }"></span>，该物体在火箭中，对物体进行受力分析，物体受到重力和支持力作用，其中 <span class="tex" data-tex="N = 6 5 \mathrm { N }"></span> ，火箭中以 <span class="tex" data-tex="a = 4 \mathrm { m } / \mathrm { s } ^ { 2 }"></span> 的加速度匀加速竖直向上，根据牛顿第二定律得: <span class="tex" data-tex="N - m g ^ { \prime } = m a"></span> ，解得:<span class="tex" data-tex="m g ^ { \prime } = 2 5 \mathrm { N }"></span> 由于不考虑地球自转的影响，根据万有引力等于重力得出:在地球表面:<span class="tex" data-tex="m g = { \frac { G M m } { R ^ { 2 } } }"></span> ，在火箭中: <span class="tex" data-tex="m g ^ { \prime } = { \frac { G M m } { r ^ { 2 } } }"></span> ，联立得: <span class="tex" data-tex="r = 2 R"></span> ，即此时火箭距地高度为<span class="tex" data-tex="h = r - R = R"></span> 即火箭离地球表面的高度为地球半径的1倍，故A正确，BCD错误；故选A.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+</div></section>
+<div id="fabs"><button class="fab ghost" id="fab-note"><span class="dot"></span><span class="t">讲授要点</span></button></div>
+<script src="../lib/katex.min.js"></script>
+<script>/* 课件：滚动阅读 + 三维演示开关 + 备注 */
+(function () {
+  'use strict';
+
+  /* ---------- 滚动出现 ---------- */
+  const io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) {
+        e.target.classList.add('on');
+        io.unobserve(e.target);
+      }
+    });
+  }, { rootMargin: '0px 0px -10% 0px', threshold: 0.05 });
+  document.querySelectorAll('.r').forEach(function (el) { io.observe(el); });
+
+  /* ---------- 题目图：按顺序一张一张加载（前面的先来） ---------- */
+  const qimgs = Array.prototype.slice.call(document.querySelectorAll('img.lazy-q'));
+  let busy = false;
+
+  function pickNext() {
+    const vh = window.innerHeight || 800;
+    // 视口附近优先，其余按文档顺序（从头往后）
+    const near = qimgs.find(function (im) {
+      if (im.dataset.loaded) return false;
+      const r = im.getBoundingClientRect();
+      return r.top < vh + 700 && r.bottom > -400;
+    });
+    if (near) return near;
+    return qimgs.find(function (im) { return !im.dataset.loaded; });
+  }
+
+  function pump() {
+    if (busy) return;
+    const im = pickNext();
+    if (!im) return;
+    busy = true;
+    im.dataset.loaded = '1';
+    im.addEventListener('load', function () {
+      busy = false;
+      im.classList.add('ready');
+      setTimeout(pump, 35);
+    }, { once: true });
+    im.addEventListener('error', function () {
+      busy = false;
+      setTimeout(pump, 500);
+    }, { once: true });
+    im.src = im.dataset.src;
+  }
+
+  let tick = 0;
+  window.addEventListener('scroll', function () {
+    if (++tick % 5) return;
+    if (!busy) pump();
+  }, { passive: true });
+
+  if (qimgs.length) {
+    if (document.readyState === 'complete') setTimeout(pump, 120);
+    else window.addEventListener('load', function () { setTimeout(pump, 120); });
+  }
+
+
+  /* ---------- 顶部进度 ---------- */
+  const bar = document.getElementById('progress');
+  function onScroll() {
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0).toFixed(2) + '%';
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+
+  /* ---------- 备注 ---------- */
+  const noteBtn = document.getElementById('fab-note');
+  function toggleNotes() {
+    const on = document.body.classList.toggle('show-notes');
+    if (noteBtn) noteBtn.querySelector('.t').textContent = on ? '隐藏要点' : '讲授要点';
+  }
+
+  if (noteBtn) noteBtn.addEventListener('click', toggleNotes);
+
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'n' || e.key === 'N') toggleNotes();
+  });
+
+  /* ---------- 题目卡：点一下出答案 ---------- */
+  document.querySelectorAll('.figure.q').forEach(function (fig) {
+    function toggle() {
+      const open = fig.classList.toggle('open');
+      const img = fig.querySelector('.ans img');
+      if (open && img && !img.getAttribute('src')) img.setAttribute('src', img.getAttribute('data-src'));
+      const hint = fig.querySelector('.qhint');
+      if (hint) hint.textContent = open ? '收起答案' : '点一下看答案';
+    }
+    fig.addEventListener('click', toggle);
+    fig.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    });
+  });
+
+  /* ---------- 给验收脚本用 ---------- */
+  window.__deck = {
+    count: document.querySelectorAll('.page').length,
+    notes: toggleNotes,
+    labUrl: (document.getElementById('fab-lab') || {}).href || '',
+    state: function () {
+      return { notes: document.body.classList.contains('show-notes') };
+    }
+  };
+})();
+
+
+/* ---------- 公式渲染（KaTeX） ---------- */
+(function () {
+  if (typeof katex === 'undefined') return;
+  var list = document.querySelectorAll('.tex');
+  for (var i = 0; i < list.length; i++) {
+    var el = list[i];
+    var src = el.getAttribute('data-tex') || '';
+    if (!src) continue;
+    try {
+      katex.render(src, el, { throwOnError: true, displayMode: false, strict: false });
+    } catch (e) {
+      el.textContent = src;
+      el.classList.add('tex-raw');
+    }
+  }
+})();
+</script></body></html>

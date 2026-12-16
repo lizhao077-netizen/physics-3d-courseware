@@ -1,0 +1,641 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>平抛运动 · 网页课件</title>
+<link rel="stylesheet" href="../lib/katex.min.css">
+<style>:root{
+  --bg:#f7f8fb; --panel:#ffffff; --ink:#16202f; --ink2:#33415a; --dim:#5f6f86;
+  --line:#e2e7f0; --line2:#cfd7e4;
+  --cyan:#0d9c84; --cyan-d:#0a7d6a; --soft-cyan:#e9f7f4;
+  --amber:#d07a1c; --amber-d:#a85f10; --soft-amber:#fdf3e6;
+  --blue:#2f6fd0; --soft-blue:#ecf2fc;
+  --red:#c9433c; --violet:#6b4ec9;
+  --shadow:0 10px 30px rgba(22,32,47,.07);
+  --shadow-lg:0 22px 60px rgba(22,32,47,.16);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);line-height:1.72;
+  font-family:"Microsoft YaHei","PingFang SC","Source Han Sans SC",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+img,svg,canvas{max-width:100%}
+
+/* ---------- 进度条 ---------- */
+#progress{position:fixed;left:0;top:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,var(--cyan),var(--blue));transition:width .12s linear}
+
+/* ---------- 页面 ---------- */
+.page{padding:72px 0 64px;position:relative}
+.page .wrap{max-width:1040px;margin:0 auto;padding:0 48px;position:relative}
+.page.fresh{border-top:1px solid var(--line)}
+
+.cover{padding:0;min-height:92vh;display:flex;align-items:center;
+  background:linear-gradient(160deg,#ffffff 0%,#f2f6fc 55%,#eaf3f8 100%)}
+.cover .wrap{padding-top:40px;padding-bottom:40px}
+.cover .eyebrow{font-size:15px;letter-spacing:4px;color:var(--cyan-d);font-weight:700}
+.cover h1{font-size:76px;line-height:1.12;margin:18px 0 18px;letter-spacing:2px;font-weight:800}
+.cover .lead{font-size:22px;color:var(--ink2);max-width:760px}
+.cover .rule{width:92px;height:5px;border-radius:3px;margin:26px 0 0;
+  background:linear-gradient(90deg,var(--cyan),var(--blue))}
+
+.divider .bignum{font-size:120px;font-weight:900;line-height:.92;color:#e9eef7;
+  letter-spacing:-2px;margin-bottom:-6px}
+.divider h2{font-size:46px;margin-bottom:12px}
+.divider .lead{font-size:20px;color:var(--dim);max-width:720px}
+
+/* ---------- 标题层级 ---------- */
+.tag{display:inline-block;font-size:13px;letter-spacing:3px;color:var(--cyan-d);
+  font-weight:700;margin-bottom:10px}
+h2{font-size:38px;line-height:1.28;font-weight:800;letter-spacing:.3px;margin-bottom:22px}
+h3{font-size:19px;font-weight:700;color:var(--ink);margin-bottom:8px}
+p{font-size:18px;color:var(--ink2);margin-bottom:14px}
+.lead{font-size:21px;color:var(--ink2)}
+.small{font-size:15.5px;color:var(--dim);line-height:1.85}
+.hl{color:var(--cyan-d);font-weight:700}
+.hl2{color:var(--amber-d);font-weight:700}
+.hl3{color:var(--blue);font-weight:700}
+.warn{color:var(--red);font-weight:700}
+b{font-weight:700;color:var(--ink)}
+
+/* ---------- 版式 ---------- */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.cols.w6{grid-template-columns:1.05fr .95fr}
+.cols.w3{grid-template-columns:repeat(3,1fr)}
+.cols>*{min-width:0}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.stack{display:flex;flex-direction:column;gap:14px}
+.mt{margin-top:20px}.mt2{margin-top:32px}
+.ctr{display:flex;align-items:center;justify-content:center}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;
+  padding:20px 22px;box-shadow:var(--shadow)}
+.card.cy{background:var(--soft-cyan);border-color:#c7e9e2}
+.card.am{background:var(--soft-amber);border-color:#f0dcc0}
+.card p,.card li{font-size:16px;line-height:1.72;color:var(--ink2);margin-bottom:0}
+.card p+p{margin-top:8px}
+
+.figure{background:var(--panel);border:1px solid var(--line);border-radius:18px;
+  padding:14px 16px 8px;box-shadow:var(--shadow)}
+.figure figcaption{font-size:14px;color:var(--dim);text-align:center;padding:8px 0 6px}
+
+/* ---------- 题目卡（点击出答案） ---------- */
+.figure.q{cursor:pointer;padding:0;overflow:hidden;transition:border-color .18s,box-shadow .18s}
+.figure.q:hover{border-color:var(--cyan);box-shadow:0 12px 30px rgba(13,156,132,.13)}
+.figure.q:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.figure.q .qimg{padding:14px 16px 4px}
+.figure.q .qimg img{width:100%;display:block}
+.figure.q .ans{display:none;border-top:1px dashed var(--line2);background:#fbfcfe;padding:12px 16px 14px}
+.figure.q .ans img{width:100%;display:block}
+
+/* 题目图：加载中占位（宽高已由属性占好，不会跳动） */
+.figure.q img.lazy-q{background:linear-gradient(100deg,#f1f4f9 25%,#e6edf6 45%,#f1f4f9 65%);
+  background-size:220% 100%;animation:qload 1.5s linear infinite;border-radius:6px}
+.figure.q img.lazy-q.ready{background:none;animation:none}
+@keyframes qload{0%{background-position:120% 0}100%{background-position:-40% 0}}
+
+.figure.q.open .ans{display:block}
+.figure.q .qhint{font-size:13.5px;font-weight:700;color:var(--cyan-d);text-align:right;
+  padding:4px 16px 12px}
+.figure.q .qhint::after{content:" ↓"}
+.figure.q.open .qhint::after{content:" ↑"}
+
+/* ---------- 列表 ---------- */
+ul.dot{list-style:none;display:flex;flex-direction:column;gap:11px}
+ul.dot>li{font-size:17.5px;line-height:1.7;color:var(--ink2);padding-left:24px;position:relative}
+ul.dot>li::before{content:"";position:absolute;left:2px;top:.66em;width:8px;height:8px;
+  border-radius:2px;background:var(--cyan);transform:rotate(45deg)}
+ul.num{list-style:none;counter-reset:n;display:flex;flex-direction:column;gap:13px}
+ul.num>li{counter-increment:n;position:relative;padding-left:50px;font-size:17.5px;
+  line-height:1.7;color:var(--ink2)}
+ul.num>li::before{content:counter(n);position:absolute;left:0;top:2px;width:30px;height:30px;
+  border-radius:9px;background:var(--soft-cyan);border:1px solid #bfe4dc;color:var(--cyan-d);
+  font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center}
+
+/* ---------- 公式 ---------- */
+.fml{font-family:"Cambria Math",Georgia,"Times New Roman",serif;font-size:30px;line-height:1.7;
+  text-align:center;color:var(--ink);background:var(--soft-cyan);border:1px solid #c7e9e2;
+  border-radius:14px;padding:14px 20px;margin:16px 0;overflow-x:auto}
+.fml i{font-style:italic;color:var(--cyan-d);padding:0 1px}
+.fml.big{font-size:38px;padding:18px 22px;background:var(--panel);border-color:#cfe9e4;
+  box-shadow:var(--shadow)}
+.fml.am{background:var(--soft-amber);border-color:#f0dcc0}
+.fml.am i{color:var(--amber-d)}
+.fml .op{color:var(--dim);padding:0 6px;font-style:normal}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.72em;line-height:1.18;margin:0 4px}
+.frac>span:first-child{border-bottom:1.5px solid rgba(22,32,47,.5);padding:0 6px 2px}
+
+/* ---------- 表格 ---------- */
+.tbl{width:100%;border-collapse:collapse;font-size:16.5px;background:var(--panel);
+  border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:10px}
+.tbl th{text-align:left;font-weight:700;color:var(--ink);padding:13px 14px;
+  background:#f1f4fa;border-bottom:1px solid var(--line);font-size:15.5px}
+.tbl td{padding:13px 14px;border-bottom:1px solid var(--line);color:var(--ink2);line-height:1.6}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .k{color:var(--amber-d);font-weight:700}
+.tbl.center td,.tbl.center th{text-align:center}
+
+/* ---------- 滚动出现 ---------- */
+.r{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.3,1)}
+.r.on{opacity:1;transform:none}
+
+/* ---------- 备注 ---------- */
+.note{display:none;margin-top:26px;padding:16px 18px;border-radius:12px;
+  background:#fffbe9;border:1px dashed #e8d9a8;font-size:15px;line-height:1.8;color:#6b5c2e}
+.note::before{content:"讲授要点";display:block;font-size:11.5px;letter-spacing:2px;
+  color:#a8873a;font-weight:700;margin-bottom:6px}
+body.show-notes .note{display:block}
+
+/* ---------- 浮动按钮 ---------- */
+#fabs{position:fixed;right:26px;bottom:26px;z-index:55;display:flex;flex-direction:column;
+  gap:10px;align-items:flex-end}
+a.fab{text-decoration:none}
+.fab{display:inline-flex;align-items:center;gap:9px;font-size:14.5px;font-weight:700;
+  color:#fff;background:linear-gradient(180deg,#12a88e,#0b8f79);border:none;border-radius:999px;
+  padding:12px 20px;cursor:pointer;box-shadow:0 10px 26px rgba(11,143,121,.32);
+  transition:transform .15s,box-shadow .15s;font-family:inherit}
+.fab:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(11,143,121,.4)}
+.fab.ghost{background:#fff;color:var(--ink2);border:1px solid var(--line2);
+  box-shadow:0 8px 22px rgba(22,32,47,.1);font-weight:600}
+.fab .dot{width:8px;height:8px;border-radius:50%;background:#fff;opacity:.9}
+.fab.ghost .dot{background:var(--line2)}
+
+/* ---------- 三维演示浮层 ---------- */
+
+/* ---------- 小按钮 ---------- */
+.ctl{display:inline-flex;align-items:center;gap:9px;font-family:inherit;font-size:15px;
+  color:var(--ink2);background:var(--panel);border:1px solid var(--line2);border-radius:10px;
+  padding:9px 16px;cursor:pointer;transition:.15s;margin-top:6px}
+.ctl:hover{border-color:var(--cyan);color:var(--cyan-d)}
+.ctl .dot{width:8px;height:8px;border-radius:50%;background:var(--cyan)}
+.ck{color:var(--cyan-d);font-weight:700}
+
+/* ---------- 打印 ---------- */
+@media print{
+  #fabs,#progress{display:none}
+  .page{page-break-after:always;padding:24px 0}
+  .r{opacity:1;transform:none}
+}
+
+@media (max-width:860px){
+  .page .wrap{padding:0 26px}
+  .cols,.cols.w6,.cols.w3{grid-template-columns:1fr}
+  .cover h1{font-size:48px}
+  h2{font-size:28px}
+  .fml{font-size:23px}
+  .fml.big{font-size:27px}
+  #fabs{right:14px;bottom:14px}
+}
+
+/* ---------- 表格（对比 / 步骤） ---------- */
+table{width:100%;border-collapse:separate;border-spacing:0 9px;margin:4px 0 2px}
+thead th{font-size:13.5px;color:var(--dim);font-weight:700;text-align:left;padding:2px 16px 0}
+tbody td{padding:14px 16px;background:var(--panel);font-size:19px;color:var(--ink2);
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);vertical-align:middle}
+tbody td:first-child{border-left:1px solid var(--line);border-radius:13px 0 0 13px;
+  font-weight:700;color:var(--cyan-d);white-space:nowrap}
+tbody td:last-child{border-right:1px solid var(--line);border-radius:0 13px 13px 0}
+tbody tr{box-shadow:var(--shadow)}
+
+/* ---------- 题目正文（文字 + 裁剪配图） ---------- */
+.figure.q .qtext{font-size:17.5px;line-height:1.85;color:var(--ink)}
+.figure.q .qline{margin:0 0 8px;text-align:justify}
+.figure.q .qline .qno{color:var(--cyan-d);margin-right:2px}
+.figure.q .qopt{display:inline-block;width:48%;vertical-align:top;margin:0 0 2px;font-size:17.5px}
+.figure.q .qfigs{margin:12px 0 10px;display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end}
+.figure.q .qfigs img{display:block;max-width:100%;height:auto}
+
+.figure.q .qfigs .cap{font-size:14px;color:var(--dim);text-align:center;margin-top:4px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.86em;line-height:1.15;margin:0 .18em}
+.fr>span:first-child{border-bottom:1px solid currentColor;padding:0 .18em}
+.fr>span:last-child{padding:0 .18em}
+.rt{border-top:1px solid currentColor;padding:0 1px;margin-right:-1px}
+
+/* ---------- 文字版答案 ---------- */
+.figure.q .atext{font-size:16.5px;line-height:1.9;color:var(--ink2)}
+.figure.q .atext .alab{color:var(--blue);font-weight:700;margin:0 0 8px}
+.figure.q .atext .alab b{color:var(--cyan-d)}
+.figure.q .atext .aexp{margin:0 0 6px;text-align:justify}
+.figure.q .atext .aexp:last-child{margin-bottom:0}
+
+/* ---------- 题目卡内边距（别贴着边框） ---------- */
+.figure.q .qtext{padding:22px clamp(18px,2.4vw,30px) 6px}
+.figure.q .qhint{padding-right:clamp(18px,2.4vw,30px)}
+.figure.q .atext{padding:4px 2px}
+
+/* ---------- 不同屏幕适配 ---------- */
+.page .wrap{padding:0 clamp(18px,4vw,52px)}
+h2{font-size:clamp(26px,3.1vw,38px)}
+.cover h1{font-size:clamp(36px,6.4vw,76px)}
+.cover .lead{font-size:clamp(17px,1.6vw,22px)}
+.figure.q .qtext{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .qopt{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .atext{font-size:clamp(15px,.4vw + 13px,17.5px)}
+
+.figure.q .qfigs{gap:clamp(10px,1.6vw,22px)}
+.fml{overflow-x:auto;overflow-y:hidden}
+table{display:table;width:100%}
+.tblwrap{overflow-x:auto}
+
+@media (max-width:760px){
+  .page{padding:48px 0 44px}
+  .figure.q .qopt{display:block;width:100%}
+  .figure.q .qfigs{justify-content:flex-start}
+  
+  tbody td{font-size:16px;padding:11px 12px}
+  thead th{padding:2px 12px 0}
+  .note{font-size:14px}
+}
+@media (max-width:480px){
+  .figure.q .qtext{padding:16px 14px 4px}
+  .figure.q .qhint{padding-right:14px}
+  
+}
+
+.m_img img{max-width:100%}
+.qtext img.qimg{max-width:100%;display:block;margin:10px 0}
+.tex-raw{font-family:ui-monospace,Consolas,monospace;font-size:.92em;color:#33415a;background:#f1f5fa;border-radius:4px;padding:0 3px}
+</style></head><body>
+<div id="progress"></div>
+<section class="page cover"><div class="wrap"><div class="tag">高中物理</div><h1>平抛运动</h1><div class="rule"></div></section><section class="page fresh"><div class="wrap"><p><img class="qimg" src="img/L09/p-01.jpg"></p>
+<p><img class="qimg" src="img/L09/p-02.jpg"></p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>02平抛运动</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>知识结构</h2></div><p>【必备知识】平抛运动的基础</p>
+<p>【必备知识】平抛运动的基本规律</p>
+<p><img class="qimg" src="img/L09/p-03.jpg"></p>
+<p>【思想方法】平抛运动推论的应用</p>
+<p>【情境问题】平抛运动中的相遇问题</p>
+<p>【情境问题】结合经典动力学模型的平抛</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>学习目标</h2></div><p>1.掌握平抛运动的基本运动规律，熟练运用平抛运动的相关公式及推论解题</p>
+<p>2.掌握解决平抛运动的临界问题、落点问题、相遇问题的方法。</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><h2>习题</h2></div><figure class="figure q r" data-q="03" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">3.</b> 掌握斜抛运动的计算。
+
+## 一、 【必备知识】平抛运动基础
+
+## 1. 知识讲解
+
+## 1、平抛运动的基础知识
+
+（1）定义:水平抛出的物体只在重力作用下的运动。
+
+（2）性质:是加速度为重力加速度g的匀变速曲线运动，轨迹是抛物线。值得注意的是，平抛运动的速率随时间变化并不均匀，但速度随时间的变化是均匀的。
+
+（3）处理方法:平抛运动可分解成水平方向的匀速直线运动和竖直方向的自由落体运动。
+
+## 2、平抛运动的运动规律
+
+（1）位移关系:水平方向 <span class="tex" data-tex="x = v _ { 0 } t"></span> ；竖直方向 <span class="tex" data-tex="y = { \frac { 1 } { 2 } } g t ^ { 2 }"></span> ；合位移 <span class="tex" data-tex="x = { \sqrt { x ^ { 2 } + y ^ { 2 } } }"></span>
+
+（2）速度关系:水平方向 <span class="tex" data-tex="v _ { x } = v _ { o }"></span> ；竖直方向 <span class="tex" data-tex="v _ { y } = g t ;"></span> 合速度 <span class="tex" data-tex="v = \sqrt { v _ { x } { } ^ { 2 } + v _ { y } { } ^ { 2 } }"></span>
+
+（3）以抛出点为原点，初速度方向为x轴正方向，竖直向下为y轴正方向建立坐标系，则平抛运动轨迹方程: <span class="tex" data-tex="y = \frac { g } { 2 v _ { 0 } ^ { 2 } } x ^ { 2 }"></span> ，形状为一抛物线.
+
+## 3、研究平抛运动的常用方法
+
+## （1）分解速度
+
+设平抛运动的初速度为 <span class="tex" data-tex="\boldsymbol { v } _ { 0 }"></span> ，在空中运动的时间为t，则平抛运动在水平方向的速度为 <span class="tex" data-tex="v _ { x } = v _ { 0 }"></span> ，在竖直方向的速度为 <span class="tex" data-tex="v _ { y } = g t"></span> ，合速度为 <span class="tex" data-tex="l v = \sqrt { v _ { x } ^ { 2 } + v _ { y } ^ { 2 } }"></span> ，合速度与水平方向夹角为 <span class="tex" data-tex="i \theta = \arctan { \frac { v _ { y } } { v _ { x } } }"></span>
+
+## （2）分解位移
+
+平抛运动在水平方向的位移为 <span class="tex" data-tex="x = v _ { 0 } t"></span> ，在竖直方向的位移为 <span class="tex" data-tex="l y = { \frac { 1 } { 2 } } g t ^ { 2 }"></span> ，相对抛出点的位移（合位移）为<span class="tex" data-tex="\pmb{x}_{ 合 } = \sqrt{\pmb{x}^2 + \pmb{y}^2}"></span> .合位移与水平方向夹角 <span class="tex" data-tex="\varphi = \arctan \frac{y}{x}"></span>
+
+## （3）分解加速度
+
+对于有些问题，过抛出点建立适当的直角坐标系，把重力加速度 <span class="tex" data-tex="\mathbf { \dot { \nabla } } g _ { \mathbf { \dot { \nabla } } }"></span> 正交分解为 <span class="tex" data-tex="\scriptstyle { \boldsymbol { J } } { \boldsymbol { g } } _ { \boldsymbol { x } }  、  { \boldsymbol { g } } _ { \boldsymbol { y } }"></span> ，把初速度 <span class="tex" data-tex="v _ { 0 }"></span> 正交分解为 <span class="tex" data-tex="v _ { x } , v _ { y }"></span> ，然后分别在x、y方向列方程求解，可以避繁就简，化难为易.
+
+## 2. 随堂巩固</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="01" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">1.</b> 关于平抛运动，下列说法正确的是()</p><p class="qopt">A. 平抛运动是加速度和速度都不断增大的曲线运动</p><p class="qopt">B. 平抛运动的加速度是恒定的</p><p class="qopt">C. 平抛运动的加速度始终与速度方向垂直</p><p class="qopt">D. 平抛运动时间足够长时，其速度可以是竖直向下</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">AB、平抛运动的加速度不变，做匀变速曲线运动，速度不断增大，故A错误；B正确；C、初始时刻，平抛运动的加速度方向与速度方向垂直，由于加速度方向始终竖直向下，其它时刻加速度方向与速度方向不垂直，故C错误；D、平抛运动某时刻的速度为水平分速度和竖直分速度的合速度，根据平行四边形定则知，速度不可能是竖直向下的，故D错误故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="02" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">2.</b> 质点做平抛运动，从抛出开始计时，则()</p><p class="qopt">A. 第1秒内、第2秒内、第3秒内...的水平方向的位移相同</p><p class="qopt">B. 第1秒内、第2秒内、第3秒内...的竖直方向的位移之比是1:4:9...</p><p class="qopt">C. 第1秒内、第2秒内、第3秒内...的位移之比是1:3:5...</p><p class="qopt">D. 第1秒内、第2秒内、第3秒内...的速度增加量相同</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>AD</b></p><p class="aexp">略.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="03" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">3.</b> 如图所示，将一个小球从h= 20m高处水平抛出，小球落到地面的位置与抛出点的水平距离<span class="tex" data-tex="x = 3 0 \mathrm { m }"></span> .不计空气阻力， <span class="tex" data-tex="g 取 10 m/s ^2"></span> ，求:
+
+<img class="qimg" src="img/L09/p-04.jpg">
+
+(1)小球在空中运动的时间.
+
+(2)小球抛出时速度的大小.
+
+(3）落地时速度的大小和方向.</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）2s</b></p><p class="aexp">（1）根据 <span class="tex" data-tex="h = { \frac { 1 } { 2 } } g t ^ { 2 }"></span> 得</p><p class="aexp">$<span class="tex" data-tex="
+t = { \sqrt { \frac { 2 h } { g } } } = { \sqrt { \frac { 2 \times 2 0 } { 1 0 } } } \mathbf { s } = 2 \mathbf { s } .
+"></span>$</p><p class="aexp">（2）小球抛出时的速度 <span class="tex" data-tex="i v _ { 0 } = { \frac { x } { t } } = { \frac { 3 0 } { 2 } } \mathrm { m / s } = 1 5 \mathrm { m / s }"></span></p><p class="aexp">(3)竖直分速度 <span class="tex" data-tex="i v _ { y } = g t = 1 0 \times 2 \mathrm { m / s } = 2 0 \mathrm { m / s }"></span>根据平行四边形定则知，落地的速度 <span class="tex" data-tex="i v = \sqrt{v_{0}^{2} + v_{y}^{2}} = \sqrt{225 + 400}  m/s  = 25  m/s"></span> 1设落地的速度方向与水平方向的夹角为θ，根据 <span class="tex" data-tex="\tan \theta = { \frac { v _ { y } } { v _ { 0 } } } = { \frac { 2 0 } { 1 5 } } = { \frac { 4 } { 3 } }"></span> ，知 <span class="tex" data-tex="| \pmb { \theta } = \pmb { 5 3 ^ { \circ } }"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="04" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">4.</b> 如图所示，在竖直平面内有一半圆形轨道，圆心为O，一小球（可视为质点）从与圆心等高的圆形轨道上的A点以速度v水平向右抛出，落于圆轨道上的C点.已知OC的连线与OA的夹角为θ，重力加速度为g，则小球从A运动到C的时间为()
+
+V0 A C 01.0 C</p><p class="qopt">A. <span class="tex" data-tex="\frac { v _ { 0 } } { g } \tan \frac { \theta } { 2 }"></span></p><p class="qopt">B. <span class="tex" data-tex="\frac { v _ { 0 } } { g } \cot \frac { \theta } { 2 }"></span></p><p class="qopt">C. <span class="tex" data-tex="\frac { 2 v _ { 0 } } { g } \tan \frac { \theta } { 2 }"></span></p><p class="qopt">D. <span class="tex" data-tex="\frac { 2 v _ { 0 } } { g } \cot \frac { \theta } { 2 }"></span>
+
+<img class="qimg" src="img/L09/p-05.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">由几何关系可知，AC水平方向的夹角为 <span class="tex" data-tex="\alpha = { \frac { \pi - \theta } { 2 } }"></span>根据抛体运动的规律，知则 <span class="tex" data-tex="\tan \alpha = \frac{y}{x} = \frac{\frac{1}{2}gt^{2}}{v_{0}t} = \tan \alpha = \frac{gt}{2v_{0}}"></span> <span class="tex" data-tex="t = \frac{2v_{0}\tan\alpha}{g} = \frac{2v_{0}}{g}\cot\frac{\theta}{2}"></span>故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="05" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">5.</b> 如图所示，光滑斜面长为a、宽为b、倾角为θ.一物块沿斜面左上方顶点P水平射入，而从右下方顶点Q离开斜面，则入射初速度v₀=
+
+<img class="qimg" src="img/L09/p-06.jpg"></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>$v</b></p><p class="aexp">将物体的运动分解为水平方向和沿斜面向下方向，在沿斜面向下方向，加速度 <span class="tex" data-tex="a = g \sin \theta"></span>，根据 <span class="tex" data-tex="b = \frac { 1 } { 2 } g \sin \theta t ^ { 2 } \; , \; t = \sqrt { \frac { 2 b } { g \sin \theta } } ."></span> ，则入射的初速度 <span class="tex" data-tex="v _ { 0 } = { \frac { a } { t } } = a { \sqrt { \frac { g \sin \theta } { 2 b } } } ."></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="06" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">6.</b> 如图所示x轴在水平地面内，y轴沿竖直方向.图中画出了从y轴上沿x轴正向抛出的三个小球a、6和c的运动轨迹，其中b和c是从同一点抛出的.不计空气阻力，则下列说法正确的是()
+
+<img class="qimg" src="img/L09/p-07.jpg"></p><p class="qopt">A. a的飞行时间比b的长</p><p class="qopt">B. 和c的飞行时间相同</p><p class="qopt">C. a的水平速度比b的小</p><p class="qopt">D. 6的初速度比c的大</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BD</b></p><p class="aexp">A. 根据 <span class="tex" data-tex="h = { \frac { 1 } { 2 } } g t ^ { 2 }"></span> 得， <span class="tex" data-tex="g = { \sqrt { \frac { 2 h } { g } } } ."></span> ，a的高度小于6的高度，则a的飞行时间比b短，故A错误；B.b、c的高度相等，则b、c的飞行时间相同，故B正确；C.a的飞行时间短，水平位移大，根据 <span class="tex" data-tex="v _ { 0 } = { \frac { x } { t } }"></span> 知，a的水平速度大于6的水平速度，故C错误；D.b、c的运动时间相等，6的水平位移大，则b的初速度大，故D正确.故选BD.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="07" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">7.</b> 如图所示，a、6两个小球从不同高度同时沿相反方向水平抛出，其平抛运动轨迹的交点为P，则以下说法正确的是() V1 a V2 - b P TTTTT</p><p class="qopt">A. a、6两球同时落地</p><p class="qopt">B. b球先落地</p><p class="qopt">C. a、b两球在P点相遇</p><p class="qopt">D. 无论两球初速度大小多大，两球总不能相遇
+
+<img class="qimg" src="img/L09/p-08.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BD</b></p><p class="aexp">a、6两个小球从不同高度同时沿相反方向水平抛出，竖直分运动为自由落体运动，故落地前任意时刻高度不同，不可能相遇，b球一定先落地.故选BD.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="09" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">9.</b> 某物理兴趣小组在探究平抛运动的规律实验时，将小球做平抛运动，用频闪照相机对准方格背景照相，拍摄到了如图所示的照片，已知每个小方格边长40cm，当地的重力加速度为 <span class="tex" data-tex="g = 10  m/s ^2"></span>
+
+<img class="qimg" src="img/L09/p-10.jpg">
+
+(1）若以拍摄的第一点为坐标原点，水平向右和竖直向下为正方向，则没有被拍摄到的小球竖直位置坐标为 \_m.
+
+(2)小球平抛的初速度大小为 <span class="tex" data-tex="\mathbf { m } / \mathbf { s }"></span>
+
+(3）没有拍摄到的小球的竖直方向的速率为 <span class="tex" data-tex="\mathbf { m } / \mathbf { s }"></span>
+
+(4)从最初抛出点到4的速度改变量为 <span class="tex" data-tex="\mathbf { m } / \mathbf { s }"></span></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）2.40</b></p><p class="aexp">（1）平抛运动在竖直方向上连续相等时间内的位移之差是一恒量，可知没有拍摄到的小球竖直位移坐标 <span class="tex" data-tex="y = 6L = 0.40 \times 6\mathrm{m} = 2.40\mathrm{m}"></span></p><p class="aexp">（2）在竖直方向上，根据 <span class="tex" data-tex="\Delta y = g T ^ { 2 }"></span> 得，相等的时间间隔</p><p class="aexp">$<span class="tex" data-tex="
+T = \sqrt{\frac{\Delta y}{g}} = \sqrt{\frac{L}{g}} = \sqrt{\frac{0.40}{10}}  s  = 0.2  s ,
+"></span>$</p><p class="aexp">则小球平抛运动的初速度 <span class="tex" data-tex="v_{0}=\frac{2L}{T}=\frac{0.80}{0.2}\mathrm{m/s}=4.0\mathrm{m/s}"></span></p><p class="aexp">(3）根据某段时间内的平均速度等于中间时刻的瞬时速度知，</p><p class="aexp">$<span class="tex" data-tex="
+v_{y}=\frac{7L}{2T}=\frac{7\times0.40}{0.4}\mathrm{m/s}=7.0\mathrm{m/s} .
+"></span>$</p><p class="aexp">(4）从最初抛出点到4的运动时间 <span class="tex" data-tex="t = 4 T = 0 . 8 \mathrm { s }"></span> 则速度变化量<span class="tex" data-tex="\Delta v = g t = 1 0 \times 0 . 8 \mathrm { m / s } = 8 \mathrm { m / s } ."></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="10" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">10.</b> 如图所示，某一运动员从弧形雪坡上沿水平方向飞出后，又落回到斜面雪坡上，若斜面雪坡的倾角为θ，飞出时的速度大小为 <span class="tex" data-tex="| v _ { 0 } |"></span> ，不计空气阻力，运动员飞出后在空中的姿势保持不变，重力加速度为g，则（)
+
+<img class="qimg" src="img/L09/p-11.jpg"></p><p class="qopt">A. 运动员落到雪坡时的速度大 <span class="tex" data-tex="\frac{\underset{g}{ 小是 }\frac{v_{0}}{\cos\theta}}{\frac{2v_{0}\tan\theta}{g}}"></span></p><p class="qopt">B. 运动员在空中经历的时间是</p><p class="qopt">C. 如果 <span class="tex" data-tex="\left[ v _ { 0 } \right] ^ { * }"></span> 不同，则该运动员落到雪坡时的速度方向也就不同</p><p class="qopt">D. 不论 <span class="tex" data-tex="\left\{ v _ { 0 } \right\}"></span> 多大，该运动员落到雪坡时的速度方向与水平方向的夹角 <span class="tex" data-tex="\alpha { = } 2 \theta"></span></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">A.速度与水平方向夹角的正切值 <span class="tex" data-tex="\tan \alpha = { \frac { v _ { y } } { v _ { 0 } } } = { \frac { g t } { v _ { 0 } } }"></span> ，可知速度与水平方向的夹角的正切值是位移与水平方向夹角的正切值的2倍.落到雪坡上速度方向与水平方向的夹角不等于θ，根据平行四边形定则知，速度v <span class="tex" data-tex="\neq { \frac { v _ { 0 } } { \cos \theta } }"></span> ，故A错误；B.根据 <span class="tex" data-tex="\tan \theta = { \frac { y } { x } } = { \frac { \displaystyle { \frac { 1 } { 2 } } g t ^ { 2 } } { v _ { 0 } t } } = { \frac { g t } { 2 v _ { 0 } } } ."></span> ，解得平抛运动的时间 <span class="tex" data-tex="t = \frac { 2 v _ { 0 } \tan \theta } { g }"></span> .故B正确；C.物体落在雪坡上，速度方向与水平方向的夹角正切值是位移与水平方向夹角正切值的2倍，而非夹角为两倍关系，位移与水平方向的夹角不变，则速度方向与水平方向的夹角不变.故C、D错误.故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="18" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">18.</b> 如图，战机在斜坡上方进行投弹演练.战机水平匀速飞行，每隔相等时间释放一颗炸弹，第一颗落在a点，第二颗落在b点.斜坡上c、d两点与a、b共线，且 <span class="tex" data-tex="a b = b c = c d"></span> ，不计空气阻力.第三颗炸弹将落在() a b C d</p><p class="qopt">A. cd之间</p><p class="qopt">B. c点</p><p class="qopt">C. bc之间</p><p class="qopt">D. d点
+
+<img class="qimg" src="img/L09/p-23.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">如图:假设第二颗炸弹经过Ab，第三颗经过PQ（Q点是轨迹与斜面的交点）；则a，A，B，P，C在同一水平线上，</p><p class="aexp"><img class="qimg" src="img/L09/p-24.jpg"></p><p class="aexp">由题意可知，设 <span class="tex" data-tex="a A = A P = x _ { 0 } , a b = b c = L"></span> ，斜面倾角为θ，三颗炸弹到达a R ā所在水平面的竖直速度为 <span class="tex" data-tex="v _ { y }"></span> ，水平速度为v₀，b对第二颗炸弹:水平向: <span class="tex" data-tex="x_{1} = L \cos \theta - x_{0} = v_{0} t_{1}"></span> 0竖直向: <span class="tex" data-tex="y _ { 1 } = v _ { y } t _ { 1 } + \frac { 1 } { 2 } g t _ { 1 } ^ { 2 }"></span>若第三颗炸弹的轨迹经过c，则对第三颗炸弹，水平向: <span class="tex" data-tex="x _ { 2 } = 2 L \cos \theta - 2 x _ { 0 } = v _ { 0 } t _ { 2 }"></span>竖直向: <span class="tex" data-tex="y _ { 2 } = v _ { y } t _ { 2 } + \frac { 1 } { 2 } g t _ { 2 } ^ { 2 }"></span>解得: <span class="tex" data-tex="t _ { 2 } = 2 t _ { 1 } , y _ { 2 } &gt; 2 y _ { 1 }"></span> ，所以第三颗炸弹的轨迹不经过c，则第三颗炸弹落在bc之间.故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="19" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">19.</b> 如图，两小球P、Q分别从O、A两点水平抛出，图中画出了两个小球的运动轨迹，它们在空中某一点相遇.若不计空气阻力，则下列说法正确的是()
+
+<img class="qimg" src="img/L09/p-25.jpg"></p><p class="qopt">A. 球P先抛出</p><p class="qopt">B. 球Q先抛出</p><p class="qopt">C. 球Q的初速度大</p><p class="qopt">D. 球P的初速度大</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="20" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">20.</b> 如图所示，小球B开始向右做平抛运动的同时，其正下方小物体A在水平面上以初速度 <span class="tex" data-tex="v_{A}=10\mathrm{m/s}"></span>向右做匀减速直线运动，加速度大小为5 <span class="tex" data-tex=". 0 \mathrm { { m } / \mathrm { { s } ^ { 2 } } }"></span> ，当物体A的速度减小为 <span class="tex" data-tex="v = 6 \mathrm { m / s }"></span> 时，物体A与小球B相遇， <span class="tex" data-tex="g 取 10 m/s ^2"></span> .试求:
+
+<img class="qimg" src="img/L09/p-26.jpg">
+
+(1)小球B做平抛运动的水平距离x和下落高度h.
+
+(2）物体A与小球B相遇前瞬间，小球B的速度大小.</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）3.2m（2）</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="21" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">21.</b> 如图所示，相距的两小球A、B位于同一高度h(l、h均为定值).将A向B水平抛出的同时，B自由下落.A、B与地面碰撞前后，水平分速度不变，竖直分速度大小不变、方向相反.不计空气阻力及小球与地面碰撞的时间，则（）
+
+<img class="qimg" src="img/L09/p-27.jpg"></p><p class="qopt">A. A、B在第一次落地前能否发生相碰，取决于A的初速度大小</p><p class="qopt">B. A、B在第一次落地前若不碰，此后就不会相碰</p><p class="qopt">C. A、B不可能运动到最高处相碰</p><p class="qopt">D. A、B一定能相碰</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>AD</b></p><p class="aexp">A.若A球经过水平位移为时，还未落地，则在B球正下方相碰.可知当A的初速度较大时，A、B在第一次落地前能发生相碰，故A正确；B.若A、B在第一次落地前不碰，由于反弹后水平分速度不变，竖直分速度大小不变、方向相反，则以后一定能碰.故B错误，D正确；C.若A球落地时的水平位移为 <span class="tex" data-tex="\frac { l } { 2 }"></span> 时，则A、B在最高点相碰，故C错误故选AD.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="22" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">22.</b> 如图所示，一倾角 <span class="tex" data-tex="| \pmb { \theta } = \mathbf { 3 7 ^ { \circ } }"></span> 的斜面底端与一传送带左端相连于B点，传送带以 <span class="tex" data-tex="v = 6  m/s"></span> 的速度顺时针转动，有一小物块从斜面顶端点以 <span class="tex" data-tex="v_{0}=4\mathrm{m/s}"></span> 的初速度沿斜面下滑，当物块滑到斜面的底端点时速度恰好为零，然后在传送带的带动下，从传送带右端的C点水平抛出，最后落到地面上的D点，已知斜面长度 <span class="tex" data-tex="L _ { 1 } = 8 \mathrm { m }"></span> ，传送带长度 <span class="tex" data-tex="L _ { 2 } = 1 8 \mathrm { m }"></span> ，物块与传送带之间的动摩擦因数 <span class="tex" data-tex="\mathbf { \mu _ { 2 } } = \mathbf { 0 . 3 }"></span> ，(<span class="tex" data-tex="\sin 37^{\circ} = 0.6 , \cos 37^{\circ} = 0.8 , g = 10  m/s ^2 )"></span>
+
+<img class="qimg" src="img/L09/p-28.jpg">
+
+(1）求物块与斜而之间的动摩擦因数 <span class="tex" data-tex="\langle \mu _ { 1 }"></span>
+
+(2）求物块在传送带上运动时间.
+
+(3)若物块在D点的速度方向与地面夹角为 <span class="tex" data-tex="\boldsymbol { \mathsf { I } } \boldsymbol { a } = \boldsymbol { \mathsf { 5 3 ^ { \circ } } }"></span> ，求C点到地面的高度和C、D两点间的水平距离.</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）0.875</b></p><p class="aexp">（1）从A到B由动能定理可知:</p><p class="aexp">$<span class="tex" data-tex="
+mgL_{1}\cos37^{\circ}-\mu_{1}mgL_{1}=0-\frac{1}{2}mv_{0}^{2}
+"></span>$</p><p class="aexp">代入数据解得: <span class="tex" data-tex="\mu _ { 1 } = 0 . 8 7 5"></span></p><p class="aexp">故答案为:0.875.</p><p class="aexp">（2）物块在传送带上由牛顿第二定律: <span class="tex" data-tex="\mu_{2}mg = ma"></span> 1</p><p class="aexp">$<span class="tex" data-tex="
+a = \mu _ { 2 } g = 3 \mathrm { m / s ^ { 2 } }
+"></span>$</p><p class="aexp">达到传送带速度所需时间为 <span class="tex" data-tex="t = { \frac { v } { a } } = { \frac { 6 } { 3 } } \mathbf { s } = 2 \mathbf { s }"></span></p><p class="aexp"><span class="tex" data-tex="\mathrm { l } x _ { 1 } = \frac { 1 } { 2 } a t ^ { 2 } = \frac { 1 } { 2 } \times 3 \times 2 ^ { 2 } \mathrm { m } = 6 \mathrm { m } &lt; 1 8 \mathrm { m } ."></span>加速前进位移为</p><p class="aexp">滑块在传送带上再匀速运动</p><p class="aexp">匀速运动时间为 <span class="tex" data-tex="t^{\prime} = \frac{L_{2} - x_{1}}{v} = \frac{18 - 6}{6}  s  = 2  s"></span> J</p><p class="aexp">故经历总时间为 <span class="tex" data-tex="t_{总} = t + t^{\prime} = 4s"></span></p><p class="aexp">故答案为:4s.</p><p class="aexp">（3）设高度为h，则竖直方向获得速度为 <span class="tex" data-tex="v _ { y } = \sqrt { 2 g h }"></span> 1</p><p class="aexp">$<span class="tex" data-tex="
+\tan \alpha = { \frac { v _ { y } } { v } } \; ,
+"></span>$</p><p class="aexp">联立解得 <span class="tex" data-tex="h = 3 . 2 \mathrm { m }"></span></p><p class="aexp">下落所需时间为 <span class="tex" data-tex="\mathrm{j}t^{\prime\prime}=\frac{v_{y}}{g}=\frac{\sqrt{2 \times 10 \times 3.2}}{10} \mathrm{s}=0.8 \mathrm{s}"></span> 1</p><p class="aexp">水平位移为 <span class="tex" data-tex="x_{CD} = vt^{\prime\prime} = 6 \times 0.8  s  = 4.8  m"></span></p><p class="aexp">故答案为:C点到地面的高度为3.2m和C、D两点间的水平距离为4.8m</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="23" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">23.</b> 某电视台娱乐节目，要求选手要从较高的平台上以水平速度 <span class="tex" data-tex="\mathrm { i } v _ { 0 } ."></span> 跃出后，落在水平传送带上，已知平台与传送带高度差 <span class="tex" data-tex="H = 1 . 8 \mathrm { m }"></span> ，水池度宽 <span class="tex" data-tex="s _ { 0 } = 1 . 2 \mathrm { m }"></span> ，传送带AB间的距离 <span class="tex" data-tex="L _ { 0 } = 2 4 . 8 5 \mathrm { m }"></span> ，由于传送带足够粗糙，假设人落到传送带上后瞬间相对传送带静止，经过一个 <span class="tex" data-tex="\Delta t = 0 . 5 \mathrm { s }"></span> 反应时间后，立刻以<span class="tex" data-tex="a = 2 \mathrm { m } / \mathrm { s } ^ { 2 }"></span> ，方向向右的加速度跑至传送带最右端，且最大速度不超过 <span class="tex" data-tex="\mathbf { \hat { s } m } / \mathbf { s }"></span> .当选手达到最大速度后将保持该速度匀速冲向终点
+
+<img class="qimg" src="img/L09/p-29.jpg">
+
+(1)若传送带静止，选手以 <span class="tex" data-tex="v_{0}=4\mathrm{m/s}"></span> 水平速度向平台跃出，求从开始跃出到跑至传送带右端经历的时间.
+
+(2)若传送带以 <span class="tex" data-tex="\mathrm { { \textlangle } } u = 1 \mathrm { { m } } / \mathrm { { \textlangle } }"></span> s的恒定速度向左运动，选手若要能达到传送带最右端，则从高台上跃出的水平速度 <span class="tex" data-tex="i v _ { 1 }"></span> 至少多大.
+
+(3）在第（2)问的条件下，如果选手以 <span class="tex" data-tex="v _ { 1 }"></span> 的最小速度跃出，求从开始跃出到跑至传送带右端经历的时间.</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）5.6s</b></p><p class="aexp">（1） 根据 <span class="tex" data-tex="{ \cal H } = \frac { 1 } { 2 } g t _ { 1 } ^ { 2 }"></span> 得，平抛运动的时间t <span class="tex" data-tex="k _ { 1 } = \sqrt { \frac { 2 H } { g } } = 0 . 6 \mathbf { s } ."></span> I</p><p class="aexp">水平位移 <span class="tex" data-tex="x_{1} = v_{0}t_{1} = 3 \times 0.6  m  = 1.8  m"></span> 1在传送带上匀加速直线运动的位移 <span class="tex" data-tex="x_{2}=L_{0}-(x_{1}-s_{0})=20.85-0.6m=20.25m"></span>根据 <span class="tex" data-tex="\vert x _ { 2 } = \frac { 1 } { 2 } a t _ { 2 } ^ { 2 }"></span> ，得: <span class="tex" data-tex="t _ { 2 } = 4 . 5 \mathrm { s }"></span>面积 <span class="tex" data-tex="t = t_{1} + t_{2} + \Delta t = 0.6 + 4.5 + 0.5  s  = 5.6  s"></span></p><p class="aexp">（2）选手落在送带上在反应时间内向左的位移 <span class="tex" data-tex="x _ { 3 } = u \Delta t = 1 \times 0 . 5 \mathrm { m } = 0 . 5 \mathrm { m }"></span>向左做匀减速直线运动的位移 <span class="tex" data-tex="t x_{4}=\frac{u^{2}}{2 a}=\frac{1}{2 \times 2}  m =0.25  m"></span> 1则平抛运动的最小水平位移 <span class="tex" data-tex="x^{\prime} = x_{3} + x_{4} + s_{0} = 0.5 + 0.25 + 1.2  m  = 1.95  m"></span>则平抛运动的最小速度 <span class="tex" data-tex="v_{1}=\frac{x^{\prime}}{t_{1}}=\frac{1.95}{0.6}\mathrm{m/s}=3.25\mathrm{m/s}"></span></p><p class="aexp">（3）向左匀减速运动的时间 <span class="tex" data-tex="t _ { 3 } = { \frac { u } { a } } = { \frac { 1 } { 2 } } \mathbf { s } = 0 . 5 \mathbf { s }"></span>返回做匀加速运动的时间 <span class="tex" data-tex="\mathrm{d}t_{4}=\sqrt{\frac{2L_{0}}{a}}=\sqrt{\frac{2\times20.85}{2}}\mathrm{s}\approx4.75\mathrm{s}"></span>从开始跃出到跑至传送带右端经历的时间<span class="tex" data-tex="t ^ { \prime } = t _ { 1 } + \Delta t + t _ { 3 } + t _ { 4 } = 0 . 6 + 0 . 5 + 0 . 5 + 4 . 5 7 \mathrm { s } = 6 . 1 7 \mathrm { s } ."></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="24" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">24.</b> 如图所示，AB为倾角为0斜面，小球从A点以初速度 <span class="tex" data-tex="i _ { v _ { 0 } }"></span> （方向与斜面成角）抛出，恰好落到斜面底端的B点.不计空气阻力，则AB两点间的距离为(）
+
+<img class="qimg" src="img/L09/p-30.jpg">
+
+A. <span class="tex" data-tex="v _ { 0 } ^ { 2 } \sin \alpha \cdot \cos \left( \alpha - \theta \right)"></span> a0oa2A C. <span class="tex" data-tex="\frac{g\cos^{2}\theta}{2v_{0}^{2}\sin\alpha\cdot\cos\left(\alpha-\theta\right)}"></span>
+
+B. <span class="tex" data-tex="2 v _ { 0 } ^ { 2 } \cos \alpha \cdot \sin \left( \alpha - \theta \right)"></span> D. <span class="tex" data-tex="\frac { g \mathrm { c o s } ^ { 2 } \theta } { 2 v _ { 0 } ^ { 2 } \sin \alpha \cdot \cos \left( \alpha - \theta \right) } ,"></span></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="25" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">25.</b> 2010年3月1日，第21届温哥华冬奥会闭幕，中国代表队以5金2银3铜的好成绩挤进前十，在众多比赛项目中，跳台滑雪是非常好看刺激的项目.如图所示是简化后的跳台滑雪的雪道示意图.运动员从助滑雪道AB上由静止开始下滑，到达C点后水平飞出，以后落到F点，E是运动轨迹上的某
+
+点，在该点运动员的速度方向与轨道CD平行，设运动员从C到E与从E与F的运动时间分别为tcE和<span class="tex" data-tex="t _ { E F }"></span> <span class="tex" data-tex="F G ."></span> 和斜面CD垂直，则（)
+
+<img class="qimg" src="img/L09/p-31.jpg"></p><p class="qopt">A. tcE大于tEF， CG等于GF</p><p class="qopt">B. tcE等于 <span class="tex" data-tex="\mathfrak { r } _ { E F }"></span> ，CG小于 <span class="tex" data-tex="\cdot G F"></span></p><p class="qopt">C. tcE大于tEF， CG小于GF</p><p class="qopt">D. tcE等于 <span class="tex" data-tex="{ \mathfrak { t } } _ { E F }"></span> ，CG等于 <span class="tex" data-tex="\cdot G F"></span></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">以C点为原点，CD为x轴，和CD垂直向上方向为y轴，建立坐标系；进行运动分解，y轴方向做类竖直上抛运动，轴方向做匀加速直线运动当运动员速度方向与轨道平行时，在y轴方向上到达最高点，根据对称性， <span class="tex" data-tex="t_{CE}=t_{EF}  而  a"></span> 轴方向运动员做匀加速运动， <span class="tex" data-tex="t _ { C E } = t _ { E F }"></span> ，故 <span class="tex" data-tex="CG &lt; GF"></span>故选B.</p><p class="aexp"><img class="qimg" src="img/L09/p-32.jpg"></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="26" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">26.</b> 物体在同一位置做平抛运动，下列说法正确的是()</p><p class="qopt">A. 落地前物体每秒的速度增量总是大小相等，方向相同</p><p class="qopt">B. 体落地时间与水平初速度的大小有关</p><p class="qopt">C. 体落地时间随抛出点高度的增大而增大</p><p class="qopt">D. 物体落地水平位移的大小与抛出点的高度无关</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>AC</b></p><p class="aexp">A选项:平抛运动的物体只受重力，加速度为g，是匀加速曲线运动，则 <span class="tex" data-tex="\Delta v = g t"></span> ，所以物体每秒的速度增量总是大小相等，方向相同，故A正确；BC选项:物体落地时间 <span class="tex" data-tex="t = { \sqrt { \frac { 2 h } { g } } }"></span> 与水平初速度无关，与高度有关，随抛出点高度的增大而增大，故B错误，故C正确；D选项:水平位移 <span class="tex" data-tex="\boldsymbol { \imath } \boldsymbol { x } = v _ { 0 } t = v _ { 0 } \sqrt { \frac { 2 h } { g } }"></span> 与抛出点的高有关，故D错误；故选AC.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="27" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">27.</b> 如图所示，倾角为0的斜面长为l，在斜面顶端A点水平抛出一石子，它刚好落在斜面底端B点，则抛出石子的初速度为()
+
+$<span class="tex" data-tex="
+\cos \theta { \sqrt { \frac { g l } { 2 \sin \theta } } }
+"></span><span class="tex" data-tex="
+
+"></span><span class="tex" data-tex="
+\cos \theta { \sqrt { \frac { g l } { \sin \theta } } }
+"></span><span class="tex" data-tex="
+
+"></span><span class="tex" data-tex="
+\sin \theta { \sqrt { \frac { g l } { 2 \cos \theta } } }
+"></span>$
+
+<img class="qimg" src="img/L09/p-33.jpg"></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p><p class="aexp">略.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="28" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">28.</b> 如图所示，小球自楼梯顶的平台上以水平速度 <span class="tex" data-tex="i v _ { 0 } { } ^ { \prime }"></span> 做平抛运动，所有阶梯的高度为0.20m，宽度为0.40m，重力加速度g取 <span class="tex" data-tex="1 0 \mathrm { { m } / \mathrm { { s } ^ { 2 } } }"></span>
+
+(1）求小球抛出后能直接打到第1级阶梯上 <span class="tex" data-tex="v _ { 0 }"></span> 的范围(2）求小球抛出后能直接打到第2级阶梯上 <span class="tex" data-tex="v _ { 0 }"></span> 的范围.
+
+TTTTT 第1级TTTTTTT 第2级第3级T
+
+(3）若小球以10.4m/s的速度水平抛出，则小球直接打到第几级阶梯上</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）</b></p><p class="aexp">（1）运动情况如图甲所示，根据题意及平抛运动规律有 <span class="tex" data-tex="\mathrm { f } h = \frac { g t _ { 1 } ^ { 2 } } { 2 } \mathrm { ~ , ~ } x = v _ { 0 } t _ { 1 }"></span> 1</p><p class="aexp"><img class="qimg" src="img/L09/p-34.jpg"></p><p class="aexp">甲</p><p class="aexp">可得 <span class="tex" data-tex="v _ { 0 } = 2 \mathrm { m } / \mathrm { s }"></span> ，故直接打到第1级阶梯上 <span class="tex" data-tex=". v _ { 0 }"></span> 的范围是 <span class="tex" data-tex="0 &lt; v_{0} \leqslant 2\mathrm{m/s}"></span>故答案为: <span class="tex" data-tex="0 &lt; v_{0} \leqslant 2\mathrm{m/s}"></span></p><p class="aexp">（2）运动情况如图乙所示，根据题意及平抛运动规律有 <span class="tex" data-tex="\mathrm { I } 2 h = \frac { g t _ { 2 } ^ { 2 } } { 2 } , \; 2 x = v _ { 0 } t _ { 2 } ."></span> ，可得<span class="tex" data-tex="v _ { 0 } = 2 \sqrt { 2 } \mathrm { m } / \mathrm { s }"></span> 故直接打到第2级阶梯上 <span class="tex" data-tex="[ v _ { 0 } ]"></span> 的范围是 <span class="tex" data-tex="2\mathrm{m/s} \leqslant v_{0} \leqslant 2\sqrt{2}\mathrm{m/s}"></span></p><p class="aexp"><img class="qimg" src="img/L09/p-35.jpg"></p><p class="aexp">乙</p><p class="aexp">故答案为: <span class="tex" data-tex="2\mathrm{m/s} &lt; v_0 \leqslant 2\sqrt{2}\mathrm{m/s}"></span></p><p class="aexp">（3）同理推知，直接打到第3级阶梯上 <span class="tex" data-tex=". v _ { 0 }"></span> 的范围是 <span class="tex" data-tex="2\sqrt{2}\mathrm{m/s}&lt;v_{0}\leqslant2\sqrt{3}\mathrm{m/s}"></span> 直接打到第n级阶梯上 <span class="tex" data-tex=". v _ { 0 }"></span> 的范围是 <span class="tex" data-tex="2\sqrt{n - 1}\mathrm{m/s} &lt; v_0 \leqslant 2\sqrt{n}\mathrm{m/s}"></span> 设能直接打到第n级阶梯上，有</p><p class="aexp">$<span class="tex" data-tex="
+2\sqrt{n - 1} &lt; 10.4 \leqslant 2\sqrt{n}
+"></span>$</p><p class="aexp">解得 <span class="tex" data-tex="2 7 . 0 4 \leqslant n &lt; 2 8 . 0 4"></span> ，故能直接打到第28级阶梯上.</p><p class="aexp">故答案为:28.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+</div></section>
+<div id="fabs"><button class="fab ghost" id="fab-note"><span class="dot"></span><span class="t">讲授要点</span></button></div>
+<script src="../lib/katex.min.js"></script>
+<script>/* 课件：滚动阅读 + 三维演示开关 + 备注 */
+(function () {
+  'use strict';
+
+  /* ---------- 滚动出现 ---------- */
+  const io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) {
+        e.target.classList.add('on');
+        io.unobserve(e.target);
+      }
+    });
+  }, { rootMargin: '0px 0px -10% 0px', threshold: 0.05 });
+  document.querySelectorAll('.r').forEach(function (el) { io.observe(el); });
+
+  /* ---------- 题目图：按顺序一张一张加载（前面的先来） ---------- */
+  const qimgs = Array.prototype.slice.call(document.querySelectorAll('img.lazy-q'));
+  let busy = false;
+
+  function pickNext() {
+    const vh = window.innerHeight || 800;
+    // 视口附近优先，其余按文档顺序（从头往后）
+    const near = qimgs.find(function (im) {
+      if (im.dataset.loaded) return false;
+      const r = im.getBoundingClientRect();
+      return r.top < vh + 700 && r.bottom > -400;
+    });
+    if (near) return near;
+    return qimgs.find(function (im) { return !im.dataset.loaded; });
+  }
+
+  function pump() {
+    if (busy) return;
+    const im = pickNext();
+    if (!im) return;
+    busy = true;
+    im.dataset.loaded = '1';
+    im.addEventListener('load', function () {
+      busy = false;
+      im.classList.add('ready');
+      setTimeout(pump, 35);
+    }, { once: true });
+    im.addEventListener('error', function () {
+      busy = false;
+      setTimeout(pump, 500);
+    }, { once: true });
+    im.src = im.dataset.src;
+  }
+
+  let tick = 0;
+  window.addEventListener('scroll', function () {
+    if (++tick % 5) return;
+    if (!busy) pump();
+  }, { passive: true });
+
+  if (qimgs.length) {
+    if (document.readyState === 'complete') setTimeout(pump, 120);
+    else window.addEventListener('load', function () { setTimeout(pump, 120); });
+  }
+
+
+  /* ---------- 顶部进度 ---------- */
+  const bar = document.getElementById('progress');
+  function onScroll() {
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0).toFixed(2) + '%';
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+
+  /* ---------- 备注 ---------- */
+  const noteBtn = document.getElementById('fab-note');
+  function toggleNotes() {
+    const on = document.body.classList.toggle('show-notes');
+    if (noteBtn) noteBtn.querySelector('.t').textContent = on ? '隐藏要点' : '讲授要点';
+  }
+
+  if (noteBtn) noteBtn.addEventListener('click', toggleNotes);
+
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'n' || e.key === 'N') toggleNotes();
+  });
+
+  /* ---------- 题目卡：点一下出答案 ---------- */
+  document.querySelectorAll('.figure.q').forEach(function (fig) {
+    function toggle() {
+      const open = fig.classList.toggle('open');
+      const img = fig.querySelector('.ans img');
+      if (open && img && !img.getAttribute('src')) img.setAttribute('src', img.getAttribute('data-src'));
+      const hint = fig.querySelector('.qhint');
+      if (hint) hint.textContent = open ? '收起答案' : '点一下看答案';
+    }
+    fig.addEventListener('click', toggle);
+    fig.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    });
+  });
+
+  /* ---------- 给验收脚本用 ---------- */
+  window.__deck = {
+    count: document.querySelectorAll('.page').length,
+    notes: toggleNotes,
+    labUrl: (document.getElementById('fab-lab') || {}).href || '',
+    state: function () {
+      return { notes: document.body.classList.contains('show-notes') };
+    }
+  };
+})();
+
+
+/* ---------- 公式渲染（KaTeX） ---------- */
+(function () {
+  if (typeof katex === 'undefined') return;
+  var list = document.querySelectorAll('.tex');
+  for (var i = 0; i < list.length; i++) {
+    var el = list[i];
+    var src = el.getAttribute('data-tex') || '';
+    if (!src) continue;
+    try {
+      katex.render(src, el, { throwOnError: true, displayMode: false, strict: false });
+    } catch (e) {
+      el.textContent = src;
+      el.classList.add('tex-raw');
+    }
+  }
+})();
+</script></body></html>

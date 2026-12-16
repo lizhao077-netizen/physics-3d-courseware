@@ -1,0 +1,534 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>万有引力的其他经典问题 · 网页课件</title>
+<link rel="stylesheet" href="../lib/katex.min.css">
+<style>:root{
+  --bg:#f7f8fb; --panel:#ffffff; --ink:#16202f; --ink2:#33415a; --dim:#5f6f86;
+  --line:#e2e7f0; --line2:#cfd7e4;
+  --cyan:#0d9c84; --cyan-d:#0a7d6a; --soft-cyan:#e9f7f4;
+  --amber:#d07a1c; --amber-d:#a85f10; --soft-amber:#fdf3e6;
+  --blue:#2f6fd0; --soft-blue:#ecf2fc;
+  --red:#c9433c; --violet:#6b4ec9;
+  --shadow:0 10px 30px rgba(22,32,47,.07);
+  --shadow-lg:0 22px 60px rgba(22,32,47,.16);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);line-height:1.72;
+  font-family:"Microsoft YaHei","PingFang SC","Source Han Sans SC",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+img,svg,canvas{max-width:100%}
+
+/* ---------- 进度条 ---------- */
+#progress{position:fixed;left:0;top:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,var(--cyan),var(--blue));transition:width .12s linear}
+
+/* ---------- 页面 ---------- */
+.page{padding:72px 0 64px;position:relative}
+.page .wrap{max-width:1040px;margin:0 auto;padding:0 48px;position:relative}
+.page.fresh{border-top:1px solid var(--line)}
+
+.cover{padding:0;min-height:92vh;display:flex;align-items:center;
+  background:linear-gradient(160deg,#ffffff 0%,#f2f6fc 55%,#eaf3f8 100%)}
+.cover .wrap{padding-top:40px;padding-bottom:40px}
+.cover .eyebrow{font-size:15px;letter-spacing:4px;color:var(--cyan-d);font-weight:700}
+.cover h1{font-size:76px;line-height:1.12;margin:18px 0 18px;letter-spacing:2px;font-weight:800}
+.cover .lead{font-size:22px;color:var(--ink2);max-width:760px}
+.cover .rule{width:92px;height:5px;border-radius:3px;margin:26px 0 0;
+  background:linear-gradient(90deg,var(--cyan),var(--blue))}
+
+.divider .bignum{font-size:120px;font-weight:900;line-height:.92;color:#e9eef7;
+  letter-spacing:-2px;margin-bottom:-6px}
+.divider h2{font-size:46px;margin-bottom:12px}
+.divider .lead{font-size:20px;color:var(--dim);max-width:720px}
+
+/* ---------- 标题层级 ---------- */
+.tag{display:inline-block;font-size:13px;letter-spacing:3px;color:var(--cyan-d);
+  font-weight:700;margin-bottom:10px}
+h2{font-size:38px;line-height:1.28;font-weight:800;letter-spacing:.3px;margin-bottom:22px}
+h3{font-size:19px;font-weight:700;color:var(--ink);margin-bottom:8px}
+p{font-size:18px;color:var(--ink2);margin-bottom:14px}
+.lead{font-size:21px;color:var(--ink2)}
+.small{font-size:15.5px;color:var(--dim);line-height:1.85}
+.hl{color:var(--cyan-d);font-weight:700}
+.hl2{color:var(--amber-d);font-weight:700}
+.hl3{color:var(--blue);font-weight:700}
+.warn{color:var(--red);font-weight:700}
+b{font-weight:700;color:var(--ink)}
+
+/* ---------- 版式 ---------- */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.cols.w6{grid-template-columns:1.05fr .95fr}
+.cols.w3{grid-template-columns:repeat(3,1fr)}
+.cols>*{min-width:0}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.stack{display:flex;flex-direction:column;gap:14px}
+.mt{margin-top:20px}.mt2{margin-top:32px}
+.ctr{display:flex;align-items:center;justify-content:center}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;
+  padding:20px 22px;box-shadow:var(--shadow)}
+.card.cy{background:var(--soft-cyan);border-color:#c7e9e2}
+.card.am{background:var(--soft-amber);border-color:#f0dcc0}
+.card p,.card li{font-size:16px;line-height:1.72;color:var(--ink2);margin-bottom:0}
+.card p+p{margin-top:8px}
+
+.figure{background:var(--panel);border:1px solid var(--line);border-radius:18px;
+  padding:14px 16px 8px;box-shadow:var(--shadow)}
+.figure figcaption{font-size:14px;color:var(--dim);text-align:center;padding:8px 0 6px}
+
+/* ---------- 题目卡（点击出答案） ---------- */
+.figure.q{cursor:pointer;padding:0;overflow:hidden;transition:border-color .18s,box-shadow .18s}
+.figure.q:hover{border-color:var(--cyan);box-shadow:0 12px 30px rgba(13,156,132,.13)}
+.figure.q:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.figure.q .qimg{padding:14px 16px 4px}
+.figure.q .qimg img{width:100%;display:block}
+.figure.q .ans{display:none;border-top:1px dashed var(--line2);background:#fbfcfe;padding:12px 16px 14px}
+.figure.q .ans img{width:100%;display:block}
+
+/* 题目图：加载中占位（宽高已由属性占好，不会跳动） */
+.figure.q img.lazy-q{background:linear-gradient(100deg,#f1f4f9 25%,#e6edf6 45%,#f1f4f9 65%);
+  background-size:220% 100%;animation:qload 1.5s linear infinite;border-radius:6px}
+.figure.q img.lazy-q.ready{background:none;animation:none}
+@keyframes qload{0%{background-position:120% 0}100%{background-position:-40% 0}}
+
+.figure.q.open .ans{display:block}
+.figure.q .qhint{font-size:13.5px;font-weight:700;color:var(--cyan-d);text-align:right;
+  padding:4px 16px 12px}
+.figure.q .qhint::after{content:" ↓"}
+.figure.q.open .qhint::after{content:" ↑"}
+
+/* ---------- 列表 ---------- */
+ul.dot{list-style:none;display:flex;flex-direction:column;gap:11px}
+ul.dot>li{font-size:17.5px;line-height:1.7;color:var(--ink2);padding-left:24px;position:relative}
+ul.dot>li::before{content:"";position:absolute;left:2px;top:.66em;width:8px;height:8px;
+  border-radius:2px;background:var(--cyan);transform:rotate(45deg)}
+ul.num{list-style:none;counter-reset:n;display:flex;flex-direction:column;gap:13px}
+ul.num>li{counter-increment:n;position:relative;padding-left:50px;font-size:17.5px;
+  line-height:1.7;color:var(--ink2)}
+ul.num>li::before{content:counter(n);position:absolute;left:0;top:2px;width:30px;height:30px;
+  border-radius:9px;background:var(--soft-cyan);border:1px solid #bfe4dc;color:var(--cyan-d);
+  font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center}
+
+/* ---------- 公式 ---------- */
+.fml{font-family:"Cambria Math",Georgia,"Times New Roman",serif;font-size:30px;line-height:1.7;
+  text-align:center;color:var(--ink);background:var(--soft-cyan);border:1px solid #c7e9e2;
+  border-radius:14px;padding:14px 20px;margin:16px 0;overflow-x:auto}
+.fml i{font-style:italic;color:var(--cyan-d);padding:0 1px}
+.fml.big{font-size:38px;padding:18px 22px;background:var(--panel);border-color:#cfe9e4;
+  box-shadow:var(--shadow)}
+.fml.am{background:var(--soft-amber);border-color:#f0dcc0}
+.fml.am i{color:var(--amber-d)}
+.fml .op{color:var(--dim);padding:0 6px;font-style:normal}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.72em;line-height:1.18;margin:0 4px}
+.frac>span:first-child{border-bottom:1.5px solid rgba(22,32,47,.5);padding:0 6px 2px}
+
+/* ---------- 表格 ---------- */
+.tbl{width:100%;border-collapse:collapse;font-size:16.5px;background:var(--panel);
+  border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:10px}
+.tbl th{text-align:left;font-weight:700;color:var(--ink);padding:13px 14px;
+  background:#f1f4fa;border-bottom:1px solid var(--line);font-size:15.5px}
+.tbl td{padding:13px 14px;border-bottom:1px solid var(--line);color:var(--ink2);line-height:1.6}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .k{color:var(--amber-d);font-weight:700}
+.tbl.center td,.tbl.center th{text-align:center}
+
+/* ---------- 滚动出现 ---------- */
+.r{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.3,1)}
+.r.on{opacity:1;transform:none}
+
+/* ---------- 备注 ---------- */
+.note{display:none;margin-top:26px;padding:16px 18px;border-radius:12px;
+  background:#fffbe9;border:1px dashed #e8d9a8;font-size:15px;line-height:1.8;color:#6b5c2e}
+.note::before{content:"讲授要点";display:block;font-size:11.5px;letter-spacing:2px;
+  color:#a8873a;font-weight:700;margin-bottom:6px}
+body.show-notes .note{display:block}
+
+/* ---------- 浮动按钮 ---------- */
+#fabs{position:fixed;right:26px;bottom:26px;z-index:55;display:flex;flex-direction:column;
+  gap:10px;align-items:flex-end}
+a.fab{text-decoration:none}
+.fab{display:inline-flex;align-items:center;gap:9px;font-size:14.5px;font-weight:700;
+  color:#fff;background:linear-gradient(180deg,#12a88e,#0b8f79);border:none;border-radius:999px;
+  padding:12px 20px;cursor:pointer;box-shadow:0 10px 26px rgba(11,143,121,.32);
+  transition:transform .15s,box-shadow .15s;font-family:inherit}
+.fab:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(11,143,121,.4)}
+.fab.ghost{background:#fff;color:var(--ink2);border:1px solid var(--line2);
+  box-shadow:0 8px 22px rgba(22,32,47,.1);font-weight:600}
+.fab .dot{width:8px;height:8px;border-radius:50%;background:#fff;opacity:.9}
+.fab.ghost .dot{background:var(--line2)}
+
+/* ---------- 三维演示浮层 ---------- */
+
+/* ---------- 小按钮 ---------- */
+.ctl{display:inline-flex;align-items:center;gap:9px;font-family:inherit;font-size:15px;
+  color:var(--ink2);background:var(--panel);border:1px solid var(--line2);border-radius:10px;
+  padding:9px 16px;cursor:pointer;transition:.15s;margin-top:6px}
+.ctl:hover{border-color:var(--cyan);color:var(--cyan-d)}
+.ctl .dot{width:8px;height:8px;border-radius:50%;background:var(--cyan)}
+.ck{color:var(--cyan-d);font-weight:700}
+
+/* ---------- 打印 ---------- */
+@media print{
+  #fabs,#progress{display:none}
+  .page{page-break-after:always;padding:24px 0}
+  .r{opacity:1;transform:none}
+}
+
+@media (max-width:860px){
+  .page .wrap{padding:0 26px}
+  .cols,.cols.w6,.cols.w3{grid-template-columns:1fr}
+  .cover h1{font-size:48px}
+  h2{font-size:28px}
+  .fml{font-size:23px}
+  .fml.big{font-size:27px}
+  #fabs{right:14px;bottom:14px}
+}
+
+/* ---------- 表格（对比 / 步骤） ---------- */
+table{width:100%;border-collapse:separate;border-spacing:0 9px;margin:4px 0 2px}
+thead th{font-size:13.5px;color:var(--dim);font-weight:700;text-align:left;padding:2px 16px 0}
+tbody td{padding:14px 16px;background:var(--panel);font-size:19px;color:var(--ink2);
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);vertical-align:middle}
+tbody td:first-child{border-left:1px solid var(--line);border-radius:13px 0 0 13px;
+  font-weight:700;color:var(--cyan-d);white-space:nowrap}
+tbody td:last-child{border-right:1px solid var(--line);border-radius:0 13px 13px 0}
+tbody tr{box-shadow:var(--shadow)}
+
+/* ---------- 题目正文（文字 + 裁剪配图） ---------- */
+.figure.q .qtext{font-size:17.5px;line-height:1.85;color:var(--ink)}
+.figure.q .qline{margin:0 0 8px;text-align:justify}
+.figure.q .qline .qno{color:var(--cyan-d);margin-right:2px}
+.figure.q .qopt{display:inline-block;width:48%;vertical-align:top;margin:0 0 2px;font-size:17.5px}
+.figure.q .qfigs{margin:12px 0 10px;display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end}
+.figure.q .qfigs img{display:block;max-width:100%;height:auto}
+
+.figure.q .qfigs .cap{font-size:14px;color:var(--dim);text-align:center;margin-top:4px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.86em;line-height:1.15;margin:0 .18em}
+.fr>span:first-child{border-bottom:1px solid currentColor;padding:0 .18em}
+.fr>span:last-child{padding:0 .18em}
+.rt{border-top:1px solid currentColor;padding:0 1px;margin-right:-1px}
+
+/* ---------- 文字版答案 ---------- */
+.figure.q .atext{font-size:16.5px;line-height:1.9;color:var(--ink2)}
+.figure.q .atext .alab{color:var(--blue);font-weight:700;margin:0 0 8px}
+.figure.q .atext .alab b{color:var(--cyan-d)}
+.figure.q .atext .aexp{margin:0 0 6px;text-align:justify}
+.figure.q .atext .aexp:last-child{margin-bottom:0}
+
+/* ---------- 题目卡内边距（别贴着边框） ---------- */
+.figure.q .qtext{padding:22px clamp(18px,2.4vw,30px) 6px}
+.figure.q .qhint{padding-right:clamp(18px,2.4vw,30px)}
+.figure.q .atext{padding:4px 2px}
+
+/* ---------- 不同屏幕适配 ---------- */
+.page .wrap{padding:0 clamp(18px,4vw,52px)}
+h2{font-size:clamp(26px,3.1vw,38px)}
+.cover h1{font-size:clamp(36px,6.4vw,76px)}
+.cover .lead{font-size:clamp(17px,1.6vw,22px)}
+.figure.q .qtext{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .qopt{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .atext{font-size:clamp(15px,.4vw + 13px,17.5px)}
+
+.figure.q .qfigs{gap:clamp(10px,1.6vw,22px)}
+.fml{overflow-x:auto;overflow-y:hidden}
+table{display:table;width:100%}
+.tblwrap{overflow-x:auto}
+
+@media (max-width:760px){
+  .page{padding:48px 0 44px}
+  .figure.q .qopt{display:block;width:100%}
+  .figure.q .qfigs{justify-content:flex-start}
+  
+  tbody td{font-size:16px;padding:11px 12px}
+  thead th{padding:2px 12px 0}
+  .note{font-size:14px}
+}
+@media (max-width:480px){
+  .figure.q .qtext{padding:16px 14px 4px}
+  .figure.q .qhint{padding-right:14px}
+  
+}
+
+.m_img img{max-width:100%}
+.qtext img.qimg{max-width:100%;display:block;margin:10px 0}
+.tex-raw{font-family:ui-monospace,Consolas,monospace;font-size:.92em;color:#33415a;background:#f1f5fa;border-radius:4px;padding:0 3px}
+</style></head><body>
+<div id="progress"></div>
+<section class="page cover"><div class="wrap"><div class="tag">高中物理</div><h1>万有引力的其他经典问题</h1><div class="rule"></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>06万有引力的其他经典问题</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>知识结构</h2></div><p><img class="qimg" src="img/L04/p-01.jpg"></p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><h2>习题</h2></div><figure class="figure q r" data-q="01" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">1.</b> 会分析卫星变轨问题</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="02" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">2.</b> 能利用卫星环绕规律解决卫星追及相遇及双多星问题
+
+## 一、 【情境问题】变轨问题
+
+## 1. 知识讲解
+
+卫星绕中央天体做匀速圆周运动时，万有引力提供向心力: <span class="tex" data-tex="\frac { G M m } { r ^ { 2 } } = \frac { m v ^ { 2 } } { r }"></span> ，即 <span class="tex" data-tex="v = { \sqrt { \frac { G M } { r } } }"></span> ；当卫星由于某种原因速度突然改变时，万有引力就不再等于向心力，卫星将变轨运行，卫星的发射和回收就是利用了这一原理.
+
+(1)当卫星速度v增大时，所需的向心力 <span class="tex" data-tex="m { \frac { v ^ { 2 } } { r } }"></span> 增大，这时万有引力不足以提供向心力，卫星将做离心运动，脱离原来的圆轨道，轨道半径变大.但卫星进入新的轨道稳定运行（做圆周运动）后， <span class="tex" data-tex="v = { \sqrt { \frac { G M } { r } } }"></span>，可知其运行速度比原轨道要小
+
+(2)当卫星速度v减小时，所需的向心力 <span class="tex" data-tex="m { \frac { v ^ { 2 } } { r } }"></span> 减小，这时万有引力大于卫星所需的向心力，卫星将做向心运动，同样会脱离原来的圆轨道，轨道半径变小.但卫星进入新的轨道稳定运行（做圆周运动）后，由 <span class="tex" data-tex="v = { \sqrt { \frac { G M } { r } } }"></span> 可知其运行速度比原轨道要大
+
+这里有两个问题需要简单说明一下:
+
+(1）当卫星的速度增大时，会做离心运动，轨道半径变大，为什么当卫星在新轨道上稳定运行时，速度反而比原轨道速度要小呢？要解释这个问题需要用到功和能的知识，简单的说就是卫星在做离心运动进入新轨道的过程中，会有一部分动能转化成其他形式的能。
+
+(2）卫星在变轨的过程中，并不是由一个圆轨道直接进入另一个圆轨道稳定运行，具体过程比较复杂，不要求大家掌握。有些题目的中间过程可能涉及椭圆轨道，有时可以借助以前学习过的开普勒三定律来解决。
+
+## 2. 随堂巩固
+
+## 类型一:卫星变轨问题
+
+1.“嫦娥一号”探月卫星沿地月转移轨道到达月球在距月球表面200km的P点进行第一次“刹车制动”后被月球捕获，进入椭圆轨道I绕月飞行，如右图所示，之后，卫星在P点经过几次“刹车制动”，最终在距月球表面200km的圆形轨道I上绕月球做匀速圆周运动.用T1、 <span class="tex" data-tex="T _ { 2 } ."></span> <span class="tex" data-tex="T _ { 3 } ."></span> 分别表示卫星在椭圆轨道I、ⅡI和圆形轨道ⅡI上运动的周期，用 <span class="tex" data-tex="a _ { 1 }  、  a _ { 2 }  、  a _ { 3 }"></span> 分别表示卫星沿三个轨道运动到P点的加速度， <span class="tex" data-tex="v _ { 1 } , v _ { 2 } , v _ { 3 }"></span> 分别表示卫星沿三个轨道运动到P点的速度，用 <span class="tex" data-tex="F _ { 1 }  、 F _ { 2 }  、 F _ { 3 } ^ { \phantom { \dagger } }"></span> 分别表示卫星沿三个轨道运动到P点时受到的万有引力，则下面关系式中不正确的是()
+
+<img class="qimg" src="img/L04/p-02.jpg">
+
+A. <span class="tex" data-tex="a _ { 1 }  T _ { 2 } &gt; T _ { 3 }"></span> D. <span class="tex" data-tex="F _ { 1 } = F _ { 2 } = F _ { 3 }"></span></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>AB</b></p><p class="aexp">卫星虽然在P点可能处在三个不同的轨道上，但是其所受的万有引力的大小是相同的，使得向心加速度相同；卫星由轨道1变到轨道2、轨道3的过程中要减速；根据开普勒第三定律可知: <span class="tex" data-tex="\frac { T _ { 1 } ^ { 2 } } { T _ { 2 } ^ { 2 } } = \frac { r _ { 1 } ^ { 3 } } { r _ { 2 } ^ { 3 } }"></span> ，轨道1的半长轴大于轨道2的半长轴大于轨道3的半长轴.故选AB.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="02" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">2.</b> 发射地球同步卫星时，先将卫星发射至近地圆轨道1，然后点火，使其沿椭圆轨道2运行，最后再次点火.将卫星送入同步圆轨道3，轨道1、2相切于Q点，轨道2、3相切于P点（如图），设卫星在1轨道和3轨道正常运行的速度和加速度分别为v1、v3和a1、 <span class="tex" data-tex="a _ { 3 }"></span> ，在2轨道经过P点时的速度和加速度为 <span class="tex" data-tex="v _ { 2 } ^ { \mathrm { ~ i ~ } }"></span> 和 <span class="tex" data-tex="| a _ { 2 } |"></span> ，且当卫星分别在1、2、3轨道上正常运行时周期分别为 <span class="tex" data-tex="| T _ { 1 }"></span> <span class="tex" data-tex="T _ { 2 }"></span> 1 <span class="tex" data-tex="T _ { 3 }"></span> ，以下说法正确的是（）
+
+<img class="qimg" src="img/L04/p-03.jpg"></p><p class="qopt">A. <span class="tex" data-tex="v _ { 1 } &gt; v _ { 2 } &gt; v _ { 3 }"></span></p><p class="qopt">B. <span class="tex" data-tex="v _ { 1 } &gt; v _ { 3 } &gt; v _ { 2 }"></span></p><p class="qopt">C. <span class="tex" data-tex="a _ { 1 } &gt; a _ { 2 } &gt; a _ { 3 }"></span></p><p class="qopt">D. <span class="tex" data-tex="T _ { 1 } \frac{mv_{C}^{2}}{R+h}"></span> 有 <span class="tex" data-tex="v_{C} &gt; \sqrt{\frac{Gm_{ 地 }}{R + h}}"></span> ，A错误，C正确；导弹在C点只受到万有引力作用，由牛顿第二定律知 <span class="tex" data-tex="G\frac{m_{地}m}{\left ( R+h \right ) ^{2} } =ma"></span> ，即 <span class="tex" data-tex="\mathrm{d}a = \frac{Gm_{ 地 }}{\left( R + h \right)^{2}}"></span> ，B正确；由于此椭圆轨道的半长轴小于离地高度为h的圆形轨道的半径，根据开普勒第二定律知其周期必小于该圆轨道的周期，且导弹从A运动到B的时间又小于一个周期，故D正确.故选BCD.
+
+【标注】【知识点】环绕规律</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="05" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">5.</b> 由于卫星的发射场不在赤道上，同步卫星发射后需要从转移轨道经过调整再进入地球同步轨道.当卫星在转移轨道上飞经赤道上空时，发动机点火，给卫星一附加速度，使卫星沿同步轨道运行.已知同步卫星的环绕速度约为 <span class="tex" data-tex="1 3 . 1 \times 1 0 ^ { 3 } \mathrm { m / s }"></span> ，某次发射卫星飞经赤道上空时的速度为 <span class="tex" data-tex="1 . 5 5 \times 1 0 ^ { 3 } \mathrm { m / s }"></span>，此时卫星的高度与同步轨道的高度相同，转移轨道和同步轨道的夹角为 <span class="tex" data-tex="1 3 0 ^ { \circ }"></span> ，如图所示，发动机给卫星的附加速度的方向和大小约为()
+
+<img class="qimg" src="img/L04/p-06.jpg"></p><p class="qopt">A. 西偏北方向， <span class="tex" data-tex="1 . 9 \times 1 0 ^ { 3 } \mathrm { m / s }"></span></p><p class="qopt">B. 东偏南方向， <span class="tex" data-tex="1 . 9 \times 1 0 ^ { 3 } \mathrm { m / s }"></span></p><p class="qopt">C. 西偏北方向， <span class="tex" data-tex="2 . 7 \times 1 0 ^ { 3 } \mathrm { m / s }"></span></p><p class="qopt">D. 东偏南方向， <span class="tex" data-tex="2 . 7 \times 1 0 ^ { 3 } \mathrm { m / s }"></span></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">东偏南，余弦定理可得 <span class="tex" data-tex="v _ { 2 } = { \sqrt { v _ { 1 } ^ { 2 } + v ^ { 2 } - 2 v v _ { 1 } \cos 3 0 ^ { \circ } } } = 1 . 9 \times 1 0 ^ { 3 } { \mathrm { m / s } }"></span>故选B.</p><p class="aexp"><img class="qimg" src="img/L04/p-07.jpg"></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="06" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">6.</b> 如图所示，有AB两颗行星绕同一颗恒星M做圆周运动，运行方向相同，A行星的周期为T1，B行星的周期为 <span class="tex" data-tex="| T _ { 2 } |"></span> ，在某一时刻两行星相距最近，则（）
+
+<img class="qimg" src="img/L04/p-08.jpg"></p><p class="qopt">A. 经过时间 <span class="tex" data-tex="t = T _ { 1 } + T _ { 2 }"></span> ，两行星再次相距最近</p><p class="qopt">B. 经过时间t <span class="tex" data-tex="= { \frac { T _ { 1 } T _ { 2 } } { T _ { 2 } - T _ { 1 } } }"></span> ，两行星再次相距最近</p><p class="qopt">C. 经过时间 <span class="tex" data-tex="t = \frac { T _ { 1 } + T _ { 2 } } { 2 }"></span> ，两行星相距最远</p><p class="qopt">D. 经过时间t <span class="tex" data-tex="= { \frac { T _ { 1 } T _ { 2 } } { 2 ( T _ { 2 } - T _ { 1 } ) } }"></span> ，两行星相距最远</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BD</b></p><p class="aexp">AB.根据万有引力提供向心力，列出等式:<span class="tex" data-tex="\frac { G M m } { r ^ { 2 } } = m \omega ^ { 2 } r"></span> ，解得: <span class="tex" data-tex="\omega = { \frac { \sqrt { G M } } { r ^ { 3 } } }"></span> ，所以 <span class="tex" data-tex="\omega _ { A } &gt; \omega _ { B }"></span> A行星的周期为 <span class="tex" data-tex="\vert T _ { 1 }"></span> ，B行星的周期为 <span class="tex" data-tex="T _ { 2 }"></span></p><p class="aexp">所以 <span class="tex" data-tex="T _ { 1 } = \frac { 2 \pi } { \omega _ { A } } \; , \; T _ { 2 } = \frac { 2 \pi } { \omega _ { B } }"></span>两行星相距最近时，两行星应该在同一半径方向上.所以当A比B多转一圈时两行星再次相距最近，列出等式<span class="tex" data-tex="\left( \frac { 2 \pi } { T _ { 1 } } - \frac { 2 \pi } { T _ { 2 } } \right) t = 2 \pi \; , \; t = \frac { T _ { 1 } T _ { 2 } } { T _ { 2 } - T _ { 1 } }"></span> ，故A错误，B正确CD.两行星相距最远时，两行星应该在同一直径上.所以当A比B多转半圈时两行星相距最远，列出等式:<span class="tex" data-tex="\bigg ( \frac { 2 \pi } { T _ { 1 } } - \frac { 3 \pi } { T _ { 2 } } \bigg ) t ^ { \prime } = \pi ."></span> <span class="tex" data-tex="t ^ { \prime } = \frac { T _ { 1 } T _ { 2 } } { 2 ( T _ { 2 } - T _ { 1 } ) }"></span> 故C错误，D正确.故选BD.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="07" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">7.</b> 将火星和地球绕太阳的运动近似看成是同一平面内的同方向绕行的匀速圆周运动，已知火星的轨道半径 <span class="tex" data-tex="r _ { 1 } = 2 . 3 \times 1 0 ^ { 1 1 } \mathrm { m }"></span> ，地球的轨道半径为 <span class="tex" data-tex="\mathbf { \mathit { r } } _ { 2 } = 1 . 5 \times 1 0 ^ { 1 1 } \mathrm { m }"></span> ，根据你所掌握的物理和天文知识估算出火星与地球相邻两次距离最小的时间间隔约为()</p><p class="qopt">A. 1年</p><p class="qopt">B. 2年</p><p class="qopt">C. 3年</p><p class="qopt">D.4年</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">根据开普勒第三定律 <span class="tex" data-tex="\frac{R^{3}}{T^{2}} = k  得"></span>火星与地球的周期之比为 <span class="tex" data-tex="\frac{T_{1}}{T_{2}}=\sqrt{\frac{{r_{1}}^{3}}{{r_{2}}^{3}}}=\sqrt{\frac{\left(2.3\times10^{11}\right)^{3}}{\left(1.5\times10^{11}\right)^{3}}}=1.9"></span>地球的周期为 <span class="tex" data-tex="| T _ { 2 } = 1"></span> 年，则有火星的周期为 <span class="tex" data-tex="T_{1} = 1.9  年"></span>设经时间t两星又一次距离最近，根据 <span class="tex" data-tex="\theta = \omega t"></span>则两星转过的角度之差<span class="tex" data-tex="\Delta \theta = \bigg ( \frac { 2 \pi } { T _ { 2 } } - \frac { 2 \pi } { T _ { 1 } } \bigg ) \mathrm { t } = 2 \pi ."></span>得t = 2.3年≈ 2年.故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="08" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">8.</b> 如图，三个质点a、b、c质量分别为m₁、m2、 <span class="tex" data-tex="M \: ( \: M &gt; &gt; m _ { 1 } \: , \: M &gt; &gt; m _ { 2 } \: )"></span> .在c的万有引力作用下，a、b在同一平面内绕c沿逆时针方向做匀速圆周运动，轨道半径之比 <span class="tex" data-tex="r _ { a } : r _ { b } = 1 : 4"></span> ，则它们的周期之比 <span class="tex" data-tex="\mathcal { T } _ { a } : \mathcal { T } _ { b } ="></span> ；从图示位置开始，在b运动一周的过程中，a、b、c共线了\_次.
+
+<img class="qimg" src="img/L04/p-09.jpg"></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>1:8；14</b></p><p class="aexp">由 <span class="tex" data-tex="T = 2 \pi { \sqrt { \frac { r ^ { 3 } } { G M } } }"></span> 得 <span class="tex" data-tex="{ : } T \propto r ^ { \frac { 3 } { 2 } }"></span> ，所以 <span class="tex" data-tex="\frac { T _ { a } } { T _ { n } } = \left( \frac { r _ { a } } { r _ { b } } \right) ^ { \frac { 3 } { 2 } } = \frac { 1 } { 8 }"></span>由于 <span class="tex" data-tex="\frac { \omega _ { a } } { \omega _ { b } } = \frac { T _ { b } } { T _ { a } } = \frac { 8 } { 1 }"></span> 不妨设b转一周时间为 <span class="tex" data-tex="\jmath T"></span> .那么 <span class="tex" data-tex="\omega _ { b } = \frac { 2 \pi } { T }"></span> <span class="tex" data-tex="\omega _ { a } = \frac { 1 6 \pi } { T }"></span> 设a、b半径夹角为θ，a追b过程中共成条件为 <span class="tex" data-tex="( \mathbf { \nabla } _ { a } - \omega _ { b } ) \Delta t = \theta + k \pi ("></span> <span class="tex" data-tex="k = 0 , 1 , 2 , \cdots )"></span></p><p class="aexp"><img class="qimg" src="img/L04/p-10.jpg"></p><p class="aexp"><span class="tex" data-tex="\Delta t = \bigg ( \frac { \overset { \leftrightarrow } { \theta } ^ { \cdots \cdots } } { 1 4 \pi } + \frac { k } { 1 4 } \bigg ) T \leqslant T ."></span> (θ为小角)</p><p class="aexp">k可取值为 <span class="tex" data-tex="k = 0 \; , \; 1 \; , \; 2 \; , \; \cdots \cdots \; , \; 1 3"></span></p><p class="aexp">故答案为: <span class="tex" data-tex="1 : 8 ; 1 4"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="09" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">9.</b> 假设有一载人宇宙飞船在距地面高度为4200km的赤道上空绕地球做匀速圆周运动，地球半径约为6400km，地球同步卫星距地面高度为36000km，宇宙飞船和地球同步卫星绕地球同向运动，每当二者相距最近时，宇宙飞船就向同步卫星发射信号，然后再由同步卫星将信号发送到地面接收站，某时刻二者相距最远，从此刻开始，在一昼夜的时间内，接收站共接收到信号的次数为（)</p><p class="qopt">A. 4</p><p class="qopt">B. 6</p><p class="qopt">C. 7</p><p class="qopt">D.8</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">据开普勒第三定律可知 <span class="tex" data-tex="\frac { R _ { 1 } ^ { 3 } } { R _ { 2 } ^ { 3 } } = \frac { T _ { 1 } ^ { 2 } } { T _ { 2 } ^ { 2 } }"></span> <span class="tex" data-tex="R_{1}=4200\mathrm{km}+6400\mathrm{km}, R_{2}=36000\mathrm{km}+6400\mathrm{km}"></span>可知载人宇宙飞船的运行周期 <span class="tex" data-tex="T _ { 1 }"></span> 与地球同步卫星的运行周期 <span class="tex" data-tex="T _ { 2 }"></span> 之比为 <span class="tex" data-tex="\frac { 1 } { 8 }"></span> 又已知地球同步卫星的运行周期为一天即24h，因而载人宇宙飞船的运行周期 <span class="tex" data-tex="T _ { 1 } = { \frac { 2 4 } { 8 } } \mathrm { h } = 3 \mathrm { h } ."></span>由匀速圆周运动的角速度 <span class="tex" data-tex="\mathrm { f } \omega = { \frac { 2 \pi } { T } }"></span> ，可知宇宙飞船的角速度为 <span class="tex" data-tex="\frac { 2 \pi } { 3 } \mathbf { h } ^ { - 1 }"></span> ，同步卫星的角速度为<span class="tex" data-tex="\frac { \pi } { 1 2 } \mathtt { h } ^ { - 1 }"></span>当两者与太阳的连线是一条直线且位于地球异侧时，相距最远此时追击距离为π即一个半圆，追击时间为 <span class="tex" data-tex="{ \frac { \pi } { \displaystyle { \frac { 2 \pi } { 3 } } - { \frac { \pi } { 1 2 } } } } \mathrm { h } = { \frac { 1 2 } { 7 } } \mathrm { h } ."></span>此后，追击距离变为2π即一个圆周，同理，追击时间为 <span class="tex" data-tex="{ \frac { 2 \pi } { \displaystyle { \frac { 2 \pi } { 3 } } - { \frac { \pi } { 1 2 } } } } \mathrm { h } = { \frac { 2 4 } { 7 } } \mathrm { h } ."></span>可以得到24h内完成追击的次数为 <span class="tex" data-tex="\frac { 2 4 \mathtt { h } } { \frac { 2 4 } { 7 } \mathtt { h } } = 7"></span> ，即七次距离最近，因而发射了七次信号.故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="10" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">10.</b> 我们的银河系的恒星中大约四分之一是双星.某双星由质量不等的星体 <span class="tex" data-tex="S _ { 1 }"></span> 和 <span class="tex" data-tex="S _ { 2 } ^ { \prime }"></span> 构成，两星在相互之间的万有引力作用下绕两者连线上某一定点O做匀速圆周运动.由天文观察测得其运动周期为T <span class="tex" data-tex="S _ { 1 }"></span>到O点的距离为 <span class="tex" data-tex="| r _ { 1 } |"></span> 1 <span class="tex" data-tex="S _ { 1 }"></span> 和 <span class="tex" data-tex="S _ { 2 }"></span> 的距离为r，已知引力常量为G.由此可求出 <span class="tex" data-tex="S _ { 2 }"></span> 的质量为()</p><p class="qopt">A. <span class="tex" data-tex="\frac { 4 \pi ^ { 2 } r ^ { 2 } ( r - r _ { 1 } ) } { G T ^ { 2 } }"></span></p><p class="qopt">B. <span class="tex" data-tex="\frac { 4 \pi ^ { 2 } { r _ { 1 } } ^ { 3 } } { G T ^ { 2 } }"></span></p><p class="qopt">C. <span class="tex" data-tex="\frac { 4 \pi ^ { 2 } r ^ { 3 } } { G T ^ { 2 } }"></span></p><p class="qopt">D. <span class="tex" data-tex="\frac { 4 \pi ^ { 2 } r ^ { 2 } r _ { 1 } } { G T ^ { 2 } }"></span></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">对 <span class="tex" data-tex="S _ { 1 }"></span> 研究，由牛顿第二定律得 <span class="tex" data-tex="G \frac { m _ { 1 } m _ { 2 } } { r ^ { 2 } } = m _ { 1 } \left( \frac { 2 \pi } { T } \right) ^ { 2 } r _ { 1 }"></span>所以 <span class="tex" data-tex="m _ { 2 } = \frac { 4 \pi ^ { 2 } r ^ { 2 } r _ { 1 } } { G T ^ { 2 } }"></span>故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="11" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">11.</b> 冥王星与其附近的另一星体卡戎可视为双星系统，质量比约为7:1，同时绕它们在连线上某点做匀速圆周运动.由此可知，冥王星绕点运动的()</p><p class="qopt">A. 轨道半径约为卡戎的1:7</p><p class="qopt">B. 角速度大小约为卡戎的1:7</p><p class="qopt">C. 线速度大小约为卡戎的7倍</p><p class="qopt">D. 向心力大小约为卡戎的7倍</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p><p class="aexp">冥王星与其附近的另一星体卡戎可视为又星系统，所以冥王星和卡戎周期是相等的，角速度也是相等的，A.它们之间的万有引力提供各自的向心力得: <span class="tex" data-tex="m \omega ^ { 2 } r = M \omega ^ { 2 } R"></span> ，质量比约为7:1，所以冥王星绕O点运动的轨道半径约为卡戎的 <span class="tex" data-tex="\frac { 1 } { 7 }"></span> ，故A正确；B.冥王星和卡戎周期是相等的，角速度也是相等的，故B错误；C. 根据线速度v = ωr得冥王星线速度大小约为卡戎的 <span class="tex" data-tex="\frac { 1 } { 7 }"></span> ，故C错误；D.它们之间的万有引力提供各自的向心力，冥王星和卡戎向心力大小相等，故D错误</p><p class="aexp">故选A.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="12" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">12.</b> 1916年爱因斯坦建立广义相对论后预言了引力波的存在，2017年引力波的直接探测获得了诺贝尔物理学奖.科学家们其实是通过观测双星轨道参数的变化来间接验证引力波的存在.如图所示为某双星系统A、B绕其连线上的O点做匀速圆周运动的示意图，若A星的轨道半径大于B星的轨道半径，双星的总质量M，双星间的距离为L，其运动周期为T，则下列说法中正确的是()
+
+<img class="qimg" src="img/L04/p-11.jpg"></p><p class="qopt">A. A的质量一定大于B的质量</p><p class="qopt">B. A的线速度一定小于B的线速度</p><p class="qopt">C. L一定，M越小，T越小</p><p class="qopt">D. M一定，L越小，T越小</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">A选项:双星靠相互间的万有引力提供向心力，所以向心力相等，故:<span class="tex" data-tex="m _ { A } r _ { A } \omega ^ { 2 } = m _ { B } r _ { B } \omega ^ { 2 }"></span> ，因为 <span class="tex" data-tex="| r _ { B }  m _ { A }"></span> ，即B的质量一定大于A的质量，故A错误；B选项:双星系统中两颗恒星间距不变，是同轴转动，角速度相等，根据 <span class="tex" data-tex="{ \boldsymbol { v } } = { \boldsymbol { \omega } } \cdot { \boldsymbol { r } }"></span> ，因为 <span class="tex" data-tex="r _ { B }  v _ { B }"></span> ，故B错误；C选项，D选项:根据牛顿第二定律，有 <span class="tex" data-tex="G \frac { m _ { A } m _ { B } } { L ^ { 2 } } = m _ { A } r _ { A } \left( \frac { 2 \pi } { T } \right) ^ { 2 }"></span> <span class="tex" data-tex="G \frac { m _ { A } m _ { B } } { L ^ { 2 } } = m _ { B } r _ { B } \left( \frac { 2 \pi } { T } \right) ^ { 2 }"></span> ，其中 <span class="tex" data-tex="r _ { A } + r _ { B } = L"></span> ，联立解得:<span class="tex" data-tex="T = 2 \pi { \sqrt { \frac { L ^ { 3 } } { G ( m _ { A } + m _ { B } ) } } } = 2 \pi { \sqrt { \frac { L ^ { 3 } } { G M } } }"></span> ，故L一定，M越大，T越小；M一定，L越大，T越大，故C错误，D正确；故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="13" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">13.</b> 现根据对某一双星系统测量确定:两者相距L，它们正围绕两者连线上的某点做圆周运动，该双星系统的运动周期为T，引力常量为G，求该双星系统的总质量？</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>总质量为</b></p><p class="aexp">略</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="14" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">14.</b> 2015年12月17日我国发射了“悟空”探测卫星，这期间的观测使人类对暗物质的研究又进了一步，宇宙空间中两颗质量相等的星球绕其连线中心转动时，理论计算的周期与实际观测周期不符，且 <span class="tex" data-tex="\frac{T_{ 理论 }}{T_{ 观测 }}=k(k&gt;1)"></span> ；因此，科学家认为，在两星球之间存在暗物质.假设以两星球球心连线为直径的球体空间中均匀分布着暗物质，两星球的质量均为m，那么，暗物质的质量为()</p><p class="qopt">A. <span class="tex" data-tex="\frac { k ^ { 2 } - 1 } { 4 } m"></span></p><p class="qopt">B. <span class="tex" data-tex="\frac { k ^ { 2 } - 2 } { 8 } m"></span></p><p class="qopt">C. <span class="tex" data-tex="( k ^ { 2 } - 1 ) m"></span></p><p class="qopt">D. <span class="tex" data-tex="( 2 k ^ { 2 } - 1 ) m"></span></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p><p class="aexp">双星均绕它们的连线的中点做圆周运动，设它们之间的距离为L，万有引力提供向心力得:<span class="tex" data-tex="G\frac{m^{2}}{L^{2}}=m\frac{4\pi^{2}}{T_{ 理论 }^{2}}\cdot\frac{L}{2}"></span>解得: <span class="tex" data-tex="T_{ 理论 } = \pi L \sqrt{\frac{2L}{Gm}}"></span>根据观测结果，星体的运动周期 <span class="tex" data-tex="\frac{T_{ 理论 }}{T_{ 理论 }} = k"></span></p><p class="aexp">这种差异是由双星内均匀分布的暗物质引起的，均匀分布在球体内的暗物质对双星系统的作用与一质量等于球内暗物质的总质量 <span class="tex" data-tex="[ m ^ { \prime } ]"></span> ，位于中点O处的质点的作用相同</p><p class="aexp">则有: # <span class="tex" data-tex="G \frac{m^{2}}{L^{2}} + G \frac{mm&#x27;}{\left( \frac{L}{2} \right)^{2}} = m \frac{4 \pi^{2}}{T_{ 观测 }^{2}} \cdot \frac{L}{2}"></span></p><p class="aexp">解得 # <span class="tex" data-tex="T_{ 观测 } = \pi L \sqrt{\frac{2L}{G(m + 4m&#x27;)}}"></span></p><p class="aexp">所以: <span class="tex" data-tex="m ^ { \prime } = { \frac { k ^ { 2 } - { \dot { 1 } } } { 4 } } m ^ { \prime }"></span> .故A正确，BCD错误</p><p class="aexp">故选A.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="16" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">16.</b> 太空中存在一些离其他恒星很远的、由三颗星体组成的三星系统，可忽略其他星体对它们的引力作用.已观测到稳定的三星系统存在两种基本的构成形式:一种是直线三星系统A《三颗星体始终在一条直线上）；另一种是三角形三星系统B（三颗星体位于等边三角形的三个顶点上）.已知某直线三星系统A每颗星体的质量均为m，相邻两颗星体中心间的距离都为R:某三角形三星系统B的每颗星体的质量恰好也均为m，且三星系统A外侧的两颗是空体做匀速圈周运动的周期和三星系统B每颗星体做匀速圈周运动的周期相等.引力常量为G，则（）</p><p class="qopt">A. 三星系统B的运动周期为 <span class="tex" data-tex="\verb | T = 2 \pi R { \sqrt { \frac { R } { 5 G m } } }"></span></p><p class="qopt">B. 三星系统A外侧两颗星体运动的角速度大小为 <span class="tex" data-tex="\mu \omega = \frac { 1 } { 2 \underline { { R } } } \sqrt { \frac { 5 G m } { R } }"></span></p><p class="qopt">C. 三星系统A外侧两颗星体运动的线速度大小为 <span class="tex" data-tex="v = { \sqrt { \frac { 5 G m } { 4 R } } }"></span></p><p class="qopt">D. 三星系统B任意两颗星体中心间的距离为L = R</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BC</b></p><p class="aexp">三星系统每个星球都受到另外两颗星球的引力做圆周运动，再结合万有引力提供向心力的公式，可求运动的线速度，角速度及周期，故B，C正确故选BC.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="17" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">17.</b> 宇宙中存在一些离其他恒星较远的、由质量均为m四颗星组成的四星系统，通常可忽略其他星体对它们的引力作用，已知稳定的四星系统存在一种形式是（如图甲所示）:三颗星位于等边三角形的三个顶点上，第四颗位于其中心，三个顶点上三颗星沿外接等边三角形的圆形轨道运行，等边三角形边长为a，引力常量为 <span class="tex" data-tex="| G |"></span> .求:
+
+(1）顶点上星体做匀速圆周运动的轨道半径 <span class="tex" data-tex="R _ { 1 }"></span>
+
+(2）等边三角形顶点上星体受的合力 <span class="tex" data-tex="F _ { 1 }"></span>
+
+(3）三颗星沿外接等边三角形的圆形轨道运行周期 <span class="tex" data-tex="T _ { 1 }"></span>
+
+(4）已知稳定的四星系统存在另一种形式是（如图乙所示):四颗星位于正方形的四个顶点上四颗星均围绕正方形的中心做匀速圆周运，正方形边长为α，四颗星围绕正方形中心做匀速圆周运动周期 <span class="tex" data-tex="| T _ { 2 } |"></span> .请判断 <span class="tex" data-tex="T _ { 1 }"></span> 和 <span class="tex" data-tex="| T _ { 2 } |"></span> 的大小，并说出你判断的理由
+
+<img class="qimg" src="img/L04/p-15.jpg">
+
+图甲
+
+<img class="qimg" src="img/L04/p-16.jpg">
+
+图乙</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）</b></p><p class="aexp">（1）结合几何关系即可求出顶点上星体做匀速圆周运动的轨道半径 <span class="tex" data-tex="R _ { 1 }"></span></p><p class="aexp">(2）根据万有引力定律，结合矢量合成的方法即可求出等边三角形顶点上星体受的合力 <span class="tex" data-tex="F _ { 1 }"></span></p><p class="aexp">(3）明确研究对象，对研究对象受力分析，找到做圆周运动所需向心力的来源.在四颗星组成的四星系统中，其中任意一颗星受到其他三颗星对它的合力提供圆周运动的内心力，根据<span class="tex" data-tex="F_{ 合 } = m r \left( \frac{2 \pi}{T} \right)^{2}"></span> ，求出星体匀速圆周运动的周期</p><p class="aexp">（4）同（3）的方法求出周期，然后比较即可.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="18" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">18.</b> 我国计划于2020年发射火星探测器，如图是探测器到达火星后的变轨示意图，探测器在轨道Ⅰ上的运行速度为 <span class="tex" data-tex="| v _ { 1 }"></span> ，在轨道 <span class="tex" data-tex="\amalg  上  P)"></span> 点的运行速度为 <span class="tex" data-tex="v _ { 2 }"></span> 1 <span class="tex" data-tex="Q _ { I }"></span> 点的运行速度为 <span class="tex" data-tex="| v _ { 3 } |"></span> .在轨道Ⅲ上P点的运行速度为v₄，在点R的运行速度为v5，则下列关系正确的是（）轨道Ⅲ轨道ⅡI R Q{轨道I 火星 P A. <span class="tex" data-tex="v _ { 2 }  v _ { 2 }"></span> D. <span class="tex" data-tex="\frac { v _ { 2 } } { v _ { 3 } } &gt; \frac { v _ { 4 } } { v _ { 5 } }"></span>
+
+<img class="qimg" src="img/L04/p-17.jpg"></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">若使飞船与空间站在同一轨道上运行，然后飞船加速，则由于向心力变大，故飞船将脱离原轨道而进入更高的轨道，不能实现对接，选项A错误；若使飞船与空间站在同一轨道上运行，然后空间站减速，则由于向心力变小，故空间站将脱离原轨道而进入更低的轨道，不能实现对接，选项B错误；要想实现对接，可使飞船在比空间试验室半径较小的轨道上加速，然后飞船将进入较高的空间试验室轨道，逐渐靠近空间站后，两者速度接近时实现对接，选项C正确；</p><p class="aexp">若飞船在比空间试验室半径较小的轨道上减速，则飞船将进入更低的轨道，从而不能实现对接选项D错误；</p><p class="aexp">故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="20" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">20.</b> 已知地球自转周期和半径分别为T、R，地球同步卫星A在离地面高度为h的圆轨道上运行，卫星B沿半径为r <span class="tex" data-tex="r ( r  0 )"></span> ，将其代入⑥式，得:<span class="tex" data-tex="\frac{m_{2}^{3}}{\left ( 6m_{s} + m_{2} \right ) ^{2}} = \frac{n}{\left ( \frac{6}{n} + 1 \right ) ^{2}}m_{s} = 3.5m_{s}\textcircled{7}"></span>可见， <span class="tex" data-tex="\frac { m _ { 2 } { } ^ { 3 } } { \left( 6 m _ { s } + m _ { 2 } \right) ^ { 2 } }"></span> 的值随n的增大而增大，试令 <span class="tex" data-tex="n = 2"></span>得: <span class="tex" data-tex="\frac { n } { \left( \displaystyle \frac { 6 } { n } + 1 \right) ^ { 2 } } m _ { s } = 0 . 1 2 5 m _ { s } &lt; 3 . 5 m _ { s } \circled { 8 }"></span>若使⑦式成立，则n必须大于2，即暗星B的质量 <span class="tex" data-tex="\mathbf { \mathit { m } _ { 2 } }"></span> 必须大于 <span class="tex" data-tex="\mathbf { \dot { 2 } } m _ { s }"></span> ，由此得出结论:暗星B有可能是黑洞
+
+【标注】【知识点】双星问题</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+</div></section>
+<div id="fabs"><button class="fab ghost" id="fab-note"><span class="dot"></span><span class="t">讲授要点</span></button></div>
+<script src="../lib/katex.min.js"></script>
+<script>/* 课件：滚动阅读 + 三维演示开关 + 备注 */
+(function () {
+  'use strict';
+
+  /* ---------- 滚动出现 ---------- */
+  const io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) {
+        e.target.classList.add('on');
+        io.unobserve(e.target);
+      }
+    });
+  }, { rootMargin: '0px 0px -10% 0px', threshold: 0.05 });
+  document.querySelectorAll('.r').forEach(function (el) { io.observe(el); });
+
+  /* ---------- 题目图：按顺序一张一张加载（前面的先来） ---------- */
+  const qimgs = Array.prototype.slice.call(document.querySelectorAll('img.lazy-q'));
+  let busy = false;
+
+  function pickNext() {
+    const vh = window.innerHeight || 800;
+    // 视口附近优先，其余按文档顺序（从头往后）
+    const near = qimgs.find(function (im) {
+      if (im.dataset.loaded) return false;
+      const r = im.getBoundingClientRect();
+      return r.top < vh + 700 && r.bottom > -400;
+    });
+    if (near) return near;
+    return qimgs.find(function (im) { return !im.dataset.loaded; });
+  }
+
+  function pump() {
+    if (busy) return;
+    const im = pickNext();
+    if (!im) return;
+    busy = true;
+    im.dataset.loaded = '1';
+    im.addEventListener('load', function () {
+      busy = false;
+      im.classList.add('ready');
+      setTimeout(pump, 35);
+    }, { once: true });
+    im.addEventListener('error', function () {
+      busy = false;
+      setTimeout(pump, 500);
+    }, { once: true });
+    im.src = im.dataset.src;
+  }
+
+  let tick = 0;
+  window.addEventListener('scroll', function () {
+    if (++tick % 5) return;
+    if (!busy) pump();
+  }, { passive: true });
+
+  if (qimgs.length) {
+    if (document.readyState === 'complete') setTimeout(pump, 120);
+    else window.addEventListener('load', function () { setTimeout(pump, 120); });
+  }
+
+
+  /* ---------- 顶部进度 ---------- */
+  const bar = document.getElementById('progress');
+  function onScroll() {
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0).toFixed(2) + '%';
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+
+  /* ---------- 备注 ---------- */
+  const noteBtn = document.getElementById('fab-note');
+  function toggleNotes() {
+    const on = document.body.classList.toggle('show-notes');
+    if (noteBtn) noteBtn.querySelector('.t').textContent = on ? '隐藏要点' : '讲授要点';
+  }
+
+  if (noteBtn) noteBtn.addEventListener('click', toggleNotes);
+
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'n' || e.key === 'N') toggleNotes();
+  });
+
+  /* ---------- 题目卡：点一下出答案 ---------- */
+  document.querySelectorAll('.figure.q').forEach(function (fig) {
+    function toggle() {
+      const open = fig.classList.toggle('open');
+      const img = fig.querySelector('.ans img');
+      if (open && img && !img.getAttribute('src')) img.setAttribute('src', img.getAttribute('data-src'));
+      const hint = fig.querySelector('.qhint');
+      if (hint) hint.textContent = open ? '收起答案' : '点一下看答案';
+    }
+    fig.addEventListener('click', toggle);
+    fig.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    });
+  });
+
+  /* ---------- 给验收脚本用 ---------- */
+  window.__deck = {
+    count: document.querySelectorAll('.page').length,
+    notes: toggleNotes,
+    labUrl: (document.getElementById('fab-lab') || {}).href || '',
+    state: function () {
+      return { notes: document.body.classList.contains('show-notes') };
+    }
+  };
+})();
+
+
+/* ---------- 公式渲染（KaTeX） ---------- */
+(function () {
+  if (typeof katex === 'undefined') return;
+  var list = document.querySelectorAll('.tex');
+  for (var i = 0; i < list.length; i++) {
+    var el = list[i];
+    var src = el.getAttribute('data-tex') || '';
+    if (!src) continue;
+    try {
+      katex.render(src, el, { throwOnError: true, displayMode: false, strict: false });
+    } catch (e) {
+      el.textContent = src;
+      el.classList.add('tex-raw');
+    }
+  }
+})();
+</script></body></html>

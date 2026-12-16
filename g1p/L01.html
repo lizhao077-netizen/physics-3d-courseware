@@ -1,0 +1,570 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>万有引力基础 · 网页课件</title>
+<link rel="stylesheet" href="../lib/katex.min.css">
+<style>:root{
+  --bg:#f7f8fb; --panel:#ffffff; --ink:#16202f; --ink2:#33415a; --dim:#5f6f86;
+  --line:#e2e7f0; --line2:#cfd7e4;
+  --cyan:#0d9c84; --cyan-d:#0a7d6a; --soft-cyan:#e9f7f4;
+  --amber:#d07a1c; --amber-d:#a85f10; --soft-amber:#fdf3e6;
+  --blue:#2f6fd0; --soft-blue:#ecf2fc;
+  --red:#c9433c; --violet:#6b4ec9;
+  --shadow:0 10px 30px rgba(22,32,47,.07);
+  --shadow-lg:0 22px 60px rgba(22,32,47,.16);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);line-height:1.72;
+  font-family:"Microsoft YaHei","PingFang SC","Source Han Sans SC",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+img,svg,canvas{max-width:100%}
+
+/* ---------- 进度条 ---------- */
+#progress{position:fixed;left:0;top:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,var(--cyan),var(--blue));transition:width .12s linear}
+
+/* ---------- 页面 ---------- */
+.page{padding:72px 0 64px;position:relative}
+.page .wrap{max-width:1040px;margin:0 auto;padding:0 48px;position:relative}
+.page.fresh{border-top:1px solid var(--line)}
+
+.cover{padding:0;min-height:92vh;display:flex;align-items:center;
+  background:linear-gradient(160deg,#ffffff 0%,#f2f6fc 55%,#eaf3f8 100%)}
+.cover .wrap{padding-top:40px;padding-bottom:40px}
+.cover .eyebrow{font-size:15px;letter-spacing:4px;color:var(--cyan-d);font-weight:700}
+.cover h1{font-size:76px;line-height:1.12;margin:18px 0 18px;letter-spacing:2px;font-weight:800}
+.cover .lead{font-size:22px;color:var(--ink2);max-width:760px}
+.cover .rule{width:92px;height:5px;border-radius:3px;margin:26px 0 0;
+  background:linear-gradient(90deg,var(--cyan),var(--blue))}
+
+.divider .bignum{font-size:120px;font-weight:900;line-height:.92;color:#e9eef7;
+  letter-spacing:-2px;margin-bottom:-6px}
+.divider h2{font-size:46px;margin-bottom:12px}
+.divider .lead{font-size:20px;color:var(--dim);max-width:720px}
+
+/* ---------- 标题层级 ---------- */
+.tag{display:inline-block;font-size:13px;letter-spacing:3px;color:var(--cyan-d);
+  font-weight:700;margin-bottom:10px}
+h2{font-size:38px;line-height:1.28;font-weight:800;letter-spacing:.3px;margin-bottom:22px}
+h3{font-size:19px;font-weight:700;color:var(--ink);margin-bottom:8px}
+p{font-size:18px;color:var(--ink2);margin-bottom:14px}
+.lead{font-size:21px;color:var(--ink2)}
+.small{font-size:15.5px;color:var(--dim);line-height:1.85}
+.hl{color:var(--cyan-d);font-weight:700}
+.hl2{color:var(--amber-d);font-weight:700}
+.hl3{color:var(--blue);font-weight:700}
+.warn{color:var(--red);font-weight:700}
+b{font-weight:700;color:var(--ink)}
+
+/* ---------- 版式 ---------- */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.cols.w6{grid-template-columns:1.05fr .95fr}
+.cols.w3{grid-template-columns:repeat(3,1fr)}
+.cols>*{min-width:0}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.stack{display:flex;flex-direction:column;gap:14px}
+.mt{margin-top:20px}.mt2{margin-top:32px}
+.ctr{display:flex;align-items:center;justify-content:center}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;
+  padding:20px 22px;box-shadow:var(--shadow)}
+.card.cy{background:var(--soft-cyan);border-color:#c7e9e2}
+.card.am{background:var(--soft-amber);border-color:#f0dcc0}
+.card p,.card li{font-size:16px;line-height:1.72;color:var(--ink2);margin-bottom:0}
+.card p+p{margin-top:8px}
+
+.figure{background:var(--panel);border:1px solid var(--line);border-radius:18px;
+  padding:14px 16px 8px;box-shadow:var(--shadow)}
+.figure figcaption{font-size:14px;color:var(--dim);text-align:center;padding:8px 0 6px}
+
+/* ---------- 题目卡（点击出答案） ---------- */
+.figure.q{cursor:pointer;padding:0;overflow:hidden;transition:border-color .18s,box-shadow .18s}
+.figure.q:hover{border-color:var(--cyan);box-shadow:0 12px 30px rgba(13,156,132,.13)}
+.figure.q:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.figure.q .qimg{padding:14px 16px 4px}
+.figure.q .qimg img{width:100%;display:block}
+.figure.q .ans{display:none;border-top:1px dashed var(--line2);background:#fbfcfe;padding:12px 16px 14px}
+.figure.q .ans img{width:100%;display:block}
+
+/* 题目图：加载中占位（宽高已由属性占好，不会跳动） */
+.figure.q img.lazy-q{background:linear-gradient(100deg,#f1f4f9 25%,#e6edf6 45%,#f1f4f9 65%);
+  background-size:220% 100%;animation:qload 1.5s linear infinite;border-radius:6px}
+.figure.q img.lazy-q.ready{background:none;animation:none}
+@keyframes qload{0%{background-position:120% 0}100%{background-position:-40% 0}}
+
+.figure.q.open .ans{display:block}
+.figure.q .qhint{font-size:13.5px;font-weight:700;color:var(--cyan-d);text-align:right;
+  padding:4px 16px 12px}
+.figure.q .qhint::after{content:" ↓"}
+.figure.q.open .qhint::after{content:" ↑"}
+
+/* ---------- 列表 ---------- */
+ul.dot{list-style:none;display:flex;flex-direction:column;gap:11px}
+ul.dot>li{font-size:17.5px;line-height:1.7;color:var(--ink2);padding-left:24px;position:relative}
+ul.dot>li::before{content:"";position:absolute;left:2px;top:.66em;width:8px;height:8px;
+  border-radius:2px;background:var(--cyan);transform:rotate(45deg)}
+ul.num{list-style:none;counter-reset:n;display:flex;flex-direction:column;gap:13px}
+ul.num>li{counter-increment:n;position:relative;padding-left:50px;font-size:17.5px;
+  line-height:1.7;color:var(--ink2)}
+ul.num>li::before{content:counter(n);position:absolute;left:0;top:2px;width:30px;height:30px;
+  border-radius:9px;background:var(--soft-cyan);border:1px solid #bfe4dc;color:var(--cyan-d);
+  font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center}
+
+/* ---------- 公式 ---------- */
+.fml{font-family:"Cambria Math",Georgia,"Times New Roman",serif;font-size:30px;line-height:1.7;
+  text-align:center;color:var(--ink);background:var(--soft-cyan);border:1px solid #c7e9e2;
+  border-radius:14px;padding:14px 20px;margin:16px 0;overflow-x:auto}
+.fml i{font-style:italic;color:var(--cyan-d);padding:0 1px}
+.fml.big{font-size:38px;padding:18px 22px;background:var(--panel);border-color:#cfe9e4;
+  box-shadow:var(--shadow)}
+.fml.am{background:var(--soft-amber);border-color:#f0dcc0}
+.fml.am i{color:var(--amber-d)}
+.fml .op{color:var(--dim);padding:0 6px;font-style:normal}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.72em;line-height:1.18;margin:0 4px}
+.frac>span:first-child{border-bottom:1.5px solid rgba(22,32,47,.5);padding:0 6px 2px}
+
+/* ---------- 表格 ---------- */
+.tbl{width:100%;border-collapse:collapse;font-size:16.5px;background:var(--panel);
+  border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:10px}
+.tbl th{text-align:left;font-weight:700;color:var(--ink);padding:13px 14px;
+  background:#f1f4fa;border-bottom:1px solid var(--line);font-size:15.5px}
+.tbl td{padding:13px 14px;border-bottom:1px solid var(--line);color:var(--ink2);line-height:1.6}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .k{color:var(--amber-d);font-weight:700}
+.tbl.center td,.tbl.center th{text-align:center}
+
+/* ---------- 滚动出现 ---------- */
+.r{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.3,1)}
+.r.on{opacity:1;transform:none}
+
+/* ---------- 备注 ---------- */
+.note{display:none;margin-top:26px;padding:16px 18px;border-radius:12px;
+  background:#fffbe9;border:1px dashed #e8d9a8;font-size:15px;line-height:1.8;color:#6b5c2e}
+.note::before{content:"讲授要点";display:block;font-size:11.5px;letter-spacing:2px;
+  color:#a8873a;font-weight:700;margin-bottom:6px}
+body.show-notes .note{display:block}
+
+/* ---------- 浮动按钮 ---------- */
+#fabs{position:fixed;right:26px;bottom:26px;z-index:55;display:flex;flex-direction:column;
+  gap:10px;align-items:flex-end}
+a.fab{text-decoration:none}
+.fab{display:inline-flex;align-items:center;gap:9px;font-size:14.5px;font-weight:700;
+  color:#fff;background:linear-gradient(180deg,#12a88e,#0b8f79);border:none;border-radius:999px;
+  padding:12px 20px;cursor:pointer;box-shadow:0 10px 26px rgba(11,143,121,.32);
+  transition:transform .15s,box-shadow .15s;font-family:inherit}
+.fab:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(11,143,121,.4)}
+.fab.ghost{background:#fff;color:var(--ink2);border:1px solid var(--line2);
+  box-shadow:0 8px 22px rgba(22,32,47,.1);font-weight:600}
+.fab .dot{width:8px;height:8px;border-radius:50%;background:#fff;opacity:.9}
+.fab.ghost .dot{background:var(--line2)}
+
+/* ---------- 三维演示浮层 ---------- */
+
+/* ---------- 小按钮 ---------- */
+.ctl{display:inline-flex;align-items:center;gap:9px;font-family:inherit;font-size:15px;
+  color:var(--ink2);background:var(--panel);border:1px solid var(--line2);border-radius:10px;
+  padding:9px 16px;cursor:pointer;transition:.15s;margin-top:6px}
+.ctl:hover{border-color:var(--cyan);color:var(--cyan-d)}
+.ctl .dot{width:8px;height:8px;border-radius:50%;background:var(--cyan)}
+.ck{color:var(--cyan-d);font-weight:700}
+
+/* ---------- 打印 ---------- */
+@media print{
+  #fabs,#progress{display:none}
+  .page{page-break-after:always;padding:24px 0}
+  .r{opacity:1;transform:none}
+}
+
+@media (max-width:860px){
+  .page .wrap{padding:0 26px}
+  .cols,.cols.w6,.cols.w3{grid-template-columns:1fr}
+  .cover h1{font-size:48px}
+  h2{font-size:28px}
+  .fml{font-size:23px}
+  .fml.big{font-size:27px}
+  #fabs{right:14px;bottom:14px}
+}
+
+/* ---------- 表格（对比 / 步骤） ---------- */
+table{width:100%;border-collapse:separate;border-spacing:0 9px;margin:4px 0 2px}
+thead th{font-size:13.5px;color:var(--dim);font-weight:700;text-align:left;padding:2px 16px 0}
+tbody td{padding:14px 16px;background:var(--panel);font-size:19px;color:var(--ink2);
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);vertical-align:middle}
+tbody td:first-child{border-left:1px solid var(--line);border-radius:13px 0 0 13px;
+  font-weight:700;color:var(--cyan-d);white-space:nowrap}
+tbody td:last-child{border-right:1px solid var(--line);border-radius:0 13px 13px 0}
+tbody tr{box-shadow:var(--shadow)}
+
+/* ---------- 题目正文（文字 + 裁剪配图） ---------- */
+.figure.q .qtext{font-size:17.5px;line-height:1.85;color:var(--ink)}
+.figure.q .qline{margin:0 0 8px;text-align:justify}
+.figure.q .qline .qno{color:var(--cyan-d);margin-right:2px}
+.figure.q .qopt{display:inline-block;width:48%;vertical-align:top;margin:0 0 2px;font-size:17.5px}
+.figure.q .qfigs{margin:12px 0 10px;display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end}
+.figure.q .qfigs img{display:block;max-width:100%;height:auto}
+
+.figure.q .qfigs .cap{font-size:14px;color:var(--dim);text-align:center;margin-top:4px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.86em;line-height:1.15;margin:0 .18em}
+.fr>span:first-child{border-bottom:1px solid currentColor;padding:0 .18em}
+.fr>span:last-child{padding:0 .18em}
+.rt{border-top:1px solid currentColor;padding:0 1px;margin-right:-1px}
+
+/* ---------- 文字版答案 ---------- */
+.figure.q .atext{font-size:16.5px;line-height:1.9;color:var(--ink2)}
+.figure.q .atext .alab{color:var(--blue);font-weight:700;margin:0 0 8px}
+.figure.q .atext .alab b{color:var(--cyan-d)}
+.figure.q .atext .aexp{margin:0 0 6px;text-align:justify}
+.figure.q .atext .aexp:last-child{margin-bottom:0}
+
+/* ---------- 题目卡内边距（别贴着边框） ---------- */
+.figure.q .qtext{padding:22px clamp(18px,2.4vw,30px) 6px}
+.figure.q .qhint{padding-right:clamp(18px,2.4vw,30px)}
+.figure.q .atext{padding:4px 2px}
+
+/* ---------- 不同屏幕适配 ---------- */
+.page .wrap{padding:0 clamp(18px,4vw,52px)}
+h2{font-size:clamp(26px,3.1vw,38px)}
+.cover h1{font-size:clamp(36px,6.4vw,76px)}
+.cover .lead{font-size:clamp(17px,1.6vw,22px)}
+.figure.q .qtext{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .qopt{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .atext{font-size:clamp(15px,.4vw + 13px,17.5px)}
+
+.figure.q .qfigs{gap:clamp(10px,1.6vw,22px)}
+.fml{overflow-x:auto;overflow-y:hidden}
+table{display:table;width:100%}
+.tblwrap{overflow-x:auto}
+
+@media (max-width:760px){
+  .page{padding:48px 0 44px}
+  .figure.q .qopt{display:block;width:100%}
+  .figure.q .qfigs{justify-content:flex-start}
+  
+  tbody td{font-size:16px;padding:11px 12px}
+  thead th{padding:2px 12px 0}
+  .note{font-size:14px}
+}
+@media (max-width:480px){
+  .figure.q .qtext{padding:16px 14px 4px}
+  .figure.q .qhint{padding-right:14px}
+  
+}
+
+.m_img img{max-width:100%}
+.qtext img.qimg{max-width:100%;display:block;margin:10px 0}
+.tex-raw{font-family:ui-monospace,Consolas,monospace;font-size:.92em;color:#33415a;background:#f1f5fa;border-radius:4px;padding:0 3px}
+</style></head><body>
+<div id="progress"></div>
+<section class="page cover"><div class="wrap"><div class="tag">高中物理</div><h1>万有引力基础</h1><div class="rule"></div></section><section class="page fresh"><div class="wrap"><p><img class="qimg" src="img/L01/p-01.jpg"></p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>01万有引力基础</h2></div><p><img class="qimg" src="img/L01/p-02.jpg"></p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>知识结构</h2></div><p>【必备知识】万有引力基础定律</p>
+<p>万有引力定律</p>
+<p>【情境问题】万有引力的计算（割补法）</p>
+<p>【能力素养】万有引力定律的两个推论</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><h2>习题</h2></div><figure class="figure q r" data-q="01" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">1.</b> 熟练使用开普勒行星运动定律</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="02" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">2.</b> 会使用万有引力定律及割补法解决万有引力的计算问题
+
+## 一、 【必备知识】万有引力基础定律
+
+## 1. 知识讲解
+
+1.开普勒行星运动定律
+
+（1）开普勒第一定律（轨道定律）:所有行星绕太阳运动的轨道都是椭圆，太阳处在椭圆的一个焦点上.
+
+（2）开普勒第二定律（面积定律）:对任意一个行星来说，它与太阳的连线在相等的时间内扫过相等的面积.
+
+（3）开普勒第三定律（周期定律）:所有行星的轨道的半长轴的三次方跟它的公转周期的二次方的比值都相等.若用a代表椭圆轨道的半长轴，T代表公转周期，则 <span class="tex" data-tex="{ \frac { a ^ { 3 } } { T ^ { 2 } } } = k ."></span> 其中k是对所有行星都相同的常量.
+
+开普勒三大定律不仅适用于行星绕太阳的运动，也适用于卫星绕行星运动等其它天体运动，只不过在这些问题中，开普勒第三定律写成 <span class="tex" data-tex="{ \frac { a ^ { 3 } } { T ^ { 2 } } } = k ^ { \prime }"></span> ，其中k是与环绕天体无关，只与被环绕的中心天体有关的常量.
+
+2.万有引力定律
+
+（1）内容:自然界中任何两个物体都相互吸引，引力的方向在它们的连线上，引力的大小与物体的质量 <span class="tex" data-tex="[ m _ { 1 }"></span> 和 <span class="tex" data-tex="m _ { 2 }"></span> 的乘积成正比，与它们之间距离r的二次方成反比.
+
+(2） 公式: <span class="tex" data-tex="F = G { \frac { m _ { 1 } m _ { 2 } } { r ^ { 2 } } }"></span> ，G是比例系数，叫做引力常量，适用于任何两个物体，通常取<span class="tex" data-tex="G = 6 . 6 7 \times 1 0 ^ { - 1 1 } \mathrm { N \cdot m ^ { 2 } / k g ^ { 2 } }"></span> . G值由卡文迪许首先精确测出.
+
+（3）万有引力定律的适用条件
+
+①当两个物体间的距离远远大于每个物体的尺寸时，物体可以看成质点，它们之间的引力可直接使用万有引力定律公式计算.
+
+②通过严格的理论分析得到，质量分布均匀的球体，它们之间的引力也可直接使用公式计算，这时r是两球心间的距离.
+
+万有引力定律公式 <span class="tex" data-tex="F = G { \frac { m _ { 1 } m _ { 2 } } { r ^ { 2 } } }"></span> 只适用于两个质点间的作用，或是两个质量分布均匀的球体间的作用，若两个物体不是质点、也不是质量分布均匀的球体，可以采用对称或割补等方法解决
+
+## 2. 随堂巩固
+
+## 9类型一:开普勒三定律</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="01" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">1.</b> 火星和木星沿各自的椭圆轨道绕太阳运行，根据开普勒行星运动定律可知()</p><p class="qopt">A. 太阳位于木星运行轨道的中心</p><p class="qopt">B. 火星和木星绕太阳运行速度的大小始终相等</p><p class="qopt">C. 火星与木星公转周期之比的平方等于它们轨道半长轴之比的立分</p><p class="qopt">D. 相同时间内，火星与太阳连线扫过的面积等于木星与太阳连线扫过的面积</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>AC</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="02" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">2.</b> 回答下列问题:
+
+<img class="qimg" src="img/L01/p-03.jpg">
+
+<img class="qimg" src="img/L01/p-04.jpg">
+
+（1）图中a、6两点，处于椭圆的长轴的两端，其中 为近日点， 为远日点，行星在点速度大，行星在点速度小.
+
+(2）行星在公转的过程中，速度从近日点到远日点 ；从远日点到近日点</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="03" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">3.</b> 一般的曲线运动可以分成很多小段，每小段都可以看成圆周运动的一部分，即把整条曲线用一系列不同半径的小圆弧来代替.如图(a)所示，曲线上的A点的曲率圆定义为:通过A点和曲线上紧邻A点两侧的两点作一圆，在极限情况下，这个圆就叫做A点的曲率圆，其半径\rho叫做A点的曲率半径.图(b)表示地球围绕太阳做椭圆运动，在近日点地球和太阳的中心距离为 <span class="tex" data-tex="| r _ { a } |"></span> ，在远日点地球和太阳的中心距离为 <span class="tex" data-tex="r _ { b }"></span> ，则地球在近日点和远日点的速度大小的比值是(）
+
+<img class="qimg" src="img/L01/p-05.jpg">
+
+<img class="qimg" src="img/L01/p-06.jpg">
+
+图(a) 图(a)
+
+图 (b)</p><p class="qopt">A. <span class="tex" data-tex="\frac { r _ { a } } { r _ { b } }"></span></p><p class="qopt">B. <span class="tex" data-tex="\frac { r _ { b } } { r _ { a } }"></span></p><p class="qopt">C. <span class="tex" data-tex="\sqrt { \frac { r _ { a } } { r _ { b } } }"></span></p><p class="qopt">D. <span class="tex" data-tex="\frac { r _ { b } ^ { 2 } } { r _ { a } ^ { 2 } }"></span></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">根据开普勒第二定律，也称面积定律即在相等时间内，太阳和运动着的行星的连线所扫过的面积都是相等的.取极短时间 <span class="tex" data-tex="| \Delta t |"></span> ，根据“面积”相等: <span class="tex" data-tex="r _ { a } v _ { a } \cdot \Delta t \times \frac { 1 } { 2 } = r _ { b } v _ { b } \cdot \Delta t \times \frac { 1 } { 2 }"></span> 可得: <span class="tex" data-tex="\frac { v _ { a } } { v _ { b } } = \frac { r _ { b } } { r _ { a } }"></span></p><p class="aexp">故选B</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="04" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">4.</b> 关于开普勒第三定律的公式 <span class="tex" data-tex="{ \frac { a ^ { 3 } } { T ^ { 2 } } } = k"></span> ，下列说法正确的是()</p><p class="qopt">A. 式中k值，对所有行星和卫星都相等</p><p class="qopt">B. 围绕不同恒星运行的行星，其k值一般不同</p><p class="qopt">C. 公式只适用于绕太阳做椭圆轨道运行的行星</p><p class="qopt">D. 公式适用于宇宙中所有围绕恒星运动的行星</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BD</b></p><p class="aexp">开普勒第三定律适用于中心天体一定的体系A、行星绕恒星转，卫星绕行星转，两者中心天体不一致，因此A错B、围绕不同恒星运行的行星，中心天体不同，其值一般不同，B对C、公式适用于所有做椭圆轨道运行的天体，C错D、根据C得出D对.故选BD.</p><p class="aexp">##</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="05" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">5.</b> 木星的公转周期约为12年，如把地球到太阳的距离作为1天文单位，则木星到太阳的距离约为（）</p><p class="qopt">A. 2天文单位</p><p class="qopt">B. 4天文单位</p><p class="qopt">C. 5.2天文单位</p><p class="qopt">D. 12天文单位</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">木星、地球都环绕太阳按椭圆轨道运行，近似计算时可当成圆轨道处理.因此它们到太阳的距离可当成是绕太阳公转的轨道半径.根据开普勒第三定律 <span class="tex" data-tex="\frac{r_{ 木 }{}^{3}}{T_{ 木 }{}^{2}}=\frac{r_{ 地 }{}^{3}}{T_{ 地 }{}^{2}}"></span> 得<span class="tex" data-tex="r_{ 木 } = \sqrt[3]{\frac{T_{ 木 }{}^{2}}{T_{ 地 }{}^{2}}} \cdot r_{ 地 } = \sqrt[3]{\left( \frac{12}{1} \right)^{2}} \times"></span> 1天文单位≈5.2天文单位.故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="06" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">6.</b> 2018年2月6日，马斯克的SpaceX“猎鹰”重型火箭将一辆樱红色特斯拉跑车发射到太空.如左图是特斯拉跑车和Starman（宇航员模型）的最后一张照片，它们正在远离地球，处于一个环绕太阳的椭圆形轨道（如右图）.远太阳点距离太阳大约为3.9亿公里，地球和太阳之间的平均距离约为1.5亿公里.试计算特斯拉跑车的环绕运动周期（可能用到的数据: <span class="tex" data-tex="\sqrt{5} \approx 2.236 , \sqrt[3]{15} \approx 2.47"></span> （）
+
+<img class="qimg" src="img/L01/p-07.jpg">
+
+<img class="qimg" src="img/L01/p-08.jpg">
+
+A. 约18个月</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">特斯拉跑车的半长轴: <span class="tex" data-tex="R_{ 车 }=\frac{3.9 + 1.5}{2}"></span> 亿公里，地球的公转周期为12个月，由开普勒第三定律有:<span class="tex" data-tex="\frac{R_{ 车 }^{3}}{T_{ 车 }^{2}}=\frac{R_{ 地 }^{3}}{12^{2}}"></span>可得 <span class="tex" data-tex="\frac{\left(\frac{3.9 + 1.5}{2}\right)^{3}}{T_{ 车 }^{2}} = \frac{1.5^{3}}{12^{2}}"></span>所以 <span class="tex" data-tex="T_{ 年 } \approx 29"></span> 个月；故ACD错，B正确.故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="07" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">7.</b> 两个质量分布均匀、密度相同且大小相同的实心小铁球紧靠在一起，它们之间的万有引力为F，若两个半径是小铁球2倍的实心大铁球紧靠在一起，则它们之间的万有引力为（）</p><p class="qopt">A. 2F</p><p class="qopt">B. 4F</p><p class="qopt">C. 8F</p><p class="qopt">D. 16F</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">小铁球之间的万有引力 <span class="tex" data-tex="F = G { \frac { m m } { \left( 2 r \right) ^ { 2 } } } = G { \frac { m ^ { 2 } } { 4 r ^ { 2 } } }"></span>大铁球半径是小铁球的2倍，其质量分别为小铁球 <span class="tex" data-tex="m = \rho V = \rho \bigg ( \frac { 4 } { 3 } \pi r ^ { 3 } \bigg )"></span>大铁球 <span class="tex" data-tex="M = \rho V ^ { \prime } = \rho \left[ \frac { 4 } { 3 } \pi ( 2 r ) ^ { 3 } \right] = 8 \rho \cdot \frac { 4 } { 3 } \pi r ^ { 3 } = 8 m ."></span>故两个大铁球间的万有引力</p><p class="aexp">$<span class="tex" data-tex="
+F ^ { \prime } = G \frac { M M } { ( 2 R ) ^ { 2 } } = G \frac { ( 8 m ) ^ { 2 } } { ( 2 \times 2 r ) ^ { 2 } } = 1 6 G \frac { m ^ { 2 } } { 4 r ^ { 2 } } = 1 6 F .
+"></span>$</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="08" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">8.</b> 两个质量均为m的星体，其连线的垂直平分线为MN，O为两星体连线的中点，如图所示，一物体从O沿OM方向运动，则它所受到的万有引力大小F随距离r的变化情况大致正确的是（不考虑其他星体的影响)()
+
+<img class="qimg" src="img/L01/p-09.jpg"></p><p class="qopt">A.
+
+<img class="qimg" src="img/L01/p-10.jpg"></p><p class="qopt">B.
+
+<img class="qimg" src="img/L01/p-11.jpg"></p><p class="qopt">C.
+
+<img class="qimg" src="img/L01/p-12.jpg"></p><p class="qopt">D.
+
+<img class="qimg" src="img/L01/p-13.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">因为在连线的中点时所受万有引力的和为零，当运动到很远时合力也为零（因为距离无穷大万有引力为零），而在其他位置不是零，所以引力先增大后减小设两个质量均为m的星体的距离是2L，物体质量是 <span class="tex" data-tex="| m ^ { \prime } |"></span> ，物体沿OM方向运动距离r时，它所受到的万有引力大小 <span class="tex" data-tex="F = \frac { 2 G m m ^ { \prime } r } { \left( L ^ { 2 } + r ^ { 2 } \right) ^ { \frac { 3 } { 2 } } }"></span> ，故ACD错误，B正确.故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="09" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">9.</b> 如图所示，一个质量为M的匀质实心球，半径为R.如果从球上挖去一个直径为R的球，放在相距为d的地方.求下列三种情况下，两球之间的引力分别是多大
+
+<img class="qimg" src="img/L01/p-14.jpg">
+
+甲
+
+<img class="qimg" src="img/L01/p-15.jpg">
+
+乙
+
+<img class="qimg" src="img/L01/p-16.jpg">
+
+丙
+
+(1）从球的正中心挖去.
+
+(2)从与球面相切处挖去.
+
+(3）将两个挖掉小球后的部分放在球心相距为d的位置</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）</b></p><p class="aexp">（1）第一问中可以将这个球壳与小球均视为匀质球体物，故可直接使用万有引力定律计算， <span class="tex" data-tex="\begin{aligned}F_{ 万 } &amp;= \frac{G \frac{1}{8} M \cdot \frac{7}{8} M}{d^{2}} = \frac{7 G M^{2}}{64 d^{2}} , \\ 乙为  &amp;: \frac{7 G M^{2}}{64 d^{2}} .\end{aligned}"></span>故答案</p><p class="aexp">（2）第二问由于大球不再是匀质球体，故需使用割补法:</p><p class="aexp"><span class="tex" data-tex="F_{ 万 } = G \cdot M \cdot \frac{1}{8}Md^{2} - \frac{G \cdot \dfrac{1}{8}M \cdot \dfrac{1}{8}M}{\left(d - \dfrac{1}{2}R\right)^{2}}"></span> 整理后可得答案的表达式，在计算两实心小球</p><p class="aexp">时要注意球心距的变化</p><p class="aexp">故答案为 <span class="tex" data-tex="\frac { G M ^ { 2 } } { 8 d ^ { 2 } } - \frac { G M ^ { 2 } } { 6 4 \left( d - \displaystyle \frac { R } { 2 } \right) ^ { 2 } } ."></span></p><p class="aexp"><img class="qimg" src="img/L01/p-17.jpg"></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="11" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">11.</b> 在密度为 <span class="tex" data-tex="\rho _ { 0 }"></span> 的无限大的液体中，有两个半径为R、密度为ρ的球，相距为d，且 <span class="tex" data-tex=". \rho &gt; \rho _ { 0 }"></span> ，求每个球受到的万有引力.
+
+<img class="qimg" src="img/L01/p-19.jpg"></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>$F</b></p><p class="aexp">把两个球分别称为A球和B球，根据密度公式可以知道A球的质量 <span class="tex" data-tex="M _ { A } = \rho \frac { 4 } { 3 } \pi R ^ { 3 }"></span> ，对于A球而言，把B球分成两部分，一部分为 <span class="tex" data-tex="\rho _ { 0 }"></span> ，另一部分为 <span class="tex" data-tex="| \rho - \rho _ { 0 }"></span> ，而 <span class="tex" data-tex="\bar { \rho } _ { 0 }"></span> 部分可以看成无限大的液体，这样由于对称性可知，无限大液体对A球的万有引力为0，因此A球所受到的万有引力仅来源于 <span class="tex" data-tex="\dot { \cdot } \rho - \rho _ { 0 }"></span> 部分，此部分的质量 <span class="tex" data-tex="M _ { B } { } ^ { \prime } = ( \rho - \rho _ { 0 } ) { \frac { 4 } { 3 } } \pi R ^ { 3 }"></span> ，所以B球此部分的质量对A球的万有引力<span class="tex" data-tex="F^{\prime}=G\frac{M_{A}M_{B}^{\prime}}{d^{2}}=\frac{16\pi^{2}GR^{6}\rho(\rho-\rho_{0})}{9d^{2}}"></span>综上所述，B球对A球的万有引力等于两部分引力之和，故 <span class="tex" data-tex="F = 0 + F&#x27; = \frac{16\pi^{2}GR^{6}\rho(\rho - \rho_{0})}{9d^{2}}"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="12" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">12.</b> 如图所示，有一个质量为M，半径为R，密度均匀的大球体.从中挖去一个半径为 <span class="tex" data-tex="\frac { R } { 2 }"></span> 的小球体，并在空腔中心放置一质量为m的质点，则大球体的剩余部分对该质点的万有引力大小为（已知质量分布均匀的球壳对壳内物体的引力为零)()
+
+<img class="qimg" src="img/L01/p-20.jpg"></p><p class="qopt">A. <span class="tex" data-tex="G \frac { M m } { R ^ { 2 } }"></span></p><p class="qopt">B. <span class="tex" data-tex="4 G { \frac { M m } { R ^ { 2 } } }"></span></p><p class="qopt">C. 0</p><p class="qopt">D. <span class="tex" data-tex="G \frac { M m } { 2 R ^ { 2 } }"></span></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">采用割补法，先将空腔填满；填入的球的球心与质点重合，填入球上各个部分对质点m的引力的矢量和为零；均匀球壳对内部的质点的万有引力的合力为零，根据万有引力定律，有:<span class="tex" data-tex="G \frac { ( \displaystyle \frac { M } { 8 } m ) } { ( \displaystyle \frac { R } { 2 } ) ^ { 2 } } = F + 0 ."></span> ，解得: <span class="tex" data-tex="F = { \frac { G M m } { 2 R ^ { 2 } } }"></span>故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="14" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">14.</b> 地球的公转轨道接近圆，但彗星的运动轨道则是一个非常扁的椭圆.天文学家哈雷會经在1682年跟踪过一颗彗星，他算出这颗彗轨道的半长轴约等于地球公转半径的18倍，并预言这颗彗星将每隔定时间就会再次出现.这颗彗星最近出现的时间是1986年，它下次飞近地球大致是哪一年
+
+<img class="qimg" src="img/L01/p-26.jpg"></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>2062</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="15" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">15.</b> 如图，O表示地球，P表示一个绕地球沿椭圆轨道做逆时针方向运动的人造卫星，AB为长轴，CD为短轴.在卫星绕地球运动一周的时间内，从A到B的时间为 <span class="tex" data-tex="t _ { A B }"></span> ，同理从B到A、从C到D、从D到C的时间分别为 <span class="tex" data-tex="t _ { B A }  、  t _ { C D }  、  t _ { D C }"></span> .下列关系式正确的是()
+
+<img class="qimg" src="img/L01/p-27.jpg">
+
+A. <span class="tex" data-tex="t _ { A B } &gt; t _ { B A }"></span> B. <span class="tex" data-tex="t _ { A B }  t _ { D C }"></span> D. <span class="tex" data-tex="t _ { C D } &lt; t _ { D C }"></span></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">AB.由卫星做椭圆运动的对称性得 <span class="tex" data-tex="t _ { A B } = t _ { B A }"></span> ，故AB错误；CD.由开普勒第二定律，卫星在近地点时运动快，在远地点时运动慢，所以 <span class="tex" data-tex="t _ { C D } &lt; t _ { D C }"></span> ，故C错误，D正确.故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="16" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">16.</b> 如图所示，一个质量均匀分布的半径为R的球体对球外质点P的万有引力为F.如果在球体中央挖去半径为r的一部分球体，且 <span class="tex" data-tex="r = { \frac { R } { 2 } }"></span> ，则原球体剩余部分对质点P的万有引力变为（) R</p><p class="qopt">A. <span class="tex" data-tex="{ \frac { 1 } { 2 } } F"></span></p><p class="qopt">B. <span class="tex" data-tex="\frac { 1 } { 8 } F"></span></p><p class="qopt">C. <span class="tex" data-tex="\frac { 7 } { 8 } F"></span></p><p class="qopt">D. <span class="tex" data-tex="\frac { 1 } { 4 } F"></span>
+
+<img class="qimg" src="img/L01/p-28.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">设质点的质量为m0，根据 <span class="tex" data-tex="m = \rho { \frac { 4 } { 3 } } \pi r ^ { 3 }"></span> 知，挖去部分的体积是整个实心球体积的 <span class="tex" data-tex="\frac { 1 } { 8 }"></span>则挖去部分的质量 <span class="tex" data-tex="i m = \frac { 1 } { 8 } M"></span>设没挖去前，对质点的引力 <span class="tex" data-tex="F   =   G \frac { M m _ { 0 } } { R ^ { 2 } }"></span>挖去的部分对质点的引力 <span class="tex" data-tex="F ^ { \prime } = \frac { G m \overset { \mathcal { R } } { m _ { 0 } } } { R ^ { 2 } } = \frac { 1 } { 8 } F ."></span>则剩余部分对质点P的引力 <span class="tex" data-tex="F ^ { \prime \prime } = \dot { F } - F ^ { \prime } = \frac { 7 } { 8 } F"></span>故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+</div></section>
+<div id="fabs"><button class="fab ghost" id="fab-note"><span class="dot"></span><span class="t">讲授要点</span></button></div>
+<script src="../lib/katex.min.js"></script>
+<script>/* 课件：滚动阅读 + 三维演示开关 + 备注 */
+(function () {
+  'use strict';
+
+  /* ---------- 滚动出现 ---------- */
+  const io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) {
+        e.target.classList.add('on');
+        io.unobserve(e.target);
+      }
+    });
+  }, { rootMargin: '0px 0px -10% 0px', threshold: 0.05 });
+  document.querySelectorAll('.r').forEach(function (el) { io.observe(el); });
+
+  /* ---------- 题目图：按顺序一张一张加载（前面的先来） ---------- */
+  const qimgs = Array.prototype.slice.call(document.querySelectorAll('img.lazy-q'));
+  let busy = false;
+
+  function pickNext() {
+    const vh = window.innerHeight || 800;
+    // 视口附近优先，其余按文档顺序（从头往后）
+    const near = qimgs.find(function (im) {
+      if (im.dataset.loaded) return false;
+      const r = im.getBoundingClientRect();
+      return r.top < vh + 700 && r.bottom > -400;
+    });
+    if (near) return near;
+    return qimgs.find(function (im) { return !im.dataset.loaded; });
+  }
+
+  function pump() {
+    if (busy) return;
+    const im = pickNext();
+    if (!im) return;
+    busy = true;
+    im.dataset.loaded = '1';
+    im.addEventListener('load', function () {
+      busy = false;
+      im.classList.add('ready');
+      setTimeout(pump, 35);
+    }, { once: true });
+    im.addEventListener('error', function () {
+      busy = false;
+      setTimeout(pump, 500);
+    }, { once: true });
+    im.src = im.dataset.src;
+  }
+
+  let tick = 0;
+  window.addEventListener('scroll', function () {
+    if (++tick % 5) return;
+    if (!busy) pump();
+  }, { passive: true });
+
+  if (qimgs.length) {
+    if (document.readyState === 'complete') setTimeout(pump, 120);
+    else window.addEventListener('load', function () { setTimeout(pump, 120); });
+  }
+
+
+  /* ---------- 顶部进度 ---------- */
+  const bar = document.getElementById('progress');
+  function onScroll() {
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0).toFixed(2) + '%';
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+
+  /* ---------- 备注 ---------- */
+  const noteBtn = document.getElementById('fab-note');
+  function toggleNotes() {
+    const on = document.body.classList.toggle('show-notes');
+    if (noteBtn) noteBtn.querySelector('.t').textContent = on ? '隐藏要点' : '讲授要点';
+  }
+
+  if (noteBtn) noteBtn.addEventListener('click', toggleNotes);
+
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'n' || e.key === 'N') toggleNotes();
+  });
+
+  /* ---------- 题目卡：点一下出答案 ---------- */
+  document.querySelectorAll('.figure.q').forEach(function (fig) {
+    function toggle() {
+      const open = fig.classList.toggle('open');
+      const img = fig.querySelector('.ans img');
+      if (open && img && !img.getAttribute('src')) img.setAttribute('src', img.getAttribute('data-src'));
+      const hint = fig.querySelector('.qhint');
+      if (hint) hint.textContent = open ? '收起答案' : '点一下看答案';
+    }
+    fig.addEventListener('click', toggle);
+    fig.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    });
+  });
+
+  /* ---------- 给验收脚本用 ---------- */
+  window.__deck = {
+    count: document.querySelectorAll('.page').length,
+    notes: toggleNotes,
+    labUrl: (document.getElementById('fab-lab') || {}).href || '',
+    state: function () {
+      return { notes: document.body.classList.contains('show-notes') };
+    }
+  };
+})();
+
+
+/* ---------- 公式渲染（KaTeX） ---------- */
+(function () {
+  if (typeof katex === 'undefined') return;
+  var list = document.querySelectorAll('.tex');
+  for (var i = 0; i < list.length; i++) {
+    var el = list[i];
+    var src = el.getAttribute('data-tex') || '';
+    if (!src) continue;
+    try {
+      katex.render(src, el, { throwOnError: true, displayMode: false, strict: false });
+    } catch (e) {
+      el.textContent = src;
+      el.classList.add('tex-raw');
+    }
+  }
+})();
+</script></body></html>

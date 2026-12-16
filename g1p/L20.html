@@ -1,0 +1,529 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>传送带中的能量问题 · 网页课件</title>
+<link rel="stylesheet" href="../lib/katex.min.css">
+<style>:root{
+  --bg:#f7f8fb; --panel:#ffffff; --ink:#16202f; --ink2:#33415a; --dim:#5f6f86;
+  --line:#e2e7f0; --line2:#cfd7e4;
+  --cyan:#0d9c84; --cyan-d:#0a7d6a; --soft-cyan:#e9f7f4;
+  --amber:#d07a1c; --amber-d:#a85f10; --soft-amber:#fdf3e6;
+  --blue:#2f6fd0; --soft-blue:#ecf2fc;
+  --red:#c9433c; --violet:#6b4ec9;
+  --shadow:0 10px 30px rgba(22,32,47,.07);
+  --shadow-lg:0 22px 60px rgba(22,32,47,.16);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);line-height:1.72;
+  font-family:"Microsoft YaHei","PingFang SC","Source Han Sans SC",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+img,svg,canvas{max-width:100%}
+
+/* ---------- 进度条 ---------- */
+#progress{position:fixed;left:0;top:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,var(--cyan),var(--blue));transition:width .12s linear}
+
+/* ---------- 页面 ---------- */
+.page{padding:72px 0 64px;position:relative}
+.page .wrap{max-width:1040px;margin:0 auto;padding:0 48px;position:relative}
+.page.fresh{border-top:1px solid var(--line)}
+
+.cover{padding:0;min-height:92vh;display:flex;align-items:center;
+  background:linear-gradient(160deg,#ffffff 0%,#f2f6fc 55%,#eaf3f8 100%)}
+.cover .wrap{padding-top:40px;padding-bottom:40px}
+.cover .eyebrow{font-size:15px;letter-spacing:4px;color:var(--cyan-d);font-weight:700}
+.cover h1{font-size:76px;line-height:1.12;margin:18px 0 18px;letter-spacing:2px;font-weight:800}
+.cover .lead{font-size:22px;color:var(--ink2);max-width:760px}
+.cover .rule{width:92px;height:5px;border-radius:3px;margin:26px 0 0;
+  background:linear-gradient(90deg,var(--cyan),var(--blue))}
+
+.divider .bignum{font-size:120px;font-weight:900;line-height:.92;color:#e9eef7;
+  letter-spacing:-2px;margin-bottom:-6px}
+.divider h2{font-size:46px;margin-bottom:12px}
+.divider .lead{font-size:20px;color:var(--dim);max-width:720px}
+
+/* ---------- 标题层级 ---------- */
+.tag{display:inline-block;font-size:13px;letter-spacing:3px;color:var(--cyan-d);
+  font-weight:700;margin-bottom:10px}
+h2{font-size:38px;line-height:1.28;font-weight:800;letter-spacing:.3px;margin-bottom:22px}
+h3{font-size:19px;font-weight:700;color:var(--ink);margin-bottom:8px}
+p{font-size:18px;color:var(--ink2);margin-bottom:14px}
+.lead{font-size:21px;color:var(--ink2)}
+.small{font-size:15.5px;color:var(--dim);line-height:1.85}
+.hl{color:var(--cyan-d);font-weight:700}
+.hl2{color:var(--amber-d);font-weight:700}
+.hl3{color:var(--blue);font-weight:700}
+.warn{color:var(--red);font-weight:700}
+b{font-weight:700;color:var(--ink)}
+
+/* ---------- 版式 ---------- */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.cols.w6{grid-template-columns:1.05fr .95fr}
+.cols.w3{grid-template-columns:repeat(3,1fr)}
+.cols>*{min-width:0}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.stack{display:flex;flex-direction:column;gap:14px}
+.mt{margin-top:20px}.mt2{margin-top:32px}
+.ctr{display:flex;align-items:center;justify-content:center}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;
+  padding:20px 22px;box-shadow:var(--shadow)}
+.card.cy{background:var(--soft-cyan);border-color:#c7e9e2}
+.card.am{background:var(--soft-amber);border-color:#f0dcc0}
+.card p,.card li{font-size:16px;line-height:1.72;color:var(--ink2);margin-bottom:0}
+.card p+p{margin-top:8px}
+
+.figure{background:var(--panel);border:1px solid var(--line);border-radius:18px;
+  padding:14px 16px 8px;box-shadow:var(--shadow)}
+.figure figcaption{font-size:14px;color:var(--dim);text-align:center;padding:8px 0 6px}
+
+/* ---------- 题目卡（点击出答案） ---------- */
+.figure.q{cursor:pointer;padding:0;overflow:hidden;transition:border-color .18s,box-shadow .18s}
+.figure.q:hover{border-color:var(--cyan);box-shadow:0 12px 30px rgba(13,156,132,.13)}
+.figure.q:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.figure.q .qimg{padding:14px 16px 4px}
+.figure.q .qimg img{width:100%;display:block}
+.figure.q .ans{display:none;border-top:1px dashed var(--line2);background:#fbfcfe;padding:12px 16px 14px}
+.figure.q .ans img{width:100%;display:block}
+
+/* 题目图：加载中占位（宽高已由属性占好，不会跳动） */
+.figure.q img.lazy-q{background:linear-gradient(100deg,#f1f4f9 25%,#e6edf6 45%,#f1f4f9 65%);
+  background-size:220% 100%;animation:qload 1.5s linear infinite;border-radius:6px}
+.figure.q img.lazy-q.ready{background:none;animation:none}
+@keyframes qload{0%{background-position:120% 0}100%{background-position:-40% 0}}
+
+.figure.q.open .ans{display:block}
+.figure.q .qhint{font-size:13.5px;font-weight:700;color:var(--cyan-d);text-align:right;
+  padding:4px 16px 12px}
+.figure.q .qhint::after{content:" ↓"}
+.figure.q.open .qhint::after{content:" ↑"}
+
+/* ---------- 列表 ---------- */
+ul.dot{list-style:none;display:flex;flex-direction:column;gap:11px}
+ul.dot>li{font-size:17.5px;line-height:1.7;color:var(--ink2);padding-left:24px;position:relative}
+ul.dot>li::before{content:"";position:absolute;left:2px;top:.66em;width:8px;height:8px;
+  border-radius:2px;background:var(--cyan);transform:rotate(45deg)}
+ul.num{list-style:none;counter-reset:n;display:flex;flex-direction:column;gap:13px}
+ul.num>li{counter-increment:n;position:relative;padding-left:50px;font-size:17.5px;
+  line-height:1.7;color:var(--ink2)}
+ul.num>li::before{content:counter(n);position:absolute;left:0;top:2px;width:30px;height:30px;
+  border-radius:9px;background:var(--soft-cyan);border:1px solid #bfe4dc;color:var(--cyan-d);
+  font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center}
+
+/* ---------- 公式 ---------- */
+.fml{font-family:"Cambria Math",Georgia,"Times New Roman",serif;font-size:30px;line-height:1.7;
+  text-align:center;color:var(--ink);background:var(--soft-cyan);border:1px solid #c7e9e2;
+  border-radius:14px;padding:14px 20px;margin:16px 0;overflow-x:auto}
+.fml i{font-style:italic;color:var(--cyan-d);padding:0 1px}
+.fml.big{font-size:38px;padding:18px 22px;background:var(--panel);border-color:#cfe9e4;
+  box-shadow:var(--shadow)}
+.fml.am{background:var(--soft-amber);border-color:#f0dcc0}
+.fml.am i{color:var(--amber-d)}
+.fml .op{color:var(--dim);padding:0 6px;font-style:normal}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.72em;line-height:1.18;margin:0 4px}
+.frac>span:first-child{border-bottom:1.5px solid rgba(22,32,47,.5);padding:0 6px 2px}
+
+/* ---------- 表格 ---------- */
+.tbl{width:100%;border-collapse:collapse;font-size:16.5px;background:var(--panel);
+  border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:10px}
+.tbl th{text-align:left;font-weight:700;color:var(--ink);padding:13px 14px;
+  background:#f1f4fa;border-bottom:1px solid var(--line);font-size:15.5px}
+.tbl td{padding:13px 14px;border-bottom:1px solid var(--line);color:var(--ink2);line-height:1.6}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .k{color:var(--amber-d);font-weight:700}
+.tbl.center td,.tbl.center th{text-align:center}
+
+/* ---------- 滚动出现 ---------- */
+.r{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.3,1)}
+.r.on{opacity:1;transform:none}
+
+/* ---------- 备注 ---------- */
+.note{display:none;margin-top:26px;padding:16px 18px;border-radius:12px;
+  background:#fffbe9;border:1px dashed #e8d9a8;font-size:15px;line-height:1.8;color:#6b5c2e}
+.note::before{content:"讲授要点";display:block;font-size:11.5px;letter-spacing:2px;
+  color:#a8873a;font-weight:700;margin-bottom:6px}
+body.show-notes .note{display:block}
+
+/* ---------- 浮动按钮 ---------- */
+#fabs{position:fixed;right:26px;bottom:26px;z-index:55;display:flex;flex-direction:column;
+  gap:10px;align-items:flex-end}
+a.fab{text-decoration:none}
+.fab{display:inline-flex;align-items:center;gap:9px;font-size:14.5px;font-weight:700;
+  color:#fff;background:linear-gradient(180deg,#12a88e,#0b8f79);border:none;border-radius:999px;
+  padding:12px 20px;cursor:pointer;box-shadow:0 10px 26px rgba(11,143,121,.32);
+  transition:transform .15s,box-shadow .15s;font-family:inherit}
+.fab:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(11,143,121,.4)}
+.fab.ghost{background:#fff;color:var(--ink2);border:1px solid var(--line2);
+  box-shadow:0 8px 22px rgba(22,32,47,.1);font-weight:600}
+.fab .dot{width:8px;height:8px;border-radius:50%;background:#fff;opacity:.9}
+.fab.ghost .dot{background:var(--line2)}
+
+/* ---------- 三维演示浮层 ---------- */
+
+/* ---------- 小按钮 ---------- */
+.ctl{display:inline-flex;align-items:center;gap:9px;font-family:inherit;font-size:15px;
+  color:var(--ink2);background:var(--panel);border:1px solid var(--line2);border-radius:10px;
+  padding:9px 16px;cursor:pointer;transition:.15s;margin-top:6px}
+.ctl:hover{border-color:var(--cyan);color:var(--cyan-d)}
+.ctl .dot{width:8px;height:8px;border-radius:50%;background:var(--cyan)}
+.ck{color:var(--cyan-d);font-weight:700}
+
+/* ---------- 打印 ---------- */
+@media print{
+  #fabs,#progress{display:none}
+  .page{page-break-after:always;padding:24px 0}
+  .r{opacity:1;transform:none}
+}
+
+@media (max-width:860px){
+  .page .wrap{padding:0 26px}
+  .cols,.cols.w6,.cols.w3{grid-template-columns:1fr}
+  .cover h1{font-size:48px}
+  h2{font-size:28px}
+  .fml{font-size:23px}
+  .fml.big{font-size:27px}
+  #fabs{right:14px;bottom:14px}
+}
+
+/* ---------- 表格（对比 / 步骤） ---------- */
+table{width:100%;border-collapse:separate;border-spacing:0 9px;margin:4px 0 2px}
+thead th{font-size:13.5px;color:var(--dim);font-weight:700;text-align:left;padding:2px 16px 0}
+tbody td{padding:14px 16px;background:var(--panel);font-size:19px;color:var(--ink2);
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);vertical-align:middle}
+tbody td:first-child{border-left:1px solid var(--line);border-radius:13px 0 0 13px;
+  font-weight:700;color:var(--cyan-d);white-space:nowrap}
+tbody td:last-child{border-right:1px solid var(--line);border-radius:0 13px 13px 0}
+tbody tr{box-shadow:var(--shadow)}
+
+/* ---------- 题目正文（文字 + 裁剪配图） ---------- */
+.figure.q .qtext{font-size:17.5px;line-height:1.85;color:var(--ink)}
+.figure.q .qline{margin:0 0 8px;text-align:justify}
+.figure.q .qline .qno{color:var(--cyan-d);margin-right:2px}
+.figure.q .qopt{display:inline-block;width:48%;vertical-align:top;margin:0 0 2px;font-size:17.5px}
+.figure.q .qfigs{margin:12px 0 10px;display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end}
+.figure.q .qfigs img{display:block;max-width:100%;height:auto}
+
+.figure.q .qfigs .cap{font-size:14px;color:var(--dim);text-align:center;margin-top:4px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.86em;line-height:1.15;margin:0 .18em}
+.fr>span:first-child{border-bottom:1px solid currentColor;padding:0 .18em}
+.fr>span:last-child{padding:0 .18em}
+.rt{border-top:1px solid currentColor;padding:0 1px;margin-right:-1px}
+
+/* ---------- 文字版答案 ---------- */
+.figure.q .atext{font-size:16.5px;line-height:1.9;color:var(--ink2)}
+.figure.q .atext .alab{color:var(--blue);font-weight:700;margin:0 0 8px}
+.figure.q .atext .alab b{color:var(--cyan-d)}
+.figure.q .atext .aexp{margin:0 0 6px;text-align:justify}
+.figure.q .atext .aexp:last-child{margin-bottom:0}
+
+/* ---------- 题目卡内边距（别贴着边框） ---------- */
+.figure.q .qtext{padding:22px clamp(18px,2.4vw,30px) 6px}
+.figure.q .qhint{padding-right:clamp(18px,2.4vw,30px)}
+.figure.q .atext{padding:4px 2px}
+
+/* ---------- 不同屏幕适配 ---------- */
+.page .wrap{padding:0 clamp(18px,4vw,52px)}
+h2{font-size:clamp(26px,3.1vw,38px)}
+.cover h1{font-size:clamp(36px,6.4vw,76px)}
+.cover .lead{font-size:clamp(17px,1.6vw,22px)}
+.figure.q .qtext{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .qopt{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .atext{font-size:clamp(15px,.4vw + 13px,17.5px)}
+
+.figure.q .qfigs{gap:clamp(10px,1.6vw,22px)}
+.fml{overflow-x:auto;overflow-y:hidden}
+table{display:table;width:100%}
+.tblwrap{overflow-x:auto}
+
+@media (max-width:760px){
+  .page{padding:48px 0 44px}
+  .figure.q .qopt{display:block;width:100%}
+  .figure.q .qfigs{justify-content:flex-start}
+  
+  tbody td{font-size:16px;padding:11px 12px}
+  thead th{padding:2px 12px 0}
+  .note{font-size:14px}
+}
+@media (max-width:480px){
+  .figure.q .qtext{padding:16px 14px 4px}
+  .figure.q .qhint{padding-right:14px}
+  
+}
+
+.m_img img{max-width:100%}
+.qtext img.qimg{max-width:100%;display:block;margin:10px 0}
+.tex-raw{font-family:ui-monospace,Consolas,monospace;font-size:.92em;color:#33415a;background:#f1f5fa;border-radius:4px;padding:0 3px}
+</style></head><body>
+<div id="progress"></div>
+<section class="page cover"><div class="wrap"><div class="tag">高中物理</div><h1>传送带中的能量问题</h1><div class="rule"></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>09传送带中的能量问题</h2></div><p><img class="qimg" src="img/L20/p-01.jpg"></p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>知识结构</h2></div><p>【情境问题】水平传送带</p>
+<p>传送带中的功能</p>
+<p>【情境问题】倾斜传送带</p>
+<p><img class="qimg" src="img/L20/p-02.jpg"></p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><h2>习题</h2></div><figure class="figure q r" data-q="01" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">1.</b> 熟练掌握传送带中的基本动力学关系
+
+2.熟练掌握传送带中的各种功与能量的转化关系
+
+## 一、 【情境问题】功能中的传送带问题
+
+## 1. 知识讲解
+
+如图，质量为m的滑块静止放在传送带上，电动机带动滑块运动，直到滑块与传送带共速，滑块与传送带之间的动摩擦因数为μ，传送带速度为 <span class="tex" data-tex="| v _ { 0 }"></span>
+
+<img class="qimg" src="img/L20/p-03.jpg">
+
+(1)滑块加速过程:加速度 <span class="tex" data-tex="{ \boldsymbol { \mathrm { i } } } { \boldsymbol { a } } = \mu { \boldsymbol { g } }"></span> ，加速时间t <span class="tex" data-tex="= { \frac { v _ { 0 } } { \mu g } }"></span> ，位移 <span class="tex" data-tex="l x = { \frac { { v _ { 0 } } ^ { 2 } } { 2 \mu g } }"></span>
+
+(2)传送带转过的长度: <span class="tex" data-tex="X = v _ { 0 } t = { \frac { { v _ { 0 } } ^ { 2 } } { \mu g } }"></span> 1
+
+(3)摩擦力对滑块做功: <span class="tex" data-tex="W _ { 1 } = \mu m g x = { \frac { m { v _ { 0 } } ^ { 2 } } { 2 } }"></span>
+
+（4)电动机做功: <span class="tex" data-tex="W_{ 电 } = fX = m{v_{0}}^{2}"></span>
+
+(5)产生的热量: <span class="tex" data-tex="Q = f \Delta x = f ( X - x ) = { \frac { m { v _ { 0 } } ^ { 2 } } { 2 } }"></span>
+
+## 2. 随堂巩固
+
+## 类型一:水平面上的传送带问题</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="01" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">1.</b> 如图所示，水平传送带匀速运动，速度大小为v.现将一小工件轻轻放到传送带上，它在传送带上滑动一段距离后，速度才达到v，而与传送带相对静止.设工件质量为m，工件与传送带之间的动摩擦因数为μ，在m与水平传送带相对运动过程中，下列说法正确的是()
+
+<img class="qimg" src="img/L20/p-04.jpg">
+
+A. 滑动摩擦力对工件做的功为 <span class="tex" data-tex="\frac { \frac { m v ^ { 2 } } { 2 } } { \frac { v ^ { 2 } } { \mu g } }"></span> C. 工件相对传送带位移大小为
+
+B. 滑动摩擦力对传送带做功 <span class="tex" data-tex="\begin{aligned}&amp; 为  \frac{mv^{2}}{2} \\&amp;\frac{mv^{2}}{2}\end{aligned}"></span> D. 系统转化为内能的能量为</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>AD</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="02" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">2.</b> 如图所示，某工厂用水平传送带传送零件，设两轮子圆心的距离为 <span class="tex" data-tex="S = 1 2 \mathrm { m }"></span> ，传送带与零件间的动摩擦因数为 <span class="tex" data-tex="\mu = 0 . 2"></span> ，传送带的速度恒为 <span class="tex" data-tex="v = 4 \mathrm { m } / \mathrm { s }"></span> .在P点轻放一质量为m = 2kg的零件，并使被传送到右边的Q处，设零件运动的后一段与传送带之间无滑动，求:
+
+<img class="qimg" src="img/L20/p-05.jpg">
+
+(1）零件从P点传送到Q点所需时间t.
+
+(2）从P点传送到Q点过程摩擦力对零件所做的功 <span class="tex" data-tex="W _ { f }"></span>
+
+(3）由于传送该零件带动传送带的电动机需要多做的功W</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）4s（2）16J（3）32J</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="03" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">3.</b> 如图，在匀速转动的电动机带动下，足够长的水平传送带以恒定速率 <span class="tex" data-tex="v _ { 1 }"></span> 匀速向右运动.一质量为m的滑块从传送带右端以水平向左的速率 <span class="tex" data-tex="v _ { 2 } ( v _ { 2 } &gt; v _ { 1 } )"></span> 滑上传送带，最终滑块又返回至传送带的右端就上述过程，下列判断正确的有()
+
+<img class="qimg" src="img/L20/p-06.jpg"></p><p class="qopt">A. 滑块返回传送带右端的速率为 <span class="tex" data-tex="| v _ { 1 }"></span></p><p class="qopt">B. 此过程中传送带对滑块做功为 <span class="tex" data-tex="\frac { 1 } { 2 } m v _ { 2 } ^ { 2 } - \frac { 1 } { 2 } m v _ { 1 } ^ { 2 }"></span></p><p class="qopt">C. 此过程中电动机对传送带做功为 <span class="tex" data-tex="| 2 m v _ { 1 } ^ { 2 }"></span></p><p class="qopt">D. 此过程中滑块与传送带间摩擦产生的热量为 <span class="tex" data-tex="\frac { 1 } { 2 } m ( v _ { 1 } + v _ { 2 } ) ^ { 2 }"></span></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>AD</b></p><p class="aexp">A.由于传送带足够长，滑块受向右的摩擦力，减速向左滑行，至速度为0，之后，再加速向右滑行，由于 <span class="tex" data-tex="v _ { 1 }  Q _ { 2 }"></span> C. <span class="tex" data-tex="W _ { 1 } &gt; W _ { 2 } \; , \; P _ { 1 } = P _ { 2 } \; , \; Q _ { 1 } &gt; Q _ { 2 }"></span> D. <span class="tex" data-tex="W _ { 1 } &gt; W _ { 2 } \; , \; P _ { 1 } = P _ { 2 } \; , \; Q _ { 1 } = Q _ { 2 }"></span></p><p class="aexp">【答案】B</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="05" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">5.</b> 如图所示，绷紧的传送带在电动机的带动下，始终保持 <span class="tex" data-tex="v _ { 0 } = 6 \mathrm { m } / \mathrm { s }"></span> 的速度匀速运行，传送带与水平面成 <span class="tex" data-tex="3 0 ^ { \circ }"></span> .现把一个质量 <span class="tex" data-tex="m = 10  kg"></span> 工件轻轻地放在传送带的底端，经过一段时间后，工件被送到<span class="tex" data-tex="h = 2 . 5 \mathrm { m }"></span> 的平台上.已知工件与传送带间的动摩擦因数 <span class="tex" data-tex="i \mu = { \frac { \sqrt { 3 } } { 2 } }"></span> ，若不计其它损失，在传送工件的过程中，电动机消耗的电能是多少 <span class="tex" data-tex="(g = 10  m/s ^2)"></span>
+
+<img class="qimg" src="img/L20/p-08.jpg"></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>900J</b></p><p class="aexp">工件轻轻地放在传送带底端后，受到重力、支持力和沿斜面向上的摩擦力作用，由牛顿第二定律得知，上滑过程中加速度为:<span class="tex" data-tex="\mu mg \cos \theta - mg \sin \theta = ma"></span>得: <span class="tex" data-tex="a = g(\mu \cos \theta - \sin \theta) = 2.5  m/s ^2"></span></p><p class="aexp">设工件加速到 <span class="tex" data-tex="v _ { 0 } = 6 \mathrm { m / s }"></span> 时运动的位移为x，则有:</p><p class="aexp"><span class="tex" data-tex="2 a x = v _ { 0 } ^ { 2 , }"></span> 得 <span class="tex" data-tex="{ \boldsymbol { \cdot } } { \boldsymbol { x } } = 7 . 2 { \boldsymbol { \mathrm { m } } }"></span></p><p class="aexp">可得 <span class="tex" data-tex=": x &gt; { \frac { h } { \sin \theta } } = 5 \mathrm { m }"></span></p><p class="aexp">所以工件在传送带上一直做匀加速运动；</p><p class="aexp">由 <span class="tex" data-tex="s = { \frac { 1 } { 2 } } a t ^ { 2 }"></span> 可得，工件运动时间t = 2.0；</p><p class="aexp">工件上升到顶端的速度 <span class="tex" data-tex="{ \it i v } = a t = 2 . 5 \times 2 = 5 \mathrm { m / s }"></span> . I</p><p class="aexp">在相同时间内传送带做匀速直线运动，位移 <span class="tex" data-tex="x _ { 2 } = v _ { 0 } t = 6 \times 2 = 1 2 . 0 \mathrm { m }"></span></p><p class="aexp">相对位移 <span class="tex" data-tex="\Delta x = 1 2 . 0 - 5 = 7 \mathrm { m }"></span></p><p class="aexp">电机消耗的电能E包括工件的动能 <span class="tex" data-tex="E _ { \mathbf { k } }"></span> 、重力势能 <span class="tex" data-tex="E _ { \mathbf { p } }"></span> 和摩擦生热 <span class="tex" data-tex="Q"></span></p><p class="aexp">其中: <span class="tex" data-tex="Q = F_{f} \cdot x_{ 相对 } = \mu mg \cos \theta \cdot \Delta x"></span></p><p class="aexp">所以: <span class="tex" data-tex="\Delta E = \frac { 1 } { 2 } m v _ { 0 } ^ { 2 } + m g h + Q ,"></span></p><p class="aexp">代入数据解得: <span class="tex" data-tex="\Delta E = 9 0 0 . 0 \mathrm { J }"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="06" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">6.</b> 如图所示，绷紧的传送带与水平面的夹角 <span class="tex" data-tex="| \theta = 3 0 ^ { \circ }"></span> ，皮带在电动机的带动下，始终保持的速率<span class="tex" data-tex="v _ { 0 } = 2 \mathrm { m } / \mathrm { s }"></span> 运行，现把一质量为 <span class="tex" data-tex="m = 10  kg"></span> 工件（可看做质点）轻轻放在皮带的底端，经过时间1.9s，工件被传送到 <span class="tex" data-tex="h = 1 . 5 \mathrm { m l }"></span> 的高处，取 <span class="tex" data-tex="g = 10  m/s ^2"></span> .求:
+
+<img class="qimg" src="img/L20/p-09.jpg">
+
+(1）工件与传送带间的动摩擦因数.
+
+(2）电动机由于传送工件多消耗的电能.</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）</b></p><p class="aexp">（1）设工件先加速再匀速</p><p class="aexp">$<span class="tex" data-tex="
+\frac { h } { \sin \theta } = \frac { v _ { 0 } } { 2 } t _ { 1 } + v _ { 0 } ( t - t _ { 1 } )
+"></span>$</p><p class="aexp">解得 <span class="tex" data-tex="t _ { 1 } = 0 . 8 \mathrm { s }"></span></p><p class="aexp">匀加速的加速度 <span class="tex" data-tex="i a = \frac { v _ { 0 } } { t _ { 1 } } = 2 . 5 \mathrm { m / s ^ { 2 } }"></span></p><p class="aexp">由受力分析可知 <span class="tex" data-tex="\mu m g \cos \theta - m g \sin \theta = m a"></span></p><p class="aexp">解得 <span class="tex" data-tex="\mathbf { i } \mu = { \frac { \sqrt { \mathbf { 3 } } } { 2 } }"></span></p><p class="aexp">（2）工件在加速度阶段的位移 <span class="tex" data-tex="s_{1} = \frac{v_{0}}{2}t_{1} = 0.8  m"></span>皮带的位移 <span class="tex" data-tex="s_{2} = v_{0}t_{1} = 1.6\mathrm{m}"></span>相对位移 <span class="tex" data-tex="\Delta s = s_{2} - s_{1} = 0.8  m"></span>摩擦生热 <span class="tex" data-tex="Q = \mu mg \cos \theta \Delta s = 60  J"></span>工件获得的动能 <span class="tex" data-tex="E _ { \mathrm { k } } = { \frac { 1 } { 2 } } m v _ { 0 } ^ { 2 } = 2 0 \mathrm { J }"></span>工件获得的势能 <span class="tex" data-tex="E _ { \mathrm { p } } = m g h = 1 5 0 \mathrm { J }"></span>电机多消耗的电能 <span class="tex" data-tex="E = Q + E _ { \mathrm { k } } + E _ { \mathrm { p } } = 2 3 0 \mathrm { J }"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="07" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">7.</b> 如图所示，倾角为 <span class="tex" data-tex="1 3 0 ^ { \circ }"></span> 的光滑斜面的下端有一水平传送带，传送带正以6m/s的速度运动，运动方向如图所示.一个质量为2kg的物体（物体可以视为质点），从h=3.2m高处由静止沿斜面下滑，物体经过A点时，不管是从斜面到传送带还是从传送带到斜面，都不计其动能损失.物体与传送带间的动摩擦因数为0.5，物体向左最多能滑到传送带左右两端AB的中点处，重力加速度 <span class="tex" data-tex="g = 10  m/s ^2"></span>求:
+
+<img class="qimg" src="img/L20/p-10.jpg">
+
+(1）物体由静止沿斜面下滑到斜面末端需要多长时间.
+
+(2）传送带左右两端AB间的距离l至少为多少.
+
+(3）上述过程中物体与传送带组成的系统产生的摩擦热为多少.</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）1.6</b></p><p class="aexp">（1）物体在斜面上，由牛顿第二定律得 <span class="tex" data-tex="\mathrm{Im}g\mathrm{sin}\theta = ma\ , \frac{h}{\sin\theta} = \frac{1}{2}at^{2}"></span> 可得 <span class="tex" data-tex="t = 1 . 6 \; \mathrm { s }"></span></p><p class="aexp">（2）由能的转化和守恒得 <span class="tex" data-tex="mgh = \mu mg \frac{l}{2} , l = 12.8  m"></span> 。</p><p class="aexp">(（3）此过程中，物体与传送带间的相对位移 <span class="tex" data-tex="x_{ 相 } = \frac{l}{2} + v_{ 带 } \cdot t_{1} ,  又  \frac{l}{2} = \frac{1}{2} \mu g t_{1}^{2}"></span>而摩擦热 <span class="tex" data-tex="Q = \mu mg \cdot x_{ 相 }"></span> ，以上三式可联立得 <span class="tex" data-tex="\boldsymbol { \cdot } \boldsymbol { Q } = 1 6 0   \mathrm { J }"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="08" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">8.</b> 已知一足够长的传送带与水平面的倾角为θ，以一定的速度匀速运动.某时刻在传送带适当的位置放上具有一定初速度的物块（如图甲所示），以此时为t=0时刻纪录了小物块之后在传送带上运动速度随时间的变化关系，如图乙所示（图中取沿斜面向上的运动方向为正方向，其中两坐标大小<span class="tex" data-tex="v _ { 1 } &gt; v _ { 2 } \; )"></span> .已知传送带的速度保持不变 <span class="tex" data-tex="(g  取  10  m/s ^2 )"></span> ，则（)
+
+<img class="qimg" src="img/L20/p-11.jpg">
+
+甲
+
+<img class="qimg" src="img/L20/p-12.jpg">
+
+乙</p><p class="qopt">A. <span class="tex" data-tex="0 \sim t _ { 1 }"></span> 内，物块对传送带做正功</p><p class="qopt">B. 物块与传送带间的动摩擦因数为μ， <span class="tex" data-tex="\mu &lt; \tan \theta"></span></p><p class="qopt">C. <span class="tex" data-tex="0 \sim t _ { 2 }"></span> 内，传送带对物块做功为 <span class="tex" data-tex="W = \frac { 1 } { 2 } m v _ { 2 } ^ { 2 } - \frac { 1 } { 2 } m v _ { 1 } ^ { 2 }"></span></p><p class="qopt">D. 系统产生的热量大小一定大于物块动能的变化量大小</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="09" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">9.</b> 飞机场上运送行李的装置为一水平放置的环形传送带，传送带的总质量为M，其俯视图如图所示现开启电动机，传送带达到稳定运行的速度v后，将行李依次轻轻放到传送带上.若有n件质量均为m的行李需通过传送带运送给旅客.假设在转弯处行李与传送带无相对滑动，忽略皮带轮、电动机损失的能量.求从电动机开启，到运送完行李需要消耗的电能为多少
+
+<img class="qimg" src="img/L20/p-13.jpg">
+
+取行李处</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>$\frac</b></p><p class="aexp">设行李与传送带间的动摩擦因数为 <span class="tex" data-tex="| \mu"></span> ，则传送带与行李间由于摩擦产生的总热量 <span class="tex" data-tex="Q = n \mu m g \Delta l"></span>由运动学公式得 <span class="tex" data-tex="\cdot \Delta l = l_{ 传 } - l_{ 行 } = vt - \frac{vt}{2} = \frac{vt}{2}"></span> 1又 <span class="tex" data-tex="v = \mu g t"></span>联立解得 <span class="tex" data-tex="Q = { \frac { 1 } { 2 } } n m v ^ { 2 }"></span>由能量守恒得 <span class="tex" data-tex="\stackrel { 2 } { \boldsymbol { E } } = \boldsymbol { Q } + \frac { 1 } { 2 } \boldsymbol { M } \boldsymbol { v } ^ { 2 } + \frac { 1 } { 2 } \boldsymbol { n } \times \boldsymbol { m } \boldsymbol { v } ^ { 2 }"></span>所以 <span class="tex" data-tex="E = { \frac { 1 } { 2 } } M v ^ { 2 } + n m { \stackrel { 2 } { v } } ^ { 2 }"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="11" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">11.</b> 如图所示，一倾角为 <span class="tex" data-tex="1 \theta = 3 7 ^ { \circ }"></span> 的由电动机带动的传送带两端紧挨两水平平台，底端的平台粗糙，顶端的平台光滑.顶端平台上有一轻质弹簧，其右端固定在竖直的墙上，自由伸长时左端刚好在传送带的顶端，传送带始终以 <span class="tex" data-tex="v = 1 \mathrm { m / s }"></span> 的速率顺时针运行.现把装有货物的货箱无初速地放在传送带的底端，货箱先加速后匀速运动到传送带顶端的平台上，压缩弹簧至最短时（在弹性限度内），将弹簧锁定并取下货物，然后解除锁定，弹簧将空货箱弹出，空货箱沿传送带下滑到传送带底端的粗糙平台上.已知传送带两端的距离为 <span class="tex" data-tex="L = 5 . 0 \mathrm { m }"></span> ，空货箱质量为 <span class="tex" data-tex="m = 2 \mathbf { k g }"></span> ，货物质量为 <span class="tex" data-tex="M = 6 \mathrm { k g }"></span> ，货物与传送带间的动摩擦因数为 <span class="tex" data-tex="\mu = 0.8 , \sin 37^{\circ} = 0.6 , \cos 37^{\circ} = 0.8"></span> ，重力加速度 <span class="tex" data-tex="g = 10  m/s ^2"></span> 1货箱始终没有离开传送带及平台，求:
+
+<img class="qimg" src="img/L20/p-15.jpg">
+
+(1）装有货物的货箱向上加速运动的时间.
+
+（2）货箱向上运动过程中电动机消耗的电能
+
+(3）空货箱被弹簧弹回传送带顶端时的速度</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）2.5s</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="12" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">12.</b> 一传送带装置示意图如图，其中传送带经过AB区域时是水平的，经过BC区域时变为圆弧形（圆弧由光滑模板形成，未画出），经过CD区域时是倾斜的，AB和CD都与BC相切.现将大量的质量均为m的小货箱一个一个在A处放到传送带上，放置时初速为零，经传送带运送到D处，D和A的高度差为h.稳定工作时传送带速度不变，CD段上各箱等距排列，相邻两箱的距离为L.每个箱子在A处投放后，在到达B之前已经相对于传送带静止，且以后也不再滑动（忽略经BC段时的微小滑动）.已知在一段相当长的时间T内，共运送小货箱的数目为N.这装置由电动机带动，传送带与轮子间无相对滑动，不计轮轴处的摩擦.求电动机的平均输出功率P
+
+<img class="qimg" src="img/L20/p-16.jpg"></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>$P</b></p><p class="aexp">如图每个小物体的速度时间图像</p><p class="aexp"><img class="qimg" src="img/L20/p-17.jpg"></p><p class="aexp">则: <span class="tex" data-tex="\frac { T } { N } v _ { \mathrm { m } } = L"></span> 则 <span class="tex" data-tex="v _ { \mathrm { m } } = { \frac { L N } { T } }"></span></p><p class="aexp">每个物体 <span class="tex" data-tex="E _ { \mathrm { k } } = f s = \frac { 1 } { 2 } \hat { m v _ { \mathrm { m } } } ^ { 2 } , Q = f s = \frac { 1 } { 2 } \hat { m v _ { \mathrm { m } } } ^ { 2 } , P t = N m v _ { \mathrm { m } } ^ { 2 } + N m g h ."></span> 1 得<span class="tex" data-tex="P = \frac { N m } { T } ( \frac { N ^ { 2 } L ^ { 2 } } { T ^ { 2 } } + g h )"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+</div></section>
+<div id="fabs"><button class="fab ghost" id="fab-note"><span class="dot"></span><span class="t">讲授要点</span></button></div>
+<script src="../lib/katex.min.js"></script>
+<script>/* 课件：滚动阅读 + 三维演示开关 + 备注 */
+(function () {
+  'use strict';
+
+  /* ---------- 滚动出现 ---------- */
+  const io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) {
+        e.target.classList.add('on');
+        io.unobserve(e.target);
+      }
+    });
+  }, { rootMargin: '0px 0px -10% 0px', threshold: 0.05 });
+  document.querySelectorAll('.r').forEach(function (el) { io.observe(el); });
+
+  /* ---------- 题目图：按顺序一张一张加载（前面的先来） ---------- */
+  const qimgs = Array.prototype.slice.call(document.querySelectorAll('img.lazy-q'));
+  let busy = false;
+
+  function pickNext() {
+    const vh = window.innerHeight || 800;
+    // 视口附近优先，其余按文档顺序（从头往后）
+    const near = qimgs.find(function (im) {
+      if (im.dataset.loaded) return false;
+      const r = im.getBoundingClientRect();
+      return r.top < vh + 700 && r.bottom > -400;
+    });
+    if (near) return near;
+    return qimgs.find(function (im) { return !im.dataset.loaded; });
+  }
+
+  function pump() {
+    if (busy) return;
+    const im = pickNext();
+    if (!im) return;
+    busy = true;
+    im.dataset.loaded = '1';
+    im.addEventListener('load', function () {
+      busy = false;
+      im.classList.add('ready');
+      setTimeout(pump, 35);
+    }, { once: true });
+    im.addEventListener('error', function () {
+      busy = false;
+      setTimeout(pump, 500);
+    }, { once: true });
+    im.src = im.dataset.src;
+  }
+
+  let tick = 0;
+  window.addEventListener('scroll', function () {
+    if (++tick % 5) return;
+    if (!busy) pump();
+  }, { passive: true });
+
+  if (qimgs.length) {
+    if (document.readyState === 'complete') setTimeout(pump, 120);
+    else window.addEventListener('load', function () { setTimeout(pump, 120); });
+  }
+
+
+  /* ---------- 顶部进度 ---------- */
+  const bar = document.getElementById('progress');
+  function onScroll() {
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0).toFixed(2) + '%';
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+
+  /* ---------- 备注 ---------- */
+  const noteBtn = document.getElementById('fab-note');
+  function toggleNotes() {
+    const on = document.body.classList.toggle('show-notes');
+    if (noteBtn) noteBtn.querySelector('.t').textContent = on ? '隐藏要点' : '讲授要点';
+  }
+
+  if (noteBtn) noteBtn.addEventListener('click', toggleNotes);
+
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'n' || e.key === 'N') toggleNotes();
+  });
+
+  /* ---------- 题目卡：点一下出答案 ---------- */
+  document.querySelectorAll('.figure.q').forEach(function (fig) {
+    function toggle() {
+      const open = fig.classList.toggle('open');
+      const img = fig.querySelector('.ans img');
+      if (open && img && !img.getAttribute('src')) img.setAttribute('src', img.getAttribute('data-src'));
+      const hint = fig.querySelector('.qhint');
+      if (hint) hint.textContent = open ? '收起答案' : '点一下看答案';
+    }
+    fig.addEventListener('click', toggle);
+    fig.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    });
+  });
+
+  /* ---------- 给验收脚本用 ---------- */
+  window.__deck = {
+    count: document.querySelectorAll('.page').length,
+    notes: toggleNotes,
+    labUrl: (document.getElementById('fab-lab') || {}).href || '',
+    state: function () {
+      return { notes: document.body.classList.contains('show-notes') };
+    }
+  };
+})();
+
+
+/* ---------- 公式渲染（KaTeX） ---------- */
+(function () {
+  if (typeof katex === 'undefined') return;
+  var list = document.querySelectorAll('.tex');
+  for (var i = 0; i < list.length; i++) {
+    var el = list[i];
+    var src = el.getAttribute('data-tex') || '';
+    if (!src) continue;
+    try {
+      katex.render(src, el, { throwOnError: true, displayMode: false, strict: false });
+    } catch (e) {
+      el.textContent = src;
+      el.classList.add('tex-raw');
+    }
+  }
+})();
+</script></body></html>

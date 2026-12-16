@@ -1,0 +1,628 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>能量守恒、功能关系 · 网页课件</title>
+<link rel="stylesheet" href="../lib/katex.min.css">
+<style>:root{
+  --bg:#f7f8fb; --panel:#ffffff; --ink:#16202f; --ink2:#33415a; --dim:#5f6f86;
+  --line:#e2e7f0; --line2:#cfd7e4;
+  --cyan:#0d9c84; --cyan-d:#0a7d6a; --soft-cyan:#e9f7f4;
+  --amber:#d07a1c; --amber-d:#a85f10; --soft-amber:#fdf3e6;
+  --blue:#2f6fd0; --soft-blue:#ecf2fc;
+  --red:#c9433c; --violet:#6b4ec9;
+  --shadow:0 10px 30px rgba(22,32,47,.07);
+  --shadow-lg:0 22px 60px rgba(22,32,47,.16);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);line-height:1.72;
+  font-family:"Microsoft YaHei","PingFang SC","Source Han Sans SC",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+img,svg,canvas{max-width:100%}
+
+/* ---------- 进度条 ---------- */
+#progress{position:fixed;left:0;top:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,var(--cyan),var(--blue));transition:width .12s linear}
+
+/* ---------- 页面 ---------- */
+.page{padding:72px 0 64px;position:relative}
+.page .wrap{max-width:1040px;margin:0 auto;padding:0 48px;position:relative}
+.page.fresh{border-top:1px solid var(--line)}
+
+.cover{padding:0;min-height:92vh;display:flex;align-items:center;
+  background:linear-gradient(160deg,#ffffff 0%,#f2f6fc 55%,#eaf3f8 100%)}
+.cover .wrap{padding-top:40px;padding-bottom:40px}
+.cover .eyebrow{font-size:15px;letter-spacing:4px;color:var(--cyan-d);font-weight:700}
+.cover h1{font-size:76px;line-height:1.12;margin:18px 0 18px;letter-spacing:2px;font-weight:800}
+.cover .lead{font-size:22px;color:var(--ink2);max-width:760px}
+.cover .rule{width:92px;height:5px;border-radius:3px;margin:26px 0 0;
+  background:linear-gradient(90deg,var(--cyan),var(--blue))}
+
+.divider .bignum{font-size:120px;font-weight:900;line-height:.92;color:#e9eef7;
+  letter-spacing:-2px;margin-bottom:-6px}
+.divider h2{font-size:46px;margin-bottom:12px}
+.divider .lead{font-size:20px;color:var(--dim);max-width:720px}
+
+/* ---------- 标题层级 ---------- */
+.tag{display:inline-block;font-size:13px;letter-spacing:3px;color:var(--cyan-d);
+  font-weight:700;margin-bottom:10px}
+h2{font-size:38px;line-height:1.28;font-weight:800;letter-spacing:.3px;margin-bottom:22px}
+h3{font-size:19px;font-weight:700;color:var(--ink);margin-bottom:8px}
+p{font-size:18px;color:var(--ink2);margin-bottom:14px}
+.lead{font-size:21px;color:var(--ink2)}
+.small{font-size:15.5px;color:var(--dim);line-height:1.85}
+.hl{color:var(--cyan-d);font-weight:700}
+.hl2{color:var(--amber-d);font-weight:700}
+.hl3{color:var(--blue);font-weight:700}
+.warn{color:var(--red);font-weight:700}
+b{font-weight:700;color:var(--ink)}
+
+/* ---------- 版式 ---------- */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.cols.w6{grid-template-columns:1.05fr .95fr}
+.cols.w3{grid-template-columns:repeat(3,1fr)}
+.cols>*{min-width:0}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.stack{display:flex;flex-direction:column;gap:14px}
+.mt{margin-top:20px}.mt2{margin-top:32px}
+.ctr{display:flex;align-items:center;justify-content:center}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;
+  padding:20px 22px;box-shadow:var(--shadow)}
+.card.cy{background:var(--soft-cyan);border-color:#c7e9e2}
+.card.am{background:var(--soft-amber);border-color:#f0dcc0}
+.card p,.card li{font-size:16px;line-height:1.72;color:var(--ink2);margin-bottom:0}
+.card p+p{margin-top:8px}
+
+.figure{background:var(--panel);border:1px solid var(--line);border-radius:18px;
+  padding:14px 16px 8px;box-shadow:var(--shadow)}
+.figure figcaption{font-size:14px;color:var(--dim);text-align:center;padding:8px 0 6px}
+
+/* ---------- 题目卡（点击出答案） ---------- */
+.figure.q{cursor:pointer;padding:0;overflow:hidden;transition:border-color .18s,box-shadow .18s}
+.figure.q:hover{border-color:var(--cyan);box-shadow:0 12px 30px rgba(13,156,132,.13)}
+.figure.q:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.figure.q .qimg{padding:14px 16px 4px}
+.figure.q .qimg img{width:100%;display:block}
+.figure.q .ans{display:none;border-top:1px dashed var(--line2);background:#fbfcfe;padding:12px 16px 14px}
+.figure.q .ans img{width:100%;display:block}
+
+/* 题目图：加载中占位（宽高已由属性占好，不会跳动） */
+.figure.q img.lazy-q{background:linear-gradient(100deg,#f1f4f9 25%,#e6edf6 45%,#f1f4f9 65%);
+  background-size:220% 100%;animation:qload 1.5s linear infinite;border-radius:6px}
+.figure.q img.lazy-q.ready{background:none;animation:none}
+@keyframes qload{0%{background-position:120% 0}100%{background-position:-40% 0}}
+
+.figure.q.open .ans{display:block}
+.figure.q .qhint{font-size:13.5px;font-weight:700;color:var(--cyan-d);text-align:right;
+  padding:4px 16px 12px}
+.figure.q .qhint::after{content:" ↓"}
+.figure.q.open .qhint::after{content:" ↑"}
+
+/* ---------- 列表 ---------- */
+ul.dot{list-style:none;display:flex;flex-direction:column;gap:11px}
+ul.dot>li{font-size:17.5px;line-height:1.7;color:var(--ink2);padding-left:24px;position:relative}
+ul.dot>li::before{content:"";position:absolute;left:2px;top:.66em;width:8px;height:8px;
+  border-radius:2px;background:var(--cyan);transform:rotate(45deg)}
+ul.num{list-style:none;counter-reset:n;display:flex;flex-direction:column;gap:13px}
+ul.num>li{counter-increment:n;position:relative;padding-left:50px;font-size:17.5px;
+  line-height:1.7;color:var(--ink2)}
+ul.num>li::before{content:counter(n);position:absolute;left:0;top:2px;width:30px;height:30px;
+  border-radius:9px;background:var(--soft-cyan);border:1px solid #bfe4dc;color:var(--cyan-d);
+  font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center}
+
+/* ---------- 公式 ---------- */
+.fml{font-family:"Cambria Math",Georgia,"Times New Roman",serif;font-size:30px;line-height:1.7;
+  text-align:center;color:var(--ink);background:var(--soft-cyan);border:1px solid #c7e9e2;
+  border-radius:14px;padding:14px 20px;margin:16px 0;overflow-x:auto}
+.fml i{font-style:italic;color:var(--cyan-d);padding:0 1px}
+.fml.big{font-size:38px;padding:18px 22px;background:var(--panel);border-color:#cfe9e4;
+  box-shadow:var(--shadow)}
+.fml.am{background:var(--soft-amber);border-color:#f0dcc0}
+.fml.am i{color:var(--amber-d)}
+.fml .op{color:var(--dim);padding:0 6px;font-style:normal}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.72em;line-height:1.18;margin:0 4px}
+.frac>span:first-child{border-bottom:1.5px solid rgba(22,32,47,.5);padding:0 6px 2px}
+
+/* ---------- 表格 ---------- */
+.tbl{width:100%;border-collapse:collapse;font-size:16.5px;background:var(--panel);
+  border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:10px}
+.tbl th{text-align:left;font-weight:700;color:var(--ink);padding:13px 14px;
+  background:#f1f4fa;border-bottom:1px solid var(--line);font-size:15.5px}
+.tbl td{padding:13px 14px;border-bottom:1px solid var(--line);color:var(--ink2);line-height:1.6}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .k{color:var(--amber-d);font-weight:700}
+.tbl.center td,.tbl.center th{text-align:center}
+
+/* ---------- 滚动出现 ---------- */
+.r{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.3,1)}
+.r.on{opacity:1;transform:none}
+
+/* ---------- 备注 ---------- */
+.note{display:none;margin-top:26px;padding:16px 18px;border-radius:12px;
+  background:#fffbe9;border:1px dashed #e8d9a8;font-size:15px;line-height:1.8;color:#6b5c2e}
+.note::before{content:"讲授要点";display:block;font-size:11.5px;letter-spacing:2px;
+  color:#a8873a;font-weight:700;margin-bottom:6px}
+body.show-notes .note{display:block}
+
+/* ---------- 浮动按钮 ---------- */
+#fabs{position:fixed;right:26px;bottom:26px;z-index:55;display:flex;flex-direction:column;
+  gap:10px;align-items:flex-end}
+a.fab{text-decoration:none}
+.fab{display:inline-flex;align-items:center;gap:9px;font-size:14.5px;font-weight:700;
+  color:#fff;background:linear-gradient(180deg,#12a88e,#0b8f79);border:none;border-radius:999px;
+  padding:12px 20px;cursor:pointer;box-shadow:0 10px 26px rgba(11,143,121,.32);
+  transition:transform .15s,box-shadow .15s;font-family:inherit}
+.fab:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(11,143,121,.4)}
+.fab.ghost{background:#fff;color:var(--ink2);border:1px solid var(--line2);
+  box-shadow:0 8px 22px rgba(22,32,47,.1);font-weight:600}
+.fab .dot{width:8px;height:8px;border-radius:50%;background:#fff;opacity:.9}
+.fab.ghost .dot{background:var(--line2)}
+
+/* ---------- 三维演示浮层 ---------- */
+
+/* ---------- 小按钮 ---------- */
+.ctl{display:inline-flex;align-items:center;gap:9px;font-family:inherit;font-size:15px;
+  color:var(--ink2);background:var(--panel);border:1px solid var(--line2);border-radius:10px;
+  padding:9px 16px;cursor:pointer;transition:.15s;margin-top:6px}
+.ctl:hover{border-color:var(--cyan);color:var(--cyan-d)}
+.ctl .dot{width:8px;height:8px;border-radius:50%;background:var(--cyan)}
+.ck{color:var(--cyan-d);font-weight:700}
+
+/* ---------- 打印 ---------- */
+@media print{
+  #fabs,#progress{display:none}
+  .page{page-break-after:always;padding:24px 0}
+  .r{opacity:1;transform:none}
+}
+
+@media (max-width:860px){
+  .page .wrap{padding:0 26px}
+  .cols,.cols.w6,.cols.w3{grid-template-columns:1fr}
+  .cover h1{font-size:48px}
+  h2{font-size:28px}
+  .fml{font-size:23px}
+  .fml.big{font-size:27px}
+  #fabs{right:14px;bottom:14px}
+}
+
+/* ---------- 表格（对比 / 步骤） ---------- */
+table{width:100%;border-collapse:separate;border-spacing:0 9px;margin:4px 0 2px}
+thead th{font-size:13.5px;color:var(--dim);font-weight:700;text-align:left;padding:2px 16px 0}
+tbody td{padding:14px 16px;background:var(--panel);font-size:19px;color:var(--ink2);
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);vertical-align:middle}
+tbody td:first-child{border-left:1px solid var(--line);border-radius:13px 0 0 13px;
+  font-weight:700;color:var(--cyan-d);white-space:nowrap}
+tbody td:last-child{border-right:1px solid var(--line);border-radius:0 13px 13px 0}
+tbody tr{box-shadow:var(--shadow)}
+
+/* ---------- 题目正文（文字 + 裁剪配图） ---------- */
+.figure.q .qtext{font-size:17.5px;line-height:1.85;color:var(--ink)}
+.figure.q .qline{margin:0 0 8px;text-align:justify}
+.figure.q .qline .qno{color:var(--cyan-d);margin-right:2px}
+.figure.q .qopt{display:inline-block;width:48%;vertical-align:top;margin:0 0 2px;font-size:17.5px}
+.figure.q .qfigs{margin:12px 0 10px;display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end}
+.figure.q .qfigs img{display:block;max-width:100%;height:auto}
+
+.figure.q .qfigs .cap{font-size:14px;color:var(--dim);text-align:center;margin-top:4px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.86em;line-height:1.15;margin:0 .18em}
+.fr>span:first-child{border-bottom:1px solid currentColor;padding:0 .18em}
+.fr>span:last-child{padding:0 .18em}
+.rt{border-top:1px solid currentColor;padding:0 1px;margin-right:-1px}
+
+/* ---------- 文字版答案 ---------- */
+.figure.q .atext{font-size:16.5px;line-height:1.9;color:var(--ink2)}
+.figure.q .atext .alab{color:var(--blue);font-weight:700;margin:0 0 8px}
+.figure.q .atext .alab b{color:var(--cyan-d)}
+.figure.q .atext .aexp{margin:0 0 6px;text-align:justify}
+.figure.q .atext .aexp:last-child{margin-bottom:0}
+
+/* ---------- 题目卡内边距（别贴着边框） ---------- */
+.figure.q .qtext{padding:22px clamp(18px,2.4vw,30px) 6px}
+.figure.q .qhint{padding-right:clamp(18px,2.4vw,30px)}
+.figure.q .atext{padding:4px 2px}
+
+/* ---------- 不同屏幕适配 ---------- */
+.page .wrap{padding:0 clamp(18px,4vw,52px)}
+h2{font-size:clamp(26px,3.1vw,38px)}
+.cover h1{font-size:clamp(36px,6.4vw,76px)}
+.cover .lead{font-size:clamp(17px,1.6vw,22px)}
+.figure.q .qtext{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .qopt{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .atext{font-size:clamp(15px,.4vw + 13px,17.5px)}
+
+.figure.q .qfigs{gap:clamp(10px,1.6vw,22px)}
+.fml{overflow-x:auto;overflow-y:hidden}
+table{display:table;width:100%}
+.tblwrap{overflow-x:auto}
+
+@media (max-width:760px){
+  .page{padding:48px 0 44px}
+  .figure.q .qopt{display:block;width:100%}
+  .figure.q .qfigs{justify-content:flex-start}
+  
+  tbody td{font-size:16px;padding:11px 12px}
+  thead th{padding:2px 12px 0}
+  .note{font-size:14px}
+}
+@media (max-width:480px){
+  .figure.q .qtext{padding:16px 14px 4px}
+  .figure.q .qhint{padding-right:14px}
+  
+}
+
+.m_img img{max-width:100%}
+.qtext img.qimg{max-width:100%;display:block;margin:10px 0}
+.tex-raw{font-family:ui-monospace,Consolas,monospace;font-size:.92em;color:#33415a;background:#f1f5fa;border-radius:4px;padding:0 3px}
+</style></head><body>
+<div id="progress"></div>
+<section class="page cover"><div class="wrap"><div class="tag">高中物理</div><h1>能量守恒、功能关系</h1><div class="rule"></div></section><section class="page fresh"><div class="wrap"><p># 07能量守恒、功能关系</p>
+<p><img class="qimg" src="img/L18/p-01.jpg"></p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>知识结构</h2></div><p>【思想方法】能量守恒&amp;功能关系</p>
+<p>能量守恒、功能关系</p>
+<p>【情景问题】运动学图像与功能结合</p>
+<p><img class="qimg" src="img/L18/p-02.jpg"></p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>学习目标</h2></div><p>1.理解并掌握能量守恒定律，并熟练掌握做功和能量转化的联系</p>
+<p>2.熟记各种常见的功能关系，能够熟练列出动能定理和能量守恒定律关系式</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>一、 【思想方法】能量守恒&amp;功能关系</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>1. 知识讲解</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>1.能量守恒定律</h2></div><p>(1）内容:能量既不会凭空产生，也不会凭空消失，它只能从一种形式转化为另一种形式，或者从一个物体转移到另一个物体，在转化和转移的过程中，能量的总量保持不变</p>
+<p>(2)对能量守恒定律的理解</p>
+<p>①某种形式的能量减少，一定存在其他形式的能量增加，且增加量和减少量一定相等</p>
+<p>②某个物体的能量减少，一定存在其他物体的能量增加，且增加量和减少量一定相等</p>
+<p>(3)表达式:① <span class="tex" data-tex="E_{ 初 } = E_{ 终 }"></span> 或② <span class="tex" data-tex="E_{ 增 } = E_{ 减 }"></span> 应用能量守恒的关键是分析清楚系统中有多少种形式的能量，发生了哪些转化和转移过程，再利用能量守恒定律求解</p>
+<p>2.功和能的区别与联系</p>
+<p>区别:功是过程量，能量是状态量。只能说处于某一状态的物体具有多少能量，而不能说这个物体（或系统）具有多少功。功和能是两个不同的概念。</p>
+<p>联系:功是能量转化的量度</p>
+<p>①不同形式的能量之间的转化通过做功来实现，即做功的过程是能量转化的过程</p>
+<p>②做了多少功就有多少能量发生了转化，功的正、负表示能量的转化方向</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>2.常用的功能关系</h2></div><p>(1）重力做功↔重力势能:重力做正功，重力势能减少；重力做负功（克服重力做功），重力势能增加.即 <span class="tex" data-tex="W _ { G } = - \Delta E _ { \mathrm { P } }"></span></p>
+<p>(2）弹簧弹力做功↔弹性势能:弹簧弹力做正功，弹性势能减少；弹簧弹力做负功（克服弹力做功），弹性势能增加.即 <span class="tex" data-tex="W _ { N } = - \Delta E _ { \mathrm { P } }"></span></p>
+<p>（3）合外力做功↔动能（对单个质点）:合外力做功等于物体动能变化，即动能定理，<span class="tex" data-tex="W_{ 合 } = \Delta E_{ k } = \frac{1}{2}mv_{ 末 }^{2} - \frac{1}{2}mv_{ 初 }^{2}"></span></p>
+<p>(4）除重力和弹簧弹力之外的力做功↔机械能:除重力（或万有引力）、弹簧弹力之外，其他所有力对系统所做的功等于系统机械能的增量，即功能原理.即 <span class="tex" data-tex="W_{ 其他 } = \Delta E_{ 机械能 } = E_{ 末 } - E_{ 初 }"></span></p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>2. 随堂巩固</h2></div><p>类型一:功能关系的辨析（定性分析&amp;定量计算）</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><h2>习题</h2></div><figure class="figure q r" data-q="01" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">1.</b> 用力F拉着一个物体从空中的a点运动到b点的过程中，重力做功一3J，拉力F做功8J，空气阻力做功一0.5J，则下列判断正确的是()</p><p class="qopt">A. 物体的重力势能增加了4.5J</p><p class="qopt">B. 物体的重力势能减少了3J</p><p class="qopt">C. 物体的动能增加了4.5J</p><p class="qopt">D. 物体的动能增加了8J</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">AB选项:重力做功等于重力势力能的变化量，重力做功一3J，重力势能增加了3J，故AB错误；CD选项:合力做功等于动能的增加量，合力做功等于各个分力做功的代数合，总功为:<span class="tex" data-tex="W = - 3 \mathrm { J } + 8 \mathrm { J } - 0 . 5 \mathrm { J } = 4 . 5 \mathrm { J }"></span> ，故动能增加了一4.5J，故C正确，D错误故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="02" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">2.</b> 以下说法中，正确的是()</p><p class="qopt">A. 弹簧弹力做正功，弹簧系统的弹性势能一定增加</p><p class="qopt">B. 合外力做负功，物体的机械能一定减少</p><p class="qopt">C. 一个物体所受合外力为零，它的机械能一定守恒</p><p class="qopt">D. 一个物体所受合外力不为零，它的机械能可能守恒</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">A选项:弹簧弹力做正功，弹簧系统的弹性势能一定减少，故A错误；B选项:合外力做负功，物体的动能一定减少，故B错误；C选项:只有重力或弹簧弹力做功，物体的机械能守恒，故C错误；D选项:一个物体所受合外力不为零，它的机械能可能守恒，比如做平抛运动的物体，故D正确；故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="03" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">3.</b> 如图所示，质量为2kg的物体沿倾角为 <span class="tex" data-tex="1 3 0 ^ { \circ }"></span> 的固定斜面减速上滑，减速的加速度大小为 <span class="tex" data-tex="1 7 \mathrm { { m } / \mathrm { { s } ^ { 2 } } }"></span> ，重力加速度g取 <span class="tex" data-tex="1 0 \mathrm { { m } / \mathrm { { s } ^ { 2 } } }"></span> ，上滑2m时速度仍沿斜面向上，在此过程中（）V 30° TIITTITTTTTTTTTTTTTT</p><p class="qopt">A. 物体的重力势能增加40J</p><p class="qopt">B. 物体的动能减少28J</p><p class="qopt">C. 物体的机械能减少20J</p><p class="qopt">D. 系统的内能增加8J
+
+<img class="qimg" src="img/L18/p-03.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BD</b></p><p class="aexp">A选项:在此过程中物体的重力势能增加: <span class="tex" data-tex="\Delta E_{\mathrm{p}} = mgx\sin30^{\circ} = 20\mathrm{J}"></span> ，故A错误；B选项:对物体分析，由牛顿第二定律得: <span class="tex" data-tex="F_{ 合 } = ma"></span> ，由动能定理得:<span class="tex" data-tex="\Delta E_{ k } = W_{ 合 } = - F_{ 合 }x = - max = - 28 J"></span> ，可知物体的动能减少了28J，故B正确；C选项，D选项:在此过程中由牛顿第二定律得: <span class="tex" data-tex="mg\sin30^{\circ}+f=ma"></span> ，解得摩擦力 <span class="tex" data-tex="f = 4 \mathrm { N }"></span>摩擦力所做的功为: <span class="tex" data-tex="W _ { f } = - f x = - 8 \mathrm { J }"></span> ，由功能关系得，系统的内能增加8J，物体的机械能减少8J，故C错误；故D正确；故选BD.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="04" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">4.</b> 如图所示，滑块以速率 <span class="tex" data-tex="i v _ { 1 }"></span> 沿斜面由底端向上滑行，至某一位置后返回，回到出发点时的速率变为 <span class="tex" data-tex="v _ { 2 }"></span>，且 $v _ { 2 } m）的滑块，通过不可伸长的轻绳跨过定滑轮连接，轻绳与斜面平行.两滑块由静止释放后，沿斜面做匀加速运动.若不计滑轮的质量和摩擦，在两滑块沿斜面运动的过程中()
+
+<img class="qimg" src="img/L18/p-07.jpg"></p><p class="qopt">A. 两滑块组成系统的机械能守恒</p><p class="qopt">B. 重力对M做的功等于M动能的增加</p><p class="qopt">C. 轻绳对m做的功等于m机械能的增加</p><p class="qopt">D. 两滑块组成系统的机械能损失等于M克服摩擦力做的功</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>CD</b></p><p class="aexp">A.由于“粗糙斜面ab”，故两滑块组成系统的机械能不守恒，故A错误；B.由动能定理得，重力、拉力、摩擦力对M做的总功等于M动能的增加，故B错误；C.除重力弹力以外的力做功，将导致机械能变化，故C正确；D.除重力弹力以外的力做功，将导致机械能变化，摩擦力做负功，故造成机械能损失，故D正确.故选CD.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="09" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">9.</b> 如图所示，倾角θ=30°的粗糙斜面固定在地面上，长为l、质量为m、粗细均匀、质量分布均匀的软绳置于斜面上，其上端与斜面顶端齐平.用细线将物块与软绳连接，物块由静止释放后向下运动，直到软绳刚好全部离开斜面（此时物块未到达地面），在此过程中（）</p><p class="qopt">A. 物块的机械能逐渐增加
+
+<img class="qimg" src="img/L18/p-08.jpg"></p><p class="qopt">B. 软绳重力势能共减少了 <span class="tex" data-tex="\frac { 1 } { 4 } m g l"></span></p><p class="qopt">C. 物块重力势能的减少等于软绳克服摩擦力所做的功</p><p class="qopt">D. 软绳重力势能的减少小于其动能的增加与克服摩擦力所做功之和</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BD</b></p><p class="aexp">方法一:A.物块由静止释放后，物块受到竖直向上的拉力作用，拉力对物块做负功，物块机械能逐渐减少，选项A错误；B.粗细均匀、质量分布均匀的软绳其重心在软绳的中心，初状态，软绳重心在距斜面最高点 <span class="tex" data-tex="\frac { l } { 4 }"></span>处，末状态，软绳重心在距斜面最高点 <span class="tex" data-tex="\frac { l } { 2 }"></span> 处，以斜面最高点为零势能点，在此过程中，软绳的重力势能共減少了 <span class="tex" data-tex="\frac { m g l } { 2 } - \frac { m g l } { 4 } = \frac { m g l } { 4 }"></span> ，选项B正确；C.物块重力势能的减少与软绳的重力势能的减少之和等于二者增加的动能和软绳克服摩擦力所做功的和，选项C错误；D.由功能关系可知，软绳的重力势能的减少小于软绳动能的增加与软绳克服摩擦力所做的功，所以选项D正确.方法二:A.物块下落过程中，软绳对物块做负功，物块的机械能逐渐减小，故A错误B.物块由静止释放时，软绳的重心离斜面顶端的高度为 <span class="tex" data-tex="h_{1} = \frac{l}{2} \sin 30^{\circ} = \frac{l}{4}"></span> ，软绳刚好全部离开斜面时，软绳的重心离斜面顶端的高度 <span class="tex" data-tex="i h _ { 2 } = \frac { l } { 2 }"></span> ，则软绳重力势能共减少 <span class="tex" data-tex="\cdot m g ( h _ { 2 } - h _ { 1 } ) = \frac { 1 } { 4 } m g l ."></span> ，故B正确. C.因为物块的机械能减小，则物块的重力势能减小量大于物块的动能增加量，也就是物块的重力势能减小量大于物块的机械能减小量，而物块机械能的减小量等于拉力做功的大小，对于软绳来说，由于拉力时刻大于软绳的摩擦力，所以拉力做功大于克服摩擦力做功，所以物块重力势能的减少量大于软绳克服摩擦力所做的功，故C错误D.对软绳用动能定理， <span class="tex" data-tex="W _ { G } + W _ { f } + W _ { F } = \Delta E _ { \mathrm { k } }"></span> ，而 <span class="tex" data-tex="W _ { F } &gt; 0"></span> ，于是 <span class="tex" data-tex="W _ { G }  v _ { 2 \mathrm { m a x } }"></span>此时质量为 <span class="tex" data-tex="| m _ { 1 }"></span> 的物块还没达到最大速度，因此 <span class="tex" data-tex="v_{1\max} &gt; v_{2\max}"></span> ，故A错误；B.由于撤去外力前，两弹簧具有相同的压缩量，所以撤去外力时两弹簧的弹力相同，此时两物块的加速度最大，由牛顿第二定律可得 <span class="tex" data-tex="a = \frac{F - mg \sin \theta}{m}"></span> ，因为质量不同，所以最大加速度不同，故B错误；D.由于撤去外力前，两弹簧具有相同的压缩量，所以两弹簧与物块分别组成的两系统具有相同的弹性势能，物块上升过程中系统机械能守恒，所以上升到最大高度时，弹性势能全部转化为重力势能，所以两物块重力势能的增加量相同，故D错误；C.由 <span class="tex" data-tex="E _ { \mathrm { p } } = m g h ^ { \prime }"></span> 可知，两物块的质量不同，所以上升的最大高度不同，故C正确.故选C.方法二:由于物块最终会离开弹簧，那么由 <span class="tex" data-tex="\frac { 1 } { 2 } k x ^ { 2 } &gt; m g x \sin"></span> θ化简可以得出 <span class="tex" data-tex="kx &gt; 2mg\sin\theta"></span>即最开始的弹力 <span class="tex" data-tex="F &gt; 2mg\sin\theta"></span> A.物块受力平衡时具有最大速度，即: <span class="tex" data-tex="m g \sin \theta = k \Delta x"></span>则质量大的物块具有最大速度时弹簧的压缩量比较大，上升的高度比较低，即位移小，而运动过程中质量大的物块平均加速度较小，<span class="tex" data-tex="v ^ { 2 } - 0 ^ { 2 } = 2 a x"></span>加速度小的位移小，则最大速度v较小，故A错误；B、开始时物块具有最大加速度，开始弹簧形变量相同，则弹力相同，根据牛顿第二定律:<span class="tex" data-tex="a = { \frac { F - m g \sin \theta } { m } }"></span> ，可见质量大的最大加速度较小，故B错误；C.D、由题意使两弹簧具有相同的压缩量，则储存的弹性势能相等，物块上升到最大高度时，弹性势能完全转化为重力势能，则物块最终的重力势能mgh相等，重力势能的变化量相等，而两物块质量不同，则上升的最大高度不同，故C正确D错误故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="12" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">12.</b> 如图所示，物体以100J的初动能从斜面底端沿斜面向上运动，当它向上通过斜面上某一点M时其动能减少了80J，克服摩擦力做功32J，则物体返回到斜面底端时的动能为（）√Q M α TTITTTTTTTTTTTITT</p><p class="qopt">A. 20J</p><p class="qopt">B. 48J</p><p class="qopt">C. 60J</p><p class="qopt">D. 68J
+
+<img class="qimg" src="img/L18/p-11.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p><p class="aexp">运用动能定理分析得出，物体损失的动能等于物体克服合外力做的功（包括克服重力做功和克服摩擦阻力做功），设物体重力为G，斜面倾角为α，则损失的动能为: <span class="tex" data-tex="\Delta E _ { \mathrm { k } } = G L \sin \alpha + f L = ( G \sin \alpha + f ) L . . . \textcircled { 1 }"></span>克服摩擦阻力做功为 <span class="tex" data-tex="\Delta E = f L . . . \textcircled { 2 }"></span>由①②得: <span class="tex" data-tex="\frac{\Delta E_{\mathrm{k}}}{\Delta E}=\frac{G\sin\alpha+f}{f}=k"></span> 与L无关，由题意可得k=2.5.</p><p class="aexp">则物体上升到最高点时，动能为0，即动能减少了100J，那么克服摩擦力做功40J，那么物体返回到底端，物体又要克服摩擦力做功40J，故物体从开始到返回原处总共克服摩擦力做功80J，因而它返回斜面底端的动能为20J.故选A.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="13" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">13.</b> 如图所示，物体以100J的初动能从斜面底端向上运动，当它通过斜面某一点M时，其动能减少80J，势能增加了60J，则物体返回到斜面底端时的动能为（）M H</p><p class="qopt">A. 60J</p><p class="qopt">B. 50J</p><p class="qopt">C. 48J</p><p class="qopt">D. 20J
+
+<img class="qimg" src="img/L18/p-12.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="14" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">14.</b> 一质量 <span class="tex" data-tex="m = 0.6  kg"></span> 的物体以 <span class="tex" data-tex="v _ { 0 } = 2 0 \mathrm { m } /"></span> s的初速度从倾角为 <span class="tex" data-tex="3 0 ^ { \circ }"></span> 的斜坡底端沿斜坡向上运动.当物体向上滑到某一位置时，其动能减少了 <span class="tex" data-tex="\Delta E _ { \mathrm { k } } = 1 8 \mathrm { J }"></span> ，机械能减少了 <span class="tex" data-tex="\Delta E = \mathbf { 3 } \mathbf { J }"></span> ，不计空气阻力.则物体向上运动时加速度的大小为 <span class="tex" data-tex="\mathbf { m } / \mathbf { s } ^ { 2 }"></span> ，当物体返回斜坡底端时的动能为 J.</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>6；80</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="15" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">15.</b> 如图所示，轻质弹簧一端固定，另一端连接一小物块，O点为弹簧在原长时物块的位置.物块从A点由静止释放，沿粗糙程度相同的水平面向右运动，最远到达B点.在从A到B的过程中，物块（) A 0 B</p><p class="qopt">A. 加速度先减小后增大</p><p class="qopt">B. 经过O点时的速度最大</p><p class="qopt">C. 所受弹簧弹力始终做正功</p><p class="qopt">D. 所受弹簧弹力做的功等于克服摩擦力做的功
+
+<img class="qimg" src="img/L18/p-13.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>AD</b></p><p class="aexp">A.由于水平面粗糙且O点为弹簧在原长时物块的位置，所以弹力与摩擦力平衡的位置在OA之间，加速度为零时弹力和摩擦力平衡，所以物块在从A到B的过程中加速度先减小后反向增大，故A正确；B.物块在平衡位置处速度最大，所以物块速度最大的位置在AO之间某一位置，故B错误；C.从A到O过程中弹力方向与位移方向相同，弹力做正功，从O到B过程中弹力方向与位移方向相反，弹力做负功，故C错误；D.从A到B过程中根据动能定理可得 <span class="tex" data-tex="W_{ 弹 } - W_{ 克 f} = 0"></span> ，即 <span class="tex" data-tex="W_{ 弹 } = W_{ 克 f}"></span> ，即弹簧弹力做的功等于克服摩擦力做的功，故D正确.故选AD.标注</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="16" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">16.</b> 如图所示，水平桌面上的轻质弹簧一端固定，另一端与小物块相连.弹簧处于自然长度时物块位于O点（图中未标出).物块的质量为m， <span class="tex" data-tex="A B = a"></span> ，物块与桌面间的动摩擦因数为μ.现用水平向右的力将物块从O点拉至A点，拉力做的功为W.撤去拉力后物块由静止向左运动，经O点到达B点时速度为零.重力加速度为g.则上述过程中(）
+
+<img class="qimg" src="img/L18/p-14.jpg"></p><p class="qopt">A. 物块在A点时，弹簧的弹性势能等于 <span class="tex" data-tex="W - \frac { 1 } { 2 } \mu m g a"></span></p><p class="qopt">B. 物块在B点时，弹簧的弹性势能小于 <span class="tex" data-tex="W - \frac { \bar { 3 } } { 2 } \mu m g a"></span></p><p class="qopt">C. 经O点时，物块的动能小于 <span class="tex" data-tex="W - \mu m g a"></span></p><p class="qopt">D. 物块动能最大时弹簧的弹性势能小于物块在B点时弹簧的弹性势能</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BC</b></p><p class="aexp"><img class="qimg" src="img/L18/p-15.jpg"></p><p class="aexp">物块在从A到B的过程中，当加速度为零时，速度最大，因为在从A到B的过程中，摩擦力方向向右，所以加速度为零时，弹簧必然处在伸长的状态，假设是图中的 <span class="tex" data-tex="| O ^ { \prime } |"></span> 位置，则弹簧原长的位置0必然在 <span class="tex" data-tex="O ^ { \prime }"></span> 的左边. A.由做功与能量的关系:如果没有摩擦力，则O点应该在AB中点，由于有摩擦力，物块从A运动到B过程中机械能有损失，故无法到达没有摩擦力情况下的B点，即O点靠近B点，故 <span class="tex" data-tex="O A &gt; { \frac { a } { 2 } }"></span>此过程物块克服摩擦力做功大于 <span class="tex" data-tex="\cdot \frac { 1 } { 2 } \mu m g a"></span> ，所以物块在A点时，弹簧的弹性势能小于<span class="tex" data-tex="W - \frac { 1 } { 2 } \mu m g a ."></span> ，故A错误；B.由A分析得物块从开始运动到最终停在B点，路程大于 <span class="tex" data-tex="a + { \frac { a } { 2 } } = { \frac { 3 a } { 2 } }"></span> ，故整个过程物块克服阻力做的功大于 <span class="tex" data-tex="\frac { 3 } { 2 } \mu m g a"></span> ，故物块在B点时，弹簧的弹性势能小于 <span class="tex" data-tex="W - \frac { 3 } { 2 } \mu m g a ."></span> ，故B正确；C.从O点开始到再次到达O点，物块运动的路程大于 <span class="tex" data-tex="\cdot { \frac { a } { 2 } } + { \frac { a } { 2 } } = a ."></span> ，摩擦力做功大于μmga，故由动能定理得，物块的动能小于 <span class="tex" data-tex="W - \mu m g a"></span> ，故C正确；D.物块动能最大时，弹力等于摩擦力，伸长量未知；在B点弹力与摩擦力的大小关系未知，伸长量也未知，故两位置弹性势能大小关系无法判断，故D错误故选BC.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="17" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">17.</b> 如图所示，粗糙斜面上的轻质弹簧一端固定，另一端与小物块相连，弹簧处于自然长度时物块位于O点.现将物块拉到A点后由静止释放，物块运动到最低点B，图中B点未画出.下列说法正确的是（）
+
+<img class="qimg" src="img/L18/p-16.jpg"></p><p class="qopt">A. B点一定在O点左下方</p><p class="qopt">B. 速度最大时，物块的位置可能在O点左下方</p><p class="qopt">C. 从A到B的过程中，物块和弹簧的总机械能一定减小</p><p class="qopt">D. 从A到B的过程中，物块减小的机械能可能大于它克服摩擦力做的功</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BCD</b></p><p class="aexp">A.弹簧处于自然长度时，物块处于O点，所以在O点，弹簧弹力为零，物体从A向B运动过程，受重力、支持力、弹簧的拉力和滑动摩擦力，当平衡时速度最大，由于摩擦力平行斜面向上，所以当弹力和重力沿斜面的分量等于摩擦力时，速度最大，此时弹簧处于伸长状态，所以速度最大时，物块的位置在O点上方，而B点速度为零，由于不知道滑动摩擦力的具体大小，所以无法判断B点在O点的上方还是下方，故A错误；B.重力的下滑分力可以大于摩擦力.若 <span class="tex" data-tex="\operatorname* { m g s i n } \theta  f"></span> ，所以当重力沿斜面的分量等于摩擦力和弹簧弹力时，速度最大，此时弹簧处于压缩状态，所以速度最大时，物块的位置在O点下方，故B正确；</p><p class="aexp">C.从A到B的过程中，滑动摩擦力一直做负功，故物块和弹簧组成的系统机械能减小，故C正确；D.从A到B的过程中，根据能量守恒定律，物块减小的机械能等于弹性势能的减小量和克服摩擦力做的功之和，若弹簧的弹性势能增加时，则物块减小的机械能大于它克服摩擦力做的功，故D正确.故选BCD.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="19" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">19.</b> 如图所示，一轻弹簧左端固定在长木块M的左端，右端与小物块m连接，且m与M及M与地面间光滑接触.开始时，m和M均静止，现同时对m、M施加等大反向的水平恒力 <span class="tex" data-tex="F_{1}  和  F_{2}"></span> ，从两物体开始运动到速度再次同时为零的过程中，对m、M和弹簧组成的系统（整个过程中弹簧形变不超过其弹性限度)，正确的说法是()
+
+<img class="qimg" src="img/L18/p-18.jpg"></p><p class="qopt">A. 由于 <span class="tex" data-tex="\cdot F _ { 1 }"></span> 、 <span class="tex" data-tex="F _ { 2 }"></span> 等大反向，故系统机械能守恒</p><p class="qopt">B. 由于 <span class="tex" data-tex="{ \cal F } _ { 1 }"></span> 、 <span class="tex" data-tex="F _ { 2 }"></span> 分别对m、M做正功，故系统动能不断增加</p><p class="qopt">C. 由于 <span class="tex" data-tex="\cdot F _ { 1 }"></span> 、F2分别对m、M做正功，故系统机械能不断增加</p><p class="qopt">D. 当弹簧弹力大小与 <span class="tex" data-tex="F _ { 1 }"></span> 、 <span class="tex" data-tex="F _ { 2 } ^ { \prime }"></span> 大小相等时，m、M的动能最大</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>CD</b></p><p class="aexp">ABD.刚开始弹簧弹力小于水平恒力，两物体均做加速运动，动能增大；当弹簧弹力与水平恒力大小相等时，两物体受力平衡，加速度为零，速度达到最大值，动能达到最大值，此后开始减速，动能减小至零.故AB错误，D正确；C.整个过程中两恒力与作用点位移方向相同，均做正功，系统机械能增大，故C正确故选CD.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="20" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">20.</b> 在倾角为的光滑固定斜面上有两个用轻弹簧连接的物块A和B，它们的质量分别为m和2m，弹簧的劲度系数为k，C为一固定挡板，系统处于静止状态.现用一沿斜面方向的恒力拉物块A使之沿斜面向上运动，当B刚离开C时，A的速度为v，加速度为a，且方向沿斜面向上.设弹簧始终处于弹性限度内，重力加速度为g，则()
+
+<img class="qimg" src="img/L18/p-19.jpg">
+
+11111111</p><p class="qopt">A. 当B刚离开C时，A发生的位移大小为 <span class="tex" data-tex="\frac { 3 m g \sin \theta } { k }"></span></p><p class="qopt">B. 从静止到B刚离开C的过程中，物块A克服重力做功为 <span class="tex" data-tex="\frac { 3 m ^ { 2 } g ^ { 2 } \sin \theta } { k }"></span></p><p class="qopt">C. B刚离开C时，恒力对A做功的功率为 <span class="tex" data-tex="2mg\sin\theta+ma"></span></p><p class="qopt">D. 当A的速度达到最大时，B的加速度大小为 <span class="tex" data-tex="\frac { a } { 2 }"></span></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>AD</b></p><p class="aexp">A.开始时，弹簧处于压缩状态，压力等于物体A重力的下滑分力，根据胡克定律，有:<span class="tex" data-tex="mg\sin\theta = kx_{1}"></span>解得 <span class="tex" data-tex="x_{1} = \frac{mg\sin\theta}{k}"></span> 1</p><p class="aexp">物块B刚要离开C时，弹簧的拉力等于物体B重力的下滑分力，根据胡克定律，有；</p><p class="aexp">$<span class="tex" data-tex="
+2 m g \sin \theta = k x _ { 2 }
+"></span>$</p><p class="aexp">解得: <span class="tex" data-tex="x _ { 2 } = { \frac { 2 m g \sin \theta } { k } }"></span></p><p class="aexp">故物块A运动的距离为: <span class="tex" data-tex="\Delta x = x _ { 1 } + x _ { 2 } = { \frac { 3 m g \sin \theta } { k } }"></span> ，故A正确；</p><p class="aexp">B.从静止到B刚离开C的过程中，物块A克服重力做功为 <span class="tex" data-tex="W = m g \cdot \Delta x \cdot \sin x = { \frac { 3 m ^ { 2 } g ^ { 2 } \sin \theta } { k } }"></span>，故B错误；</p><p class="aexp">C.此时物体A受拉力、重力、支持力和弹簧的拉力，根据牛顿第二定律，有:<span class="tex" data-tex="F - m g \sin \theta - T = m a"></span></p><p class="aexp">弹簧的拉力等于物体B重力的下滑分力，为 <span class="tex" data-tex="T = 2mg\sin\theta"></span>故 <span class="tex" data-tex="F = 3mg\sin\theta + ma"></span> 恒力对A做功的功率为 <span class="tex" data-tex="(3mg\sin\theta+ma)v"></span> ，故C错误；D.当A的速度达到最大时，A受到的合外力为0，则: <span class="tex" data-tex="F - m g \sin \theta - T ^ { \prime } = 0"></span>所以 <span class="tex" data-tex="T ^ { \prime } = 2 m g \sin \theta + m a"></span> 1</p><p class="aexp">B沿斜面方向受到的力: <span class="tex" data-tex="F _ { B } = T ^ { \prime } - 2 m g \sin \theta = m a"></span> 1</p><p class="aexp">又: <span class="tex" data-tex="F _ { B } = 2 m a ^ { \prime }"></span></p><p class="aexp">所以 <span class="tex" data-tex="a ^ { \prime } = { \frac { F _ { B } } { 2 m } } = { \frac { m a } { 2 m } } = { \frac { 1 } { 2 } } a"></span> ，故D正确</p><p class="aexp">故选AD.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="21" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">21.</b> 一物体沿固定斜面从静止开始向下运动，经过时间 <span class="tex" data-tex="| t _ { 0 } \rangle"></span> 滑至斜面底端.已知在物体运动过程中物体所受的摩擦力恒定.若用F、v、s和E分别表示该物体所受的合力、物体的速度、位移和机械能，则下列图象中可能正确的是()</p><p class="qopt">A.
+
+<img class="qimg" src="img/L18/p-20.jpg"></p><p class="qopt">B.
+
+<img class="qimg" src="img/L18/p-21.jpg"></p><p class="qopt">C.
+
+<img class="qimg" src="img/L18/p-22.jpg"></p><p class="qopt">D.
+
+<img class="qimg" src="img/L18/p-23.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">A、物体在斜面上运动时做匀加速运动，根据牛顿第二定律可知，其合外力恒定，故A错误；B、在v一t图象中，斜率表示加速度大小，由于物体做匀加速运动，因此其v一t图象斜率不变故B错误；C、物体下滑位移为: <span class="tex" data-tex="x = { \frac { 1 } { 2 } } a t ^ { 2 }"></span> ，因此由数学知识可知其位移时间图象为抛物线，故C错误；D、设开始时机械能为 <span class="tex" data-tex="E_{ 总 }"></span> ，根据功能关系可知，开始机械能减去因摩擦消耗的机械能，便是剩余机械能，即有: <span class="tex" data-tex="E = E_{ 总 } f s = E_{ 总 } f \cdot \frac{1}{2} a t^{2}"></span> ，因此根据数学知识可知，机械能与时间的图象为开口向下的抛物线，故D正确，故选:D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="22" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">22.</b> 一小物块沿斜面向上滑动，然后滑回到原处.物块初动能为 <span class="tex" data-tex="E _ { \mathbf { k 0 } }"></span> ，与斜面间的动摩擦因数不变，则该过程中，物块的动能 <span class="tex" data-tex="E _ { \mathbf { k } }"></span> 与位移x关系的图线是()</p><p class="qopt">A.
+
+<img class="qimg" src="img/L18/p-24.jpg"></p><p class="qopt">B.
+
+<img class="qimg" src="img/L18/p-25.jpg"></p><p class="qopt">C.
+
+<img class="qimg" src="img/L18/p-26.jpg"></p><p class="qopt">D.
+
+<img class="qimg" src="img/L18/p-27.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">设斜面的倾角为θ，物块的质量为m，取沿斜面向上为位移正方向，根据动能定理可得:上滑过程中 <span class="tex" data-tex=": - m g x \sin \theta - \mu m g x \cos \theta = E _ { \mathrm { k } } - E _ { \mathrm { k _ { 0 } } }"></span> ，所以<span class="tex" data-tex="E _ { \mathrm { k } } = E _ { \mathrm { k } _ { 0 } } - ( m g \sin \theta + \mu m g \cos \theta ) x"></span> 1</p><p class="aexp">下滑过程中: <span class="tex" data-tex="mgx^{\prime}\sin\theta-\mu mgx^{\prime}\cos\theta=E_{\mathrm{k}}-0"></span> ，所以 <span class="tex" data-tex="E _ { \mathrm { k } } = ( m g \sin \theta - \mu m g \cos \theta ) x ^ { \prime }"></span> ；根据能量守恒定律可得，最后的总动能减小.故C正确，ABD错误故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="23" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">23.</b> 以水平初速度 <span class="tex" data-tex="i v _ { 0 }"></span> 将一个小石子从离水平地面高H处抛出，从抛出时开始计时，取地面为参考平面不计空气阻力.下列图象中，A为石子离地的高度与时间的关系，B为石子的速度大小与时间的关系，C为石子的重力势能与时间的关系，D为石子的动能与离地高度的关系.其中正确的是（)</p><p class="qopt">A.
+
+<img class="qimg" src="img/L18/p-28.jpg"></p><p class="qopt">B.
+
+<img class="qimg" src="img/L18/p-29.jpg"></p><p class="qopt">C.
+
+<img class="qimg" src="img/L18/p-30.jpg"></p><p class="qopt">D.
+
+<img class="qimg" src="img/L18/p-31.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">平抛过程中小石子与地球组成的系统机械能守恒，离地高度为 <span class="tex" data-tex="\mathrm { i } h = h _ { 0 } - \frac { 1 } { 2 } g t ^ { 2 }"></span> ，为一开口向下的抛物线的一部分； <span class="tex" data-tex="v = \sqrt { v _ { 0 } ^ { 2 } + \left( g t \right) ^ { 2 } }"></span> ，与时间的关系不是一次函数的关系；</p><p class="aexp"><span class="tex" data-tex="E _ { P G } = m g h _ { 0 } - m g \bigg ( \frac { 1 } { 2 } g t ^ { 2 } \bigg )"></span> 为一开口向下的抛物线的一部分；注意D项的横坐标，由动能定理: <span class="tex" data-tex="m g ( h _ { 0 } - h ) = E _ { k } - \frac { 1 } { 2 } m v _ { 0 } ^ { 2 }"></span> 故应为一条斜率为负的一次函数.</p><p class="aexp">故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="25" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">25.</b> 质量为2kg的物体，放在动摩擦因数为 <span class="tex" data-tex="\mu = 0 . 1"></span> 的水平面上，在水平拉力F的作用下，由静止开始运动，拉力做的功W和物体发生的位移s之间的关系如图所示，重力加速度 <span class="tex" data-tex="g 取 10 m/s ^2"></span> ，在物体位移9m的过程中，下列说法正确的是（)
+
+<img class="qimg" src="img/L18/p-33.jpg"></p><p class="qopt">A. 物体先做匀加速运动，然后做匀减速运动</p><p class="qopt">B. 拉力F的平均功率为6.75W</p><p class="qopt">C. 拉力F的最大瞬时功率为15W</p><p class="qopt">D. 摩擦力做功为18J</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BC</b></p><p class="aexp">A.由图可知，0-3m内，拉力的大小 <span class="tex" data-tex="F _ { 1 } = { \frac { 1 5 } { 3 } } \mathrm { N } = 5 \mathrm { N }"></span> 3-9m内，拉力的大小<span class="tex" data-tex="F _ { 2 } = { \frac { 2 7 - 1 5 } { 6 \mathrm { N } } } = 2 \mathrm { N }"></span> ，摩擦力的大小 <span class="tex" data-tex="f = \mu mg = 0.1 \times 20\mathrm{N} = 2\mathrm{N}"></span> ，可知物块先做匀加速运动后做匀速运动，故A错误；B.0一9m内，拉力做功为27J，匀加速运动的加速度 <span class="tex" data-tex="\mathrm{i}a = \frac{F_{1} - f}{m} = \frac{5 - 2}{2} \mathrm{m/s^{2}} = 1.5 \mathrm{m/s^{2}}"></span>根据 <span class="tex" data-tex="i x _ { 1 } = \frac { 1 } { 2 } a t _ { 1 } ^ { 2 }"></span> 得，匀加速运动的时间t <span class="tex" data-tex="= \sqrt{\frac{2x_{1}}{a}} = \sqrt{\frac{2 \times 3}{1.5}} \mathrm{s} = 2\mathrm{s}"></span> 匀加速运动的末速度<span class="tex" data-tex="v = a t _ { 1 } = 1 . 5 \times 2 \mathrm { m / s } = 3 \mathrm { m / s }"></span> ，则匀速运动的时间 <span class="tex" data-tex="t_{2} = \frac{x_{2}}{v} = \frac{6}{3}  s  = 2  s"></span> ，则拉力的平均功率<span class="tex" data-tex="\overline{P}=\frac{W}{t}=\frac{27}{2+2} W =6.75 W"></span> ，故B正确；C. 拉力的最大瞬时功率 <span class="tex" data-tex="P = F _ { 1 } v = 5 \times 3 \mathrm { W } = 1 5 \mathrm { W }"></span> ，故C正确；D.摩擦力做功 <span class="tex" data-tex="W _ { f } = - f s = - 2 \times 9 \mathrm { J } = - 1 8 \mathrm { J }"></span> ，故D错误.故选BC.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="26" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">26.</b> 如图，竖直平面内的轨道和I都由两段细直杆连接而成，两轨道长度相等.用相同的水平恒力将穿在轨道最低点B的静止小球，分别沿I和II推至最高点A，所需时间分别为 <span class="tex" data-tex="\imath t _ { 1 } , \; t _ { 2 }"></span> ；动能增量分别为<span class="tex" data-tex="\Delta E _ { \mathrm { k 1 } } , \Delta E _ { \mathrm { k 2 } }"></span> .假定球在经过轨道转折点前后速度大小不变，且球与I、ⅡI轨道间的动摩擦因数相等，则()
+
+$<span class="tex" data-tex="
+\Delta E _ { \mathrm { k 1 } } &gt; \Delta E _ { \mathrm { k 2 } } ; t _ { 1 } &gt; t _ { 2 }
+"></span><span class="tex" data-tex="
+
+&lt;img class=&quot;qimg&quot; src=&quot;img/p-34.jpg&quot;&gt;
+
+"></span><span class="tex" data-tex="
+\Delta E _ { \mathrm { k 1 } } &gt; \Delta E _ { \mathrm { k 2 } } ; t _ { 1 }  t _ { 2 }
+"></span><span class="tex" data-tex="
+
+"></span><span class="tex" data-tex="
+\Delta E _ { \mathrm { k 1 } } = \Delta E _ { \mathrm { k 2 } } ; t _ { 1 }  t _ { 2 }"></span>
+
+故选B.
+
+【标注】【知识点】动能定理求多过程问题</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="27" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">27.</b> 如图所示，有一内壁光滑的闭合椭圆形管道，置于竖直平面内，MN是通过椭圆中心O点的水平线.已知一小球从M点出发，初速率为 <span class="tex" data-tex="| v _ { 0 }"></span> ，沿管道MPN运动，到N点的速率为 <span class="tex" data-tex="| v _ { 1 }"></span> ，所需的时间为<span class="tex" data-tex="t _ { 1 }"></span> ；若该小球仍由M点以初速率vo出发，而沿管道MQN运动，到N点的速率为 <span class="tex" data-tex="| v _ { 2 } |"></span> ，所需时间为 <span class="tex" data-tex="| t _ { 2 } |"></span>则（）
+
+<img class="qimg" src="img/L18/p-36.jpg"></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="01" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">1.</b> <span class="tex" data-tex="v _ { 1 } = v _ { 2 } , t _ { 1 } &gt; t _ { 2 }"></span> B. <span class="tex" data-tex="v _ { 1 }  t _ { 2 }"></span> C. <span class="tex" data-tex="v _ { 1 } = v _ { 2 } , t _ { 1 }  t _ { 2 }"></span>
+
+故选</p><p class="qopt">A.
+
+方法二:小球在运动过程中机械能守恒，沿管道MPN运动时，重力势能先增加后减少，则动能先减少后增加；沿管道MQN运动时，重力势能先减少后增加，则动能先增加后减少，并且<span class="tex" data-tex="v _ { 1 } = v _ { 2 }"></span> .小球沿管道MPN运动到N点与沿管道MQN运动到N点的路程相等，而沿管道MPN运动比沿管道MQN运动的平均速率小，所以沿管道MPN运动到N点比沿管道MQN运动到N点的时间长，即 <span class="tex" data-tex="t _ { 1 } &gt; t _ { 2 }"></span>故选A.
+
+【标注】【知识点】机械能守恒定律的基本应用；竖直平面内的圆周运动
+
+28.如图所示，内壁光滑的圆形轨道半径为R，固定在竖直平面内.圆形轨道上的P、Q两点与圆心C等高，N为轨道的最高点.质量均为m的小球（可视为质点）A和B，以等大的速率v0同时从P处向上、向下滑入圆形轨道.若在运动过程中两球均未脱离圆形轨道，重力加速度为g，下列说法正确的是（)
+
+<img class="qimg" src="img/L18/p-37.jpg">
+
+A. 两球第一次相遇点一定在N、Q之间</p><p class="qopt">B. 两球第一次相遇点可能在P、N之间</p><p class="qopt">C. 两球从P点释放到第一次相遇，重力势能的变化量相同</p><p class="qopt">D. 小球A通过最高点时的机械能小于小球B通过最低点时的机械能</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>AC</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="29" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">29.</b> 如图所示，平直木板AB倾斜放置，板上的P点距A端较近，小物块与木板间的动摩擦因数由A到B逐渐减小，先让物块从A由静止开始滑到B.然后，将A看地，抬高B，使木板的倾角与前一过程相同，再让物块从B由静止开始滑到</p><p class="qopt">A.上述两过程相比较，下列说法中一定正确的有（）
+
+<img class="qimg" src="img/L18/p-38.jpg">
+
+A. 物块经过P点的动能，前一过程较小</p><p class="qopt">B. 物块从顶端滑到P点的过程中因摩擦产生的热量，前一过程较少</p><p class="qopt">C. 物块滑到底端的速度，前一过程较大</p><p class="qopt">D. 物块从顶端滑到底端的时间，前一过程较长</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>AD</b></p><p class="aexp">A选项:先让物块从A由静止开始滑到B，又因为动摩擦因数由A到B逐渐减小，说明重力沿斜面的分量在整个过程中都大于摩擦力.也就是说无论哪边高，合力方向始终沿斜面向下物块从A由静止开始滑到P时，摩擦力较大，故合力较小，距离较短；物块从B由静止开始滑到P时，摩擦力较小，故合力较大，距离较长.所以由动能定理，物块从A由静止开始滑到P时合力做功较少，P点是动能较小；由B到P时合力做功较多，P点是动能较大.故A正确；B 选项:由ω= fs，无法确定f做功多少，故B错误；C选项:由动能定理，两过程合力做功相同，到底时速度应相同，故C错误；D选项:采用v一t法分析，第一个过程加速度在增大，故斜率增大，第二个过程加速度减小，故斜率变小，由于倾角一样大，根据能量守恒，未速度是一样大的，还有就是路程一样大，图象中的面积就要相等，所以第一个过程的时间长；故D正确.故选AD.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="30" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">30.</b> 从地面竖直抛一个质量为m的小球，小球上升的最大高度为H，上升时间为t.设运动过程中空气阻力大小f恒定，则对于小球的整个上升过程，下列说法中正确的是()</p><p class="qopt">A. 小球的整个上升过程，动能减少了mgH</p><p class="qopt">B. 小球的整个上升过程，机械能减少了fH</p><p class="qopt">C. 小球的整个上升过程，重力势能增加了mgH</p><p class="qopt">D. 小球的整个上升过程，加速度大于重力加速度g</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BCD</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="31" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">31.</b> 如图所示，不计空气阻力，小球从高处下落到竖直放置的轻弹簧上，从小球接触弹簧到将弹簧压缩到最短的整个过程中，下列说法不正确的是(）
+
+<img class="qimg" src="img/L18/p-39.jpg"></p><p class="qopt">A. 小球动能一直减小</p><p class="qopt">B. 小球重力势能与弹簧弹性势能之和先增大后减小</p><p class="qopt">C. 小球动能和弹簧的弹性势能之和一直增大</p><p class="qopt">D. 小球的机械能守恒</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>ABD</b></p><p class="aexp">A选项:小球的动能先增大后减小，故A错误；B选项:小球的动能先增大后减小，根据能量守恒定律，小球重力势能与弹簧弹性势能之和先减小后增大，故B错误；C选项:小球的重力势能一直减小，根据能量守恒定律，小球的动能和弹性势能之和一直增大，故C正确；D选项:小球和弹簧组成的系统机械能守恒，故D错误故选ABD.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="32" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">32.</b> 如图甲所示，质量不计的弹簧竖直固定在水平面上，t=0时刻，将一金属小球从弹簧正上方某一高度处由静止释放，小球落到弹簧上压缩弹簧到最低点，然后又被弹起离开弹簧，上升到一定高度后再下落，如此反复.通过安装在弹簧下端的压力传感器，测出这一过程弹簧弹力F随时间t变化的图象如图乙所示，则（）
+
+<img class="qimg" src="img/L18/p-40.jpg">
+
+甲
+
+乙</p><p class="qopt">A. <span class="tex" data-tex="t _ { 1 }"></span> 时刻小球动能最大</p><p class="qopt">B. <span class="tex" data-tex="t _ { 2 } |"></span> 时刻小球动能最大</p><p class="qopt">C. <span class="tex" data-tex="t _ { 2 } \sim t _ { 3 } !"></span> 这段时间内，小球的动能先增加后减少</p><p class="qopt">D. <span class="tex" data-tex="t _ { 2 } \sim t _ { 3 }"></span> 这段时间内，小球增加的动能等于弹簧减少的弹性势能</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">ABC.弹簧弹力等于重力时，加速度为零，速度最大，故AB错误，C正确；D.根据机械能守恒，弹簧减小的弹性势能转化为小球的动能和重力势能，故D错误故选:C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="33" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">33.</b> 如图所示，一很长的、不可伸长的柔软轻绳跨过光滑定滑轮，绳两端各系一小球a和b.a球质量为m，静置于地面；6球质量为3m，用手托住，高度为h，此时轻绳刚好拉紧.从静止开始释放b球后，a球可能达到的最大高度为()
+
+<img class="qimg" src="img/L18/p-41.jpg"></p><p class="qopt">A. h</p><p class="qopt">B. 1.5h</p><p class="qopt">C. 2h</p><p class="qopt">D. 2.5h</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">在b球落地前，a、b球组成的系统机械能守恒，且a、6两球速度大小相等，根据机械能守恒定律可知: <span class="tex" data-tex="3 m g h - m g h = { \frac { 1 } { 2 } } ( m + 3 m ) v ^ { 2 }"></span> 1 <span class="tex" data-tex="v = { \sqrt { g h } }"></span> b球落地时，a球高度为h，之后a球向上做竖直上抛运动，在这个过程中机械能守恒 <span class="tex" data-tex="\frac { 1 } { 2 } m v ^ { 2 } = m g \Delta h"></span> 1 <span class="tex" data-tex="\Delta h = { \frac { v ^ { 2 } } { 2 g } } = { \frac { h } { 2 } }"></span> ，所以a球可能达到的最大高度为1.5h，B正确.故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+</div></section>
+<div id="fabs"><button class="fab ghost" id="fab-note"><span class="dot"></span><span class="t">讲授要点</span></button></div>
+<script src="../lib/katex.min.js"></script>
+<script>/* 课件：滚动阅读 + 三维演示开关 + 备注 */
+(function () {
+  'use strict';
+
+  /* ---------- 滚动出现 ---------- */
+  const io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) {
+        e.target.classList.add('on');
+        io.unobserve(e.target);
+      }
+    });
+  }, { rootMargin: '0px 0px -10% 0px', threshold: 0.05 });
+  document.querySelectorAll('.r').forEach(function (el) { io.observe(el); });
+
+  /* ---------- 题目图：按顺序一张一张加载（前面的先来） ---------- */
+  const qimgs = Array.prototype.slice.call(document.querySelectorAll('img.lazy-q'));
+  let busy = false;
+
+  function pickNext() {
+    const vh = window.innerHeight || 800;
+    // 视口附近优先，其余按文档顺序（从头往后）
+    const near = qimgs.find(function (im) {
+      if (im.dataset.loaded) return false;
+      const r = im.getBoundingClientRect();
+      return r.top < vh + 700 && r.bottom > -400;
+    });
+    if (near) return near;
+    return qimgs.find(function (im) { return !im.dataset.loaded; });
+  }
+
+  function pump() {
+    if (busy) return;
+    const im = pickNext();
+    if (!im) return;
+    busy = true;
+    im.dataset.loaded = '1';
+    im.addEventListener('load', function () {
+      busy = false;
+      im.classList.add('ready');
+      setTimeout(pump, 35);
+    }, { once: true });
+    im.addEventListener('error', function () {
+      busy = false;
+      setTimeout(pump, 500);
+    }, { once: true });
+    im.src = im.dataset.src;
+  }
+
+  let tick = 0;
+  window.addEventListener('scroll', function () {
+    if (++tick % 5) return;
+    if (!busy) pump();
+  }, { passive: true });
+
+  if (qimgs.length) {
+    if (document.readyState === 'complete') setTimeout(pump, 120);
+    else window.addEventListener('load', function () { setTimeout(pump, 120); });
+  }
+
+
+  /* ---------- 顶部进度 ---------- */
+  const bar = document.getElementById('progress');
+  function onScroll() {
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0).toFixed(2) + '%';
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+
+  /* ---------- 备注 ---------- */
+  const noteBtn = document.getElementById('fab-note');
+  function toggleNotes() {
+    const on = document.body.classList.toggle('show-notes');
+    if (noteBtn) noteBtn.querySelector('.t').textContent = on ? '隐藏要点' : '讲授要点';
+  }
+
+  if (noteBtn) noteBtn.addEventListener('click', toggleNotes);
+
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'n' || e.key === 'N') toggleNotes();
+  });
+
+  /* ---------- 题目卡：点一下出答案 ---------- */
+  document.querySelectorAll('.figure.q').forEach(function (fig) {
+    function toggle() {
+      const open = fig.classList.toggle('open');
+      const img = fig.querySelector('.ans img');
+      if (open && img && !img.getAttribute('src')) img.setAttribute('src', img.getAttribute('data-src'));
+      const hint = fig.querySelector('.qhint');
+      if (hint) hint.textContent = open ? '收起答案' : '点一下看答案';
+    }
+    fig.addEventListener('click', toggle);
+    fig.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    });
+  });
+
+  /* ---------- 给验收脚本用 ---------- */
+  window.__deck = {
+    count: document.querySelectorAll('.page').length,
+    notes: toggleNotes,
+    labUrl: (document.getElementById('fab-lab') || {}).href || '',
+    state: function () {
+      return { notes: document.body.classList.contains('show-notes') };
+    }
+  };
+})();
+
+
+/* ---------- 公式渲染（KaTeX） ---------- */
+(function () {
+  if (typeof katex === 'undefined') return;
+  var list = document.querySelectorAll('.tex');
+  for (var i = 0; i < list.length; i++) {
+    var el = list[i];
+    var src = el.getAttribute('data-tex') || '';
+    if (!src) continue;
+    try {
+      katex.render(src, el, { throwOnError: true, displayMode: false, strict: false });
+    } catch (e) {
+      el.textContent = src;
+      el.classList.add('tex-raw');
+    }
+  }
+})();
+</script></body></html>

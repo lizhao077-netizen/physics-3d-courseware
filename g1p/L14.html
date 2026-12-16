@@ -1,0 +1,617 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动能定理及其应用 · 网页课件</title>
+<link rel="stylesheet" href="../lib/katex.min.css">
+<style>:root{
+  --bg:#f7f8fb; --panel:#ffffff; --ink:#16202f; --ink2:#33415a; --dim:#5f6f86;
+  --line:#e2e7f0; --line2:#cfd7e4;
+  --cyan:#0d9c84; --cyan-d:#0a7d6a; --soft-cyan:#e9f7f4;
+  --amber:#d07a1c; --amber-d:#a85f10; --soft-amber:#fdf3e6;
+  --blue:#2f6fd0; --soft-blue:#ecf2fc;
+  --red:#c9433c; --violet:#6b4ec9;
+  --shadow:0 10px 30px rgba(22,32,47,.07);
+  --shadow-lg:0 22px 60px rgba(22,32,47,.16);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);line-height:1.72;
+  font-family:"Microsoft YaHei","PingFang SC","Source Han Sans SC",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+img,svg,canvas{max-width:100%}
+
+/* ---------- 进度条 ---------- */
+#progress{position:fixed;left:0;top:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,var(--cyan),var(--blue));transition:width .12s linear}
+
+/* ---------- 页面 ---------- */
+.page{padding:72px 0 64px;position:relative}
+.page .wrap{max-width:1040px;margin:0 auto;padding:0 48px;position:relative}
+.page.fresh{border-top:1px solid var(--line)}
+
+.cover{padding:0;min-height:92vh;display:flex;align-items:center;
+  background:linear-gradient(160deg,#ffffff 0%,#f2f6fc 55%,#eaf3f8 100%)}
+.cover .wrap{padding-top:40px;padding-bottom:40px}
+.cover .eyebrow{font-size:15px;letter-spacing:4px;color:var(--cyan-d);font-weight:700}
+.cover h1{font-size:76px;line-height:1.12;margin:18px 0 18px;letter-spacing:2px;font-weight:800}
+.cover .lead{font-size:22px;color:var(--ink2);max-width:760px}
+.cover .rule{width:92px;height:5px;border-radius:3px;margin:26px 0 0;
+  background:linear-gradient(90deg,var(--cyan),var(--blue))}
+
+.divider .bignum{font-size:120px;font-weight:900;line-height:.92;color:#e9eef7;
+  letter-spacing:-2px;margin-bottom:-6px}
+.divider h2{font-size:46px;margin-bottom:12px}
+.divider .lead{font-size:20px;color:var(--dim);max-width:720px}
+
+/* ---------- 标题层级 ---------- */
+.tag{display:inline-block;font-size:13px;letter-spacing:3px;color:var(--cyan-d);
+  font-weight:700;margin-bottom:10px}
+h2{font-size:38px;line-height:1.28;font-weight:800;letter-spacing:.3px;margin-bottom:22px}
+h3{font-size:19px;font-weight:700;color:var(--ink);margin-bottom:8px}
+p{font-size:18px;color:var(--ink2);margin-bottom:14px}
+.lead{font-size:21px;color:var(--ink2)}
+.small{font-size:15.5px;color:var(--dim);line-height:1.85}
+.hl{color:var(--cyan-d);font-weight:700}
+.hl2{color:var(--amber-d);font-weight:700}
+.hl3{color:var(--blue);font-weight:700}
+.warn{color:var(--red);font-weight:700}
+b{font-weight:700;color:var(--ink)}
+
+/* ---------- 版式 ---------- */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.cols.w6{grid-template-columns:1.05fr .95fr}
+.cols.w3{grid-template-columns:repeat(3,1fr)}
+.cols>*{min-width:0}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.stack{display:flex;flex-direction:column;gap:14px}
+.mt{margin-top:20px}.mt2{margin-top:32px}
+.ctr{display:flex;align-items:center;justify-content:center}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;
+  padding:20px 22px;box-shadow:var(--shadow)}
+.card.cy{background:var(--soft-cyan);border-color:#c7e9e2}
+.card.am{background:var(--soft-amber);border-color:#f0dcc0}
+.card p,.card li{font-size:16px;line-height:1.72;color:var(--ink2);margin-bottom:0}
+.card p+p{margin-top:8px}
+
+.figure{background:var(--panel);border:1px solid var(--line);border-radius:18px;
+  padding:14px 16px 8px;box-shadow:var(--shadow)}
+.figure figcaption{font-size:14px;color:var(--dim);text-align:center;padding:8px 0 6px}
+
+/* ---------- 题目卡（点击出答案） ---------- */
+.figure.q{cursor:pointer;padding:0;overflow:hidden;transition:border-color .18s,box-shadow .18s}
+.figure.q:hover{border-color:var(--cyan);box-shadow:0 12px 30px rgba(13,156,132,.13)}
+.figure.q:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.figure.q .qimg{padding:14px 16px 4px}
+.figure.q .qimg img{width:100%;display:block}
+.figure.q .ans{display:none;border-top:1px dashed var(--line2);background:#fbfcfe;padding:12px 16px 14px}
+.figure.q .ans img{width:100%;display:block}
+
+/* 题目图：加载中占位（宽高已由属性占好，不会跳动） */
+.figure.q img.lazy-q{background:linear-gradient(100deg,#f1f4f9 25%,#e6edf6 45%,#f1f4f9 65%);
+  background-size:220% 100%;animation:qload 1.5s linear infinite;border-radius:6px}
+.figure.q img.lazy-q.ready{background:none;animation:none}
+@keyframes qload{0%{background-position:120% 0}100%{background-position:-40% 0}}
+
+.figure.q.open .ans{display:block}
+.figure.q .qhint{font-size:13.5px;font-weight:700;color:var(--cyan-d);text-align:right;
+  padding:4px 16px 12px}
+.figure.q .qhint::after{content:" ↓"}
+.figure.q.open .qhint::after{content:" ↑"}
+
+/* ---------- 列表 ---------- */
+ul.dot{list-style:none;display:flex;flex-direction:column;gap:11px}
+ul.dot>li{font-size:17.5px;line-height:1.7;color:var(--ink2);padding-left:24px;position:relative}
+ul.dot>li::before{content:"";position:absolute;left:2px;top:.66em;width:8px;height:8px;
+  border-radius:2px;background:var(--cyan);transform:rotate(45deg)}
+ul.num{list-style:none;counter-reset:n;display:flex;flex-direction:column;gap:13px}
+ul.num>li{counter-increment:n;position:relative;padding-left:50px;font-size:17.5px;
+  line-height:1.7;color:var(--ink2)}
+ul.num>li::before{content:counter(n);position:absolute;left:0;top:2px;width:30px;height:30px;
+  border-radius:9px;background:var(--soft-cyan);border:1px solid #bfe4dc;color:var(--cyan-d);
+  font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center}
+
+/* ---------- 公式 ---------- */
+.fml{font-family:"Cambria Math",Georgia,"Times New Roman",serif;font-size:30px;line-height:1.7;
+  text-align:center;color:var(--ink);background:var(--soft-cyan);border:1px solid #c7e9e2;
+  border-radius:14px;padding:14px 20px;margin:16px 0;overflow-x:auto}
+.fml i{font-style:italic;color:var(--cyan-d);padding:0 1px}
+.fml.big{font-size:38px;padding:18px 22px;background:var(--panel);border-color:#cfe9e4;
+  box-shadow:var(--shadow)}
+.fml.am{background:var(--soft-amber);border-color:#f0dcc0}
+.fml.am i{color:var(--amber-d)}
+.fml .op{color:var(--dim);padding:0 6px;font-style:normal}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.72em;line-height:1.18;margin:0 4px}
+.frac>span:first-child{border-bottom:1.5px solid rgba(22,32,47,.5);padding:0 6px 2px}
+
+/* ---------- 表格 ---------- */
+.tbl{width:100%;border-collapse:collapse;font-size:16.5px;background:var(--panel);
+  border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:10px}
+.tbl th{text-align:left;font-weight:700;color:var(--ink);padding:13px 14px;
+  background:#f1f4fa;border-bottom:1px solid var(--line);font-size:15.5px}
+.tbl td{padding:13px 14px;border-bottom:1px solid var(--line);color:var(--ink2);line-height:1.6}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .k{color:var(--amber-d);font-weight:700}
+.tbl.center td,.tbl.center th{text-align:center}
+
+/* ---------- 滚动出现 ---------- */
+.r{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.3,1)}
+.r.on{opacity:1;transform:none}
+
+/* ---------- 备注 ---------- */
+.note{display:none;margin-top:26px;padding:16px 18px;border-radius:12px;
+  background:#fffbe9;border:1px dashed #e8d9a8;font-size:15px;line-height:1.8;color:#6b5c2e}
+.note::before{content:"讲授要点";display:block;font-size:11.5px;letter-spacing:2px;
+  color:#a8873a;font-weight:700;margin-bottom:6px}
+body.show-notes .note{display:block}
+
+/* ---------- 浮动按钮 ---------- */
+#fabs{position:fixed;right:26px;bottom:26px;z-index:55;display:flex;flex-direction:column;
+  gap:10px;align-items:flex-end}
+a.fab{text-decoration:none}
+.fab{display:inline-flex;align-items:center;gap:9px;font-size:14.5px;font-weight:700;
+  color:#fff;background:linear-gradient(180deg,#12a88e,#0b8f79);border:none;border-radius:999px;
+  padding:12px 20px;cursor:pointer;box-shadow:0 10px 26px rgba(11,143,121,.32);
+  transition:transform .15s,box-shadow .15s;font-family:inherit}
+.fab:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(11,143,121,.4)}
+.fab.ghost{background:#fff;color:var(--ink2);border:1px solid var(--line2);
+  box-shadow:0 8px 22px rgba(22,32,47,.1);font-weight:600}
+.fab .dot{width:8px;height:8px;border-radius:50%;background:#fff;opacity:.9}
+.fab.ghost .dot{background:var(--line2)}
+
+/* ---------- 三维演示浮层 ---------- */
+
+/* ---------- 小按钮 ---------- */
+.ctl{display:inline-flex;align-items:center;gap:9px;font-family:inherit;font-size:15px;
+  color:var(--ink2);background:var(--panel);border:1px solid var(--line2);border-radius:10px;
+  padding:9px 16px;cursor:pointer;transition:.15s;margin-top:6px}
+.ctl:hover{border-color:var(--cyan);color:var(--cyan-d)}
+.ctl .dot{width:8px;height:8px;border-radius:50%;background:var(--cyan)}
+.ck{color:var(--cyan-d);font-weight:700}
+
+/* ---------- 打印 ---------- */
+@media print{
+  #fabs,#progress{display:none}
+  .page{page-break-after:always;padding:24px 0}
+  .r{opacity:1;transform:none}
+}
+
+@media (max-width:860px){
+  .page .wrap{padding:0 26px}
+  .cols,.cols.w6,.cols.w3{grid-template-columns:1fr}
+  .cover h1{font-size:48px}
+  h2{font-size:28px}
+  .fml{font-size:23px}
+  .fml.big{font-size:27px}
+  #fabs{right:14px;bottom:14px}
+}
+
+/* ---------- 表格（对比 / 步骤） ---------- */
+table{width:100%;border-collapse:separate;border-spacing:0 9px;margin:4px 0 2px}
+thead th{font-size:13.5px;color:var(--dim);font-weight:700;text-align:left;padding:2px 16px 0}
+tbody td{padding:14px 16px;background:var(--panel);font-size:19px;color:var(--ink2);
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);vertical-align:middle}
+tbody td:first-child{border-left:1px solid var(--line);border-radius:13px 0 0 13px;
+  font-weight:700;color:var(--cyan-d);white-space:nowrap}
+tbody td:last-child{border-right:1px solid var(--line);border-radius:0 13px 13px 0}
+tbody tr{box-shadow:var(--shadow)}
+
+/* ---------- 题目正文（文字 + 裁剪配图） ---------- */
+.figure.q .qtext{font-size:17.5px;line-height:1.85;color:var(--ink)}
+.figure.q .qline{margin:0 0 8px;text-align:justify}
+.figure.q .qline .qno{color:var(--cyan-d);margin-right:2px}
+.figure.q .qopt{display:inline-block;width:48%;vertical-align:top;margin:0 0 2px;font-size:17.5px}
+.figure.q .qfigs{margin:12px 0 10px;display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end}
+.figure.q .qfigs img{display:block;max-width:100%;height:auto}
+
+.figure.q .qfigs .cap{font-size:14px;color:var(--dim);text-align:center;margin-top:4px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.86em;line-height:1.15;margin:0 .18em}
+.fr>span:first-child{border-bottom:1px solid currentColor;padding:0 .18em}
+.fr>span:last-child{padding:0 .18em}
+.rt{border-top:1px solid currentColor;padding:0 1px;margin-right:-1px}
+
+/* ---------- 文字版答案 ---------- */
+.figure.q .atext{font-size:16.5px;line-height:1.9;color:var(--ink2)}
+.figure.q .atext .alab{color:var(--blue);font-weight:700;margin:0 0 8px}
+.figure.q .atext .alab b{color:var(--cyan-d)}
+.figure.q .atext .aexp{margin:0 0 6px;text-align:justify}
+.figure.q .atext .aexp:last-child{margin-bottom:0}
+
+/* ---------- 题目卡内边距（别贴着边框） ---------- */
+.figure.q .qtext{padding:22px clamp(18px,2.4vw,30px) 6px}
+.figure.q .qhint{padding-right:clamp(18px,2.4vw,30px)}
+.figure.q .atext{padding:4px 2px}
+
+/* ---------- 不同屏幕适配 ---------- */
+.page .wrap{padding:0 clamp(18px,4vw,52px)}
+h2{font-size:clamp(26px,3.1vw,38px)}
+.cover h1{font-size:clamp(36px,6.4vw,76px)}
+.cover .lead{font-size:clamp(17px,1.6vw,22px)}
+.figure.q .qtext{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .qopt{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .atext{font-size:clamp(15px,.4vw + 13px,17.5px)}
+
+.figure.q .qfigs{gap:clamp(10px,1.6vw,22px)}
+.fml{overflow-x:auto;overflow-y:hidden}
+table{display:table;width:100%}
+.tblwrap{overflow-x:auto}
+
+@media (max-width:760px){
+  .page{padding:48px 0 44px}
+  .figure.q .qopt{display:block;width:100%}
+  .figure.q .qfigs{justify-content:flex-start}
+  
+  tbody td{font-size:16px;padding:11px 12px}
+  thead th{padding:2px 12px 0}
+  .note{font-size:14px}
+}
+@media (max-width:480px){
+  .figure.q .qtext{padding:16px 14px 4px}
+  .figure.q .qhint{padding-right:14px}
+  
+}
+
+.m_img img{max-width:100%}
+.qtext img.qimg{max-width:100%;display:block;margin:10px 0}
+.tex-raw{font-family:ui-monospace,Consolas,monospace;font-size:.92em;color:#33415a;background:#f1f5fa;border-radius:4px;padding:0 3px}
+</style></head><body>
+<div id="progress"></div>
+<section class="page cover"><div class="wrap"><div class="tag">高中物理</div><h1>动能定理及其应用</h1><div class="rule"></div></section><section class="page fresh"><div class="wrap"><p><img class="qimg" src="img/L14/p-01.jpg"></p>
+<p><img class="qimg" src="img/L14/p-02.jpg"></p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>03动能定理及其应用</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>知识结构</h2></div><p>【必备知识】动能定理的列式</p>
+<p>【情境问题】应用动能定理解决多段过程问题</p>
+<p>动能定理</p>
+<p>【情境问题】动能定理的拼接问题</p>
+<p>【情境问题】动能定理求解机车启动问题</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>学习目标</h2></div><p>1.明确动能的表达式及含义，会计算运动物体的动能</p>
+<p>2.能理解和推导动能定理，会用动能定理处理单个物体的有关问题</p>
+<p>3.会用动能定理处理变力做功、多物体组成的系统问题及机车启动问题</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>一、 【必备知识】动能定理的列式</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>1. 知识讲解</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>1. 动能</h2></div><p>(1）物体由于运动而具有的能叫动能，定义式 <span class="tex" data-tex="{ \mathit { l E } } _ { \mathrm { k } } = { \frac { 1 } { 2 } } m v ^ { 2 }"></span></p>
+<p>(2)动能是状态量、标量，只有大小，没有方向，只有正值，没有负值</p>
+<p>(3)动能具有相对性，与参考系的选则有关，一般以地面为参考系.</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>2.动能定理</h2></div><p>(1）内容:合外力对物体做功等于物体的动能变化；公式: <span class="tex" data-tex="W _ { \mathrm {  合  } } = E _ { \mathrm { k } 2 } - E _ { \mathrm { k } 1 } = \frac { 1 } { 2 } m v _ { 2 } ^ { 2 } - \frac { 1 } { 2 } m v _ { 1 } ^ { 2 }"></span></p>
+<p>(2)动能和功都是标量，动能定理是一个标量方程，因此动能定理没有分量形式</p>
+<p>(3)功和动能都与参考系的选择有关，因此在高中物理中，一般选择地面为参考系</p>
+<p>(4)动能定理既适用于直线运动，也适用于曲线运动；既适用于恒力做功，也适用于变力做功</p>
+<p>(5）高中阶段，一般只对单个质点应用动能定理；对系统（特别是各部分运动状态不同的系统）应用动能定理情况比较复杂，我们暂时不研究</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><h2>习题</h2></div><figure class="figure q r" data-q="03" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">3.</b> 利用动能定理求解变力做功
+
+前面我们已经学习了一些求解变力做功的方法，除此之外，我们还可以应用动能定理求解变力做功。利用动能定理，只需要知道初、末状态的动能，就可以求解整个过程的做功情况，而不需要了解运动过程的细节，因此可以使某些复杂问题简化。
+
+## 2. 随堂巩固
+
+类型一:动能定理的列式练习（强调方程的联立组合）</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="01" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">1.</b> 如图所示，质量为m的物块在水平恒力F的推动下，从粗糙山坡底部的A处由静止运动至高为h的坡顶B处，并获得速度v，AB之间的水平距离为x，重力加速度为g，则（）
+
+<img class="qimg" src="img/L14/p-03.jpg"></p><p class="qopt">A. 物块克服重力所做的功是mgh</p><p class="qopt">B. 合外力对物块做的功是 <span class="tex" data-tex="\frac { 1 } { 2 } m v ^ { 2 }"></span></p><p class="qopt">C. 推力对物块做的功是 <span class="tex" data-tex="\frac { 1 } { 2 } m v ^ { 2 } + m g h ."></span></p><p class="qopt">D. 阻力对物块做的功是 <span class="tex" data-tex="\frac { 1 } { 2 } \stackrel { - } { m }   v ^ { 2 } + m g h - F x ,"></span></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>ABD</b></p><p class="aexp">A.物块上升的高度为h，则物块克服重力做功为 <span class="tex" data-tex="m g h"></span> ，故A正确；B.物体初动能为零，末动能为 <span class="tex" data-tex="\frac { 1 } { 2 } m v ^ { 2 }"></span> ，根据动能定理知，合外力做功为 <span class="tex" data-tex="\frac { 1 } { 2 } m v ^ { 2 }"></span> ，故B正确；C.F为恒力，则恒力做功为 <span class="tex" data-tex="F x"></span> ，故C错误；D.根据动能定理知， <span class="tex" data-tex="F x - m g h + W _ { f } = { \frac { 1 } { 2 } } m v ^ { 2 }"></span> 解得阻力做功 <span class="tex" data-tex="W _ { f } = { \frac { 1 } { 2 } } m v ^ { 2 } + m g h - F x"></span>故D正确.故选ABD.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="02" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">2.</b> 如图所示，高h的光滑斜面，一质量为m的物块，在沿斜面向上的恒力F作用下，能匀速沿斜面向上运动.若把此物块放在斜面顶端，用2F的恒力沿斜面向下拉动，使其由静止向下滑动，滑至底端时其动能的大小为()
+
+<img class="qimg" src="img/L14/p-04.jpg"></p><p class="qopt">A. 2mgh</p><p class="qopt">B. 3mgh</p><p class="qopt">C. 2Fh</p><p class="qopt">D. 3Fh</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">令斜面的长度为L，倾角为θ，可知 <span class="tex" data-tex="L = { \frac { h } { \sin \theta } }"></span> 因为用力F可以使物体沿光滑斜面匀速上滑，可知，物体此时受到拉力 <span class="tex" data-tex="F = m g \sin \theta"></span> 物体沿斜面顶端用2F拉力沿斜面下滑时，根据动能定理有:<span class="tex" data-tex="mgh+2FL=E_{ k }-0"></span>所以物体滑到斜面底端时的动能:<span class="tex" data-tex="E _ { \mathrm { k } } = m g h + 2 F L = m g h + 2 m g \sin \theta \cdot { \frac { h } { \sin \theta } } = 3 m g h ~ ,"></span>所以ACD错误，B正确.故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="03" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">3.</b> 沿水平方向以速度v飞行的子弹，恰能射穿竖直方向靠在一起的四块完全相同的木板.若子弹可看成质点，子弹在木板中受到的阻力恒定不变，则子弹在射穿第一块木板后的速度大小为（)</p><p class="qopt">A. <span class="tex" data-tex="\frac { 3 } { 4 } v"></span></p><p class="qopt">B. <span class="tex" data-tex="\frac { \sqrt { 3 } } { 3 } v"></span></p><p class="qopt">C. <span class="tex" data-tex="\frac { \sqrt { 3 } } { 2 } v"></span></p><p class="qopt">D. <span class="tex" data-tex="\frac { \sqrt { 2 } } { 3 } v"></span></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">设子弹所受的阻力大小为f，每块木板的厚度为d.子弹射穿四块木板的过程中，只有阻力做功，根据动能定理，有<span class="tex" data-tex="- f ( 4 d ) = 0 - { \frac { 1 } { 2 } } m v ^ { 2 } \textcircled { 1 }"></span>对于射穿第一块木板的过程，根据动能定理，有:<span class="tex" data-tex="- f d = { \frac { 1 } { 2 } } m { v ^ { \prime } } ^ { 2 } - { \frac { 1 } { 2 } } m v ^ { 2 } \textcircled { 2 }"></span>联立①②解得， <span class="tex" data-tex="v ^ { \prime } = { \frac { \sqrt { 3 } } { 2 } } v \textcircled { 3 }"></span>故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="04" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">4.</b> 质量为2kg的物体以一定的初速度沿倾角为 <span class="tex" data-tex="3 0 ^ { \circ }"></span> 的斜面向上滑行，在向上滑行的过程中，其动能随位移的变化关系如图所示，则物体返回到出发点时的动能为（取 <span class="tex" data-tex="g = 10  m/s ^2"></span> （）Ek/J 196 0 11.5 x/m</p><p class="qopt">A. 196J</p><p class="qopt">B. 56J</p><p class="qopt">C. 34J</p><p class="qopt">D. 20J
+
+<img class="qimg" src="img/L14/p-05.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">物体上滑的过程中重力与摩擦力都做负功.由动能定理得: <span class="tex" data-tex="- m g x \cdot \sin 3 0 ^ { \circ } - f x = E _ { 0 }"></span>，下滑的过程中重力做正功，摩擦力做负功，得: <span class="tex" data-tex="m g x \cdot \sin 3 0 ^ { \circ } - f x = 0 - E"></span> ，代入数据解得: <span class="tex" data-tex="E = \mathtt { 3 4 J }"></span> ，故C正确，ABD错误故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="05" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">5.</b> 如图所示，固定斜面AE分成等长四部分AB、BC、CD、DE，小物块与AB、CD间动摩擦因数均为 <span class="tex" data-tex="| \mu _ { 1 }"></span> ；与BC、DE间动摩擦因数均为 <span class="tex" data-tex="\mu _ { 2 }"></span> ，且 <span class="tex" data-tex="\mathbf { . \mu _ { 1 } } = \mathbf { 2 \mu _ { 2 } }"></span> .当小物块以速度 <span class="tex" data-tex="i v _ { 0 } ,"></span> 从A点沿斜面向上滑动时，刚好能到达E点.当小物块以速度 <span class="tex" data-tex="\frac { v _ { 0 } } { 2 }"></span> 从A点沿斜面向上滑动时，则能到达的最高点（）
+
+E D C B A</p><p class="qopt">A. 刚好为B点</p><p class="qopt">B. 刚好为C点</p><p class="qopt">C. 介于AB之间</p><p class="qopt">D. 介于BC之间
+
+<img class="qimg" src="img/L14/p-06.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">设斜面的倾角为θ， <span class="tex" data-tex="AB = BC = CD = DE = s , \mu_{1} = 2\mu_{2} = 2\mu"></span> ，则 <span class="tex" data-tex="\mu _ { 2 } = \mu"></span>物块以速度 <span class="tex" data-tex="\left[ v _ { 0 } \right]"></span> 上滑过程中，由动能定理得:<span class="tex" data-tex="- m g \cdot 4 s \cdot \sin \theta - \mu m g \cos \theta 2 s - 2 \mu m g m g \cos \theta 2 s = 0 - \frac { 1 } { 2 } m v _ { 0 } ^ { 2 }"></span>则: <span class="tex" data-tex="\frac { 1 } { 2 } m v _ { 0 } ^ { 2 } = 4 m g s \sin \theta + 6 \mu m g s \cos \theta"></span> 1初速度为 <span class="tex" data-tex="\frac { v _ { 0 } } { 2 }"></span> 时，<span class="tex" data-tex="\frac{1}{2}m\left(\frac{v_{0}}{2}\right)^{2}=\frac{1}{4}\times\frac{1}{2}mv_{0}^{2}=mgs\sin\theta+\frac{3}{2}\mu mgs\cos\theta \frac { 1 } { 2 } m g R"></span> ，质点不能到达Q点C. <span class="tex" data-tex="W = { \frac { 1 } { 2 } } m g R"></span> ，质点到达Q点后，继续上升一段距离D. <span class="tex" data-tex="W  0"></span> 所以质点到达Q点后，继续上升一段距离，故C正确，ABD错误；故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="19" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">19.</b> 如图所示，滑块以6m/s的初速度从曲面上的A点滑下，运动到B点（比A点低）时速度仍为 <span class="tex" data-tex="1 6 \mathbf { m } / \mathbf { s }"></span>.若滑块以5m/s的初速度仍由A点下滑，则它运动到B点时的速度()
+
+E B 7711</p><p class="qopt">A. 大于 <span class="tex" data-tex="\mathbf { \bar { s } m } / \mathbf { s }"></span></p><p class="qopt">B. 等于 <span class="tex" data-tex="\mathbf { \cdot } \mathbf { 5 m } / \mathbf { s }"></span></p><p class="qopt">C. 小于 <span class="tex" data-tex="\mathbf { \cdot } \mathbf { 5 } \mathbf { m } / \mathbf { s }"></span></p><p class="qopt">D. 无法确定
+
+<img class="qimg" src="img/L14/p-23.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p><p class="aexp">方法一:物体从曲面的A点下滑过程中，重力和摩擦力做功，当物体下滑的速度减小时，在同一点物体所需要的向心力减小，轨道对物体的支持力减小，则物体对轨道的压力减小，摩擦力就减小，从A运动到B，路程相等，则物体下滑过程中克服摩擦力做功减小，重力做功相同根据动能定理得知，动能的变化量减小，第一次下滑过程功能变化量为零，则有<span class="tex" data-tex="\frac { 1 } { 2 } m v _ { B } ^ { 2 } - \frac { 1 } { 2 } m v _ { A } ^ { 2 } &gt; 0"></span> ，得 <span class="tex" data-tex="v _ { B } &gt; 5 \mathrm { m / s }"></span></p><p class="aexp">故选A.</p><p class="aexp">方法二:根据动能定理，6m/s时 <span class="tex" data-tex="W _ { G } + W _ { f } = 0"></span> ，动能的变化量为0，速度不变.但是当初速度变成了5m/s的时候，滑块做圆周运动，向心力减少，支持力减少，摩擦力减少，摩擦力所做的负功减少，由于重力做的正功不变，此时速度变化量为正值，根据动能定理，到B点时的速度大于 <span class="tex" data-tex="\mathbf { \bar { \nabla } } \mathbf { \bar { s } } \mathbf { m } / \mathbf { s }"></span></p><p class="aexp">故选A.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="20" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">20.</b> 同学们参照伽利略时期演示平抛运动的方法制作了如下图所示的实验装置，图中水平放置的底板上竖直地固定有M板和N板，M板上部有一半径为R的 <span class="tex" data-tex="\frac { 1 } { 4 }"></span> 圆弧形的粗糙轨道，P为最高点，Q为最低点，Q点处的切线水平，距底板高为H，N板上固定有三个圆环，将质量为m的小球从P处静止释放，小球运动至Q飞出后无阻碍地通过各圆环中心，落到底板上距Q水平距离为L处.不考虑空气阻力，重力加速度为g.求:
+
+<img class="qimg" src="img/L14/p-24.jpg">
+
+(1)距Q水平距离为 <span class="tex" data-tex="\frac { L } { 2 }"></span> 的圆环中心到底板的高度；
+
+(2）小球运动到Q点时速度的大小以及对轨道压力的大小和方向；
+
+（3）摩擦力对小球做的功.</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）距Q水平距离为</b></p><p class="aexp">（1）平抛运动水平方向为匀速直线运动 <span class="tex" data-tex="t = { \frac { x } { v } }"></span> 故前后时间之比1:1</p><p class="aexp">竖直方向为自由落体运动，位移之比为1:3，所以 <span class="tex" data-tex="\stackrel { \circ } { h } = \frac { 3 } { 4 } H"></span></p><p class="aexp">（2）竖直方向 <span class="tex" data-tex="H = { \frac { 1 } { 2 } } g t ^ { 2 }"></span> ，水平方向: <span class="tex" data-tex="L = v _ { 0 } t"></span> 1</p><p class="aexp">联立得 <span class="tex" data-tex="t v _ { 0 } = L \sqrt { \frac { g } { 2 H } }"></span></p><p class="aexp">$<span class="tex" data-tex="
+N - m g = m \frac { \dot { v } ^ { 2 } } { R } , N = \frac { L ^ { 2 } + 2 H R } { 2 H R } m g ,
+"></span>$</p><p class="aexp">由牛顿第三定律，得球对底面的压力为 <span class="tex" data-tex="m g ( 1 + \frac { L ^ { 2 } } { 2 H R } )"></span> ，方向竖直向下</p><p class="aexp">（3)由P→ Q过程中，由动能定理得:</p><p class="aexp">$<span class="tex" data-tex="
+mgR + W_{f} = \frac{1}{2}mv^{2} - 0, \quad W_{f} = \frac{mgL^{2}}{4H} - mgR = mg(\frac{L^{2}}{4H} - R)
+"></span>$</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="21" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">21.</b> 如图所示，水平光滑轨道AB与竖直半圆形光滑轨道BC在B点平滑连接 <span class="tex" data-tex="AB 段长 x=10 m"></span> ，半圆形轨道半径 <span class="tex" data-tex="R = 2 . 5 \mathrm { m }"></span> . 质量 <span class="tex" data-tex="\mathbf { [ } m = 0 . 1 \mathbf { k g } \mathbf { ] }"></span> 的小滑块（可视为质点）在水平恒力F作用下，从A点由静止开始运动，经A、B中点时撤去力F，小滑块进入半圆形轨道，沿轨道运动到最高点C，从C点水平飞出.重力加速度 <span class="tex" data-tex="g 取 10 m/s ^2"></span> .若小滑块从C点水平飞出后又恰好落在A点.物块与水平轨道间摩擦因数为0.1.求:
+
+<img class="qimg" src="img/L14/p-25.jpg">
+
+(1）滑块通过C点时的速度大小.
+
+(2）滑块刚进入半圆形轨道时，在B点轨道对滑块支持力的大小
+
+(3）水平恒力F的大小.</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）</b></p><p class="aexp">（1） <span class="tex" data-tex="y = { \frac { g x ^ { 2 } } { 2 v _ { C } ^ { 2 } } } \Rightarrow v _ { C } = { \sqrt { \frac { g x ^ { 2 } } { 2 y } } } = { \sqrt { \frac { 1 0 \times 1 0 0 } { 2 \times 5 } } } = 1 0 \mathrm { m / s } ."></span>由轨迹方程故答案为: <span class="tex" data-tex="1 0 \mathrm { { \tt m } / \tt s }"></span></p><p class="aexp">（2）分析由B到C，由动能定理 <span class="tex" data-tex="-mg \cdot 2R = \frac{1}{2}mv_{C}^{2} - \frac{1}{2}mv_{B}^{2} \Rightarrow v_{B} = 10\sqrt{2}m/s"></span> ；由向心力牛二律: <span class="tex" data-tex="N - m g = m \frac { v _ { B } ^ { 2 } } { R } \Rightarrow N = 9 \mathrm { N }"></span>故答案为:9N</p><p class="aexp">(3）分析由A到B，由动能定理 <span class="tex" data-tex="\boldsymbol { F } \cdot \boldsymbol { s } = \frac { 1 } { 2 } m v _ { B } ^ { 2 } - 0 \Rightarrow \boldsymbol { F } = 2 \mathrm { N } ."></span></p><p class="aexp">故答案为:2N.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="22" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">22.</b> 如图所示，ABDO是处于竖直平面内的光滑轨道，AB是半径为 <span class="tex" data-tex="R = 15 m   的  \frac{1}{4}"></span> 圆周轨道，半径OA处于水平位置，BDO是直径为15m的半圆轨道，D为BDO轨道的中央:一个小球P从A点的正上方距水平半径OA高H处自由落下，沿竖直平面内的轨道通过D点时对轨道的压力等于其重力的 <span class="tex" data-tex="\frac { 1 4 } { 3 }"></span>倍. <span class="tex" data-tex="(g = 10 \mathrm{m/s^2})"></span> ，求
+
+<img class="qimg" src="img/L14/p-26.jpg">
+
+(1）H的大小是多少.
+
+（2）试讨论此球能否到达BDO轨道的O点，并说明理由
+
+(3）小球沿轨道运动后再次落到轨道上的速度大小是多少</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）</b></p><p class="aexp">（1）小球从H高处落下，进入轨道，沿BDO轨道做圆周运动，小球受重力和轨道的支持力.设小球通过D点的速度为v，通过D点时轨道对小球支持力F（大小等于小球对轨道的压力）是它做圆周运动的向心力，即 <span class="tex" data-tex="m { \frac { v ^ { 2 } } { \frac { R } { 2 } } } = F = { \frac { 1 4 } { 3 } } m g"></span> ①</p><p class="aexp">小球从P点落下直到沿光滑轨道运动的过程中，机械能守恒，有</p><p class="aexp"><span class="tex" data-tex="m g \bigg ( H + \frac { R } { 2 } \bigg ) = \frac { 1 } { 2 } m v ^ { 2 }"></span> ②由①②式可得高度 <span class="tex" data-tex="H = { \frac { 2 } { 3 } } R = 1 0 \mathrm { m }"></span></p><p class="aexp">（2）设小球能沿竖直半圆轨道运动到O点的最小速度为vC，有 <span class="tex" data-tex="m \frac { v _ { C } ^ { 2 } } { \frac { R } { 2 } } = m g \textcircled { 3 }"></span>小球至少从 <span class="tex" data-tex="_ { \cdot } H _ { C }"></span> 高处落下 <span class="tex" data-tex="m g H _ { C } = \frac { 1 } { 2 } m v _ { C } ^ { 2 }"></span> ④由③④式可得 <span class="tex" data-tex="H _ { C } = { \frac { R } { 4 } }"></span> 由 <span class="tex" data-tex="H &gt; H _ { C }"></span> ，小球可以通过O点.</p><p class="aexp">(3）小球由H落下通过O点的速度为 <span class="tex" data-tex="v _ { O } = { \sqrt { 2 g H } } = 1 4 . 1 { \mathrm { m / s } }"></span>小球通过O点后做平抛运动，设小球经时间t落到AB圆弧轨道上，建立坐标系，有<span class="tex" data-tex="x = v_{O}t \quad \textcircled{s} y = \frac{1}{2}gt^{2} \quad \textcircled{e}   且  x^{2} + y^{2} = R^{2}"></span> ⑦</p><p class="aexp">由⑤⑥⑦可解的时间t=1s（另解舍弃）.落到轨道上速度的大小</p><p class="aexp">$<span class="tex" data-tex="
+v = \sqrt { v _ { O } ^ { 2 } + g ^ { 2 } t ^ { 2 } } = 1 7 . 3 \mathrm { m / s } .
+"></span>$</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="23" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">23.</b> 为了研究过山车的原理，某兴趣小组提出了下列设想:取一个与水平方向夹角为 <span class="tex" data-tex="1 3 7 ^ { \circ }"></span> 、长为 <span class="tex" data-tex="l = 2 . 0 \mathrm { m }"></span>的粗糙倾斜轨道AB，通过水平轨道BC与竖直圆轨道相连，出口为水平轨道DE，整个轨道除AB段以外都是光滑的.其AB与BC轨道以微小圆弧相接，如图所示.一个小物块以初速度 <span class="tex" data-tex="v_{0}=4.0\mathrm{m/s}"></span>从某一高处水平抛出，到A点时速度方向恰好沿AB方向，并沿倾斜轨道滑下.已知物块与倾斜轨道的动摩擦因数 <span class="tex" data-tex="\mu = 0.50 . (g = 10  m/s ^2, \sin 37^\circ = 0.60, \cos 37^\circ = 0.80)"></span>
+
+<img class="qimg" src="img/L14/p-27.jpg">
+
+(1)求小物块到达A点时速度.
+
+(2）要使小物块不离开轨道，并从轨道DE滑出，求竖直圆弧轨道的半径应该满足什么条件.
+
+(3）为了让小物块不离开轨道，并且能够滑回倾斜轨道AB，则竖直圆轨道的半径应该满足什么条件.</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）</b></p><p class="aexp">（1）小物块做平抛运动，经时间达A处时，令下落的高度为h，水平分速度 <span class="tex" data-tex="i v _ { 0 }"></span> ，竖直速度为 <span class="tex" data-tex="v _ { y }"></span> ，小物块恰好沿斜面AB方向滑下，则 <span class="tex" data-tex="\tan 3 7 ^ { \circ } = { \frac { v _ { y } } { v _ { 0 } } }"></span>得 <span class="tex" data-tex="v _ { y } = 3 \mathrm { m / s }"></span> ，所以小物块到A点的速度为 <span class="tex" data-tex="v _ { A } = 5 \mathrm { m / s }"></span></p><p class="aexp">（2）物体落在斜面上后，受到斜面的摩擦力 <span class="tex" data-tex="f = \mu F_{N} = \mu mg \cos 37^{\circ}"></span></p><p class="aexp">设物块进入圆轨道到达最高点时有最小速度 <span class="tex" data-tex="i v _ { 1 }"></span> ，此时物块受到的重力恰好提供向心力 <span class="tex" data-tex="\diamondsuit"></span>此时的半径为 <span class="tex" data-tex="R _ { 0 }"></span> ，则 <span class="tex" data-tex="m g = m { \frac { { v _ { 1 } } ^ { 2 } } { R _ { 0 } } }"></span></p><p class="aexp">物块从抛出到圆轨道最高点的过程中，根据动能定理有:</p><p class="aexp">$<span class="tex" data-tex="
+mg(h + l\sin37^{\circ} - 2R_{0}) - \mu mg\cos37^{\circ} \cdot l = \frac{1}{2}mv_{1}^{2} - \frac{1}{2}mv_{0}^{2} .
+"></span>$</p><p class="aexp">联立上式，解得 <span class="tex" data-tex="R_{0} = 0.66\mathrm{m}"></span></p><p class="aexp">若物块从水平轨道DE滑出，圆弧轨道的半径满足 <span class="tex" data-tex="R_{1} \leqslant 0.66\mathrm{m}"></span> ·</p><p class="aexp">(3）为了让小物块不离开轨道，并且能够滑回倾斜轨道AB，则物块上升的高度须小于或等于</p><p class="aexp">某个值R，则 <span class="tex" data-tex="mg(h + l\sin37^{\circ}) - \mu mg\cos37^{\circ} \cdot l - mgR = 0 - \frac{1}{2}mv_{0}^{2}"></span> 1</p><p class="aexp">解得 <span class="tex" data-tex="R = 1 . 6 5 \mathrm { m }"></span></p><p class="aexp">物块能够滑回倾斜轨道AB，则 <span class="tex" data-tex="R _ { 2 } \geqslant 1 . 6 5 \mathrm { m }"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="24" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">24.</b> 如图，位于竖直平面内的光滑轨道由四分之一圆弧ab和抛物线bc组成，圆弧半径Oa水平，b点为抛物线顶点.已知 <span class="tex" data-tex="\mathbf { \mathit { h } } = 2 \mathbf { \mathit { \mathbf { m } } } \mathrm { ~ , ~ } \mathbf { \mathit { s } } = \sqrt { 2 } \mathbf { \mathit { \mathbf { m } } }"></span> 取重力加速度大 <span class="tex" data-tex="g = 10  m/s ^2"></span>
+
+<img class="qimg" src="img/L14/p-28.jpg">
+
+(1）一小环套在轨道上从a点由静止滑下，当其在bc段轨道运动时，与轨道之间无相互作用力，求圆弧轨道的半径.
+
+(2）若环从b点由静止因微小的扰动而滑下，求环到达c点时速度的水平分量的大小</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）</b></p><p class="aexp">（1）方法一:根据题意，和轨道没有作用力，说明物体刚好沿着抛物线轨迹运动，即为平抛运动 <span class="tex" data-tex="m g R = \frac { 1 } { 2 } m v ^ { 2 } \; , \; v = \sqrt { 2 g R }"></span> ，水平位移: <span class="tex" data-tex="s = v { \sqrt { \frac { 2 h } { g } } }"></span> ，联立解得:</p><p class="aexp">$<span class="tex" data-tex="
+R = 0 . 2 5 \mathrm { m }
+"></span>$</p><p class="aexp">方法二:当其在bc段轨道运动时，与轨道之间无相互作用力，则在bc上只受重力，做平抛运动，则有:</p><p class="aexp">$<span class="tex" data-tex="
+t = { \sqrt { \frac { 2 h } { g } } } = { \sqrt { \frac { 2 \times 2 } { 1 0 } } } = { \sqrt { 0 . 4 } } \mathbf { s } \cdots \textcircled { 1 }
+"></span>$</p><p class="aexp">则在b点的速度 <span class="tex" data-tex="i v _ { 0 } = { \frac { s } { t } } = { \frac { \sqrt { 2 } } { \sqrt { 0 . 4 } } } = { \sqrt { 5 } } \mathrm { m } / \mathrm { s } \cdots \textcircled { 2 }"></span></p><p class="aexp">从a到b的过程中，根据动能定理得:</p><p class="aexp"><span class="tex" data-tex="\frac { 1 } { 2 } m v _ { 0 } ^ { 2 } = m g R \cdots \textcircled { 3 }"></span>解得: <span class="tex" data-tex="R = 0 . 2 5 \mathrm { m }"></span>故答案为:0.25m.</p><p class="aexp">（2）方法一:由能量守恒， <span class="tex" data-tex="m g R = \frac { 1 } { 2 } m v ^ { 2 } \; , \; v = \sqrt { 2 g R }"></span> ，又根据平抛运动瞬时速度的反向延长线交于水平位移的中点，所以有: <span class="tex" data-tex="\tan \theta = { \frac { h } { \displaystyle { \frac { 1 } { 2 } } s } } = { \frac { 4 } { \sqrt { 2 } } } ."></span> ，所以求得: <span class="tex" data-tex="\cos \theta = { \frac { 1 } { 3 } }"></span> ，故<span class="tex" data-tex="v_{x}=v\cos\theta=\frac{2}{3}\sqrt{10}\mathrm{m/s}"></span>方法二:从b点下滑过程中，初速度为零，只有重力做功，c的过程中，根据动能定理得:<span class="tex" data-tex="m g h = \frac { 1 } { 2 } m v _ { c } ^ { 2 } \textcircled { 4 }"></span>因为物体滑到c点时与竖直方向的夹角等于（1）问中做平抛运动过程中经过c点时速度与竖直方向的夹角，设为θ，则根据平抛运动规律可知sin <span class="tex" data-tex="\theta = \frac { v _ { 0 } } { \sqrt { v _ { 0 } ^ { 2 } + 2 g h } } \textcircled { 5 }"></span>根据运动的合成与分解可得 <span class="tex" data-tex="\tan \theta = { \frac { v } { v _ { c } } } \textcircled { 6 }"></span>由 <span class="tex" data-tex="\textcircled{1} \textcircled{2} \textcircled{3} \textcircled{4} \textcircled{5} \textcircled{6}"></span> 解得: <span class="tex" data-tex="v = \frac { 2 } { 3 } \sqrt { 1 0 } \mathrm { m / s }"></span>故答案为: <span class="tex" data-tex="\frac{2}{3}\sqrt{10} m/s"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="25" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">25.</b> 图为某游乐场内水上滑梯轨道示意图，整个轨道在同一竖直平面内，表面粗糙的AB段轨道与四分之一光滑圆弧轨道BC在B点水平相切.点A距水面的高度为H，圆弧轨道BC的半径为R，圆心O恰在水面.一质量为m的游客（视为质点）可从轨道AB的任意位置滑下，不计空气阻力
+
+<img class="qimg" src="img/L14/p-29.jpg">
+
+(1）若游客从A点由静止开始滑下，到B点时沿切线方向滑离轨道落在水面上的D点， <span class="tex" data-tex="O D = 2 R"></span>，求游客滑到B点时的速度vB大小及运动过程轨道摩擦力对其所做的功 <span class="tex" data-tex="W _ { f }"></span>
+
+(2）若游客从AB段某处滑下，恰好停在B点，又因受到微小扰动，继续沿圆弧轨道滑到P点后滑离轨道，求P点离水面的高度h.</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）</b></p><p class="aexp">（1） <span class="tex" data-tex="y = { \frac { g x ^ { 2 } } { 2 v _ { B } ^ { 2 } } } \Rightarrow v _ { B } = { \sqrt { \frac { g x ^ { 2 } } { 2 y } } } = { \sqrt { 2 g R } } ."></span>由平抛轨迹方程 ，由动能定理</p><p class="aexp">$<span class="tex" data-tex="
+mg(H - R) + W_{f} = \frac{1}{2}mv_{B}^{2} \Rightarrow \stackrel{D}{W_{f}} = 2mgR - mgH
+"></span>$</p><p class="aexp">（2）由牛二定律得，设OP连线与竖直方向的夹角为θ <span class="tex" data-tex="\left( \cos \theta = { \frac { h } { R } } \right)"></span> 1 <span class="tex" data-tex="m g \cos \theta = m { \frac { v _ { P } ^ { 2 } } { R } }"></span> ;由动能定理: <span class="tex" data-tex="m g ( R - h ) = \frac { 1 } { 2 } m v _ { P } ^ { 2 }"></span> 联立可得 <span class="tex" data-tex="\mathbf { : } h = { \frac { 2 } { 3 } } R"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="26" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">26.</b> 在一段平直公路上，质量为 <span class="tex" data-tex="\mathbf { 2 \times 1 0 ^ { 3 } k }"></span> g的汽车，从静止开始做匀加速运动，经过2s，速度达到<span class="tex" data-tex="1 0 \mathrm { { m } / \mathrm { { s } } }"></span> . 随后汽车以 <span class="tex" data-tex="P = 6 \times 1 0 ^ { 4 } \mathrm { W }"></span> 的额定功率沿平直公路继续前进，又经过50s达到最大速度.设汽车所受阻力恒定，大小为 <span class="tex" data-tex="1 . 5 \times 1 0 ^ { 3 } \mathrm { N }"></span> ，求:
+
+(1）汽车行驶的最大速度值
+
+(2）汽车从静止到最大速度所经过的路程.</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="27" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">27.</b> 一种氢气燃料的汽车，质量为 <span class="tex" data-tex="m = 2 . 0 \times 1 0 ^ { 3 } \mathrm { k g }"></span> ，发动机的额定功率为80kW，行驶在平直公路上时所受阻力恒为车重的0.1倍.若汽车从静止开始先匀加速启动，加速度的大小为 <span class="tex" data-tex="a = 1 . 0 \mathrm { m / s ^ { 2 } }"></span> ，达到额定输出功率后，汽车保持功率不变，直到获得最大速度后才匀速行驶.若汽车静止开始到达最大速度共行驶了 <span class="tex" data-tex="1000\mathrm{m} (g = 10\mathrm{m/s^2})"></span> ，试求:
+
+（1）汽车的最大行驶速度
+
+(2）汽车匀加速启动阶段结束时的速度
+
+(3）汽车从静止到获得最大行驶速度所用的总时间.</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）</b></p><p class="aexp">恒定功率启动，由 <span class="tex" data-tex="P = F_{ 牵 } v"></span> 得，当速度等于v时 <span class="tex" data-tex="F_{ 牵 } = \frac{P}{v}"></span> ；由动能定理得:<span class="tex" data-tex="Pt - fx = W_{ 总 } = \frac{1}{2}mv^{2} , \quad f = \frac{Pt - \frac{1}{2}mv^{2}}{x}"></span> ，由牛顿第二定律得:<span class="tex" data-tex="a = \frac{F_{ 牵 } - f}{m} = \frac{\frac{P}{v} - ( \frac{Pt - \cfrac{1}{2}mv^{2}}{x} )}{m} = \frac{Px - Pvt + \cfrac{1}{2}mv^{3}}{mvx}"></span>故答案为 <span class="tex" data-tex="\stackrel { \triangledown } { : } \frac { P } { v } \stackrel { \triangledown } { ; } \frac { P } { m v } - \frac { \stackrel { m } { 2 P t } - m v ^ { 2 } } { 2 m x }"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="29" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">29.</b> 节能混合动力车是一种可以利用汽油及所储存电能作为动力来源的汽车.有一质量 <span class="tex" data-tex="m = 1000   kg"></span>混合动力轿车，在平直公路上以 <span class="tex" data-tex="v_{1} = 90  km/h"></span> 匀速行驶，发动机的输出功率为 <span class="tex" data-tex="P = 5 0 \mathrm { k W }"></span> .当驾驶员看到前方有80km/h的限速标志时，保持发动机功率不变，立即启动利用电磁阻尼带动的发电机工作给电池充电，使轿车做减速运动，运动 <span class="tex" data-tex="L = 7 2 \mathrm { m } ,"></span> 后，速度变为 <span class="tex" data-tex="v _ { 2 } = 7 2 \mathrm { k m / h }"></span> . 此过程中发动机功率的五分之一用于轿车的牵引，五分之四用于供给发电机工作，发动机输送给发电机的能量最后有50%转化为电池的电能.假设轿车在上述运动过程中所受阻力保持不变.下列说法正确的是（）</p><p class="qopt">A. 轿车以90km/h在平直公路上匀速行驶时，所受阻力 <span class="tex" data-tex="F_{ 阻 }"></span> 的大小为2 <span class="tex" data-tex="\times 1 0 ^ { 3 } \mathrm { N }"></span></p><p class="qopt">B. 驾驶员启动电磁阻尼轿车做匀减速运动，速度变为 <span class="tex" data-tex="v _ { 2 } = 7 2 \mathrm { k m } / \mathrm { l }"></span> h过程的时间为3.2s</p><p class="qopt">C. 轿车从90km/h减速到72km/h过程中，获得的电能 <span class="tex" data-tex="E_{ 电 } = 6.3 \times 10^{4}  J"></span></p><p class="qopt">D. 轿车仅用其在上述或速过程中获得的电能 <span class="tex" data-tex="E_{ 电 }"></span> 维持 <span class="tex" data-tex="7 2 \mathrm { k m } / \mathrm { h }"></span> 匀速运动的距离为31.5m</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>ACD</b></p><p class="aexp">A选项: <span class="tex" data-tex="v_{1}=90\mathrm{km/h}=25\mathrm{m/s}"></span> ，汽车牵引力与输出功率的关系: <span class="tex" data-tex="P = F_{ 牵 }"></span> v可得:<span class="tex" data-tex="F_{ 牵 } = \frac{P}{v_{1}} = \frac{50 \times 10^{3}}{25} N  = 2 \times 10^{3} N"></span> ，故A正确；B选项:驾驶员启动电磁阻尼，功率不变，轿车做变减速运动，故B错误；C选项:当轿车匀速行驶时，牵引力与阻力大小相等，即 <span class="tex" data-tex="f = 2 \times 1 0 ^ { 3 } \mathrm { N }"></span> ，在减速过程中，注意到发动机只有 <span class="tex" data-tex="\frac { 1 } { 5 }"></span> P用于汽车的牵引根据动能定理有: <span class="tex" data-tex="\frac { 1 } { 5 } P t - f L = \frac { 1 } { 2 } m v _ { 2 } ^ { 2 } - \frac { 1 } { 2 } m v _ { 1 } ^ { 2 }"></span>代入数据解得: <span class="tex" data-tex="P t = 1 . 5 7 5 \times 1 0 ^ { 5 } \mathrm { J }"></span>电源获得的电能为: <span class="tex" data-tex="E_{ 电 } = \frac{1}{2} \times \frac{4}{5} P t = 6.3 \times 10^{4}  J"></span> ，故C正确；D选项:轿车在平直公路上匀速行驶可知: <span class="tex" data-tex="E_{ 电 } = F_{ 阻 } L&#x27;"></span> ，代入数据解得: <span class="tex" data-tex="L ^ { \prime } = 3 1 . 5 \mathrm { m }"></span> ，故D正确.故选ACD.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="30" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">30.</b> 质量为 <span class="tex" data-tex="m = 1 0 ^ { 3 } \mathrm { k g }"></span> 的汽车在平直的公路上以某一初速度开始加速运动，最后达到了一个稳定速度上述全过程中其加速度a和速度的倒数 <span class="tex" data-tex="( \frac { 1 } { v } )"></span> 的关系图像如图所示.根据图像所给信息，不能求出的物理量有()
+
+<img class="qimg" src="img/L14/p-30.jpg"></p><p class="qopt">A. 汽车的功率</p><p class="qopt">B. 汽车行驶的最大速度</p><p class="qopt">C. 汽车所受到阻力</p><p class="qopt">D. 汽车运动到最大速度所需的时间</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">暂无</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="31" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">31.</b> 如图，用跨过光滑定滑轮的缆绳将海面上一艘失去动力的小船沿直线拖向岸边.已知拖动缆绳的电动机功率恒为P，小船的质量为m，小船受到的阻力大小恒为f，经过A点时的速度大小为v0，小船从A点沿直线加速运动到B点经历时间为t₁，A、B两点间距离为d，缆绳质量忽略不计.求:
+
+<img class="qimg" src="img/L14/p-31.jpg">
+
+(1）小船从A点运动到B点的全过程克服阻力做的功 <span class="tex" data-tex="W _ { f }"></span>
+
+(2)小船经过B点时的速度大小 <span class="tex" data-tex="\scriptstyle \lambda v _ { 1 }"></span>
+
+(3)小船经过B点时的加速度大小a</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）</b></p><p class="aexp">（1）小船从A点运动到B点克服阻力做功 <span class="tex" data-tex="W _ { f } = f d \textcircled { 1 }"></span></p><p class="aexp">(2）小船从A点运动到B点，电动机牵引绳对小船做功 <span class="tex" data-tex="W = P t _ { 1 } \textcircled { 2 }"></span>由动能定理有 <span class="tex" data-tex="W - W_{f} = \frac{1}{2}mv_{1}^{2} - \frac{1}{2}mv_{0}^{2}"></span>由①②③式解得 <span class="tex" data-tex="v _ { 1 } = \sqrt { v _ { 0 } ^ { 2 } + \frac { 2 } { m } ( P t _ { 1 } - f d ) }"></span></p><p class="aexp">(3）设小船经过B点时绳的拉力大小为 <span class="tex" data-tex="F"></span> ，绳与水平方向夹角为θ，电动机牵引绳的速度大小为u，则 <span class="tex" data-tex="P = F u \textcircled { 5 }"></span> <span class="tex" data-tex="u = v_{1} \cos \theta"></span>由牛顿第二定律有 <span class="tex" data-tex="F \cos \theta - f = m a \textcircled { 7 }"></span>由④⑤⑥⑦式解得 <span class="tex" data-tex="a = \frac { P } { \sqrt { m ^ { 2 } v _ { 0 } ^ { 2 } + 2 m ( P t _ { 1 } - f d ) } } - \frac { f } { m } ."></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="32" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">32.</b> 一物块沿倾角为θ的斜坡向上滑动.当物块的初速度为v时，上升的最大高度为H，如图所示；当物块的初速度为 <span class="tex" data-tex="\frac { v } { 2 }"></span> 时，上升的最大高度记为h.重力加速度大小为g.物块与斜坡间的动摩擦因数和h分别为（) v H A</p><p class="qopt">A. <span class="tex" data-tex="\tan \theta  和  \frac{H}{2}"></span></p><p class="qopt">B. <span class="tex" data-tex="\left( \frac{v^{2}}{2gH} - 1 \right) \tan \theta  和  \frac{H}{2}"></span></p><p class="qopt">C. <span class="tex" data-tex="\tan \theta  和  \frac{H}{4}"></span></p><p class="qopt">D. <span class="tex" data-tex="( \frac{v^{2}}{2gH} - 1 ) \tan \theta  和  \frac{H}{4}"></span>
+
+<img class="qimg" src="img/L14/p-32.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">物块向上做匀减速直线运动，根据受力可知，其加速度为: <span class="tex" data-tex="a = g \sin \theta + \mu g \cos \theta"></span> ，再根据匀变速位移速度关系，有: <span class="tex" data-tex="2 ( g \sin \theta + \mu g \cos \theta ) H = v ^ { 2 }"></span> <span class="tex" data-tex="2(g\sin\theta+\mu g\cos\theta)h=\left(\frac{v}{2}\right)^{2}"></span> ，联立解得: <span class="tex" data-tex="\mu = \left[ \frac { v ^ { 2 } } { 2 g H } - 1 \right] \tan \theta \; , \; h = \frac { H } { 4 }"></span>故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="33" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">33.</b> 某汽车在平直的公路上以初速度 <span class="tex" data-tex="\mathrm { i } v _ { 0 } \mathrm { i }"></span> 开始加速行驶，经过一段时间t后，汽车前进的位移大小为x，此时汽车恰好达到其最大速度 <span class="tex" data-tex="\mathbf { \dot { \boldsymbol { v } } _ { m } }"></span> ，设此过程中汽车的牵引力的功率P始终不变，汽车在运动时受到的阻力恒为f，则汽车的牵引力在这段时间内做功的是:① <span class="tex" data-tex="f v _ { \mathrm { m } } t"></span> ② <span class="tex" data-tex="\mathbf { \mathit { P t } } + \mathbf { \mathit { f x } }"></span> ③ <span class="tex" data-tex="\frac { 1 } { 2 } m v _ { \mathrm { m } } ^ { 2 } - \frac { 1 } { 2 } m v _ { 0 } ^ { 2 } + f x"></span> ④ <span class="tex" data-tex="\frac { 1 } { 2 } f t ( v _ { 0 } + v _ { \mathrm { m } } )"></span></p><p class="qopt">A. ①④</p><p class="qopt">B. ①③</p><p class="qopt">C. ②③</p><p class="qopt">D. ①②④</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">由于功率恒定，所以汽车牵引力做功可以直接表示为 <span class="tex" data-tex="W = P t"></span>对整个过程列动能定理可得 <span class="tex" data-tex="\frac { 1 } { 2 } m { v _ { \mathrm { m } } } ^ { 2 } - \frac { 1 } { 2 } m { v _ { 0 } } ^ { 2 } = W - f x"></span>解得 <span class="tex" data-tex="W = { \frac { 1 } { 2 } } m v _ { \mathrm { m } } ^ { 2 } - { \frac { 1 } { 2 } } m v _ { 0 } ^ { 2 } + f x"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="34" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">34.</b> 质量为m=1kg的小物块轻轻放在水平匀速运动的传送带上的P点，随传送带运动到A点后水平抛出，小物块恰好无碰撞的沿圆弧切线从B点进入竖直光滑圆弧轨道下滑.B、C为圆弧的两端点，其连线水平.已知圆弧半径 <span class="tex" data-tex="R = 1 . 0 \mathrm { m }"></span> ，圆弧对应圆心角 <span class="tex" data-tex="1 \theta = 1 0 6 ^ { \circ }"></span> ，轨道最低点为O，A点距水平面的高度 <span class="tex" data-tex="h = 0 . 8 \mathrm { m }"></span> .小物块离开C点后恰能无碰撞的沿固定斜面向上运动 <span class="tex" data-tex="(g = 10  m/s ^2"></span> <span class="tex" data-tex="\sin 3 7 ^ { \circ } = 0 . 6"></span> <span class="tex" data-tex="\cos 37^{\circ} = 0.8"></span> .试求:
+
+<img class="qimg" src="img/L14/p-33.jpg">
+
+(1）小物块离开A点的水平初速度 <span class="tex" data-tex="\bar { v } _ { 0 }"></span>
+
+(2)小物块经过O点时对轨道的压力.
+
+(3）若小物块与斜面之间的摩擦因数为 <span class="tex" data-tex="| \mu = 0 . 7 5 |"></span> ，斜面上CD间的距离？</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）</b></p><p class="aexp">（1）先计算平抛 <span class="tex" data-tex=": t = { \sqrt { \frac { 2 g } { h } } } = 0 . 4 \mathbf { s } ."></span> ，由速度偏角<span class="tex" data-tex="\tan \theta = \frac{gt}{v_0} = \tan 53^\circ = \frac{4}{3} \Rightarrow v_0 = 3\mathrm{m/s} ."></span>故答案为: <span class="tex" data-tex="\mathtt { 3 m / s }"></span></p><p class="aexp">（2）分析由A到O，由动能定理 <span class="tex" data-tex="mg(h + R - R\cos53^{\circ}) = \frac{1}{2}mv_{0}^{2}"></span>向心力牛二定律 <span class="tex" data-tex="N - m g = m { \frac { v _ { 0 } ^ { 2 } } { R } }"></span>联立可得: <span class="tex" data-tex="N = 4 3 \mathrm { N }"></span> ，方向竖直向下故答案为:43N，方向竖直向下</p><p class="aexp">（3）分析由O到D，由动能定理:<span class="tex" data-tex="-mg(R - R\cos53^{\circ} + x_{CD}\sin53^{\circ}) - \mu mg\cos53^{\circ} \cdot x_{CD} = 0 - \frac{1}{2}mv_{0}^{2}"></span>可得 <span class="tex" data-tex="x _ { C D } = 1 \mathrm { m }"></span>故答案为:1m.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+</div></section>
+<div id="fabs"><button class="fab ghost" id="fab-note"><span class="dot"></span><span class="t">讲授要点</span></button></div>
+<script src="../lib/katex.min.js"></script>
+<script>/* 课件：滚动阅读 + 三维演示开关 + 备注 */
+(function () {
+  'use strict';
+
+  /* ---------- 滚动出现 ---------- */
+  const io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) {
+        e.target.classList.add('on');
+        io.unobserve(e.target);
+      }
+    });
+  }, { rootMargin: '0px 0px -10% 0px', threshold: 0.05 });
+  document.querySelectorAll('.r').forEach(function (el) { io.observe(el); });
+
+  /* ---------- 题目图：按顺序一张一张加载（前面的先来） ---------- */
+  const qimgs = Array.prototype.slice.call(document.querySelectorAll('img.lazy-q'));
+  let busy = false;
+
+  function pickNext() {
+    const vh = window.innerHeight || 800;
+    // 视口附近优先，其余按文档顺序（从头往后）
+    const near = qimgs.find(function (im) {
+      if (im.dataset.loaded) return false;
+      const r = im.getBoundingClientRect();
+      return r.top < vh + 700 && r.bottom > -400;
+    });
+    if (near) return near;
+    return qimgs.find(function (im) { return !im.dataset.loaded; });
+  }
+
+  function pump() {
+    if (busy) return;
+    const im = pickNext();
+    if (!im) return;
+    busy = true;
+    im.dataset.loaded = '1';
+    im.addEventListener('load', function () {
+      busy = false;
+      im.classList.add('ready');
+      setTimeout(pump, 35);
+    }, { once: true });
+    im.addEventListener('error', function () {
+      busy = false;
+      setTimeout(pump, 500);
+    }, { once: true });
+    im.src = im.dataset.src;
+  }
+
+  let tick = 0;
+  window.addEventListener('scroll', function () {
+    if (++tick % 5) return;
+    if (!busy) pump();
+  }, { passive: true });
+
+  if (qimgs.length) {
+    if (document.readyState === 'complete') setTimeout(pump, 120);
+    else window.addEventListener('load', function () { setTimeout(pump, 120); });
+  }
+
+
+  /* ---------- 顶部进度 ---------- */
+  const bar = document.getElementById('progress');
+  function onScroll() {
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0).toFixed(2) + '%';
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+
+  /* ---------- 备注 ---------- */
+  const noteBtn = document.getElementById('fab-note');
+  function toggleNotes() {
+    const on = document.body.classList.toggle('show-notes');
+    if (noteBtn) noteBtn.querySelector('.t').textContent = on ? '隐藏要点' : '讲授要点';
+  }
+
+  if (noteBtn) noteBtn.addEventListener('click', toggleNotes);
+
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'n' || e.key === 'N') toggleNotes();
+  });
+
+  /* ---------- 题目卡：点一下出答案 ---------- */
+  document.querySelectorAll('.figure.q').forEach(function (fig) {
+    function toggle() {
+      const open = fig.classList.toggle('open');
+      const img = fig.querySelector('.ans img');
+      if (open && img && !img.getAttribute('src')) img.setAttribute('src', img.getAttribute('data-src'));
+      const hint = fig.querySelector('.qhint');
+      if (hint) hint.textContent = open ? '收起答案' : '点一下看答案';
+    }
+    fig.addEventListener('click', toggle);
+    fig.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    });
+  });
+
+  /* ---------- 给验收脚本用 ---------- */
+  window.__deck = {
+    count: document.querySelectorAll('.page').length,
+    notes: toggleNotes,
+    labUrl: (document.getElementById('fab-lab') || {}).href || '',
+    state: function () {
+      return { notes: document.body.classList.contains('show-notes') };
+    }
+  };
+})();
+
+
+/* ---------- 公式渲染（KaTeX） ---------- */
+(function () {
+  if (typeof katex === 'undefined') return;
+  var list = document.querySelectorAll('.tex');
+  for (var i = 0; i < list.length; i++) {
+    var el = list[i];
+    var src = el.getAttribute('data-tex') || '';
+    if (!src) continue;
+    try {
+      katex.render(src, el, { throwOnError: true, displayMode: false, strict: false });
+    } catch (e) {
+      el.textContent = src;
+      el.classList.add('tex-raw');
+    }
+  }
+})();
+</script></body></html>

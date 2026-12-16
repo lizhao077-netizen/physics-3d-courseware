@@ -1,0 +1,580 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>静电作用 · 网页课件</title>
+<link rel="stylesheet" href="../lib/katex.min.css">
+<style>:root{
+  --bg:#f7f8fb; --panel:#ffffff; --ink:#16202f; --ink2:#33415a; --dim:#5f6f86;
+  --line:#e2e7f0; --line2:#cfd7e4;
+  --cyan:#0d9c84; --cyan-d:#0a7d6a; --soft-cyan:#e9f7f4;
+  --amber:#d07a1c; --amber-d:#a85f10; --soft-amber:#fdf3e6;
+  --blue:#2f6fd0; --soft-blue:#ecf2fc;
+  --red:#c9433c; --violet:#6b4ec9;
+  --shadow:0 10px 30px rgba(22,32,47,.07);
+  --shadow-lg:0 22px 60px rgba(22,32,47,.16);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);line-height:1.72;
+  font-family:"Microsoft YaHei","PingFang SC","Source Han Sans SC",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+img,svg,canvas{max-width:100%}
+
+/* ---------- 进度条 ---------- */
+#progress{position:fixed;left:0;top:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,var(--cyan),var(--blue));transition:width .12s linear}
+
+/* ---------- 页面 ---------- */
+.page{padding:72px 0 64px;position:relative}
+.page .wrap{max-width:1040px;margin:0 auto;padding:0 48px;position:relative}
+.page.fresh{border-top:1px solid var(--line)}
+
+.cover{padding:0;min-height:92vh;display:flex;align-items:center;
+  background:linear-gradient(160deg,#ffffff 0%,#f2f6fc 55%,#eaf3f8 100%)}
+.cover .wrap{padding-top:40px;padding-bottom:40px}
+.cover .eyebrow{font-size:15px;letter-spacing:4px;color:var(--cyan-d);font-weight:700}
+.cover h1{font-size:76px;line-height:1.12;margin:18px 0 18px;letter-spacing:2px;font-weight:800}
+.cover .lead{font-size:22px;color:var(--ink2);max-width:760px}
+.cover .rule{width:92px;height:5px;border-radius:3px;margin:26px 0 0;
+  background:linear-gradient(90deg,var(--cyan),var(--blue))}
+
+.divider .bignum{font-size:120px;font-weight:900;line-height:.92;color:#e9eef7;
+  letter-spacing:-2px;margin-bottom:-6px}
+.divider h2{font-size:46px;margin-bottom:12px}
+.divider .lead{font-size:20px;color:var(--dim);max-width:720px}
+
+/* ---------- 标题层级 ---------- */
+.tag{display:inline-block;font-size:13px;letter-spacing:3px;color:var(--cyan-d);
+  font-weight:700;margin-bottom:10px}
+h2{font-size:38px;line-height:1.28;font-weight:800;letter-spacing:.3px;margin-bottom:22px}
+h3{font-size:19px;font-weight:700;color:var(--ink);margin-bottom:8px}
+p{font-size:18px;color:var(--ink2);margin-bottom:14px}
+.lead{font-size:21px;color:var(--ink2)}
+.small{font-size:15.5px;color:var(--dim);line-height:1.85}
+.hl{color:var(--cyan-d);font-weight:700}
+.hl2{color:var(--amber-d);font-weight:700}
+.hl3{color:var(--blue);font-weight:700}
+.warn{color:var(--red);font-weight:700}
+b{font-weight:700;color:var(--ink)}
+
+/* ---------- 版式 ---------- */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.cols.w6{grid-template-columns:1.05fr .95fr}
+.cols.w3{grid-template-columns:repeat(3,1fr)}
+.cols>*{min-width:0}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.stack{display:flex;flex-direction:column;gap:14px}
+.mt{margin-top:20px}.mt2{margin-top:32px}
+.ctr{display:flex;align-items:center;justify-content:center}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;
+  padding:20px 22px;box-shadow:var(--shadow)}
+.card.cy{background:var(--soft-cyan);border-color:#c7e9e2}
+.card.am{background:var(--soft-amber);border-color:#f0dcc0}
+.card p,.card li{font-size:16px;line-height:1.72;color:var(--ink2);margin-bottom:0}
+.card p+p{margin-top:8px}
+
+.figure{background:var(--panel);border:1px solid var(--line);border-radius:18px;
+  padding:14px 16px 8px;box-shadow:var(--shadow)}
+.figure figcaption{font-size:14px;color:var(--dim);text-align:center;padding:8px 0 6px}
+
+/* ---------- 题目卡（点击出答案） ---------- */
+.figure.q{cursor:pointer;padding:0;overflow:hidden;transition:border-color .18s,box-shadow .18s}
+.figure.q:hover{border-color:var(--cyan);box-shadow:0 12px 30px rgba(13,156,132,.13)}
+.figure.q:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.figure.q .qimg{padding:14px 16px 4px}
+.figure.q .qimg img{width:100%;display:block}
+.figure.q .ans{display:none;border-top:1px dashed var(--line2);background:#fbfcfe;padding:12px 16px 14px}
+.figure.q .ans img{width:100%;display:block}
+
+/* 题目图：加载中占位（宽高已由属性占好，不会跳动） */
+.figure.q img.lazy-q{background:linear-gradient(100deg,#f1f4f9 25%,#e6edf6 45%,#f1f4f9 65%);
+  background-size:220% 100%;animation:qload 1.5s linear infinite;border-radius:6px}
+.figure.q img.lazy-q.ready{background:none;animation:none}
+@keyframes qload{0%{background-position:120% 0}100%{background-position:-40% 0}}
+
+.figure.q.open .ans{display:block}
+.figure.q .qhint{font-size:13.5px;font-weight:700;color:var(--cyan-d);text-align:right;
+  padding:4px 16px 12px}
+.figure.q .qhint::after{content:" ↓"}
+.figure.q.open .qhint::after{content:" ↑"}
+
+/* ---------- 列表 ---------- */
+ul.dot{list-style:none;display:flex;flex-direction:column;gap:11px}
+ul.dot>li{font-size:17.5px;line-height:1.7;color:var(--ink2);padding-left:24px;position:relative}
+ul.dot>li::before{content:"";position:absolute;left:2px;top:.66em;width:8px;height:8px;
+  border-radius:2px;background:var(--cyan);transform:rotate(45deg)}
+ul.num{list-style:none;counter-reset:n;display:flex;flex-direction:column;gap:13px}
+ul.num>li{counter-increment:n;position:relative;padding-left:50px;font-size:17.5px;
+  line-height:1.7;color:var(--ink2)}
+ul.num>li::before{content:counter(n);position:absolute;left:0;top:2px;width:30px;height:30px;
+  border-radius:9px;background:var(--soft-cyan);border:1px solid #bfe4dc;color:var(--cyan-d);
+  font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center}
+
+/* ---------- 公式 ---------- */
+.fml{font-family:"Cambria Math",Georgia,"Times New Roman",serif;font-size:30px;line-height:1.7;
+  text-align:center;color:var(--ink);background:var(--soft-cyan);border:1px solid #c7e9e2;
+  border-radius:14px;padding:14px 20px;margin:16px 0;overflow-x:auto}
+.fml i{font-style:italic;color:var(--cyan-d);padding:0 1px}
+.fml.big{font-size:38px;padding:18px 22px;background:var(--panel);border-color:#cfe9e4;
+  box-shadow:var(--shadow)}
+.fml.am{background:var(--soft-amber);border-color:#f0dcc0}
+.fml.am i{color:var(--amber-d)}
+.fml .op{color:var(--dim);padding:0 6px;font-style:normal}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.72em;line-height:1.18;margin:0 4px}
+.frac>span:first-child{border-bottom:1.5px solid rgba(22,32,47,.5);padding:0 6px 2px}
+
+/* ---------- 表格 ---------- */
+.tbl{width:100%;border-collapse:collapse;font-size:16.5px;background:var(--panel);
+  border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:10px}
+.tbl th{text-align:left;font-weight:700;color:var(--ink);padding:13px 14px;
+  background:#f1f4fa;border-bottom:1px solid var(--line);font-size:15.5px}
+.tbl td{padding:13px 14px;border-bottom:1px solid var(--line);color:var(--ink2);line-height:1.6}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .k{color:var(--amber-d);font-weight:700}
+.tbl.center td,.tbl.center th{text-align:center}
+
+/* ---------- 滚动出现 ---------- */
+.r{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.3,1)}
+.r.on{opacity:1;transform:none}
+
+/* ---------- 备注 ---------- */
+.note{display:none;margin-top:26px;padding:16px 18px;border-radius:12px;
+  background:#fffbe9;border:1px dashed #e8d9a8;font-size:15px;line-height:1.8;color:#6b5c2e}
+.note::before{content:"讲授要点";display:block;font-size:11.5px;letter-spacing:2px;
+  color:#a8873a;font-weight:700;margin-bottom:6px}
+body.show-notes .note{display:block}
+
+/* ---------- 浮动按钮 ---------- */
+#fabs{position:fixed;right:26px;bottom:26px;z-index:55;display:flex;flex-direction:column;
+  gap:10px;align-items:flex-end}
+a.fab{text-decoration:none}
+.fab{display:inline-flex;align-items:center;gap:9px;font-size:14.5px;font-weight:700;
+  color:#fff;background:linear-gradient(180deg,#12a88e,#0b8f79);border:none;border-radius:999px;
+  padding:12px 20px;cursor:pointer;box-shadow:0 10px 26px rgba(11,143,121,.32);
+  transition:transform .15s,box-shadow .15s;font-family:inherit}
+.fab:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(11,143,121,.4)}
+.fab.ghost{background:#fff;color:var(--ink2);border:1px solid var(--line2);
+  box-shadow:0 8px 22px rgba(22,32,47,.1);font-weight:600}
+.fab .dot{width:8px;height:8px;border-radius:50%;background:#fff;opacity:.9}
+.fab.ghost .dot{background:var(--line2)}
+
+/* ---------- 三维演示浮层 ---------- */
+
+/* ---------- 小按钮 ---------- */
+.ctl{display:inline-flex;align-items:center;gap:9px;font-family:inherit;font-size:15px;
+  color:var(--ink2);background:var(--panel);border:1px solid var(--line2);border-radius:10px;
+  padding:9px 16px;cursor:pointer;transition:.15s;margin-top:6px}
+.ctl:hover{border-color:var(--cyan);color:var(--cyan-d)}
+.ctl .dot{width:8px;height:8px;border-radius:50%;background:var(--cyan)}
+.ck{color:var(--cyan-d);font-weight:700}
+
+/* ---------- 打印 ---------- */
+@media print{
+  #fabs,#progress{display:none}
+  .page{page-break-after:always;padding:24px 0}
+  .r{opacity:1;transform:none}
+}
+
+@media (max-width:860px){
+  .page .wrap{padding:0 26px}
+  .cols,.cols.w6,.cols.w3{grid-template-columns:1fr}
+  .cover h1{font-size:48px}
+  h2{font-size:28px}
+  .fml{font-size:23px}
+  .fml.big{font-size:27px}
+  #fabs{right:14px;bottom:14px}
+}
+
+/* ---------- 表格（对比 / 步骤） ---------- */
+table{width:100%;border-collapse:separate;border-spacing:0 9px;margin:4px 0 2px}
+thead th{font-size:13.5px;color:var(--dim);font-weight:700;text-align:left;padding:2px 16px 0}
+tbody td{padding:14px 16px;background:var(--panel);font-size:19px;color:var(--ink2);
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);vertical-align:middle}
+tbody td:first-child{border-left:1px solid var(--line);border-radius:13px 0 0 13px;
+  font-weight:700;color:var(--cyan-d);white-space:nowrap}
+tbody td:last-child{border-right:1px solid var(--line);border-radius:0 13px 13px 0}
+tbody tr{box-shadow:var(--shadow)}
+
+/* ---------- 题目正文（文字 + 裁剪配图） ---------- */
+.figure.q .qtext{font-size:17.5px;line-height:1.85;color:var(--ink)}
+.figure.q .qline{margin:0 0 8px;text-align:justify}
+.figure.q .qline .qno{color:var(--cyan-d);margin-right:2px}
+.figure.q .qopt{display:inline-block;width:48%;vertical-align:top;margin:0 0 2px;font-size:17.5px}
+.figure.q .qfigs{margin:12px 0 10px;display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end}
+.figure.q .qfigs img{display:block;max-width:100%;height:auto}
+
+.figure.q .qfigs .cap{font-size:14px;color:var(--dim);text-align:center;margin-top:4px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.86em;line-height:1.15;margin:0 .18em}
+.fr>span:first-child{border-bottom:1px solid currentColor;padding:0 .18em}
+.fr>span:last-child{padding:0 .18em}
+.rt{border-top:1px solid currentColor;padding:0 1px;margin-right:-1px}
+
+/* ---------- 文字版答案 ---------- */
+.figure.q .atext{font-size:16.5px;line-height:1.9;color:var(--ink2)}
+.figure.q .atext .alab{color:var(--blue);font-weight:700;margin:0 0 8px}
+.figure.q .atext .alab b{color:var(--cyan-d)}
+.figure.q .atext .aexp{margin:0 0 6px;text-align:justify}
+.figure.q .atext .aexp:last-child{margin-bottom:0}
+
+/* ---------- 题目卡内边距（别贴着边框） ---------- */
+.figure.q .qtext{padding:22px clamp(18px,2.4vw,30px) 6px}
+.figure.q .qhint{padding-right:clamp(18px,2.4vw,30px)}
+.figure.q .atext{padding:4px 2px}
+
+/* ---------- 不同屏幕适配 ---------- */
+.page .wrap{padding:0 clamp(18px,4vw,52px)}
+h2{font-size:clamp(26px,3.1vw,38px)}
+.cover h1{font-size:clamp(36px,6.4vw,76px)}
+.cover .lead{font-size:clamp(17px,1.6vw,22px)}
+.figure.q .qtext{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .qopt{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .atext{font-size:clamp(15px,.4vw + 13px,17.5px)}
+
+.figure.q .qfigs{gap:clamp(10px,1.6vw,22px)}
+.fml{overflow-x:auto;overflow-y:hidden}
+table{display:table;width:100%}
+.tblwrap{overflow-x:auto}
+
+@media (max-width:760px){
+  .page{padding:48px 0 44px}
+  .figure.q .qopt{display:block;width:100%}
+  .figure.q .qfigs{justify-content:flex-start}
+  
+  tbody td{font-size:16px;padding:11px 12px}
+  thead th{padding:2px 12px 0}
+  .note{font-size:14px}
+}
+@media (max-width:480px){
+  .figure.q .qtext{padding:16px 14px 4px}
+  .figure.q .qhint{padding-right:14px}
+  
+}
+
+.m_img img{max-width:100%}
+.qtext img.qimg{max-width:100%;display:block;margin:10px 0}
+.tex-raw{font-family:ui-monospace,Consolas,monospace;font-size:.92em;color:#33415a;background:#f1f5fa;border-radius:4px;padding:0 3px}
+</style></head><body>
+<div id="progress"></div>
+<section class="page cover"><div class="wrap"><div class="tag">高中物理</div><h1>静电作用</h1><div class="rule"></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>04静电作用</h2></div><p><img class="qimg" src="img/L24/p-01.jpg"></p>
+<p>知识结构</p>
+<p>【必备知识】静电平衡</p>
+<p>静电现象</p>
+<p>【必备知识】静电屏蔽</p>
+<p><img class="qimg" src="img/L24/p-02.jpg"></p>
+<p>学习目标</p>
+<p>掌握静电平衡与静电屏蔽的原理，并会判断是否处于静电平衡状态</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>一、 【必备知识】静电平衡</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><h2>习题</h2></div><figure class="figure q r" data-q="01" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">1.</b> 静电感应现象及静电平衡
+
+(1)把金属导体放在外电场 <span class="tex" data-tex="E _ { 0 }"></span> 中，由于导体内的自由电子受电场力作用而定向运动，使导体的两个端面出现等量的异种电荷，这种现象叫静电感应。
+
+<img class="qimg" src="img/L24/p-03.jpg">
+
+<img class="qimg" src="img/L24/p-04.jpg">
+
+<img class="qimg" src="img/L24/p-05.jpg">
+
+(2）发生静电感应的导体两端感应的等量异种电荷形成一附加电场 <span class="tex" data-tex="E ^ { \prime }"></span> ，当附加电场与外电场完全抵消，即 <span class="tex" data-tex="E ^ { \prime } = E \mathbb { H }"></span> 寸，导体内实际电场 <span class="tex" data-tex="E = 0"></span> ，自由电子的定向移动停止，这时的导体处于静电平衡状态。
+
+(3)静电平衡状态下导体特点:
+
+①导体内部的场强（即合场）处处为零；
+
+②整个导体是个等势体，它的表面是个等势面；
+
+③导体表面任意点的场强方向与该表面垂直。
+
+2.电荷分布特点:
+
+(1)带电导体的净电荷分布在导体外表面
+
+(2)受导体的形状影响，电荷分布不均匀，曲率半径大的地方电荷的密度小，曲率半径小的地方电荷的密度大。
+
+如图所示的处于静电平衡状态的导体（原来不带电），离场源电荷较近和较远的两端将感应出等量的异种电荷，感应电荷在两端的外表面，导体右端较左端尖锐，电荷密度大。
+
+## 重点知识
+
+(1）静电平衡:静电感应时，导体中没有电荷定向移动的状态，叫做静电平衡状态
+
+（2）特征:
+
+①导体内部的场强处处为零；（外电场和感应电荷电场的合场强）
+
+②导体是等势体，表面是等势面；
+
+③导体表面上任一点的场强方向跟表面在该点的切面垂直；
+
+④导体所带的电荷分布在导体表面上.越尖锐的地方电荷密度越大，凹陷的位置几乎没有电荷
+
+## 2. 随堂巩固
+
+类型一:静电平衡（感应起电模型的进阶讨论）</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="01" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">1.</b> 长为的金属棒原来不带电，现将一带电量为q的正点电荷放在距棒左端R处，将另一带电量为q的负点电荷放在距棒右端R处.如图所示，当达到静电平衡时，棒上感应电荷在棒内中点O处产生的电场强度的大小为方向
+
+<img class="qimg" src="img/L24/p-06.jpg"></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>$\frac</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="02" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">2.</b> 如图所示，在真空中把一绝缘导体AB向带负电的小球P缓慢靠近(不接触，且未发生放电现象)时，下列说法中正确的是（)
+
+<img class="qimg" src="img/L24/p-07.jpg">
+
+<img class="qimg" src="img/L24/p-08.jpg"></p><p class="qopt">A. B端的感应电荷越来越多</p><p class="qopt">B. 导体内部场强越来越大</p><p class="qopt">C. 导体的感应电荷在M点的产生的场强大于在N点产生的场强</p><p class="qopt">D. 导体的感应电荷在M、N点的产生的场强相等</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>AC</b></p><p class="aexp">解:A、离的越近，导体上的电子与负电荷排斥力越大，越会向左排斥，故N端带负电荷越多，M端带的正电荷也越多，故A正确；B、导体处于静电平衡状态，内部场强处处为零，故B错误；C、D、导体处于静电平衡状态，内部场强处处为零，即感应电荷的场强和带电小球的场强等大反向、共线，由于带电小球在M点产生的场强大，故感应电荷在M点产生的场强也大，故C正确，D错误。故选:AC。</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="03" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">3.</b> 如图所示，在真空中把一不带电的绝缘导体AB放在一带负电的小球P附近，处于静电平衡状态.M、N代表导体内部的两点，取无穷远处电势为零，此时导体的电势为φ，下列说法正确的是（）
+
+<img class="qimg" src="img/L24/p-09.jpg"></p><p class="qopt">A. 导体静电平衡后，感应电荷在M点的场强大于N点的场强</p><p class="qopt">B. 用手接触一下A端，然后离开，则绝缘导体带负电</p><p class="qopt">C. 用手接触一下B端，然后离开，再将P球移走，则导体的电势大于φ</p><p class="qopt">D. 将导体AB向小球P靠近一段距离（不接触）重新平衡后，感应电荷电量增加，导体内部场强变大</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>AC</b></p><p class="aexp">略.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="04" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">4.</b> 如图所示，验电器带有少量正电荷，将一带负电的小球从远处逐渐靠近验电器的金属球，此过程可能看到金属箔片张开的角度()
+
+<img class="qimg" src="img/L24/p-10.jpg"></p><p class="qopt">A. 不断增大</p><p class="qopt">B. 先减小至零，后逐渐增大</p><p class="qopt">C. 先增大，后减小</p><p class="qopt">D. 先增大，后不变</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">略.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="05" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">5.</b> 如图所示，在原来不带电的金属细杆a6附近P处，放置一个正点电荷，达到静电平衡后（）a b C d P</p><p class="qopt">A. a端的电势比b端的高</p><p class="qopt">B. 6端的电势比d点的低</p><p class="qopt">C. 杆内c处场强的方向由b指向a</p><p class="qopt">D. 杆内c处场强的方向由a指向b
+
+<img class="qimg" src="img/L24/p-11.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">本题考查静电平衡相关知识:处于静电平衡的导体，内部场强由外场强和感应电荷产生的场强组成，并且大小相等，方向相反，所以导体内部场强处处为零，电场力就不做功，因此导体也是个等势体，所以 <span class="tex" data-tex=". \varphi _ { a } = \varphi _ { b }"></span> ，由正电荷周围的电场线分布可知，沿着电场线方向电势逐渐降低，所以 <span class="tex" data-tex=". \varphi _ { d } &gt; \varphi _ { _ b }"></span>故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="06" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">6.</b> 如图所示，水平金属板A、B分别与电源两极相连，带电油滴处于静止状态。现将B板右端向下移动一小段距离，两金属板表面仍均为等势面，则该油滴（)
+
+<img class="qimg" src="img/L24/p-12.jpg">
+
+· 油滴</p><p class="qopt">A. 仍然保持静止</p><p class="qopt">B. 竖直向下运动</p><p class="qopt">C. 向左下方运动</p><p class="qopt">D. 向右下方运动</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">解:B板右端向下移动一小段距离，两板间的平均距离增大，根据 <span class="tex" data-tex="E = { \frac { U } { d } }"></span> 可知液滴所在处电场强度减小，油滴竖直方向将向下运动；由于两金属板表面仍均为等势面，电场线应该与等势面垂直，所以油滴靠近B板时，电场线方向斜向右上方，如图所示，故水平方向油滴向右运动；所以油滴向右下方运动，故D正确、ABC错误。</p><p class="aexp"><img class="qimg" src="img/L24/p-13.jpg"></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="07" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">7.</b> 如图所示，金属壳放在光滑的绝缘水平垫上，能起到屏蔽外电场或内电场作用的是（）</p><p class="qopt">A.
+
+<img class="qimg" src="img/L24/p-17.jpg"></p><p class="qopt">B.
+
+<img class="qimg" src="img/L24/p-18.jpg"></p><p class="qopt">C.
+
+<img class="qimg" src="img/L24/p-19.jpg"></p><p class="qopt">D.
+
+<img class="qimg" src="img/L24/p-20.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>ABD</b></p><p class="aexp">A选项:当正电荷放在金属壳外时，使金属壳左端带负电荷，右端带正电荷，两端出现电压，导致感应电场与外电场相叠加，所以内部电场强度为零.起到屏蔽的作用，故A正确；</p><p class="aexp"><img class="qimg" src="img/L24/p-21.jpg"></p><p class="aexp">B选项:当正电荷放在金属壳外时，使金属壳左端带负电荷，由于右端接地，则不带电，两端仍出现电压，导致感应电场与外电场相叠加，所以内部电场强度为零.起到屏蔽的作用，故B正确；C选项:当正电荷放在金属壳内时，使金属内壳带负电荷，外壳带正电荷，出现电场，导致出现感应电场没起到屏蔽的作用，故C错误；D选项:当正电荷放在金属壳内时，由于接地，则使金属壳外不带电，内部左端带负电荷，右端带正电荷，而外部没有电场，从而起到屏蔽的作用，故D正确.故选 ABD.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="08" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">8.</b> 一金属球原来不带电，沿球的一条直径的延长线上放置一根均匀带电的细杆MN，如图所示，金属球内直径上a、b、c三点的场强分别为 <span class="tex" data-tex="E _ { a }  、 E _ { b }  、 E _ { c }"></span> ，则（）a b M N C C</p><p class="qopt">A. <span class="tex" data-tex="E _ { a }"></span> 最大</p><p class="qopt">B. <span class="tex" data-tex="E _ { b }"></span> 最大</p><p class="qopt">C. <span class="tex" data-tex="E _ { c }"></span> 最大</p><p class="qopt">D. <span class="tex" data-tex="E _ { a } = E _ { b } = E _ { c }"></span></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="01" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">1.</b> 电像法
+
+导体或介质分界面附近存在电荷时，用一个或多个虚设的等效电荷代替边界上感应电荷的影响，从而解决问题的的方法。这些等效电荷称为像电荷，电像法的实质就是将一给定的静电场变化为另一个易于计算的等效静电场。
+
+2.使用电像法的原则①不能破坏区域内给定的电荷分布；②使用电像法时合场强应与原场相同（可理解成电场分布不改变）3.常见模型举—接地平面导体板
+
+如图1所示，在一接地的无限大平面导体板上方有一点电荷Q，在导体板上下表面分别出现感应电荷，且给出导体板上方电场线分布。我们可以使用电像法，可看作是没有导体板存在时，由点电荷Q与其像电荷-Q共同激发的上半部分，如图2所示；像电荷-Q与点电荷Q关于导体板镜面对称。
+
+<img class="qimg" src="img/L24/p-22.jpg">
+
+图1
+
+<img class="qimg" src="img/L24/p-23.jpg">
+
+图2
+
+## 2. 随堂巩固</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="09" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">9.</b> 如图所示，在水平放置的光滑接地金属板中点的正上方，有带正电的点电荷Q，一表面绝缘带正电的金属球（可视为质点，且不影响原电场）自左以速度v开始在金属板上向右运动，在运动过程中（）+Q</p><p class="qopt">A. 小球先做减速后加速运动</p><p class="qopt">B. 小球做匀速直线运动</p><p class="qopt">C. 小球受的电场力不做功</p><p class="qopt">D. 电场力对小球先做正功后做负功
+
+<img class="qimg" src="img/L24/p-24.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BC</b></p><p class="aexp">金属板在Q的电场中达到静电平衡时，金属板是一个等势体，表面是一个等势面.表面的电场线与金属表面垂直，小球所受电场力与金属板表面垂直，在金属板上向右运动的过程中，电场力方向与位移方向垂直，对小球不做功，根据动能定理得知，小球的动能不变，速度不变所以小球做匀速直线运动；故选BC.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="10" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">10.</b> MN为足够大的不带电的金属板，在其右侧距离为d的位置放一个电荷量为+g的点电荷O，金属板右侧空间的电场分布如图甲所示，P是金属板表面上与点电荷O距离为r的一点.几位同学想求出P点的电场强度大小，但发现问题很难，经过研究，他们发现图甲所示的电场分布与图乙中虚线右侧的电场分布是一样的.图乙中是两等量异号点电荷的电场线分布，其电荷量的大小均为q，它们之间的距离为2d，虚线是两点电荷连线的中垂线.由此他们分别对甲图P点的电场强度方向和大小做出以下判断，其中正确的是（）
+
+<img class="qimg" src="img/L24/p-25.jpg">
+
+<img class="qimg" src="img/L24/p-26.jpg">
+
+乙
+
+A. 方向沿P点和O点电荷的连线向左，大小为 二 <span class="tex" data-tex="\frac { 2 k q d } { r ^ { 3 } }"></span> <span class="tex" data-tex="\frac { 2 k q \sqrt { r ^ { 2 } - d ^ { 2 } } } { r ^ { 3 } }"></span> C. 方向垂直于金属板向左，大小为 <span class="tex" data-tex="\frac { 2 k q d } { r ^ { 3 } }"></span> D. 方向垂直于金属板向左，大小为 <span class="tex" data-tex="\frac { 2 k q \sqrt { r ^ { 2 } - d ^ { 2 } } } { r ^ { 3 } }"></span></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">根据P点的电场线方向可以得P点的电场强度方向是垂直于金属板向左，两异号点电荷电荷量的大小均为q，它们之间的距离为2d，P点与点电荷O之间的距离为r，根据点电荷的场强公式 <span class="tex" data-tex="E = { \frac { k Q } { r ^ { 2 } } }"></span> ，P点的电场是由两异号点电荷分别产生的场强叠加产生的.根据场强的叠加法则和几何关系得:大小为 <span class="tex" data-tex="\frac { 2 k q d } { r ^ { 3 } }"></span>故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="11" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">11.</b> 如图所示， <span class="tex" data-tex="xOy 平"></span> 面是无穷大导体的表面，该导体充满zくO的空间， <span class="tex" data-tex="z &gt; O"></span> 的空间为真空.将电荷为+q的点电荷置于z轴上 <span class="tex" data-tex="z = h  处"></span> ，则在 <span class="tex" data-tex="[ x O y ]"></span> 平面上会产生感应电荷.空间任意一点处的电场皆是由点电荷q和导体表面上的感应电荷共同激发的，已知静电平衡时导体内部场强处处为零，则在z轴<span class="tex" data-tex="上 z=\frac{h}{3}"></span> 处的场强大小为（k为静电力常量）（）
+
+<img class="qimg" src="img/L24/p-27.jpg"></p><p class="qopt">A. <span class="tex" data-tex="k \frac { 4 q } { h ^ { 2 } }"></span></p><p class="qopt">B. <span class="tex" data-tex="k \frac { 4 5 q } { 1 6 h ^ { 2 } }"></span></p><p class="qopt">C. <span class="tex" data-tex="k \frac { 3 2 q } { 9 h ^ { 2 } }"></span></p><p class="qopt">D. <span class="tex" data-tex="k \frac { 4 0 q } { 9 h ^ { 2 } }"></span></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">略.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="12" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">12.</b> 如图所示是法拉第圆筒实验装置示意图，验电器A原来不带电，验电器B原来带有电荷.金属小球e直接固定于绝缘手柄上，金属小球f用一较长的导体棒（长度大于圆筒的深度）相连后固定于绝缘手柄上，则下列操作中，能使验电器A带电的是（）
+
+<img class="qimg" src="img/L24/p-28.jpg"></p><p class="qopt">A. 使e与B的圆筒外壁接触后再与A的圆筒内壁接触</p><p class="qopt">B. 使e与B的圆筒内壁接触后再与A的圆筒外壁接触</p><p class="qopt">C. 使f与B的圆筒外壁接触后再与A的圆筒内壁接触</p><p class="qopt">D. 使f与B的圆筒内壁接触后再与A的圆筒外壁接触</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>ACD</b></p><p class="aexp">AC选项:本题通过接触带电来转移电荷，电荷分布在导体的外表面，因此与e或f与其外壁接触，都能使部分电荷转移到小球上，然后与A圆筒内表面接触，这样电荷可以全部转移到A的外部，故AC正确；B选项:使e与B的圆筒内壁接触的过程中e不能带上电荷，再与A的圆筒外壁接触时A不能带上电荷.故B错误；D选项:由于与f相连的金属棒的长度大于筒的深度，所以使f与B的圆筒内壁接触的过程中，超出圆筒的部分会带上电荷，再与A的圆筒外壁接触，内使f上的一部分电荷转移到A上，使A带上电荷.这种方法使A带的电荷比较少，故D正确.故选ACD.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="13" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">13.</b> 如图所示，金属球壳A带有正电，其上方有一小孔a，静电计B的金属球b用导线与金属小球c相连，以下操作所发生的现象正确的是()
+
+<img class="qimg" src="img/L24/p-29.jpg">
+
+<img class="qimg" src="img/L24/p-30.jpg"></p><p class="qopt">A. 将c移近A，但不与A接触，B会张开一定角度</p><p class="qopt">B. 将c与A外表面接触后移开A，B会张开一定角度</p><p class="qopt">C. 将c与A内表面接触时，B不会张开角度</p><p class="qopt">D. 将c从导线上解下，然后用绝缘细绳吊着从A中小孔置入A内，并与其内壁接触，再提出空腔，与b接触，B会张开一定角度</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>AB</b></p><p class="aexp">A选项:把C逐渐从远处向A靠近过程中，由于静电感应，结合逆着电场线方向，电势增加，则B的指针张开，故A正确；B选项:当把C与A的外表面接触，则C带正电，导致B的指针张开，故B正确；C选项:把C与A的内表面接触，静电平衡后，电荷只分布在外表面，但静电计仍处于外表面，则B指针会张开，故C错误；D选项:c与A内壁接触时，由于静电屏蔽，使小球c不带电；故再与b接触时，B不会张开角度，故D错误.故选AB.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="14" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">14.</b> 电工穿的高压作业服是用铜丝编织的，下列说法正确的是()</p><p class="qopt">A. 铜丝编织的衣服不易被拉破，所以用铜丝编织</p><p class="qopt">B. 铜丝必须达到一定的厚度，才能对人体起到保护作用</p><p class="qopt">C. 电工被铜丝编织的衣服所包裹，使体内电势保持为零，对人体起保护作用</p><p class="qopt">D. 电工被铜丝编织的衣服所包裹，使体内电场强度保持为零，对人体起保护作用</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">屏蔽服作用是在穿用后，使处于高压电场中的人体外表面各部位形成一个等电位屏蔽面，从而防护人体免受高压电场及电磁波的危害.等电位说明电势相等而不是等于0，等电势时电势差为0，电场强度为0.所以D正确，ABC错误</p><p class="aexp">故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+</div></section>
+<div id="fabs"><button class="fab ghost" id="fab-note"><span class="dot"></span><span class="t">讲授要点</span></button></div>
+<script src="../lib/katex.min.js"></script>
+<script>/* 课件：滚动阅读 + 三维演示开关 + 备注 */
+(function () {
+  'use strict';
+
+  /* ---------- 滚动出现 ---------- */
+  const io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) {
+        e.target.classList.add('on');
+        io.unobserve(e.target);
+      }
+    });
+  }, { rootMargin: '0px 0px -10% 0px', threshold: 0.05 });
+  document.querySelectorAll('.r').forEach(function (el) { io.observe(el); });
+
+  /* ---------- 题目图：按顺序一张一张加载（前面的先来） ---------- */
+  const qimgs = Array.prototype.slice.call(document.querySelectorAll('img.lazy-q'));
+  let busy = false;
+
+  function pickNext() {
+    const vh = window.innerHeight || 800;
+    // 视口附近优先，其余按文档顺序（从头往后）
+    const near = qimgs.find(function (im) {
+      if (im.dataset.loaded) return false;
+      const r = im.getBoundingClientRect();
+      return r.top < vh + 700 && r.bottom > -400;
+    });
+    if (near) return near;
+    return qimgs.find(function (im) { return !im.dataset.loaded; });
+  }
+
+  function pump() {
+    if (busy) return;
+    const im = pickNext();
+    if (!im) return;
+    busy = true;
+    im.dataset.loaded = '1';
+    im.addEventListener('load', function () {
+      busy = false;
+      im.classList.add('ready');
+      setTimeout(pump, 35);
+    }, { once: true });
+    im.addEventListener('error', function () {
+      busy = false;
+      setTimeout(pump, 500);
+    }, { once: true });
+    im.src = im.dataset.src;
+  }
+
+  let tick = 0;
+  window.addEventListener('scroll', function () {
+    if (++tick % 5) return;
+    if (!busy) pump();
+  }, { passive: true });
+
+  if (qimgs.length) {
+    if (document.readyState === 'complete') setTimeout(pump, 120);
+    else window.addEventListener('load', function () { setTimeout(pump, 120); });
+  }
+
+
+  /* ---------- 顶部进度 ---------- */
+  const bar = document.getElementById('progress');
+  function onScroll() {
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0).toFixed(2) + '%';
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+
+  /* ---------- 备注 ---------- */
+  const noteBtn = document.getElementById('fab-note');
+  function toggleNotes() {
+    const on = document.body.classList.toggle('show-notes');
+    if (noteBtn) noteBtn.querySelector('.t').textContent = on ? '隐藏要点' : '讲授要点';
+  }
+
+  if (noteBtn) noteBtn.addEventListener('click', toggleNotes);
+
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'n' || e.key === 'N') toggleNotes();
+  });
+
+  /* ---------- 题目卡：点一下出答案 ---------- */
+  document.querySelectorAll('.figure.q').forEach(function (fig) {
+    function toggle() {
+      const open = fig.classList.toggle('open');
+      const img = fig.querySelector('.ans img');
+      if (open && img && !img.getAttribute('src')) img.setAttribute('src', img.getAttribute('data-src'));
+      const hint = fig.querySelector('.qhint');
+      if (hint) hint.textContent = open ? '收起答案' : '点一下看答案';
+    }
+    fig.addEventListener('click', toggle);
+    fig.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    });
+  });
+
+  /* ---------- 给验收脚本用 ---------- */
+  window.__deck = {
+    count: document.querySelectorAll('.page').length,
+    notes: toggleNotes,
+    labUrl: (document.getElementById('fab-lab') || {}).href || '',
+    state: function () {
+      return { notes: document.body.classList.contains('show-notes') };
+    }
+  };
+})();
+
+
+/* ---------- 公式渲染（KaTeX） ---------- */
+(function () {
+  if (typeof katex === 'undefined') return;
+  var list = document.querySelectorAll('.tex');
+  for (var i = 0; i < list.length; i++) {
+    var el = list[i];
+    var src = el.getAttribute('data-tex') || '';
+    if (!src) continue;
+    try {
+      katex.render(src, el, { throwOnError: true, displayMode: false, strict: false });
+    } catch (e) {
+      el.textContent = src;
+      el.classList.add('tex-raw');
+    }
+  }
+})();
+</script></body></html>
