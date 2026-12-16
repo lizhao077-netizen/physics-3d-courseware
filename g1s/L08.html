@@ -1,0 +1,707 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第8讲 力的合成与分解 · 网页课件</title>
+<link rel="stylesheet" href="../lib/katex.min.css">
+<style>:root{
+  --bg:#f7f8fb; --panel:#ffffff; --ink:#16202f; --ink2:#33415a; --dim:#5f6f86;
+  --line:#e2e7f0; --line2:#cfd7e4;
+  --cyan:#0d9c84; --cyan-d:#0a7d6a; --soft-cyan:#e9f7f4;
+  --amber:#d07a1c; --amber-d:#a85f10; --soft-amber:#fdf3e6;
+  --blue:#2f6fd0; --soft-blue:#ecf2fc;
+  --red:#c9433c; --violet:#6b4ec9;
+  --shadow:0 10px 30px rgba(22,32,47,.07);
+  --shadow-lg:0 22px 60px rgba(22,32,47,.16);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);line-height:1.72;
+  font-family:"Microsoft YaHei","PingFang SC","Source Han Sans SC",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+img,svg,canvas{max-width:100%}
+
+/* ---------- 进度条 ---------- */
+#progress{position:fixed;left:0;top:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,var(--cyan),var(--blue));transition:width .12s linear}
+
+/* ---------- 页面 ---------- */
+.page{padding:72px 0 64px;position:relative}
+.page .wrap{max-width:1040px;margin:0 auto;padding:0 48px;position:relative}
+.page.fresh{border-top:1px solid var(--line)}
+
+.cover{padding:0;min-height:92vh;display:flex;align-items:center;
+  background:linear-gradient(160deg,#ffffff 0%,#f2f6fc 55%,#eaf3f8 100%)}
+.cover .wrap{padding-top:40px;padding-bottom:40px}
+.cover .eyebrow{font-size:15px;letter-spacing:4px;color:var(--cyan-d);font-weight:700}
+.cover h1{font-size:76px;line-height:1.12;margin:18px 0 18px;letter-spacing:2px;font-weight:800}
+.cover .lead{font-size:22px;color:var(--ink2);max-width:760px}
+.cover .rule{width:92px;height:5px;border-radius:3px;margin:26px 0 0;
+  background:linear-gradient(90deg,var(--cyan),var(--blue))}
+
+.divider .bignum{font-size:120px;font-weight:900;line-height:.92;color:#e9eef7;
+  letter-spacing:-2px;margin-bottom:-6px}
+.divider h2{font-size:46px;margin-bottom:12px}
+.divider .lead{font-size:20px;color:var(--dim);max-width:720px}
+
+/* ---------- 标题层级 ---------- */
+.tag{display:inline-block;font-size:13px;letter-spacing:3px;color:var(--cyan-d);
+  font-weight:700;margin-bottom:10px}
+h2{font-size:38px;line-height:1.28;font-weight:800;letter-spacing:.3px;margin-bottom:22px}
+h3{font-size:19px;font-weight:700;color:var(--ink);margin-bottom:8px}
+p{font-size:18px;color:var(--ink2);margin-bottom:14px}
+.lead{font-size:21px;color:var(--ink2)}
+.small{font-size:15.5px;color:var(--dim);line-height:1.85}
+.hl{color:var(--cyan-d);font-weight:700}
+.hl2{color:var(--amber-d);font-weight:700}
+.hl3{color:var(--blue);font-weight:700}
+.warn{color:var(--red);font-weight:700}
+b{font-weight:700;color:var(--ink)}
+
+/* ---------- 版式 ---------- */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.cols.w6{grid-template-columns:1.05fr .95fr}
+.cols.w3{grid-template-columns:repeat(3,1fr)}
+.cols>*{min-width:0}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.stack{display:flex;flex-direction:column;gap:14px}
+.mt{margin-top:20px}.mt2{margin-top:32px}
+.ctr{display:flex;align-items:center;justify-content:center}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;
+  padding:20px 22px;box-shadow:var(--shadow)}
+.card.cy{background:var(--soft-cyan);border-color:#c7e9e2}
+.card.am{background:var(--soft-amber);border-color:#f0dcc0}
+.card p,.card li{font-size:16px;line-height:1.72;color:var(--ink2);margin-bottom:0}
+.card p+p{margin-top:8px}
+
+.figure{background:var(--panel);border:1px solid var(--line);border-radius:18px;
+  padding:14px 16px 8px;box-shadow:var(--shadow)}
+.figure figcaption{font-size:14px;color:var(--dim);text-align:center;padding:8px 0 6px}
+
+/* ---------- 题目卡（点击出答案） ---------- */
+.figure.q{cursor:pointer;padding:0;overflow:hidden;transition:border-color .18s,box-shadow .18s}
+.figure.q:hover{border-color:var(--cyan);box-shadow:0 12px 30px rgba(13,156,132,.13)}
+.figure.q:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.figure.q .qimg{padding:14px 16px 4px}
+.figure.q .qimg img{width:100%;display:block}
+.figure.q .ans{display:none;border-top:1px dashed var(--line2);background:#fbfcfe;padding:12px 16px 14px}
+.figure.q .ans img{width:100%;display:block}
+
+/* 题目图：加载中占位（宽高已由属性占好，不会跳动） */
+.figure.q img.lazy-q{background:linear-gradient(100deg,#f1f4f9 25%,#e6edf6 45%,#f1f4f9 65%);
+  background-size:220% 100%;animation:qload 1.5s linear infinite;border-radius:6px}
+.figure.q img.lazy-q.ready{background:none;animation:none}
+@keyframes qload{0%{background-position:120% 0}100%{background-position:-40% 0}}
+
+.figure.q.open .ans{display:block}
+.figure.q .qhint{font-size:13.5px;font-weight:700;color:var(--cyan-d);text-align:right;
+  padding:4px 16px 12px}
+.figure.q .qhint::after{content:" ↓"}
+.figure.q.open .qhint::after{content:" ↑"}
+
+/* ---------- 列表 ---------- */
+ul.dot{list-style:none;display:flex;flex-direction:column;gap:11px}
+ul.dot>li{font-size:17.5px;line-height:1.7;color:var(--ink2);padding-left:24px;position:relative}
+ul.dot>li::before{content:"";position:absolute;left:2px;top:.66em;width:8px;height:8px;
+  border-radius:2px;background:var(--cyan);transform:rotate(45deg)}
+ul.num{list-style:none;counter-reset:n;display:flex;flex-direction:column;gap:13px}
+ul.num>li{counter-increment:n;position:relative;padding-left:50px;font-size:17.5px;
+  line-height:1.7;color:var(--ink2)}
+ul.num>li::before{content:counter(n);position:absolute;left:0;top:2px;width:30px;height:30px;
+  border-radius:9px;background:var(--soft-cyan);border:1px solid #bfe4dc;color:var(--cyan-d);
+  font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center}
+
+/* ---------- 公式 ---------- */
+.fml{font-family:"Cambria Math",Georgia,"Times New Roman",serif;font-size:30px;line-height:1.7;
+  text-align:center;color:var(--ink);background:var(--soft-cyan);border:1px solid #c7e9e2;
+  border-radius:14px;padding:14px 20px;margin:16px 0;overflow-x:auto}
+.fml i{font-style:italic;color:var(--cyan-d);padding:0 1px}
+.fml.big{font-size:38px;padding:18px 22px;background:var(--panel);border-color:#cfe9e4;
+  box-shadow:var(--shadow)}
+.fml.am{background:var(--soft-amber);border-color:#f0dcc0}
+.fml.am i{color:var(--amber-d)}
+.fml .op{color:var(--dim);padding:0 6px;font-style:normal}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.72em;line-height:1.18;margin:0 4px}
+.frac>span:first-child{border-bottom:1.5px solid rgba(22,32,47,.5);padding:0 6px 2px}
+
+/* ---------- 表格 ---------- */
+.tbl{width:100%;border-collapse:collapse;font-size:16.5px;background:var(--panel);
+  border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:10px}
+.tbl th{text-align:left;font-weight:700;color:var(--ink);padding:13px 14px;
+  background:#f1f4fa;border-bottom:1px solid var(--line);font-size:15.5px}
+.tbl td{padding:13px 14px;border-bottom:1px solid var(--line);color:var(--ink2);line-height:1.6}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .k{color:var(--amber-d);font-weight:700}
+.tbl.center td,.tbl.center th{text-align:center}
+
+/* ---------- 滚动出现 ---------- */
+.r{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.3,1)}
+.r.on{opacity:1;transform:none}
+
+/* ---------- 备注 ---------- */
+.note{display:none;margin-top:26px;padding:16px 18px;border-radius:12px;
+  background:#fffbe9;border:1px dashed #e8d9a8;font-size:15px;line-height:1.8;color:#6b5c2e}
+.note::before{content:"讲授要点";display:block;font-size:11.5px;letter-spacing:2px;
+  color:#a8873a;font-weight:700;margin-bottom:6px}
+body.show-notes .note{display:block}
+
+/* ---------- 浮动按钮 ---------- */
+#fabs{position:fixed;right:26px;bottom:26px;z-index:55;display:flex;flex-direction:column;
+  gap:10px;align-items:flex-end}
+a.fab{text-decoration:none}
+.fab{display:inline-flex;align-items:center;gap:9px;font-size:14.5px;font-weight:700;
+  color:#fff;background:linear-gradient(180deg,#12a88e,#0b8f79);border:none;border-radius:999px;
+  padding:12px 20px;cursor:pointer;box-shadow:0 10px 26px rgba(11,143,121,.32);
+  transition:transform .15s,box-shadow .15s;font-family:inherit}
+.fab:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(11,143,121,.4)}
+.fab.ghost{background:#fff;color:var(--ink2);border:1px solid var(--line2);
+  box-shadow:0 8px 22px rgba(22,32,47,.1);font-weight:600}
+.fab .dot{width:8px;height:8px;border-radius:50%;background:#fff;opacity:.9}
+.fab.ghost .dot{background:var(--line2)}
+
+/* ---------- 三维演示浮层 ---------- */
+
+/* ---------- 小按钮 ---------- */
+.ctl{display:inline-flex;align-items:center;gap:9px;font-family:inherit;font-size:15px;
+  color:var(--ink2);background:var(--panel);border:1px solid var(--line2);border-radius:10px;
+  padding:9px 16px;cursor:pointer;transition:.15s;margin-top:6px}
+.ctl:hover{border-color:var(--cyan);color:var(--cyan-d)}
+.ctl .dot{width:8px;height:8px;border-radius:50%;background:var(--cyan)}
+.ck{color:var(--cyan-d);font-weight:700}
+
+/* ---------- 打印 ---------- */
+@media print{
+  #fabs,#progress{display:none}
+  .page{page-break-after:always;padding:24px 0}
+  .r{opacity:1;transform:none}
+}
+
+@media (max-width:860px){
+  .page .wrap{padding:0 26px}
+  .cols,.cols.w6,.cols.w3{grid-template-columns:1fr}
+  .cover h1{font-size:48px}
+  h2{font-size:28px}
+  .fml{font-size:23px}
+  .fml.big{font-size:27px}
+  #fabs{right:14px;bottom:14px}
+}
+
+/* ---------- 表格（对比 / 步骤） ---------- */
+table{width:100%;border-collapse:separate;border-spacing:0 9px;margin:4px 0 2px}
+thead th{font-size:13.5px;color:var(--dim);font-weight:700;text-align:left;padding:2px 16px 0}
+tbody td{padding:14px 16px;background:var(--panel);font-size:19px;color:var(--ink2);
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);vertical-align:middle}
+tbody td:first-child{border-left:1px solid var(--line);border-radius:13px 0 0 13px;
+  font-weight:700;color:var(--cyan-d);white-space:nowrap}
+tbody td:last-child{border-right:1px solid var(--line);border-radius:0 13px 13px 0}
+tbody tr{box-shadow:var(--shadow)}
+
+/* ---------- 题目正文（文字 + 裁剪配图） ---------- */
+.figure.q .qtext{font-size:17.5px;line-height:1.85;color:var(--ink)}
+.figure.q .qline{margin:0 0 8px;text-align:justify}
+.figure.q .qline .qno{color:var(--cyan-d);margin-right:2px}
+.figure.q .qopt{display:inline-block;width:48%;vertical-align:top;margin:0 0 2px;font-size:17.5px}
+.figure.q .qfigs{margin:12px 0 10px;display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end}
+.figure.q .qfigs img{display:block;max-width:100%;height:auto}
+
+.figure.q .qfigs .cap{font-size:14px;color:var(--dim);text-align:center;margin-top:4px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.86em;line-height:1.15;margin:0 .18em}
+.fr>span:first-child{border-bottom:1px solid currentColor;padding:0 .18em}
+.fr>span:last-child{padding:0 .18em}
+.rt{border-top:1px solid currentColor;padding:0 1px;margin-right:-1px}
+
+/* ---------- 文字版答案 ---------- */
+.figure.q .atext{font-size:16.5px;line-height:1.9;color:var(--ink2)}
+.figure.q .atext .alab{color:var(--blue);font-weight:700;margin:0 0 8px}
+.figure.q .atext .alab b{color:var(--cyan-d)}
+.figure.q .atext .aexp{margin:0 0 6px;text-align:justify}
+.figure.q .atext .aexp:last-child{margin-bottom:0}
+
+/* ---------- 题目卡内边距（别贴着边框） ---------- */
+.figure.q .qtext{padding:22px clamp(18px,2.4vw,30px) 6px}
+.figure.q .qhint{padding-right:clamp(18px,2.4vw,30px)}
+.figure.q .atext{padding:4px 2px}
+
+/* ---------- 不同屏幕适配 ---------- */
+.page .wrap{padding:0 clamp(18px,4vw,52px)}
+h2{font-size:clamp(26px,3.1vw,38px)}
+.cover h1{font-size:clamp(36px,6.4vw,76px)}
+.cover .lead{font-size:clamp(17px,1.6vw,22px)}
+.figure.q .qtext{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .qopt{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .atext{font-size:clamp(15px,.4vw + 13px,17.5px)}
+
+.figure.q .qfigs{gap:clamp(10px,1.6vw,22px)}
+.fml{overflow-x:auto;overflow-y:hidden}
+table{display:table;width:100%}
+.tblwrap{overflow-x:auto}
+
+@media (max-width:760px){
+  .page{padding:48px 0 44px}
+  .figure.q .qopt{display:block;width:100%}
+  .figure.q .qfigs{justify-content:flex-start}
+  
+  tbody td{font-size:16px;padding:11px 12px}
+  thead th{padding:2px 12px 0}
+  .note{font-size:14px}
+}
+@media (max-width:480px){
+  .figure.q .qtext{padding:16px 14px 4px}
+  .figure.q .qhint{padding-right:14px}
+  
+}
+
+.m_img img{max-width:100%}
+.qtext img.qimg{max-width:100%;display:block;margin:10px 0}
+.tex-raw{font-family:ui-monospace,Consolas,monospace;font-size:.92em;color:#33415a;background:#f1f5fa;border-radius:4px;padding:0 3px}
+</style></head><body>
+<div id="progress"></div>
+<section class="page cover"><div class="wrap"><div class="tag">高中物理</div><h1>第8讲 力的合成与分解</h1><div class="rule"></div></section><section class="page fresh"><div class="wrap"><p><img class="qimg" src="img/L08/p-01.jpg"></p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>第八讲:力的合成与分解</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>学习目标</h2></div><p>1.合力与分力的关系</p>
+<p>2.力的平行四边形法则</p>
+<p><img class="qimg" src="img/L08/p-02.jpg"></p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>情景再现</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>问题</h2></div><p><img class="qimg" src="img/L08/p-03.jpg"></p>
+<p>一个静止的物体，在某平面上受到5个力作用，你能判断它将向哪个方向运动吗？如果我们能找到一种方法，即“用一个力的单独作用替代两个力的共同作用，而效果不变”，上述问题就迎刃而解了。你觉得这个力和被替代的两个力会有怎样的关系呢？</p>
+<p><img class="qimg" src="img/L08/p-04.jpg"></p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>一、一、共点力、合力与分力</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>1. 共点力</h2></div><p>几个力如果都作用在物体的同一点，或者它们的作用线相交于一点，这几个力叫作共点力</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>2.合力与分力</h2></div><p>当一个物体受到几个力的共同作用时，我们常常可以求出这样一个力，这个力单独作用的效果跟原来几个力的共同作用的效果相同，这个力就叫作那几个力的合力（resultant force），而原来的那几个力叫作这个力的分力(component force)</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>3. 合力与分力的关系</h2></div><p>合力与分力在作用效果上是一种等效替代关系</p>
+<p><img class="qimg" src="img/L08/p-05.jpg"></p>
+<p><img class="qimg" src="img/L08/p-06.jpg"></p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>【科学思维】</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>等效法</h2></div><p>(1）等效法是常用的科学思维方法.所谓“等效法”就是在某种特定的意义上，在保证效果相同的前提下，将陌生的、复杂的、难处理的问题转换成熟悉的、简单的、容易处理的问题的一种方法</p>
+<p>(2）等效是指不同的物理现象、模型、过程等，在物理意义、作用效果或物理规律方面是相同的.它们之间可以相互替代，从而保证结论不变</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>【想一想】</h2></div><p>如图，起重机吊货物，绑在货物上的绳子夹角适当小一些，是为了防止绳子被拉断，你觉得这里面的道理是什么？</p>
+<p><img class="qimg" src="img/L08/p-07.jpg"></p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>二、二、力的合成与分解</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>力的合成和分解</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>1. 力的合成的定义</h2></div><p>求几个力的合力的过程叫作力的合成（composition offorces），如图所示</p>
+<p><img class="qimg" src="img/L08/p-08.jpg"></p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>【深度理解】</h2></div><p>1.力的合成的实质是找一个力去替代作用在物体上的几个已知的力，而不改变作用效果</p>
+<p>2.力的合成是唯一的，不存在有两种合成的结果.</p>
+<p>3.只有同一物体所受的力才能合成</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>2. 力的分解的定义</h2></div><p>求一个力的分力的过程叫作力的分解（resolution of force），如图所示</p>
+<p><img class="qimg" src="img/L08/p-09.jpg"></p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>【深度理解】</h2></div><p>1.一个力的两个分力不是唯一的.如图所示，若没有其他限制条件，一个力可以分解为无数对大小、方向不同的分力（因为对于同一条对角线，可以作出无数个不同的平行四边形).</p>
+<p><img class="qimg" src="img/L08/p-10.jpg"></p>
+<p>2.具体问题中，我们通常根据力的作用效果或实际需要去分解力.根据力的实际作用效果分解时，需要在分解力之前搞清楚力的作用效果，从而确定分力的方向</p>
+<p>3.把一个力分解成两个分力，这个力和它的两个分力仅是一种等效替代关系，不能认为在这两个分力的方向上有两个施力者.</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>力的合成与分解的区别、联系</h2></div><p>| 力的合成 | 力的分解 | 区别 | 各分力是实际受到的力，它们的合力不是实际受到的力. | 合力是实际受到的力，它的各个分力不是实际受到的力. | 各分力和它们的合力可能不是同性质的力. | 一个合力和它的各个分力是同性质的力. | 各分力不一定产生于同一个施力物体，它们的合力往往没有对应的施力物体. | 合力和它的各个分力产生于同一个施力物体. | 联系 | 力的合成与分解互为逆过程 | 都是针对同一物体所受的力进行合成与分解 | 都是利用等效替代的思想方法 |</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>矢量和标量</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>1. 矢量和标量的定义</h2></div><p>(1）矢量:既有大小又有方向，相加时遵从平行四边形定则的物理量叫作矢量（vector），如位移、速度、加速度等.</p>
+<p>(2）标量:只有大小，没有方向，相加时遵从算术法则的物理量叫作标量（scalar），如质量、路程、温度等.</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>【特別提醒】</h2></div><p>1.矢量是有方向的</p>
+<p>2.有方向的物理量不一定是矢量.例如电流有方向，但电流的运算不符合平行四边形定则，所以电流是标量.</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>2.矢量和标量的运算法则</h2></div><p>(1）标量相加时，只需按算术法则运算就行了</p>
+<p>(2)矢量不能直接相加减，矢量的运算遵循平行四边形定则</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>方法提炼</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>平行四边形定则的推广</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>1. 三角形定则</h2></div><p>如图所示，两分力为 <span class="tex" data-tex="F _ { 1 }"></span> 与 <span class="tex" data-tex="F _ { 2 }"></span> 、合力为F的平行四边形，可演变为乙图，我们将乙图称为三角形定则合成图，即将两分力 <span class="tex" data-tex="F _ { 1 }"></span> 、 <span class="tex" data-tex="F _ { 2 } ^ { \prime }"></span> 首尾相接（有箭头端叫尾，无箭头端叫首），则合力F就是由 <span class="tex" data-tex="F _ { 1 }"></span> 的首端指向<span class="tex" data-tex="F _ { 2 }"></span> 的尾端的有向线段所表示的力</p>
+<p><img class="qimg" src="img/L08/p-11.jpg"></p>
+<p>甲</p>
+<p><img class="qimg" src="img/L08/p-12.jpg"></p>
+<p>乙</p>
+<p><img class="qimg" src="img/L08/p-13.jpg"></p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>2.多边形定则</h2></div><p>如果是多个力合成，则由三角形定则的推广可得到多边形定则，如图丙为三个力 <span class="tex" data-tex="F _ { 1 }"></span> 、 <span class="tex" data-tex="F _ { 2 }"></span> <span class="tex" data-tex="F _ { 3 }"></span> 的合成图，F为其合力.</p>
+<p>3.求多个力的合力时，如直接按照平行四边形定则依次合成，从理论上讲最终一定能求出合力，但有时会因为过于烦琐而无法进行下去，因此在解决此类问题时可以通过充分挖掘其中的几何关系，利用对称性等巧妙的方法来求解.</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>合力与分力的大小关系</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>1. 两个共点力的合力范围</h2></div><p>如图，两个共点力 <span class="tex" data-tex="F _ { 1 }"></span> 、 <span class="tex" data-tex="F _ { 2 } ^ { \prime }"></span> 合力的大小F满足 <span class="tex" data-tex="| F _ { 1 } - F _ { 2 } | \leqslant F \leqslant | F _ { 1 } + F _ { 2 } |"></span> ，具体讨论如下:</p>
+<p><img class="qimg" src="img/L08/p-14.jpg"></p>
+<p>(1)最大值:当 <span class="tex" data-tex="\mathbf { i } \theta = \mathbf { 0 } ^ { \circ }"></span> ，即 <span class="tex" data-tex="F _ { 1 } , ~ F _ { 2 }"></span> 同向时，合力最大， <span class="tex" data-tex="F _ { \mathrm { m a x } } = F _ { 1 } + F _ { 2 }"></span> ，方向与 <span class="tex" data-tex="F _ { 1 } , ~ F _ { 2 }"></span> 的方向一致.</p>
+<p>(2)最小值:当 <span class="tex" data-tex="\theta = 1 8 0 ^ { \circ }"></span> ，即 <span class="tex" data-tex="F _ { 1 } , ~ F _ { 2 } ,"></span> 反向时，合力最小， <span class="tex" data-tex="F _ { \mathrm { m i n } } = | F _ { 1 } - F _ { 2 } |"></span> ，方向与 <span class="tex" data-tex="[ F _ { 1 } , ~ F _ { 2 }"></span> 中较大的那个力方向相同.</p>
+<p>(3)合力F的大小随θ角的增大而减小.</p>
+<p>【注意】合力可以大于任何一个分力，也可以小于任何一个分力</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>2.二力合成的几种特殊情况</h2></div><p>类型 | 作图 | 合力的计算 | 两力垂直 |  |  <span class="tex" data-tex="F = { \sqrt { F _ { 1 } ^ { 2 } + F _ { 2 } ^ { 2 } } } ; \tan \theta = { \frac { F _ { 1 } } { F _ { 2 } } }"></span>  | 两力等大，夹角为θ |  |  <span class="tex" data-tex="\begin{aligned}F = 2F_{1}\cos\frac{\theta}{2} , \\  为  \frac{\theta}{2}\end{aligned}"></span> F与 的夹角 <span class="tex" data-tex="F _ { 1 }"></span>  | 两力等大且夹角为 <span class="tex" data-tex="1 2 0 ^ { \circ }"></span>  |  | 合力与分力等大. | 合力与一个分力垂直 |  |  <span class="tex" data-tex="F = \sqrt { F _ { 2 } ^ { 2 } - F _ { 1 } ^ { 2 } }"></span>  |</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>3.三个共点力的合力范围</h2></div><p>设三个共点力大小分别为 <span class="tex" data-tex="F _ { 1 }  、 F _ { 2 }  、 F _ { 3 }"></span> ，合力为 <span class="tex" data-tex="F"></span></p>
+<p>(1)最大值:当三个力方向相同时，其合力F最大 <span class="tex" data-tex="F _ { \mathrm { m a x } } = F _ { 1 } + F _ { 2 } + F _ { 3 }"></span></p>
+<p>(2)最小值:</p>
+<p>①若三个力中任何一个力在另外两个力的合力的变化范围内，则合力F最小值为0，即 <span class="tex" data-tex="F _ { \mathrm { m i n } } = 0"></span></p>
+<p>②若三个力中任何一个力都不在另外两个力的合力的变化范围内， <span class="tex" data-tex="设 F_{\mathbf{3}}"></span> 是三个力中最大的一个，则当 <span class="tex" data-tex="F _ { 1 }"></span> 与 <span class="tex" data-tex="F _ { 2 }"></span> 方向相同且与 <span class="tex" data-tex="F _ { 3 }"></span> 方向相反时，合力F最小， <span class="tex" data-tex="F_{\min} = F_{3} - (F_{1} + F_{2})"></span></p>
+<p>【注意】</p>
+<p>确定三个共点力的合力时，要先判断以这三个力的大小为边，能否组成一个封闭的三角形，即三个力中任何一个力是否在另外两个力的合力的变化范围内</p>
+<p>拓展延伸</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>三个以上共点力的合力范围</h2></div><p>若多个共点力 <span class="tex" data-tex="F _ { 1 } , ~ F _ { 2 } , ~ . . . , ~ F _ { n }"></span> 的合力为F.设 <span class="tex" data-tex="F_{1} \leqslant F_{2} \leqslant \ldots \leqslant F_{n}"></span></p>
+<p>（1）最大值:当它们在同一直线上且方向相同时，合力F最大， <span class="tex" data-tex="F _ { \mathrm { m a x } } = F _ { 1 } + F _ { 2 } + . . . + F _ { n }"></span></p>
+<p>（2）最小值:若 <span class="tex" data-tex="F _ { n } \leqslant F _ { 1 } + F _ { 2 } + . . . + F _ { n - 1 }"></span> ，则合力F的最小值为 <span class="tex" data-tex="F _ { \mathrm { m i n } } = 0"></span></p>
+<p>若 <span class="tex" data-tex="F _ { n } &gt; F _ { 1 } + F _ { 2 } + . . . + F _ { n - 1 }"></span> ，则合力F的最小值为 <span class="tex" data-tex="F _ { \mathrm { m i n } } = F _ { n } - ( F _ { 1 } + F _ { 2 } + . . . + F _ { n - 1 } )"></span> ·</p>
+<p>【要点归纳】</p>
+<p>(1）合力大小可以大于、等于或小于分力的大小，如图甲所示；</p>
+<p>(2)两个分力大小一定时，夹角越大合力越小，如图乙所示；</p>
+<p>(3）合力一定，若两分力大小相等，则两等大分力的夹角越大，分力越大，如图丙所示</p>
+<p><img class="qimg" src="img/L08/p-15.jpg"></p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>1. 解题通法</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><h2>习题</h2></div><figure class="figure q r" data-q="01" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">1.</b> 作图法
+
+从力的作用点起，依两个分力的作用方向按同一标度作出两个分力 <span class="tex" data-tex="F _ { 1 } , ~ F _ { 2 }"></span> ，并构成一个平行四边形，这个平行四边形的对角线的长度按同样比例表示合力的大小，对角线的方向就是合力的方向，通常可用量角器直接量出合力 <span class="tex" data-tex="\pmb { F }"></span> 与某一个分力（如 <span class="tex" data-tex="F _ { 1 }"></span> )的夹角 <span class="tex" data-tex="\varphi _ { 2 } ^ { 1 }"></span> 来判断合力的方向.由于作图法不够精确，实际中较少使用.
+
+## 2. 计算法
+
+若两个分力的大小分别为 <span class="tex" data-tex="F _ { 1 } , ~ F _ { 2 }"></span> ，它们之间的夹角为 <span class="tex" data-tex="| \alpha |"></span> ，由平行四边形定则作出它们的合力，如图所示，则合力的大小 <span class="tex" data-tex="F = \sqrt{ \left( F_{1} + F_{2} \cos \alpha \right)^{2} + \left( F_{2} \sin \alpha \right)^{2} } = \sqrt{ F_{1}^{2} + F_{2}^{2} + 2 F_{1} F_{2} \cos \alpha }"></span> 合力与 <span class="tex" data-tex="F _ { 1 }"></span> 的夹角的正切值 <span class="tex" data-tex="\tan \theta = \frac{F_{2}\sin \alpha}{F_{1} + F_{2}\cos \alpha}"></span>
+
+<img class="qimg" src="img/L08/p-16.jpg">
+
+## 3.平衡法
+
+一个物体受多个力作用而处于平衡状态时，任一个力和其他力的合力都等大反向，则与这个力等大反向的力就可以认为是其他力的合力
+
+## 4.正交分解法
+
+(1)建立直角坐标系，以共点力的作用点为坐标原点建立直角坐标系，x轴和y轴的选取原则是使尽量多的力落在坐标轴上或使解题方便；
+
+(2）正交分解各力，即将每一个不在坐标轴上的力分解到坐标轴上.以求三个共点力的合力为例，如图所示，分别求x轴和y轴上各力的合力， <span class="tex" data-tex="F _ { x } = F _ { 1 x } + F _ { 2 x } + F _ { 3 x } , F _ { y } = F _ { 1 y } + F _ { 2 y } + F _ { 3 y }"></span>
+
+<img class="qimg" src="img/L08/p-17.jpg">
+
+(3)求 <span class="tex" data-tex="F _ { x }"></span> 与 <span class="tex" data-tex="F _ { y }"></span> 的合力（即共点力的合力）.合力的大小 <span class="tex" data-tex="\begin{array} { r } { F = \sqrt { F _ { x } ^ { 2 } + F _ { y } ^ { 2 } } } \end{array}"></span> ，合力的方向与x轴的夹角 <span class="tex" data-tex="\alpha"></span>满足 <span class="tex" data-tex="\tan \alpha = { \frac { F _ { y } } { F _ { x } } }"></span>
+
+【说明】
+
+①正交分解法适用于三个或三个以上力的合成
+
+②分解是为了更方便地合成，将力的矢量运算转化为代数运算
+
+## 力的分解问题的分析
+
+## 【思路点拨】
+
+此类问题大多按照力的实际作用效果进行分解，利用平行四边形定则并结合几何关系或利用三角形的边角关系进行求解.
+
+## 【解题通法】</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="01" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">1.</b> 力的分解的一般思路:
+
+<img class="qimg" src="img/L08/p-18.jpg">
+
+## 2.根据实际情况分解力的方法
+
+(1)按实际作用效果分解
+
+实例 | 分析 | 
+ | 水平地面上一物体受到斜向上的拉力，拉力  <span class="tex" data-tex="F"></span>   <span class="tex" data-tex="F -"></span> 方面使物体沿水平地面前进，另一方面向上提物体，因此拉力F可分解为水平向前的力和竖直  <span class="tex" data-tex="F _ { 1 }"></span> 向上的力  <span class="tex" data-tex="F_{2} , F_{1} = F \cos \theta , F_{2} = F \sin \theta"></span>  | 
+ | 放在斜面上的物体的重力按效果有两个分力  <span class="tex" data-tex=": -"></span> 是使物体具有沿斜面向下滑动的趋势的分力  <span class="tex" data-tex="F _ { 1 }"></span> 二是使物体压紧斜面的分力  <span class="tex" data-tex="F _ { 2 }"></span>   <span class="tex" data-tex="F_{1} = mg \sin \alpha"></span>  <span class="tex" data-tex="F_{2} = mg\cos\alpha"></span>  | 
+ | 用斧头劈柴时，力生的作用效果为垂直于两个  <span class="tex" data-tex="F 产"></span> 侧面向外挤压接触面，两分力为  <span class="tex" data-tex="F _ { 1 }  、  F _ { 2 }"></span>  ，有 <span class="tex" data-tex="F_{1}\sin\frac{\alpha}{2}=\frac{F}{2}"></span>  ，且  <span class="tex" data-tex="\sin { \frac { \alpha } { 2 } } = { \frac { d } { 2 L } }"></span>  ，所以 <span class="tex" data-tex="F _ { 1 } = F _ { 2 } = { \frac { L } { d } } F"></span>  | 
+ | 质量为m的光滑小球被竖直挡板挡住而静止于斜面上时，其重力按效果有两个分力:一是使球压紧挡板的分力；二是使球压紧斜面的分力  <span class="tex" data-tex="F _ { 1 }"></span>   <span class="tex" data-tex="F _ { 2 }"></span>  <span class="tex" data-tex="F_{1} = \mathrm{mg} \tan \alpha"></span>   <span class="tex" data-tex="F _ { 2 } = { \frac { m g } { \cos \alpha } }"></span>  1 | 
+
+
+///////////////
+
+ | A、B两点位于同一平面内，质量为m的物体被AO、BO两绳拉住，其重力产生两个效果:一是使物体拉AO绳，相当于分力的作用效果；二是 <span class="tex" data-tex="F _ { 1 }"></span> 使物体拉BO绳，相当于分力的作用效果. <span class="tex" data-tex="F _ { 2 }"></span>  <span class="tex" data-tex="F_{1} = F_{2} = \frac{mg}{2\sin\alpha}"></span>  | 
+ | 质量为m的光滑小球被悬线挂靠在竖直墙壁上，其重力产生两个效果:一是使球垂直压紧墙面，相当于分力的作用效果；二是使球拉线，相当 <span class="tex" data-tex="F _ { 1 }"></span> 于分力的作用效果. <span class="tex" data-tex="F _ { 2 }"></span>   <span class="tex" data-tex="F_{1} = \mathrm{mg} \tan \alpha"></span>  <span class="tex" data-tex="F _ { 2 } = { \frac { m g } { \cos \alpha } }"></span>  | 
+ | 质量为m的物体被OA、OB两线拉住，OB水平，物体的重力产生两个效果:一是拉紧OA线，相当于分力的作用效果；二是拉紧OB线，相当 <span class="tex" data-tex="F _ { 1 }"></span> 于分力白 <span class="tex" data-tex="F _ { 2 }"></span> 的作用效果   <span class="tex" data-tex="F _ { 1 } = { \frac { m g } { \cos \theta } }"></span>  <span class="tex" data-tex="F_{2} = \mathrm{mg} \tan \theta"></span>  | 
+ | 质量为m的物体被支架悬挂而静止（OA为杆，OB可绳可杆），其重力产生两个效果:一是压OA，相当于分力 的作用效果；二是拉OB，相 <span class="tex" data-tex="F _ { 1 }"></span> 当于分力的作用效果. <span class="tex" data-tex="F _ { 2 }"></span>   <span class="tex" data-tex="F _ { 1 } = { \frac { m g } { \tan \theta } }"></span>  <span class="tex" data-tex="F _ { 2 } = { \frac { m g } { \sin \theta } }"></span>  | 
+ | 质量为m的物体被支架悬挂而静止，其重力产生两个效果:一是拉AB，相当于分力的作用效 <span class="tex" data-tex="F _ { 1 }"></span> 果；二是压BC，相当于分力的作用效果. <span class="tex" data-tex="F _ { 2 }"></span>  <span class="tex" data-tex="F_{1} = mg \tan \alpha , F_{2} = \frac{mg}{\cos \alpha}"></span>  | 
+
+
+## (2)按实际需要分解
+
+在实际问题中，一个力的作用效果可从多个角度分解，这种情况下要按照题目要求，根据实际需要进行分解.
+
+如图所示，在斜面上放一物体，给物体施加一个斜向上的拉力 <span class="tex" data-tex="F"></span> .此时拉力F的作用效果既可以看成在竖直方向上提物体和在水平方向上拉物体，也可以看成在垂直于斜面方向上提物体和在沿斜面方向上拉物体.此力如何分解，要看题目的要求.
+
+<img class="qimg" src="img/L08/p-19.jpg">
+
+## (3)正交分解法
+
+把力在两个互相垂直的方向上分解，如图3-4-27所示，将力F沿x轴和y轴两个方向分解，则<span class="tex" data-tex="F_{x} = F \cos \alpha"></span> <span class="tex" data-tex="F _ { y } = F \sin \alpha"></span>
+
+<img class="qimg" src="img/L08/p-20.jpg">
+
+## 力的分解在轻杆、轻绳模型中的应用
+
+若将图中的轻杆BC左端固定在墙上，右端通过细绳AC与墙连接，通过细绳CD连接质量为 <span class="tex" data-tex="m _ { 1 }"></span> 的物体，如图所示，则轻杆BC和细绳AC的受力有何特点？求它们的合力
+
+<img class="qimg" src="img/L08/p-21.jpg">
+
+轻杆、轻绳模型的受力特点
+
+## 1. 轻杆模型
+
+(1)“死杆”模型:即轻质固定杆，它的弹力方向不一定沿杆的方向，作用力的方向需要结合受力分析或二力平衡条件求得.
+
+(2)“活杆”模型:一端有铰链相连的活动杆，轻质活动杆中的弹力方向一定沿杆的方向. 2.轻绳模型
+
+(1)“活结”模型:跨过滑轮、光滑杆、光滑钉子的细绳为同一根细绳，其两端张力大小相等
+
+(2)“死结”模型:如几个绳端有“结点”，即几段绳子系在一起，那么该结点称为“死结”，这几段绳子的张力不一定相等.
+
+## 力的合成
+
+## 力的合成基础概念</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="01" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">1.</b> 关于几个力与其合力，下列说法正确的是（ )</p><p class="qopt">A. 合力的作用跟原来那几个力共同作用产生的效果相同</p><p class="qopt">B. 合力与原来那几个力同时作用在物体上</p><p class="qopt">C. 合力的作用可以替代原来那几个力的作用</p><p class="qopt">D. 求几个力的合力遵循平行四边形定则</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>ACD</b></p><p class="aexp">合力可替代分力，实际作用在物体上的力依然是各个分力，只不过与一个合力作用在物体上的作用效果相同.故选ACD.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="02" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">2.</b> 关于两个力的合成，下列说法正确的是()</p><p class="qopt">A. 合力大小一定大于分力大小</p><p class="qopt">B. 合力大小至少大于两分力中的一个分力大小</p><p class="qopt">C. 两个分力夹角为钝角时，合力大小一定小于两分力的大小</p><p class="qopt">D. 两个分力夹角为锐角时，合力大小一定大于两分力的大小</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">A、当夹角较大时，合力的大小可能小于分力，故A错误；B、夹角较大时，合力有可能小于任一分力，故B错误；C、若两个分力夹角为钝角时，合力大小不一定小于分力，如若两力相等且夹角为120°，则合力与两分力相等，故C错误；D、如果两个分力的夹角为锐角，则由力的三角形法则可知合力一定大于任一分力，即两力的效果是加强的，故D正确.故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="03" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">3.</b> 关于合力与其两个分力的关系，下列说法正确的是()</p><p class="qopt">A. 合力的大小一定大于小的分力，小于大的分力</p><p class="qopt">B. 合力的大小随分力夹角的增大而增大</p><p class="qopt">C. 合力的大小一定大于任何一个分力</p><p class="qopt">D. 合力的大小可能大于大的分力，也可能小于小的分力</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">合力和两个分力的关系，合力是这两个力的矢量和，符合平行四边形法则，不是数量和，合力的大小介于两个力大小的和与差之间，合力的大小不一定大于小的力，小于大的力，A错；合力的大小随夹角的增大而减小，B错；合力的大小不一定大于任何一个分力，C错；合力的大小可能大于大的分力，也可能小于小的分力，D对.故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="04" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">4.</b> 下列关于合力和分力的说法中，错误的是（)</p><p class="qopt">A. 合力可以替代几个分力的共同作用</p><p class="qopt">B. 合力可以同时垂直于两个分力</p><p class="qopt">C. 合力可以大于每一个分力</p><p class="qopt">D. 在两个分力的夹角由0～180°的过程中，合力不断增大</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BD</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="05" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">5.</b> 将一个大小为7N的力分解为两个力，其中一个分力的大小为4N，则另一个分力的大小不可能是（)</p><p class="qopt">A. 4N</p><p class="qopt">B. 7N</p><p class="qopt">C. 11N</p><p class="qopt">D. 12N</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">合力与分力遵循三角形定则，</p><p class="aexp"><img class="qimg" src="img/L08/p-22.jpg"></p><p class="aexp">将一个大小为7N的力分解为两个分力 <span class="tex" data-tex="F _ { 1 }"></span> 与 <span class="tex" data-tex="F _ { 2 }"></span> ，两个分力首尾相连，合力从 <span class="tex" data-tex="F _ { 1 }"></span> 的箭尾指向 <span class="tex" data-tex="F _ { 2 }"></span> 的箭头，如图当分力 <span class="tex" data-tex="F _ { 1 }"></span> 与合力 <span class="tex" data-tex="| F \rangle"></span> 反向时，分力 <span class="tex" data-tex="F _ { 2 } ."></span> 最大，为11N；当分力 <span class="tex" data-tex="F _ { 1 }"></span> 与合力F同向时，分力 <span class="tex" data-tex="F _ { 2 }"></span> 最小，为3N.故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="06" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">6.</b> 作用在同一物体上的两个共点力，一个力的大小是1N，另一个力的大小是3N.这两个力的合力值可能为（）</p><p class="qopt">A. 1.5N</p><p class="qopt">B. 2N</p><p class="qopt">C. 3.2N</p><p class="qopt">D. 5N</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BC</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="07" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">7.</b> 两个共点力 <span class="tex" data-tex="F _ { 1 } , ~ F _ { 2 }"></span> 的大小一定，夹角θ是变化的，合力为 <span class="tex" data-tex="| \pmb { F }"></span> ，在θ角从 <span class="tex" data-tex="[ 0 ^ { \circ } ]"></span> 逐渐增大到 <span class="tex" data-tex="1 8 0 ^ { \circ }"></span> 的过程中，合力F的大小变化情况为（) F1 F</p><p class="qopt">A. 从最小逐渐增加到最大</p><p class="qopt">B. 从最大逐渐减小到零</p><p class="qopt">C. 从最大逐渐减小到最小</p><p class="qopt">D. 先增大后减小
+
+<img class="qimg" src="img/L08/p-23.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">采取三角形法则合成，两个力大小不变，夹角从 <span class="tex" data-tex="\cdot 0 ^ { \circ }"></span> 增大到 <span class="tex" data-tex="1 8 0 ^ { \circ }"></span> 的过程中，三角形中合力的边对应的角不断减小，所以合力不断减小.故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="08" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">8.</b> 三个大小相等互成 <span class="tex" data-tex="1 2 0 ^ { \circ }"></span> 角的力 <span class="tex" data-tex="F _ { 1 } = F _ { 2 } = F _ { 3 } = F"></span> ，它们合力大小是（)</p><p class="qopt">A.0</p><p class="qopt">B. F</p><p class="qopt">C. 2F</p><p class="qopt">D. <span class="tex" data-tex="3 F"></span></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p><p class="aexp">三个力构成一个闭合的三角形，和力为0故选A.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="09" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">9.</b> 大小分别为5N、7N、9N的三个力合成，其合力F大小的范围为（）</p><p class="qopt">A. <span class="tex" data-tex="2 \mathrm { N } \leqslant F \leqslant 2 0 \mathrm { N }"></span></p><p class="qopt">B. <span class="tex" data-tex="3 \mathrm { N } \leqslant F \leqslant 2 1 \mathrm { N }"></span></p><p class="qopt">C. <span class="tex" data-tex="0 \leqslant F \leqslant 20 N"></span></p><p class="qopt">D. <span class="tex" data-tex="0 \leqslant F \leqslant 2 1 \mathrm { N }"></span></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="10" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">10.</b> 下图给出了六个力 <span class="tex" data-tex="F _ { 1 }  、 F _ { 2 }  、 F _ { 3 }  、 F _ { 4 }  、 F _ { 5 }  、 F _ { 6 }"></span> ，它们作用于同一点O，大小已在图中标出，相邻的两个力之间的夹角均为 <span class="tex" data-tex="1 6 0 ^ { \circ }"></span> ，则这六个力的合力大小为（）
+
+<img class="qimg" src="img/L08/p-24.jpg"></p><p class="qopt">A. 20N</p><p class="qopt">B. 40N</p><p class="qopt">C. 60N</p><p class="qopt">D.0</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">如图所示，先作出三条直线上的两两合力:</p><p class="aexp"><img class="qimg" src="img/L08/p-25.jpg"></p><p class="aexp"><img class="qimg" src="img/L08/p-26.jpg"></p><p class="aexp"><span class="tex" data-tex="F_{14}=20\mathrm{N}、F_{36}=20\mathrm{N}、F_{25}=20\mathrm{N}"></span></p><p class="aexp">由于三个合力之间夹角均为 <span class="tex" data-tex="1 6 0 ^ { \circ }"></span> ，则 <span class="tex" data-tex="F _ { 1 4 }"></span> 和 <span class="tex" data-tex="F _ { 2 5 }"></span> 的夹角为 <span class="tex" data-tex="1 2 0 ^ { \circ }"></span> ，它们的合力为 <span class="tex" data-tex="F = 2 0 \mathrm { N }"></span> ，方向与 <span class="tex" data-tex="F _ { 3 6 }"></span>相同，故六个力的合力大小为 <span class="tex" data-tex="F_{ 总 } = 40 N"></span> ，方向与 <span class="tex" data-tex="F _ { 6 }"></span> 相同故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="11" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">11.</b> 如图所示，有五个力作用于同一点0，表示这五个力的有向线段分别构成一个正六边形的两邻边和三条对角线.已知 <span class="tex" data-tex="F _ { 1 } = 1 0 \mathrm { N }"></span> ，则这五个力的合力大小为多少？
+
+<img class="qimg" src="img/L08/p-27.jpg"></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>这五个力的合力大小为30N</b></p><p class="aexp">方法一:利用三角形定则</p><p class="aexp">将力 <span class="tex" data-tex="F _ { 2 }"></span> 平移与 <span class="tex" data-tex="F _ { 5 }"></span> 首尾相接，可知 <span class="tex" data-tex="F _ { 2 }"></span> 与 <span class="tex" data-tex="F _ { 5 }"></span> 的合力为 <span class="tex" data-tex="F _ { 1 }"></span></p><p class="aexp">如图所示，将 <span class="tex" data-tex="F _ { 3 }"></span> 平移与 <span class="tex" data-tex="F _ { 4 }"></span> 首尾相接可知 <span class="tex" data-tex="F _ { 3 }"></span> 、 <span class="tex" data-tex="F _ { 4 }"></span> 的合力为 <span class="tex" data-tex="F _ { 1 }"></span></p><p class="aexp">故五个力的合力 <span class="tex" data-tex="F_{ 合 } = 3F_{1} = 30 N"></span></p><p class="aexp"><img class="qimg" src="img/L08/p-28.jpg"></p><p class="aexp">方法二:利用平行四边形定则</p><p class="aexp">将 <span class="tex" data-tex="F _ { 2 }"></span> 、 <span class="tex" data-tex="F _ { 1 }"></span> 尾连一虚线，可看出 <span class="tex" data-tex="F _ { 2 }"></span> 和 <span class="tex" data-tex="F _ { 5 }"></span> 的合力为 <span class="tex" data-tex="F _ { 1 }"></span></p><p class="aexp">将 <span class="tex" data-tex="F _ { 3 }"></span> 、 <span class="tex" data-tex="F _ { 1 }"></span> 尾连一虚线，可看出 <span class="tex" data-tex="F _ { 3 }"></span> 和 <span class="tex" data-tex="F _ { 4 }"></span> 的合力也为 <span class="tex" data-tex="F _ { 1 }"></span></p><p class="aexp">故五个力的合力 <span class="tex" data-tex="F_{ 合 } = 3F_{1} = 30 N"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="12" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">12.</b> 关于力的分解，下列说法正确的是()</p><p class="qopt">A. 力的分解的本质就是用同时作用于物体的几个共点力产生的效果代替一个力的效果</p><p class="qopt">B. 分力大小不可能大于合力大小</p><p class="qopt">C. 力的分解是力的合成的逆运算，同样遵循平行四边形定则</p><p class="qopt">D. 分解一个力往往根据它产生的效果来分解它</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>ACD</b></p><p class="aexp">根据力的分解的基本概念可知，分力大小可能大于合力大小，B错误，ACD正确故选ACD.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="13" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">13.</b> 关于力的分解下列说法正确的是(）</p><p class="qopt">A. 分力总是小于合力</p><p class="qopt">B. 将力进行正交分解时，分力总是小于合力</p><p class="qopt">C. 将10N的力进行分解，可能得到50N的分力</p><p class="qopt">D. 将10N的力进行分解，不可能得到1N的分力</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BC</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="14" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">14.</b> 如图所示，光滑斜面上物体重力mg分解为 <span class="tex" data-tex="G _ { 1 }"></span> 、 <span class="tex" data-tex="G _ { 2 }"></span> 两个力，下列说法正确的是（）
+
+<img class="qimg" src="img/L08/p-29.jpg"></p><p class="qopt">A. 物体受到重力mg、 <span class="tex" data-tex="F _ { N }"></span> <span class="tex" data-tex="G _ { 1 }"></span> <span class="tex" data-tex="G _ { 2 }"></span> 四个力的作用</p><p class="qopt">B. 物体只受到重力mg和斜面的支持力 <span class="tex" data-tex="F _ { N }"></span> 的作用</p><p class="qopt">C. <span class="tex" data-tex="G _ { 1 }"></span> 是斜面作用在物体上使物体下滑的力， <span class="tex" data-tex="G _ { 2 } ."></span> 是物体对斜面的压力</p><p class="qopt">D. 力 <span class="tex" data-tex="F _ { N } , ~ G _ { 1 } , ~ G _ { 2 }"></span> 三力的作用效果与力mg、 <span class="tex" data-tex="F _ { N }"></span> 两个力的作用效果相同</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BD</b></p><p class="aexp">AB选项:A、B物体只受到重力mg和支持力 <span class="tex" data-tex="F _ { N }"></span> 1 <span class="tex" data-tex="G _ { 1 }"></span> 和 <span class="tex" data-tex="G _ { 2 }"></span> 是重力的两个分力，故A错误，B正确；</p><p class="aexp">C选项: <span class="tex" data-tex="G _ { 1 }"></span> 是斜面作用在物体上使物体下滑的力， <span class="tex" data-tex="G _ { 2 } ^ { - }"></span> 不是物体对斜面的压力，因为物体对斜面的压力受力物体是斜面，不是物体，而 <span class="tex" data-tex="G _ { 2 } ."></span> 作用在物体上，故C错误；</p><p class="aexp">D选项:力 <span class="tex" data-tex="F _ { N } , ~ G _ { 1 } , ~ G _ { 2 }"></span> 三力的作用效果与力mg、 <span class="tex" data-tex="F _ { N }"></span> 两个力的作用效果相同，因为 <span class="tex" data-tex="G _ { 1 }"></span> 和 <span class="tex" data-tex="\mathbb { I } G _ { 2 } ."></span> 是mg的两个分力，故D正确</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="15" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">15.</b> 各图中按力的作用效果分解正确的是()</p><p class="qopt">A.
+
+<img class="qimg" src="img/L08/p-30.jpg"></p><p class="qopt">B.
+
+<img class="qimg" src="img/L08/p-31.jpg"></p><p class="qopt">C.
+
+<img class="qimg" src="img/L08/p-32.jpg"></p><p class="qopt">D.
+
+<img class="qimg" src="img/L08/p-33.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p><p class="aexp">A.力F的作用效果，如图所示，故A正确；</p><p class="aexp"><img class="qimg" src="img/L08/p-34.jpg"></p><p class="aexp">B.物体的重力，按效果分解成一个垂直于接触面的力和一个垂直于挡板的力，如图所示，故B错误；</p><p class="aexp"><img class="qimg" src="img/L08/p-35.jpg"></p><p class="aexp">C.按照力的作用效果，拉力分解成如图所示，故C错误；</p><p class="aexp"><img class="qimg" src="img/L08/p-36.jpg"></p><p class="aexp">D.物体的重力，按效果分解分解成如图所示，故D错误.</p><p class="aexp"><img class="qimg" src="img/L08/p-37.jpg"></p><p class="aexp">故选A.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="16" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">16.</b> 小娟、小明两人共提一桶水匀速前行，如图所示，已知两人手臂上的拉力大小相等且为F，两人手臂间的夹角为θ，水和水桶的总重力为G，则下列说法正确的是()
+
+<img class="qimg" src="img/L08/p-38.jpg"></p><p class="qopt">A. 当0为 <span class="tex" data-tex="1 2 0 ^ { \circ }"></span> 时， <span class="tex" data-tex="F = G"></span></p><p class="qopt">B. 不管θ为何值， <span class="tex" data-tex="F = { \frac { G } { 2 } }"></span></p><p class="qopt">C. 当 <span class="tex" data-tex="| \theta = 0 ^ { \circ }"></span> 时， <span class="tex" data-tex="F = { \frac { G } { 2 } }"></span></p><p class="qopt">D. θ越大时F越小</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>AC</b></p><p class="aexp">方法一:根据受力分析可得 <span class="tex" data-tex="F \cos { \frac { \theta } { 2 } } = { \frac { 1 } { 2 } } m g"></span></p><p class="aexp">故选AC.</p><p class="aexp">方法二:设小娟、小明的手臂对水桶的拉力大小为 <span class="tex" data-tex="F"></span> ，由题小娟、小明的手臂夹角成θ角，根据对称性可知，两人对水桶的拉力大小相等，则根据平衡条件得:<span class="tex" data-tex="2 F \cos { \frac { \theta } { 2 } } = G"></span></p><p class="aexp">解得 <span class="tex" data-tex="F = { \frac { G } { 2 \cos { \frac { \theta } { 2 } } } }"></span>当 <span class="tex" data-tex="\theta = 0 ^ { \circ }"></span> 时， <span class="tex" data-tex="\cos { \frac { \theta } { 2 } }"></span> 值最大，则 <span class="tex" data-tex="F = { \frac { G } { 2 } }"></span> I当0为 <span class="tex" data-tex="1 2 0 ^ { \circ }"></span> 时， <span class="tex" data-tex="F = G"></span> ，当θ越大时，则F越大故C正确，ABD错误；故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="17" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">17.</b> 如图所示，石拱桥的正中央有一质量为m的对称楔形石块，侧面与竖直方向的夹角为α重力加速度为g，若接触面间的摩擦力忽略不计，则石块侧面所受弹力的大小为（) m a K a TTTTTTTTTTT</p><p class="qopt">A. <span class="tex" data-tex="\frac { m g } { 2 \sin \alpha }"></span></p><p class="qopt">B. <span class="tex" data-tex="\frac { m g } { 2 \cos \alpha }"></span></p><p class="qopt">C. <span class="tex" data-tex="\frac { 1 } { 2 } m g \tan \alpha"></span></p><p class="qopt">D. <span class="tex" data-tex="\frac { 1 } { 2 } m g \cot \alpha"></span>
+
+<img class="qimg" src="img/L08/p-39.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p><p class="aexp">楔形石块受力如图，根据力的合成可得: <span class="tex" data-tex="mg = 2 \times F \cos(90^\circ - \alpha)"></span> ，所以<span class="tex" data-tex="F = \frac{mg}{2\cos(90^{\circ} - \alpha)} = \frac{mg}{2\sin\alpha}"></span> ，A正确.</p><p class="aexp">故选A.</p><p class="aexp"><img class="qimg" src="img/L08/p-40.jpg"></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="18" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">18.</b> 下列图示为一位体操运动员的几种挂杠方式，其手臂用力最小的是(）</p><p class="qopt">A.
+
+<img class="qimg" src="img/L08/p-41.jpg"></p><p class="qopt">B.
+
+<img class="qimg" src="img/L08/p-42.jpg"></p><p class="qopt">C.
+
+<img class="qimg" src="img/L08/p-43.jpg"></p><p class="qopt">D.
+
+<img class="qimg" src="img/L08/p-44.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">本题中人受到三个力，重力和两个拉力.将重力按照力的效果分解，运用“大小方向确定的一个力分解为两个等大的力时，合力在分力的角平分线上，且两分力的夹角越大，分力越大”的结论，即可以判断.将人所受的重力按照效果进行分解，由于大小方向确定的一个力分解为两个等大的力时，合力在分力的角平分线上，且两分力的夹角越大，分力越大，因而A图中人最费力，B图中人最省力，B正确.故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="19" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">19.</b> 将20N的力分解成为两个互相垂直的力，其中一个分力是12N.那么另一个分力大小应为</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>16N</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="20" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">20.</b> 重力为G的物体静止在倾角为θ的斜面上，将重力G分解为垂直斜面向下的力 <span class="tex" data-tex="F _ { 1 }"></span> 和平行斜面向下的力 <span class="tex" data-tex="F _ { 2 }"></span> ，那么（）</p><p class="qopt">A. <span class="tex" data-tex="F _ { 1 }"></span> 就是物体对斜面的压力</p><p class="qopt">B. 物体对斜面的压力方向与 <span class="tex" data-tex="F _ { 1 }"></span> 相同，大小为G cos θ</p><p class="qopt">C. <span class="tex" data-tex="F _ { 2 }"></span> 就是物体受到的静摩擦力</p><p class="qopt">D. 物体受到的静摩擦力方向与 <span class="tex" data-tex="F _ { 2 }"></span> 方向相反，大小G sinθ</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BD</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="21" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">21.</b> 若两个力合力的大小为10N，其中一个分力与合力的夹角为37°，则另一个分力的大小（）</p><p class="qopt">A. 不可能大于8N</p><p class="qopt">B. 不可能小于8N</p><p class="qopt">C. 不可能大于6N</p><p class="qopt">D. 不可能小于6N</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="22" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">22.</b> 如图所示，质量为m的等边三棱柱静止在水平放置的斜面上.已知三棱柱与斜面之间的动摩擦因数为 <span class="tex" data-tex="\mu"></span> ，斜面的倾角为 <span class="tex" data-tex="1 3 0 ^ { \circ }"></span> ，则斜面对三棱柱的支持力与摩擦力的大小分别为(）
+
+1111111111111111111111111111</p><p class="qopt">A. <span class="tex" data-tex="\frac { \sqrt { 3 } } { 2 } m g"></span> 和 <span class="tex" data-tex="\frac { 1 } { 2 } m g"></span></p><p class="qopt">B. <span class="tex" data-tex="\frac{1}{2}mg 和 \frac{\sqrt{3}}{2}mg"></span></p><p class="qopt">C. <span class="tex" data-tex="\frac { 1 } { 2 } m g"></span> 和 <span class="tex" data-tex="\frac { 1 } { 2 } \mu m g"></span></p><p class="qopt">D. <span class="tex" data-tex="\frac{\sqrt{3}}{2} mg  和  \frac{\sqrt{3}}{2} \mu mg"></span>
+
+<img class="qimg" src="img/L08/p-45.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p><p class="aexp">方法一:对三棱柱受力分析如图所示:</p><p class="aexp"><img class="qimg" src="img/L08/p-46.jpg"></p><p class="aexp">对重力进行分解，根据共点力平衡条件得出三棱柱合力为0，那么沿斜面方向的合力为0，垂直斜面方向合力为0.</p><p class="aexp">利用三角函数关系得出:</p><p class="aexp">$<span class="tex" data-tex="
+F _ { N } = m g \cos 3 0 ^ { \circ } = { \frac { \sqrt { 3 } } { 2 } } m g \; , \; F _ { f } = m g \sin 3 0 ^ { \circ } = { \frac { 1 } { 2 } } m g \; .
+"></span>$</p><p class="aexp">故选A.</p><p class="aexp">方法二:受力分析 <span class="tex" data-tex="i F _ { N } = m g \cos \theta = \frac { \sqrt { 3 } } { 2 } m g \; , \; f = \mu F _ { N } = m g \sin \theta = \frac { \sqrt { 3 } } { 2 } \mu m g = \frac { 1 } { 2 } m g ."></span>故选A.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="23" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">23.</b> 如图所示，三个力作用于同一个点，大小分别为 <span class="tex" data-tex="F _ { 1 } = \mathbf { 3 } \mathbf { N }"></span> <span class="tex" data-tex="F _ { 2 } = 4 \mathrm { N }"></span> <span class="tex" data-tex="F _ { 3 } = 1 0 \mathrm { N }"></span> <span class="tex" data-tex="F _ { 1 }"></span> 方向竖直向下， <span class="tex" data-tex="F _ { 2 }"></span> 方向水平向左，且 <span class="tex" data-tex="F _ { 1 }"></span> 与 <span class="tex" data-tex="F _ { 3 }"></span> 夹角为 <span class="tex" data-tex="1 2 7 ^ { \circ }"></span> ，求三个力的合力的大小（已知
+
+$<span class="tex" data-tex="
+\sin 37^{\circ} = \cos 53^{\circ} = 0.6 , \cos 37^{\circ} = \sin 53^{\circ} = 0.8 )
+"></span>$
+
+<img class="qimg" src="img/L08/p-47.jpg"></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>$2</b></p><p class="aexp">如图（a）建立直角坐标系，把各个力分解到两个坐标轴上，并求出x轴和y轴上的合力<span class="tex" data-tex="F _ { x }"></span> 和 <span class="tex" data-tex="F _ { y }"></span> 有:</p><p class="aexp"><img class="qimg" src="img/L08/p-48.jpg"></p><p class="aexp">(a)</p><p class="aexp"><span class="tex" data-tex="F_{x}=F_{3}\cos37^{\circ}-F_{1}=2\mathrm{N}"></span> 1 <span class="tex" data-tex="F_{x}=F_{3}\sin37^{\circ}-F_{2}=2\mathrm{N}"></span></p><p class="aexp">因此，如图（b）所示，总合力为:</p><p class="aexp"><img class="qimg" src="img/L08/p-49.jpg"></p><p class="aexp">(b) <span class="tex" data-tex="F = \sqrt { F _ { x } ^ { 2 } + F _ { y } ^ { 2 } } = 2 \sqrt { 2 } \mathrm { N }"></span> I <span class="tex" data-tex="\tan \varphi = { \frac { F _ { y } } { F _ { x } } } = 1"></span> ，所以 <span class="tex" data-tex=". \varphi = 4 5 ^ { \circ }"></span>答:三个力的合力大小为 <span class="tex" data-tex="2 \sqrt { 2 } \mathrm { N }"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="24" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">24.</b> 如图甲所示，一水平轻杆在右端的P点系有两根细线，左端用铰链固定在墙上，一根斜向上拉且固定，另一根竖直向下连接质量为m的物体而处于平衡状态，图乙中水平轻杆左端固定，右端安装一个光滑滑轮，用细线绕过滑轮，上端固定而下端连接一个质量同样为m的物体处于平衡.下列说法中正确的是()
+
+<img class="qimg" src="img/L08/p-50.jpg">
+
+甲
+
+<img class="qimg" src="img/L08/p-51.jpg">
+
+乙</p><p class="qopt">A. 甲、乙图中斜线的拉力大小相等</p><p class="qopt">B. 甲、乙图中斜线的拉力大小不相等</p><p class="qopt">C. 甲图中轻杆对P点的作用力与乙图中轻杆对滑轮的作用力大小相等</p><p class="qopt">D. 甲图中轻杆对P点的作用力与乙图中轻杆对滑轮的作用力大小不相等</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BD</b></p><p class="aexp">①因为甲图中轻杆是用铰链固定在墙上的，所以如果只有轻杆会旋转，所以用一根绳拉它，这种情况杆对细绳的弹力是沿杆的，即水平向右，②而乙图中杆是固定在墙里的，所以杆给滑轮的弹力可以是任意方向，不是必须沿杆，若想确定方向，就是绳的拉力和重力的合力的反方向，是斜向右上方的. ③乙图中绳在滑轮上，所以是一根绳，两端拉力大小相等，所以拉力等于重力甲图中细线有结点，所以拉力不一定等于重力，做一个受力分析:甲图 <span class="tex" data-tex="\cos 30^{\circ} \times T_{ 甲 } = F_{ 弹 }"></span> <span class="tex" data-tex="\sin 30^{\circ} \times T_{ 甲 } = mg \rightarrow T_{ 甲 } = 2mg"></span>乙图上面已经说过了Tz和mg相等，即. <span class="tex" data-tex="\therefore T_{ 甲 } &gt; T_{ 乙 }"></span> ，B选项正确；由上面的受力分析得:轻杆对P点的作用力即 <span class="tex" data-tex="F_{ 弹 } = \sqrt{3mg}"></span>轻杆对滑轮的作用力为mg，故 <span class="tex" data-tex="F_{ 甲 } &gt; F_{ 乙 }"></span>故D选项也正确.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+</div></section>
+<div id="fabs"><button class="fab ghost" id="fab-note"><span class="dot"></span><span class="t">讲授要点</span></button></div>
+<script src="../lib/katex.min.js"></script>
+<script>/* 课件：滚动阅读 + 三维演示开关 + 备注 */
+(function () {
+  'use strict';
+
+  /* ---------- 滚动出现 ---------- */
+  const io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) {
+        e.target.classList.add('on');
+        io.unobserve(e.target);
+      }
+    });
+  }, { rootMargin: '0px 0px -10% 0px', threshold: 0.05 });
+  document.querySelectorAll('.r').forEach(function (el) { io.observe(el); });
+
+  /* ---------- 题目图：按顺序一张一张加载（前面的先来） ---------- */
+  const qimgs = Array.prototype.slice.call(document.querySelectorAll('img.lazy-q'));
+  let busy = false;
+
+  function pickNext() {
+    const vh = window.innerHeight || 800;
+    // 视口附近优先，其余按文档顺序（从头往后）
+    const near = qimgs.find(function (im) {
+      if (im.dataset.loaded) return false;
+      const r = im.getBoundingClientRect();
+      return r.top < vh + 700 && r.bottom > -400;
+    });
+    if (near) return near;
+    return qimgs.find(function (im) { return !im.dataset.loaded; });
+  }
+
+  function pump() {
+    if (busy) return;
+    const im = pickNext();
+    if (!im) return;
+    busy = true;
+    im.dataset.loaded = '1';
+    im.addEventListener('load', function () {
+      busy = false;
+      im.classList.add('ready');
+      setTimeout(pump, 35);
+    }, { once: true });
+    im.addEventListener('error', function () {
+      busy = false;
+      setTimeout(pump, 500);
+    }, { once: true });
+    im.src = im.dataset.src;
+  }
+
+  let tick = 0;
+  window.addEventListener('scroll', function () {
+    if (++tick % 5) return;
+    if (!busy) pump();
+  }, { passive: true });
+
+  if (qimgs.length) {
+    if (document.readyState === 'complete') setTimeout(pump, 120);
+    else window.addEventListener('load', function () { setTimeout(pump, 120); });
+  }
+
+
+  /* ---------- 顶部进度 ---------- */
+  const bar = document.getElementById('progress');
+  function onScroll() {
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0).toFixed(2) + '%';
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+
+  /* ---------- 备注 ---------- */
+  const noteBtn = document.getElementById('fab-note');
+  function toggleNotes() {
+    const on = document.body.classList.toggle('show-notes');
+    if (noteBtn) noteBtn.querySelector('.t').textContent = on ? '隐藏要点' : '讲授要点';
+  }
+
+  if (noteBtn) noteBtn.addEventListener('click', toggleNotes);
+
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'n' || e.key === 'N') toggleNotes();
+  });
+
+  /* ---------- 题目卡：点一下出答案 ---------- */
+  document.querySelectorAll('.figure.q').forEach(function (fig) {
+    function toggle() {
+      const open = fig.classList.toggle('open');
+      const img = fig.querySelector('.ans img');
+      if (open && img && !img.getAttribute('src')) img.setAttribute('src', img.getAttribute('data-src'));
+      const hint = fig.querySelector('.qhint');
+      if (hint) hint.textContent = open ? '收起答案' : '点一下看答案';
+    }
+    fig.addEventListener('click', toggle);
+    fig.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    });
+  });
+
+  /* ---------- 给验收脚本用 ---------- */
+  window.__deck = {
+    count: document.querySelectorAll('.page').length,
+    notes: toggleNotes,
+    labUrl: (document.getElementById('fab-lab') || {}).href || '',
+    state: function () {
+      return { notes: document.body.classList.contains('show-notes') };
+    }
+  };
+})();
+
+
+/* ---------- 公式渲染（KaTeX） ---------- */
+(function () {
+  if (typeof katex === 'undefined') return;
+  var list = document.querySelectorAll('.tex');
+  for (var i = 0; i < list.length; i++) {
+    var el = list[i];
+    var src = el.getAttribute('data-tex') || '';
+    if (!src) continue;
+    try {
+      katex.render(src, el, { throwOnError: true, displayMode: false, strict: false });
+    } catch (e) {
+      el.textContent = src;
+      el.classList.add('tex-raw');
+    }
+  }
+})();
+</script></body></html>

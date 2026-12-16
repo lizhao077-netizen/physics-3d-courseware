@@ -1,0 +1,593 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第11讲 牛顿3大定律 · 网页课件</title>
+<link rel="stylesheet" href="../lib/katex.min.css">
+<style>:root{
+  --bg:#f7f8fb; --panel:#ffffff; --ink:#16202f; --ink2:#33415a; --dim:#5f6f86;
+  --line:#e2e7f0; --line2:#cfd7e4;
+  --cyan:#0d9c84; --cyan-d:#0a7d6a; --soft-cyan:#e9f7f4;
+  --amber:#d07a1c; --amber-d:#a85f10; --soft-amber:#fdf3e6;
+  --blue:#2f6fd0; --soft-blue:#ecf2fc;
+  --red:#c9433c; --violet:#6b4ec9;
+  --shadow:0 10px 30px rgba(22,32,47,.07);
+  --shadow-lg:0 22px 60px rgba(22,32,47,.16);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);line-height:1.72;
+  font-family:"Microsoft YaHei","PingFang SC","Source Han Sans SC",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+img,svg,canvas{max-width:100%}
+
+/* ---------- 进度条 ---------- */
+#progress{position:fixed;left:0;top:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,var(--cyan),var(--blue));transition:width .12s linear}
+
+/* ---------- 页面 ---------- */
+.page{padding:72px 0 64px;position:relative}
+.page .wrap{max-width:1040px;margin:0 auto;padding:0 48px;position:relative}
+.page.fresh{border-top:1px solid var(--line)}
+
+.cover{padding:0;min-height:92vh;display:flex;align-items:center;
+  background:linear-gradient(160deg,#ffffff 0%,#f2f6fc 55%,#eaf3f8 100%)}
+.cover .wrap{padding-top:40px;padding-bottom:40px}
+.cover .eyebrow{font-size:15px;letter-spacing:4px;color:var(--cyan-d);font-weight:700}
+.cover h1{font-size:76px;line-height:1.12;margin:18px 0 18px;letter-spacing:2px;font-weight:800}
+.cover .lead{font-size:22px;color:var(--ink2);max-width:760px}
+.cover .rule{width:92px;height:5px;border-radius:3px;margin:26px 0 0;
+  background:linear-gradient(90deg,var(--cyan),var(--blue))}
+
+.divider .bignum{font-size:120px;font-weight:900;line-height:.92;color:#e9eef7;
+  letter-spacing:-2px;margin-bottom:-6px}
+.divider h2{font-size:46px;margin-bottom:12px}
+.divider .lead{font-size:20px;color:var(--dim);max-width:720px}
+
+/* ---------- 标题层级 ---------- */
+.tag{display:inline-block;font-size:13px;letter-spacing:3px;color:var(--cyan-d);
+  font-weight:700;margin-bottom:10px}
+h2{font-size:38px;line-height:1.28;font-weight:800;letter-spacing:.3px;margin-bottom:22px}
+h3{font-size:19px;font-weight:700;color:var(--ink);margin-bottom:8px}
+p{font-size:18px;color:var(--ink2);margin-bottom:14px}
+.lead{font-size:21px;color:var(--ink2)}
+.small{font-size:15.5px;color:var(--dim);line-height:1.85}
+.hl{color:var(--cyan-d);font-weight:700}
+.hl2{color:var(--amber-d);font-weight:700}
+.hl3{color:var(--blue);font-weight:700}
+.warn{color:var(--red);font-weight:700}
+b{font-weight:700;color:var(--ink)}
+
+/* ---------- 版式 ---------- */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.cols.w6{grid-template-columns:1.05fr .95fr}
+.cols.w3{grid-template-columns:repeat(3,1fr)}
+.cols>*{min-width:0}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.stack{display:flex;flex-direction:column;gap:14px}
+.mt{margin-top:20px}.mt2{margin-top:32px}
+.ctr{display:flex;align-items:center;justify-content:center}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;
+  padding:20px 22px;box-shadow:var(--shadow)}
+.card.cy{background:var(--soft-cyan);border-color:#c7e9e2}
+.card.am{background:var(--soft-amber);border-color:#f0dcc0}
+.card p,.card li{font-size:16px;line-height:1.72;color:var(--ink2);margin-bottom:0}
+.card p+p{margin-top:8px}
+
+.figure{background:var(--panel);border:1px solid var(--line);border-radius:18px;
+  padding:14px 16px 8px;box-shadow:var(--shadow)}
+.figure figcaption{font-size:14px;color:var(--dim);text-align:center;padding:8px 0 6px}
+
+/* ---------- 题目卡（点击出答案） ---------- */
+.figure.q{cursor:pointer;padding:0;overflow:hidden;transition:border-color .18s,box-shadow .18s}
+.figure.q:hover{border-color:var(--cyan);box-shadow:0 12px 30px rgba(13,156,132,.13)}
+.figure.q:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.figure.q .qimg{padding:14px 16px 4px}
+.figure.q .qimg img{width:100%;display:block}
+.figure.q .ans{display:none;border-top:1px dashed var(--line2);background:#fbfcfe;padding:12px 16px 14px}
+.figure.q .ans img{width:100%;display:block}
+
+/* 题目图：加载中占位（宽高已由属性占好，不会跳动） */
+.figure.q img.lazy-q{background:linear-gradient(100deg,#f1f4f9 25%,#e6edf6 45%,#f1f4f9 65%);
+  background-size:220% 100%;animation:qload 1.5s linear infinite;border-radius:6px}
+.figure.q img.lazy-q.ready{background:none;animation:none}
+@keyframes qload{0%{background-position:120% 0}100%{background-position:-40% 0}}
+
+.figure.q.open .ans{display:block}
+.figure.q .qhint{font-size:13.5px;font-weight:700;color:var(--cyan-d);text-align:right;
+  padding:4px 16px 12px}
+.figure.q .qhint::after{content:" ↓"}
+.figure.q.open .qhint::after{content:" ↑"}
+
+/* ---------- 列表 ---------- */
+ul.dot{list-style:none;display:flex;flex-direction:column;gap:11px}
+ul.dot>li{font-size:17.5px;line-height:1.7;color:var(--ink2);padding-left:24px;position:relative}
+ul.dot>li::before{content:"";position:absolute;left:2px;top:.66em;width:8px;height:8px;
+  border-radius:2px;background:var(--cyan);transform:rotate(45deg)}
+ul.num{list-style:none;counter-reset:n;display:flex;flex-direction:column;gap:13px}
+ul.num>li{counter-increment:n;position:relative;padding-left:50px;font-size:17.5px;
+  line-height:1.7;color:var(--ink2)}
+ul.num>li::before{content:counter(n);position:absolute;left:0;top:2px;width:30px;height:30px;
+  border-radius:9px;background:var(--soft-cyan);border:1px solid #bfe4dc;color:var(--cyan-d);
+  font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center}
+
+/* ---------- 公式 ---------- */
+.fml{font-family:"Cambria Math",Georgia,"Times New Roman",serif;font-size:30px;line-height:1.7;
+  text-align:center;color:var(--ink);background:var(--soft-cyan);border:1px solid #c7e9e2;
+  border-radius:14px;padding:14px 20px;margin:16px 0;overflow-x:auto}
+.fml i{font-style:italic;color:var(--cyan-d);padding:0 1px}
+.fml.big{font-size:38px;padding:18px 22px;background:var(--panel);border-color:#cfe9e4;
+  box-shadow:var(--shadow)}
+.fml.am{background:var(--soft-amber);border-color:#f0dcc0}
+.fml.am i{color:var(--amber-d)}
+.fml .op{color:var(--dim);padding:0 6px;font-style:normal}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.72em;line-height:1.18;margin:0 4px}
+.frac>span:first-child{border-bottom:1.5px solid rgba(22,32,47,.5);padding:0 6px 2px}
+
+/* ---------- 表格 ---------- */
+.tbl{width:100%;border-collapse:collapse;font-size:16.5px;background:var(--panel);
+  border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:10px}
+.tbl th{text-align:left;font-weight:700;color:var(--ink);padding:13px 14px;
+  background:#f1f4fa;border-bottom:1px solid var(--line);font-size:15.5px}
+.tbl td{padding:13px 14px;border-bottom:1px solid var(--line);color:var(--ink2);line-height:1.6}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .k{color:var(--amber-d);font-weight:700}
+.tbl.center td,.tbl.center th{text-align:center}
+
+/* ---------- 滚动出现 ---------- */
+.r{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.3,1)}
+.r.on{opacity:1;transform:none}
+
+/* ---------- 备注 ---------- */
+.note{display:none;margin-top:26px;padding:16px 18px;border-radius:12px;
+  background:#fffbe9;border:1px dashed #e8d9a8;font-size:15px;line-height:1.8;color:#6b5c2e}
+.note::before{content:"讲授要点";display:block;font-size:11.5px;letter-spacing:2px;
+  color:#a8873a;font-weight:700;margin-bottom:6px}
+body.show-notes .note{display:block}
+
+/* ---------- 浮动按钮 ---------- */
+#fabs{position:fixed;right:26px;bottom:26px;z-index:55;display:flex;flex-direction:column;
+  gap:10px;align-items:flex-end}
+a.fab{text-decoration:none}
+.fab{display:inline-flex;align-items:center;gap:9px;font-size:14.5px;font-weight:700;
+  color:#fff;background:linear-gradient(180deg,#12a88e,#0b8f79);border:none;border-radius:999px;
+  padding:12px 20px;cursor:pointer;box-shadow:0 10px 26px rgba(11,143,121,.32);
+  transition:transform .15s,box-shadow .15s;font-family:inherit}
+.fab:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(11,143,121,.4)}
+.fab.ghost{background:#fff;color:var(--ink2);border:1px solid var(--line2);
+  box-shadow:0 8px 22px rgba(22,32,47,.1);font-weight:600}
+.fab .dot{width:8px;height:8px;border-radius:50%;background:#fff;opacity:.9}
+.fab.ghost .dot{background:var(--line2)}
+
+/* ---------- 三维演示浮层 ---------- */
+
+/* ---------- 小按钮 ---------- */
+.ctl{display:inline-flex;align-items:center;gap:9px;font-family:inherit;font-size:15px;
+  color:var(--ink2);background:var(--panel);border:1px solid var(--line2);border-radius:10px;
+  padding:9px 16px;cursor:pointer;transition:.15s;margin-top:6px}
+.ctl:hover{border-color:var(--cyan);color:var(--cyan-d)}
+.ctl .dot{width:8px;height:8px;border-radius:50%;background:var(--cyan)}
+.ck{color:var(--cyan-d);font-weight:700}
+
+/* ---------- 打印 ---------- */
+@media print{
+  #fabs,#progress{display:none}
+  .page{page-break-after:always;padding:24px 0}
+  .r{opacity:1;transform:none}
+}
+
+@media (max-width:860px){
+  .page .wrap{padding:0 26px}
+  .cols,.cols.w6,.cols.w3{grid-template-columns:1fr}
+  .cover h1{font-size:48px}
+  h2{font-size:28px}
+  .fml{font-size:23px}
+  .fml.big{font-size:27px}
+  #fabs{right:14px;bottom:14px}
+}
+
+/* ---------- 表格（对比 / 步骤） ---------- */
+table{width:100%;border-collapse:separate;border-spacing:0 9px;margin:4px 0 2px}
+thead th{font-size:13.5px;color:var(--dim);font-weight:700;text-align:left;padding:2px 16px 0}
+tbody td{padding:14px 16px;background:var(--panel);font-size:19px;color:var(--ink2);
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);vertical-align:middle}
+tbody td:first-child{border-left:1px solid var(--line);border-radius:13px 0 0 13px;
+  font-weight:700;color:var(--cyan-d);white-space:nowrap}
+tbody td:last-child{border-right:1px solid var(--line);border-radius:0 13px 13px 0}
+tbody tr{box-shadow:var(--shadow)}
+
+/* ---------- 题目正文（文字 + 裁剪配图） ---------- */
+.figure.q .qtext{font-size:17.5px;line-height:1.85;color:var(--ink)}
+.figure.q .qline{margin:0 0 8px;text-align:justify}
+.figure.q .qline .qno{color:var(--cyan-d);margin-right:2px}
+.figure.q .qopt{display:inline-block;width:48%;vertical-align:top;margin:0 0 2px;font-size:17.5px}
+.figure.q .qfigs{margin:12px 0 10px;display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end}
+.figure.q .qfigs img{display:block;max-width:100%;height:auto}
+
+.figure.q .qfigs .cap{font-size:14px;color:var(--dim);text-align:center;margin-top:4px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.86em;line-height:1.15;margin:0 .18em}
+.fr>span:first-child{border-bottom:1px solid currentColor;padding:0 .18em}
+.fr>span:last-child{padding:0 .18em}
+.rt{border-top:1px solid currentColor;padding:0 1px;margin-right:-1px}
+
+/* ---------- 文字版答案 ---------- */
+.figure.q .atext{font-size:16.5px;line-height:1.9;color:var(--ink2)}
+.figure.q .atext .alab{color:var(--blue);font-weight:700;margin:0 0 8px}
+.figure.q .atext .alab b{color:var(--cyan-d)}
+.figure.q .atext .aexp{margin:0 0 6px;text-align:justify}
+.figure.q .atext .aexp:last-child{margin-bottom:0}
+
+/* ---------- 题目卡内边距（别贴着边框） ---------- */
+.figure.q .qtext{padding:22px clamp(18px,2.4vw,30px) 6px}
+.figure.q .qhint{padding-right:clamp(18px,2.4vw,30px)}
+.figure.q .atext{padding:4px 2px}
+
+/* ---------- 不同屏幕适配 ---------- */
+.page .wrap{padding:0 clamp(18px,4vw,52px)}
+h2{font-size:clamp(26px,3.1vw,38px)}
+.cover h1{font-size:clamp(36px,6.4vw,76px)}
+.cover .lead{font-size:clamp(17px,1.6vw,22px)}
+.figure.q .qtext{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .qopt{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .atext{font-size:clamp(15px,.4vw + 13px,17.5px)}
+
+.figure.q .qfigs{gap:clamp(10px,1.6vw,22px)}
+.fml{overflow-x:auto;overflow-y:hidden}
+table{display:table;width:100%}
+.tblwrap{overflow-x:auto}
+
+@media (max-width:760px){
+  .page{padding:48px 0 44px}
+  .figure.q .qopt{display:block;width:100%}
+  .figure.q .qfigs{justify-content:flex-start}
+  
+  tbody td{font-size:16px;padding:11px 12px}
+  thead th{padding:2px 12px 0}
+  .note{font-size:14px}
+}
+@media (max-width:480px){
+  .figure.q .qtext{padding:16px 14px 4px}
+  .figure.q .qhint{padding-right:14px}
+  
+}
+
+.m_img img{max-width:100%}
+.qtext img.qimg{max-width:100%;display:block;margin:10px 0}
+.tex-raw{font-family:ui-monospace,Consolas,monospace;font-size:.92em;color:#33415a;background:#f1f5fa;border-radius:4px;padding:0 3px}
+</style></head><body>
+<div id="progress"></div>
+<section class="page cover"><div class="wrap"><div class="tag">高中物理</div><h1>第11讲 牛顿3大定律</h1><div class="rule"></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>第十一讲:牛顿三大定律</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>学习目标</h2></div><p>1.力的概念的研究过程</p>
+<p>2.牛顿三定律的内容</p>
+<p>3.牛顿定律的基本应用</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>伽利略对运动的研究</h2></div><p>早在公元前四世纪，古希腊哲学家亚里士多德就通过大量的生活观察，发现这样一种现象:马向前拉车，车就向前运动，马停止拉车，车随即停止运动；人用力向前推矿车，矿车就向前运动，人停止推车，车便停了下来。于是，他朴素的得出这样的结论:必须有力作用在物体上，物体才能运动，没有力的作用，物体就要静止下来。认为力是维持物体运动的原因。</p>
+<p>由于这一理论符合人们的日常生活经验，因此，为世人所认可并广为流传。然而在探究运动原因的过程中，正是由于这个错误判断维持了近两千年，而在这漫长的岁月里，物理学的发展一直没有突破性的发展。直到三百多年前，伽利略才创造了有效的研究方法，揭示了现象的本质，开启了物理学的崭新一页</p>
+<p>伽利略意识到了摩擦阻力的存在，认为车会停下来不是因为没有力的作用，恰恰是因为受到摩擦力的作用，车才最终停了下来。</p>
+<p>将人们引入歧途的是摩擦力，但在日常物体的运动中，摩擦力又是难以避免的。现有的实验条件无法做到完全的消除摩擦力，那么怎么研究力和运动的关系呢？</p>
+<p>伽利略提出将实验和逻辑推理相结合，利用已有的实验结果，通过假设和推理的办法进行合理外推，推测出极端条件下的实验结果，这一方法被称为“理想实验”。</p>
+<p>理想实验不是凭空猜测，而是一种科学的研究方法。</p>
+<p>伽利略设计了一个理想实验:</p>
+<p>如图所示，两斜面对接，让静止的小球沿一个斜面滚下来，小球将滚上另一个斜面。将斜面变得越光滑，小球上升的高度就越接近下落的高度。如果没有摩擦，小球将上升到原来静止时的高度。</p>
+<p><img class="qimg" src="img/L11/p-01.jpg"></p>
+<p>如果减小第二个斜面的倾角，小球在这个斜面上仍然要达到原来的高度，但要通过更长的距离。</p>
+<p><img class="qimg" src="img/L11/p-02.jpg"></p>
+<p>继续减小第二个斜面的倾角，使它成为水平面，小球不可能达到原来的高度，就要沿水平面以不变的速度持续运动下去。</p>
+<p><img class="qimg" src="img/L11/p-03.jpg"></p>
+<p>但实际情况却是，即使沿水平面运动，球也越来越慢，最后停下来。伽利略认为，这是摩擦阻力作用的结果，因为他同样还观察到，表面越光滑，球便会运动得越远。于是，他推断:若没有摩擦阻力球将永远运动下去。</p>
+<p>伽利略进一步总结到:力不是维持运动的原因，而是改变物体运动状态的原因</p>
+<p>伽利略用“实验”+“科学推理”的方法推翻了亚里士多德的观点。伽利略的理想斜面实验虽然是想象中的实验，但这个实验反映了一种物理思想。它是建立在可靠的事实基础之上的。以事实为依据、抽象为指导，抓住主要因素，忽略次要因素，从而深刻地揭示了自然规律。</p>
+<p>笛卡尔也研究了这个问题，作为坐标系的发明人笛卡尔意识到了速度具有方向，方向的改变也是运动状态的改变，他指出:如果运动中的物体没有受到力的作用，将继续以同一速度沿着一条直线运动，</p>
+<p>既不会停下来，也不会偏离原来的方向。</p>
+<p>他还认为，这应该成为一个原理，它是整个人类自然观的基石。</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>一、一、牛顿第一定律</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>牛顿第一定律</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>1. 牛顿第一定律的内容</h2></div><p>一切物体总保持匀速直线运动状态或静止状态，除非作用在它上面的力迫使它改变这种状态.这就是牛顿第一定律(Newton s first law)</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>【拓展延伸】</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>牛顿第一定律的适用范围 惯性参考系</h2></div><p>如果在一个参考系中，一个不受力的物体会保持匀速直线运动状态或静止状态，这样的参考系叫作惯性参考系，简称惯性系.</p>
+<p>例如:在桌面上放一张纸和一个小钢球，小钢球静止在纸面上，突然迅速拉动纸的一边，在纸加速运动的过程中，可将地面看作惯性系，小钢球仍保持静止状态</p>
+<p>【注意】若以加速运动的纸为参考系，在水平方向上，小钢球相对于纸面向相反的方向运动，但实际上小钢球在水平方向上几乎不受力，因此牛顿第一定律不成立，这样的参考系叫作非惯性系</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>2.对牛顿第一定律的理解</h2></div><p>牛顿第一定律的含义 | 提出了惯性的概念.物体保持匀速直线运动状态或静止状态的性质叫作惯性. | 揭示了力和运动的关系，力是改变物体运动状态的原因，而不是维持物体运动状态的原因. | 物体不受外力时将保持原来的运动状态，可以把“不受外力”拓展延伸为“所受外力的合力为0 II | 注意 | 牛顿第一定律不是实验定律，源于伽利略的理想实验. | 牛顿第一定律是在理想实验的基础上加以科学推理和抽象得到的，但其得到的一切结论经过实践证明都是正确的. | 牛顿第一定律是普遍规律，适用于一切物体. |</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>【问题思辨】</h2></div><p>描述物体运动状态的物理量是速度，运动状态是否改变由速度衡量，物体的速度（大小或方向）改变了，我们就说物体的运动状态改变了.想一想运动状态发生变化有几种情形？</p>
+<p>【提示】①速度方向不变，只有大小改变；②速度大小不变，只有方向改变；③速度的大小和方向都改变.</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>【查阅资料】</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>非惯性系</h2></div><p>通过互联网查阅，了解非惯性系及其应用，了解为什么牛顿第一定律只能在惯性系中成立，而在非惯性系中则不成立.</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>惯性与质量</h2></div><p>1.惯性:物体保持原来的匀速直线运动状态或静止状态的性质叫作惯性（inertia)</p>
+<p>【注意】惯性是物体的固有属性，与物体的运动状态，受力情况、所处位置等其他因素无关</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>2. 惯性的表现</h2></div><p>(1）当物体不受外力或所受合外力为零时，惯性表现为保持原来的运动状态不变.原来静止的物体保持静止，原来运动的物体保持原来的速度继续运动.</p>
+<p>(2)当物体受到外力作用时，惯性表现为改变运动状态的难易程度，物体的惯性越大，它的运动状态越难改变.</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>3. 惯性与质量</h2></div><p>惯性的大小由什么决定呢？惯性的大小又意味着什么呢？</p>
+<p>我们知道，推动一辆自行车要比推动一辆汽车容易得多.这表明质量越大的物体，运动状态越难改变，也就是说该物体的惯性越大；而质量较小的物体，运动状态较容易改变，也就是说该物体的惯性较小.即质量是物体惯性大小的量度，而一个物体惯性的大小，则意味着改变物体运动状态的难易程度</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>【深度理解】</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>对质量的理解</h2></div><p>1.从物质角度理解:质量为物体所含物质的多少</p>
+<p>2.从惯性角度理解:质量是决定物体惯性大小的唯一因素</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>4. 惯性与速度</h2></div><p>(1)速度是表示物体运动快慢的物理量，惯性是物体本身固有的性质</p>
+<p>(2)一切物体都有惯性，与物体是否有速度及速度的大小均无关</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>5. 惯性与力</h2></div><p>|  | 惯性 | 力 | | --- | --- | --- | | 存在条件 | 惯性是物体的固有属性，与是否受力、运动状态及所在位置均无关. | 只有物体间发生相互作用时才有. | | 与运动的关系 | 惯性是维持物体运动状态的原因.惯性越大，物体的运动状态越难改变. | 力是改变物体运动状态的原因.力越大，物体的运动状态改变越快. | | 量度 | 质量是物体惯性大小的唯一量度. | 大小、方向、作用点及单位. |</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>特別提醒</h2></div><p>(1)惯性不是力，因此“物体受到了惯性作用”“产生了惯性”“受到惯性力”等说法都是错误的.</p>
+<p>(2)无论外力多大，物体的速度都不会发生“突变”，只能在原速度大小、方向的基础上逐渐改变.速度不能“突变”的原因是物体具有惯性</p>
+<p>(3)惯性不同于惯性定律.惯性是物体本身具有的属性，无条件；惯性定律是一条规律，揭示了物体不受外力时的运动状态，“不受外力”是先决条件.</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>对力和运动关系的理解</h2></div><p>1.运动的物体不一定受到力的作用；</p>
+<p>2.物体受力的方向不一定和运动方向相同</p>
+<p>3.物体受力的大小和速度的大小没有直接关系；</p>
+<p>4.物体所受合力不为零，即运动状态发生变化，可能是速度大小变化，也可能是速度方向变化，还可能是速度大小、方向都变化</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><h2>习题</h2></div><figure class="figure q r" data-q="01" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">1.</b> 科学家关于物体运动的研究对经典力学的发展具有重要作用.下列说法符合历史事实是（）</p><p class="qopt">A. 亚里士多德认为较重物体下落与较轻物体下落一样快</p><p class="qopt">B. 伽利略用实验直接证实了自由落体运动是初速度为零的匀加速直线运动</p><p class="qopt">C. 笛卡儿认为如果运动中的物体没有受到力的作用，它将继续以同一速度沿同一直线运动，既不停下来，也不偏离原来的方向</p><p class="qopt">D. 牛顿第一定律揭示了力不是维持物体运动状态的原因，而是改变物体运动状态的原因</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>CD</b></p><p class="aexp">A选项:亚里士多德认为较重物体下落比较轻物体快，故A错误；B选项:伽利略利用了斜面实验，通过合理外推巧妙地证明了自由落体运动是初速为零的匀加速直线运动，故B错误；C选项:笛卡儿指出:如果运动中的物体没有受到力的作用，它将继续以同一速度沿同一直线运动，既不停下来，也不偏离原来的方向，故C正确；D选项:牛顿第一定律揭示了力与运动的关系，其实质是:力不是维持物体运动状态的原因，而是改变物体运动状态的原因，故D正确；故选CD.</p><p class="aexp">##</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="02" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">2.</b> 伽利略的理想实验证明了(）</p><p class="qopt">A. 要使物体运动就必须有力的作用，没有力的作用物体就静止</p><p class="qopt">B. 要使物体静止就必须有力的作用，没有力的作用物体就运动</p><p class="qopt">C. 物体不受力作用时，一定处于静止状态</p><p class="qopt">D. 物体不受外力作用时，总是保持原来的匀速直线运动状态或静止状态</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">A、B.伽利略的理想斜面实验证明力不是维持物体运动的原因，没有力作用的物体能保持原来的运动状态.故A错误，B错误；C.物体不受外力作用时，可能处于静止状态，也可能处于匀速直线运动状态.故C错误；D.伽利略的理想斜面实验证明了运动的物体具有惯性，物体不受外力作用时，总是保持原来的匀速直线运动状态或静止状态.故D正确.故选:D.标注】【特色题型】物理学史问题</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="03" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">3.</b> 关于力和运动的关系，下列说法中正确的是()</p><p class="qopt">A. 物体做匀速直线运动其合外力不为零</p><p class="qopt">B. 物体只要运动就需要力的作用</p><p class="qopt">C. 力是改变物体运动状态的原因</p><p class="qopt">D. 力是维持物体运动的原因</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">A选项:物体做匀速直线运动其合外力为零，速度不变，故A错误；B选项，C选项，D选项:力是改变物体运动的原因，不是维持运动的原因，故BD错误，C正确；故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="04" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">4.</b> 如图所示，伽利略理想实验将可靠的事实和理论思维结合起来，能更深刻地反映自然规律.伽利略的斜面实验程序如下:
+
+<img class="qimg" src="img/L11/p-04.jpg">
+
+①减小第二个斜面的倾角，小球在这斜面上仍然要达到原来的高度；②两个对接的斜面，让静止的小球沿一个斜面滚下，小球将滚上另一斜面；③如果没有摩擦，小球将上升到释放的高度；④继续减小第二个斜面的倾角，最后使它成水平面，小球沿水平面做持续匀速运动.
+
+请按程序先后次序排列，并指出它究竟属于可靠的事实，还是通过思维过程的推论，下列选项正确的是(）</p><p class="qopt">A. 事实②→推论③→事实①→推论④</p><p class="qopt">B. 事实②→推论①→事实③→推论④</p><p class="qopt">C. 事实②→推论①→推论③→推论④</p><p class="qopt">D. 事实②→推论③→推论①→推论④</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">伽利略通过设计理想斜面实验，根据实验②得出实验结果:如果没有摩擦，小球将上升到释放时的高度，即③，进一步假设若缓慢减小第二个斜面的倾角小球在这斜面上仍然要达到原来的高度，即得出①，继续减小第二个面的倾角，最后使它成水平面，小球将沿水平面做持续匀速运动，即④，故D正确故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="05" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">5.</b> 下列说法正确的是()</p><p class="qopt">A. 惯性是只有物体在匀速运动或静止时才表现出来的性质</p><p class="qopt">B. 物体的惯性是指物体不受外力作用时仍保持原来匀速直线运动状态或静止状态的性质</p><p class="qopt">C. 物体不受外力作用时保持匀速直线运动状态或静止状态，有惯性；受外力作用时，不能保持匀速直线运动状态或静止状态，因而就无惯性</p><p class="qopt">D. 惯性是物体的属性，与运动状态和是否受力无关</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">惯性是物体的固有属性，与运动状态无关，故A项错；有外力作用时，物体运动状态发生改变，但运动状态的改变不等于物体惯性的改变，“克服惯性”、“惯性消失”等说法均是错误的，不管物体是否受外力作用，其惯性是不能被改变的，故B、C两项错；物体的惯性由物体本身决定，与运动状态和受力无关，故D项正确.故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="06" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">6.</b> 质量分别为 <span class="tex" data-tex="| m _ { 1 }"></span> 、 <span class="tex" data-tex="m _ { 2 }"></span> 的两个物体甲与乙放在表面光滑且足够长的木板上，随木板一起以水平向右的速度沿同一直线做匀速直线运动，当木板突然停止时，以下说法正确的是（) A. 若 <span class="tex" data-tex="m _ { 1 } &gt; m _ { 2 }"></span> ，甲将与乙发生碰撞
+
+B. 若 <span class="tex" data-tex="m _ { 1 } 内容 | 作用力和反作用力 | 一对平衡力 | 
+不同点 | 受力物体 | 分别作用在两个相互作用的物体上. | 作用在同一物体上. | 
+依赖关系 | 相互依赖，不可单独存在，同时产生，同时变化，同时消失. | 无依赖关系，撤除个，另一个可依然存在，只是物体受力不再平衡. | 
+叠加性 | 两个力的作用效果不可叠加，不可求合力. | 两个力的作用效果可相互抵消，可叠加，可求合力，且合力为零. | 
+力的性质 | 定是同性质的力. | 可以是同性质的力，也可以是不同性质的力. | 
+相同点 | 大小相等，方向相反，作用在同一条直线上！ | 
+
+
+例如:如图所示，静止的物块放在桌面上，物块受重力 "></span>| G |<span class="tex" data-tex=" ，桌面的支持力 "></span>F _ { N }<span class="tex" data-tex=" 作用.重力G和支持力"></span>F _ { N }<span class="tex" data-tex=" 是一对平衡力.重力 "></span>| G |<span class="tex" data-tex=" 的反作用力是物块对地球的吸引力，支持力 "></span>F _ { N }<span class="tex" data-tex=" 的反作用力是物块对桌面的压力.
+
+&lt;img class=&quot;qimg&quot; src=&quot;img/p-13.jpg&quot;&gt;
+
+## 单位制
+
+## 1. 单位制
+
+(1)基本单位和导出单位一起组成了单位制（system of units).
+
+(2)由于基本单位的选择不同，历史上力学中出现了厘米、克、秒制和米、千克、秒制两种不同的单位制，工程技术领域还有英尺、磅、秒制等单位制.
+
+(3)厘米、克、秒制的基本单位是cm、g、s，导出单位有 "></span>\mathbf { \dot { c } m } / \mathbf { s } .<span class="tex" data-tex=" "></span>\mathtt { c m } / \mathtt { s } ^ { 2 } .<span class="tex" data-tex=" "></span>\mathbf { g } \cdot \mathbf { c m } / \mathbf { s } ^ { 2 }$ (达因)等.
+
+## 2. 国际单位制
+
+(1）不同的单位制在换算中容易出差错，对国际科学技术交流及商业往来极不方便，因此有必要在国际上实行统一的单位标准.1960年第11届国际计量大会制订了一种国际通用的、包括一切计量领域的单位制，叫作国际单位制(Le Système International d'Unités，法文)，简称SI
+
+(2)下表是国际单位制中的七个基本物理量及相应的基本单位
+
+| 物理量名称 | 物理量符号 | 单位名称 | 单位符号 |
+| --- | --- | --- | --- |
+| 长度 | 1 | 米 | m |
+| 质量 | m | 千克（公斤） | kg |
+| 时间 | t | 秒 | s |
+| 电流 | I | 安[培] | A |
+| 热力学温度 | T | 开[尔文] | K |
+| 物质的量 | n,(v) | 摩[尔] | mol |
+| 发光强度 | I, (Iv) | 坎[德拉] | cd |
+
+## 典题精炼
+
+相互作用力和平衡力</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="07" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">7.</b> 关于作用力和反作用力，以下说法正确的是(）</p><p class="qopt">A. 作用力与它的反作用力总是一对平衡力</p><p class="qopt">B. 地球对物体的作用力比物体对地球的作用力大</p><p class="qopt">C. 作用力与反作用力一定是性质相同的力</p><p class="qopt">D. 凡是大小相等，方向相反，作用在同一条直线上的，并且分别作用在不同物体上的两个力一定是一对作用力和反作用力</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">A.作用力与它的反作用力作用在两个物体上，无法平衡，故A错误B.地球对物体的作用力与物体对地球的作用力大小相等，方向相反，故B错误C.作用力与反作用力一定是性质相同的力，故C正确D.大小相等，方向相反的两个力还可能是平衡力，故D错误故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="08" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">8.</b> 一物体静止于水平桌面上，下列说法正确的是（)</p><p class="qopt">A. 桌面对物体的支持力的大小等于物体的重力，这两个力是一对平衡力</p><p class="qopt">B. 物体所受的重力和桌面对它的支持力是一对作用力与反作用力</p><p class="qopt">C. 物体对桌面的压力就是物体所受的重力，这两个力是同一种性质的力</p><p class="qopt">D. 物体对桌面的压力和桌面对物体的支持力是一对平衡力</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="09" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">9.</b> 甲、乙两物体相互靠着放在光滑水平桌面上，分别受到水平推力 <span class="tex" data-tex="F _ { 1 }"></span> 和 <span class="tex" data-tex="F _ { 2 }"></span> 作用，如图所示，两物体都保持静止，设甲对乙的压力为 <span class="tex" data-tex="F _ { 3 }"></span> ，乙对甲的压力为 <span class="tex" data-tex="F _ { 4 }"></span> ，则（）F1 F2甲 乙TTTTTTTTTTTTTTTTTT</p><p class="qopt">A. <span class="tex" data-tex="F _ { 1 }"></span> 和 <span class="tex" data-tex="F _ { 4 }"></span> 是一对作用力和反作用力</p><p class="qopt">B. <span class="tex" data-tex="F _ { 1 }"></span> 和 <span class="tex" data-tex="F _ { 2 }"></span> 是一对作用力和反作用力</p><p class="qopt">C. <span class="tex" data-tex="F _ { 2 }"></span> 和 <span class="tex" data-tex="F _ { 3 }"></span> 是一对作用力和反作用力</p><p class="qopt">D. <span class="tex" data-tex="F _ { 3 }"></span> 和 <span class="tex" data-tex="F _ { 4 }"></span> 是一对作用力和反作用力
+
+<img class="qimg" src="img/L11/p-14.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">对于甲， <span class="tex" data-tex="F _ { 1 }"></span> 和 <span class="tex" data-tex="F _ { 4 }"></span> 是一对平衡力；同理对于乙， <span class="tex" data-tex="F _ { 2 }"></span> 和 <span class="tex" data-tex="F _ { 3 }"></span> 是一对平衡力；甲、 <span class="tex" data-tex="乙"></span> 之间 <span class="tex" data-tex="F _ { 3 }"></span> 和<span class="tex" data-tex="F _ { 4 }"></span> 是一对作用力和反作用力.故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="10" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">10.</b> 如图所示，甲、乙两人在冰面上“拔河”.两人中间位置处有一分界线，约定先使对方过分界线者为赢.若绳子质量不计，冰面可看成光滑，则下列说法正确的是（)
+
+<img class="qimg" src="img/L11/p-15.jpg"></p><p class="qopt">A. 甲对绳的拉力与绳对甲的拉力是一对平衡力</p><p class="qopt">B. 甲对绳的拉力与乙对绳的拉力是作用力与反作用力</p><p class="qopt">C. 若甲的质量比乙大，则甲能赢得“拔河”比赛的胜利分界线</p><p class="qopt">D. 若乙收绳的速度比甲快，则乙能赢得“拔河”比赛的胜利</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">A选项:甲对绳的拉力与绳对甲的拉力是作用力和反作用力，故A错误；B选项:甲对绳的拉力与乙对绳的拉力的一对平衡力，故B错误；C选项:若甲的质量比乙大，则甲的加速度比乙的小，可知乙先到分界线，故甲能赢得“拔河比赛的胜利，故C正确；D选项:收绳速度的快慢并不能决定“拔河”比赛的输赢，故D错误.故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="11" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">11.</b> 下列选项中全是国际单位制中力学基本单位的是（)</p><p class="qopt">A. 千克、秒、牛顿</p><p class="qopt">B. 千克、米、秒</p><p class="qopt">C. 克、干米、秒</p><p class="qopt">D. 牛顿、克、米</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="12" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">12.</b> 下列说法中正确的是()</p><p class="qopt">A. 在力学中，力是基本的物理量，所以力的单位牛顿是力学单位制中的基本单位</p><p class="qopt">B. 因为力的国际单位为kg <span class="tex" data-tex="\mathbf { m } / \mathbf { s } ^ { 2 }"></span> ，所以它是一个导出单位</p><p class="qopt">C. 各物理量采用国际单位，通过物理公式最后的运算结果一定为国际单位</p><p class="qopt">D. 物理公式不但确定了物理量间的数量关系，同时也确定了物理量间的单位关系</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BCD</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="13" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">13.</b> 在解一道文字计算题（由字母表达结果的计算题）中，一个同学解得 <span class="tex" data-tex="\mathbf { \mathit { t } } \mathbf { \mathit { x } } = \frac { \mathbf { \mathit { F } } } { 2 m } ( \mathbf { \mathit { t } } _ { 1 } + \mathbf { \mathit { t } } _ { 2 } )"></span> ，其中x是物体的位移，F是物体所受的合外力，m是物体的质量， <span class="tex" data-tex="t _ { 1 }"></span> 和 <span class="tex" data-tex="t _ { 2 }"></span> 是物体运动的时间，用单位制方法检察，这个结果()</p><p class="qopt">A. 可能是正确的</p><p class="qopt">B. 一定是错误的</p><p class="qopt">C. 如果用国际单位制，结果可能正确</p><p class="qopt">D. 国际单位制结果错误，如果用其它单位制，结果可能正确</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">根据 <span class="tex" data-tex="\mathbf { \mathit { t } } \mathbf { \mathit { x } } = \frac { \mathbf { \mathit { F } } } { 2 m } ( \mathbf { \mathit { t } } _ { 1 } + \mathbf { \mathit { t } } _ { 2 } )"></span> ，知力F的单位是N，时间t的单位是s，质量m的单位是kg，故等式右边的单位是: <span class="tex" data-tex="1 { \frac { \mathrm { \widetilde { N s } } } { \mathrm { k g } } } = { \frac { 1 \mathrm { k g } \cdot \mathrm { m } / \mathrm { s } ^ { 2 } \cdot \mathrm { s } } { \mathrm { k g } } } = 1 \mathrm { m } / \mathrm { s } ."></span>等号左边的单位是:m；即等号左右单位不同，故等号不成立，所以这个结果一定是错误的，故ACD错误，B正确.故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="14" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">14.</b> 探究加速度、力、质量三者之间关系的实验中应用的物理方法是（）</p><p class="qopt">A. 类比法</p><p class="qopt">B. 控制变量法</p><p class="qopt">C. 分别实验法</p><p class="qopt">D. 理想实验法</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="15" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">15.</b> 在牛顿第二定律公式 <span class="tex" data-tex="F = k m a"></span> 中，比例常数k的数值（)</p><p class="qopt">A. 在任何情况下都等于1</p><p class="qopt">B. k值是由质量、加速度和力的大小决定的</p><p class="qopt">C. k值是由质量、加速度和力的单位决定的</p><p class="qopt">D. 在国际单位制中，k的数值一定等于1</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>CD</b></p><p class="aexp">ABC.在牛顿第二定律的表达式F= kma中，只有质量m、加速度a和力F的单位是国际单位时，比例系数k才为1，故C正确，AB错误；D.当质量m、加速度a和力F的单位是国际单位时， <span class="tex" data-tex="1 \mathrm { N } = 1 \mathrm { k g } \cdot 1 \mathrm { m } / \mathrm { s } ^ { 2 }"></span> 此时k=1，即为了使k=1，1N定义为使1kg物体产生 <span class="tex" data-tex="\mathtt { 1 m / s ^ { 2 } }"></span> 加速度的力，故D正确故选CD.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="16" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">16.</b> 下列对牛顿第二定律的表达式 <span class="tex" data-tex="F = m a"></span> 及其变形公式的理解，正确的是()</p><p class="qopt">A. 由 <span class="tex" data-tex="F = m a l"></span> 可知，物体所受合力与物体的质量成正比，与物体的加速度成反比</p><p class="qopt">B. 由 <span class="tex" data-tex="m = { \frac { F } { \alpha } }"></span> 可知，物体的质量与其受的合力成正比，与其运动的加速度成反比</p><p class="qopt">C. 由 <span class="tex" data-tex="a = \frac { \vec { F } } { m _ { e } }"></span> 可知物体的加速度与其所受合力成正比，与其质量成反比</p><p class="qopt">D. 由 <span class="tex" data-tex="m = { \frac { m } { a } }"></span> 可知物体的质量可以通过测量它的加速度和它所受到的合力而求出</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>CD</b></p><p class="aexp">A.物体的合外力与物体的质量和加速度无关，故A错误；B.物体的质量与合外力以及加速度无关，由本身的性质决定，故B错误；C.根据牛顿第二定律 <span class="tex" data-tex="i a = { \frac { F } { m } }"></span> 可知，物体的加速度与其所受合外力成正比，与其质量成反比，故C正确；D.由 <span class="tex" data-tex="m = { \frac { F } { a } }"></span> 可知，物体的质量可以通过测量它的加速度和它所受的合外力而求得，故D正确故选CD.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="17" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">17.</b> 根据牛顿第二定律，无论多大的力都会使物体产生加速度.可当我们用一个不太大的水平力推静止在水平地面上的物体时，物体却没动.关于这个现象以下说法中正确的是（）</p><p class="qopt">A. 这个现象说明牛顿第二定律有它的局限性</p><p class="qopt">B. 这是因为这个力不够大，产生的加速度很小，所以我们肉眼看不出来</p><p class="qopt">C. 这是因为此时所加的外力小于物体受到的摩擦力，所以物体没有被推动</p><p class="qopt">D.这是因为此时物体受到的静摩擦力等于所加的水平推力，合外力为零，所以物体的加速度也就为零，物体保持静止状态</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">合力提供加速度，所以推物体没推动时，静摩擦力等于推力，合力为0，加速度为0.故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="19" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">19.</b> 一质量为m的物体，放在粗糙水平面上，在水平推力F作用下产生加速度a，物体所受摩擦力为Ff，当水平推力变为2F时()</p><p class="qopt">A. 物体的加速度小于2a</p><p class="qopt">B. 物体的加速度大于2a</p><p class="qopt">C. 物体的加速度等于2a</p><p class="qopt">D. 物体所受摩擦力变为2Ff</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">设物体所受的滑动摩擦力大小为f，当拉力变为2F时物体的加速度为 <span class="tex" data-tex="| \alpha ^ { \prime } |"></span> ，根据牛顿第二定律可得: <span class="tex" data-tex="F - f = m a \; , \; 2 F - f = m a ^ { \prime }"></span> ，可得 <span class="tex" data-tex="a ^ { \prime } &gt; 2 a"></span>故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="20" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">20.</b> 如图所示，质量为 <span class="tex" data-tex="m = 1 0 \mathrm { k g } \ell"></span> 的物体在水平面上向左运动，物体与水平面间的动摩擦因数为0.2，与此同时物体受到一个水平向右的推力 <span class="tex" data-tex="F = 2 0 \mathrm { N }"></span> 的作用， <span class="tex" data-tex="g = 10  m/s ^2"></span> ，则物体产生的加速度是（)
+
+<img class="qimg" src="img/L11/p-16.jpg">
+
+$<span class="tex" data-tex="
+2 \mathrm { { m } / \mathrm { { s } ^ { 2 } } }
+"></span><span class="tex" data-tex="
+
+"></span><span class="tex" data-tex="
+\mathrm { 2 m / s ^ { 2 } }
+"></span>$</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">物体在水平面上向左运动，竖直方向受重力、支持力，相互平衡。在水平方向上受水平向右的推力、水平向右的摩擦力；水平向右的推力大小为 <span class="tex" data-tex="F = 2 0 \mathrm { N }"></span> ，摩擦力大小为 <span class="tex" data-tex="f = \mu N = \mu m g = 0 . 2 \times 1 0 \times 1 0 \mathrm { N } = 2 0 \mathrm { N }"></span>所以合力大小为 <span class="tex" data-tex="F_{ 合 } = F + f = (20 + 20) N = 40 N"></span> ，方向水平向右。根据牛顿第二定律得:加速度 <span class="tex" data-tex="\mathrm{f}a=\frac{F_{ 合 }}{m}=\frac{40}{10}\mathrm{m/s^{2}}=4\mathrm{m/s^{2}}"></span> ，方向水平向右。故选:B。</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="21" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">21.</b> 质量为m的物体，在两个大小相等，夹角为 <span class="tex" data-tex="1 2 0 ^ { \circ }"></span> 的力作用下，产生的加速度大小为a，当两个力的大小不变，夹角变为 <span class="tex" data-tex="1 0 ^ { \circ }"></span> 时，物体的加速度大小变为\_；夹角变为 <span class="tex" data-tex="1 9 0 ^ { \circ }"></span> 时，物体的加速度大小变为</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>$2</b></p><p class="aexp">无解析</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="22" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">22.</b> 如图所示，有一箱装的很满的土豆，以一定的初速度在动摩擦因数为μ的水平地面上做匀减速运动，不计其它外力及空气阻力，则中间一质量为m的土豆A受到其它土豆对它的总作用力大小是()
+
+<img class="qimg" src="img/L11/p-18.jpg"></p><p class="qopt">A. µmg</p><p class="qopt">B. <span class="tex" data-tex="m g { \sqrt { 1 + \mu ^ { 2 } } }"></span></p><p class="qopt">C. <span class="tex" data-tex="m g { \sqrt { 1 - \mu ^ { 2 } } }"></span></p><p class="qopt">D. <span class="tex" data-tex="m g { \sqrt { \mu ^ { 2 } - 1 } }"></span></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">对整体进行受力分析可知， <span class="tex" data-tex="\mu M g = M a"></span> .对土豆进行受力分析可知，竖直方向上<span class="tex" data-tex="F _ { 1 } = m g"></span> ，水平方向上 <span class="tex" data-tex="F _ { 2 } = m a"></span> 其它土豆对它的总作用力 <span class="tex" data-tex="F = { \sqrt { F _ { 1 } ^ { 2 } + F _ { 2 } ^ { 2 } } } = m g { \sqrt { 1 + \mu ^ { 2 } } }"></span>故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+</div></section>
+<div id="fabs"><button class="fab ghost" id="fab-note"><span class="dot"></span><span class="t">讲授要点</span></button></div>
+<script src="../lib/katex.min.js"></script>
+<script>/* 课件：滚动阅读 + 三维演示开关 + 备注 */
+(function () {
+  'use strict';
+
+  /* ---------- 滚动出现 ---------- */
+  const io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) {
+        e.target.classList.add('on');
+        io.unobserve(e.target);
+      }
+    });
+  }, { rootMargin: '0px 0px -10% 0px', threshold: 0.05 });
+  document.querySelectorAll('.r').forEach(function (el) { io.observe(el); });
+
+  /* ---------- 题目图：按顺序一张一张加载（前面的先来） ---------- */
+  const qimgs = Array.prototype.slice.call(document.querySelectorAll('img.lazy-q'));
+  let busy = false;
+
+  function pickNext() {
+    const vh = window.innerHeight || 800;
+    // 视口附近优先，其余按文档顺序（从头往后）
+    const near = qimgs.find(function (im) {
+      if (im.dataset.loaded) return false;
+      const r = im.getBoundingClientRect();
+      return r.top < vh + 700 && r.bottom > -400;
+    });
+    if (near) return near;
+    return qimgs.find(function (im) { return !im.dataset.loaded; });
+  }
+
+  function pump() {
+    if (busy) return;
+    const im = pickNext();
+    if (!im) return;
+    busy = true;
+    im.dataset.loaded = '1';
+    im.addEventListener('load', function () {
+      busy = false;
+      im.classList.add('ready');
+      setTimeout(pump, 35);
+    }, { once: true });
+    im.addEventListener('error', function () {
+      busy = false;
+      setTimeout(pump, 500);
+    }, { once: true });
+    im.src = im.dataset.src;
+  }
+
+  let tick = 0;
+  window.addEventListener('scroll', function () {
+    if (++tick % 5) return;
+    if (!busy) pump();
+  }, { passive: true });
+
+  if (qimgs.length) {
+    if (document.readyState === 'complete') setTimeout(pump, 120);
+    else window.addEventListener('load', function () { setTimeout(pump, 120); });
+  }
+
+
+  /* ---------- 顶部进度 ---------- */
+  const bar = document.getElementById('progress');
+  function onScroll() {
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0).toFixed(2) + '%';
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+
+  /* ---------- 备注 ---------- */
+  const noteBtn = document.getElementById('fab-note');
+  function toggleNotes() {
+    const on = document.body.classList.toggle('show-notes');
+    if (noteBtn) noteBtn.querySelector('.t').textContent = on ? '隐藏要点' : '讲授要点';
+  }
+
+  if (noteBtn) noteBtn.addEventListener('click', toggleNotes);
+
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'n' || e.key === 'N') toggleNotes();
+  });
+
+  /* ---------- 题目卡：点一下出答案 ---------- */
+  document.querySelectorAll('.figure.q').forEach(function (fig) {
+    function toggle() {
+      const open = fig.classList.toggle('open');
+      const img = fig.querySelector('.ans img');
+      if (open && img && !img.getAttribute('src')) img.setAttribute('src', img.getAttribute('data-src'));
+      const hint = fig.querySelector('.qhint');
+      if (hint) hint.textContent = open ? '收起答案' : '点一下看答案';
+    }
+    fig.addEventListener('click', toggle);
+    fig.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    });
+  });
+
+  /* ---------- 给验收脚本用 ---------- */
+  window.__deck = {
+    count: document.querySelectorAll('.page').length,
+    notes: toggleNotes,
+    labUrl: (document.getElementById('fab-lab') || {}).href || '',
+    state: function () {
+      return { notes: document.body.classList.contains('show-notes') };
+    }
+  };
+})();
+
+
+/* ---------- 公式渲染（KaTeX） ---------- */
+(function () {
+  if (typeof katex === 'undefined') return;
+  var list = document.querySelectorAll('.tex');
+  for (var i = 0; i < list.length; i++) {
+    var el = list[i];
+    var src = el.getAttribute('data-tex') || '';
+    if (!src) continue;
+    try {
+      katex.render(src, el, { throwOnError: true, displayMode: false, strict: false });
+    } catch (e) {
+      el.textContent = src;
+      el.classList.add('tex-raw');
+    }
+  }
+})();
+</script></body></html>

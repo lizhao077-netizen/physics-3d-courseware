@@ -1,0 +1,633 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第5讲 研究小车速度随时间变化规律 · 网页课件</title>
+<link rel="stylesheet" href="../lib/katex.min.css">
+<style>:root{
+  --bg:#f7f8fb; --panel:#ffffff; --ink:#16202f; --ink2:#33415a; --dim:#5f6f86;
+  --line:#e2e7f0; --line2:#cfd7e4;
+  --cyan:#0d9c84; --cyan-d:#0a7d6a; --soft-cyan:#e9f7f4;
+  --amber:#d07a1c; --amber-d:#a85f10; --soft-amber:#fdf3e6;
+  --blue:#2f6fd0; --soft-blue:#ecf2fc;
+  --red:#c9433c; --violet:#6b4ec9;
+  --shadow:0 10px 30px rgba(22,32,47,.07);
+  --shadow-lg:0 22px 60px rgba(22,32,47,.16);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);line-height:1.72;
+  font-family:"Microsoft YaHei","PingFang SC","Source Han Sans SC",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+img,svg,canvas{max-width:100%}
+
+/* ---------- 进度条 ---------- */
+#progress{position:fixed;left:0;top:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,var(--cyan),var(--blue));transition:width .12s linear}
+
+/* ---------- 页面 ---------- */
+.page{padding:72px 0 64px;position:relative}
+.page .wrap{max-width:1040px;margin:0 auto;padding:0 48px;position:relative}
+.page.fresh{border-top:1px solid var(--line)}
+
+.cover{padding:0;min-height:92vh;display:flex;align-items:center;
+  background:linear-gradient(160deg,#ffffff 0%,#f2f6fc 55%,#eaf3f8 100%)}
+.cover .wrap{padding-top:40px;padding-bottom:40px}
+.cover .eyebrow{font-size:15px;letter-spacing:4px;color:var(--cyan-d);font-weight:700}
+.cover h1{font-size:76px;line-height:1.12;margin:18px 0 18px;letter-spacing:2px;font-weight:800}
+.cover .lead{font-size:22px;color:var(--ink2);max-width:760px}
+.cover .rule{width:92px;height:5px;border-radius:3px;margin:26px 0 0;
+  background:linear-gradient(90deg,var(--cyan),var(--blue))}
+
+.divider .bignum{font-size:120px;font-weight:900;line-height:.92;color:#e9eef7;
+  letter-spacing:-2px;margin-bottom:-6px}
+.divider h2{font-size:46px;margin-bottom:12px}
+.divider .lead{font-size:20px;color:var(--dim);max-width:720px}
+
+/* ---------- 标题层级 ---------- */
+.tag{display:inline-block;font-size:13px;letter-spacing:3px;color:var(--cyan-d);
+  font-weight:700;margin-bottom:10px}
+h2{font-size:38px;line-height:1.28;font-weight:800;letter-spacing:.3px;margin-bottom:22px}
+h3{font-size:19px;font-weight:700;color:var(--ink);margin-bottom:8px}
+p{font-size:18px;color:var(--ink2);margin-bottom:14px}
+.lead{font-size:21px;color:var(--ink2)}
+.small{font-size:15.5px;color:var(--dim);line-height:1.85}
+.hl{color:var(--cyan-d);font-weight:700}
+.hl2{color:var(--amber-d);font-weight:700}
+.hl3{color:var(--blue);font-weight:700}
+.warn{color:var(--red);font-weight:700}
+b{font-weight:700;color:var(--ink)}
+
+/* ---------- 版式 ---------- */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.cols.w6{grid-template-columns:1.05fr .95fr}
+.cols.w3{grid-template-columns:repeat(3,1fr)}
+.cols>*{min-width:0}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.stack{display:flex;flex-direction:column;gap:14px}
+.mt{margin-top:20px}.mt2{margin-top:32px}
+.ctr{display:flex;align-items:center;justify-content:center}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;
+  padding:20px 22px;box-shadow:var(--shadow)}
+.card.cy{background:var(--soft-cyan);border-color:#c7e9e2}
+.card.am{background:var(--soft-amber);border-color:#f0dcc0}
+.card p,.card li{font-size:16px;line-height:1.72;color:var(--ink2);margin-bottom:0}
+.card p+p{margin-top:8px}
+
+.figure{background:var(--panel);border:1px solid var(--line);border-radius:18px;
+  padding:14px 16px 8px;box-shadow:var(--shadow)}
+.figure figcaption{font-size:14px;color:var(--dim);text-align:center;padding:8px 0 6px}
+
+/* ---------- 题目卡（点击出答案） ---------- */
+.figure.q{cursor:pointer;padding:0;overflow:hidden;transition:border-color .18s,box-shadow .18s}
+.figure.q:hover{border-color:var(--cyan);box-shadow:0 12px 30px rgba(13,156,132,.13)}
+.figure.q:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.figure.q .qimg{padding:14px 16px 4px}
+.figure.q .qimg img{width:100%;display:block}
+.figure.q .ans{display:none;border-top:1px dashed var(--line2);background:#fbfcfe;padding:12px 16px 14px}
+.figure.q .ans img{width:100%;display:block}
+
+/* 题目图：加载中占位（宽高已由属性占好，不会跳动） */
+.figure.q img.lazy-q{background:linear-gradient(100deg,#f1f4f9 25%,#e6edf6 45%,#f1f4f9 65%);
+  background-size:220% 100%;animation:qload 1.5s linear infinite;border-radius:6px}
+.figure.q img.lazy-q.ready{background:none;animation:none}
+@keyframes qload{0%{background-position:120% 0}100%{background-position:-40% 0}}
+
+.figure.q.open .ans{display:block}
+.figure.q .qhint{font-size:13.5px;font-weight:700;color:var(--cyan-d);text-align:right;
+  padding:4px 16px 12px}
+.figure.q .qhint::after{content:" ↓"}
+.figure.q.open .qhint::after{content:" ↑"}
+
+/* ---------- 列表 ---------- */
+ul.dot{list-style:none;display:flex;flex-direction:column;gap:11px}
+ul.dot>li{font-size:17.5px;line-height:1.7;color:var(--ink2);padding-left:24px;position:relative}
+ul.dot>li::before{content:"";position:absolute;left:2px;top:.66em;width:8px;height:8px;
+  border-radius:2px;background:var(--cyan);transform:rotate(45deg)}
+ul.num{list-style:none;counter-reset:n;display:flex;flex-direction:column;gap:13px}
+ul.num>li{counter-increment:n;position:relative;padding-left:50px;font-size:17.5px;
+  line-height:1.7;color:var(--ink2)}
+ul.num>li::before{content:counter(n);position:absolute;left:0;top:2px;width:30px;height:30px;
+  border-radius:9px;background:var(--soft-cyan);border:1px solid #bfe4dc;color:var(--cyan-d);
+  font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center}
+
+/* ---------- 公式 ---------- */
+.fml{font-family:"Cambria Math",Georgia,"Times New Roman",serif;font-size:30px;line-height:1.7;
+  text-align:center;color:var(--ink);background:var(--soft-cyan);border:1px solid #c7e9e2;
+  border-radius:14px;padding:14px 20px;margin:16px 0;overflow-x:auto}
+.fml i{font-style:italic;color:var(--cyan-d);padding:0 1px}
+.fml.big{font-size:38px;padding:18px 22px;background:var(--panel);border-color:#cfe9e4;
+  box-shadow:var(--shadow)}
+.fml.am{background:var(--soft-amber);border-color:#f0dcc0}
+.fml.am i{color:var(--amber-d)}
+.fml .op{color:var(--dim);padding:0 6px;font-style:normal}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.72em;line-height:1.18;margin:0 4px}
+.frac>span:first-child{border-bottom:1.5px solid rgba(22,32,47,.5);padding:0 6px 2px}
+
+/* ---------- 表格 ---------- */
+.tbl{width:100%;border-collapse:collapse;font-size:16.5px;background:var(--panel);
+  border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:10px}
+.tbl th{text-align:left;font-weight:700;color:var(--ink);padding:13px 14px;
+  background:#f1f4fa;border-bottom:1px solid var(--line);font-size:15.5px}
+.tbl td{padding:13px 14px;border-bottom:1px solid var(--line);color:var(--ink2);line-height:1.6}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .k{color:var(--amber-d);font-weight:700}
+.tbl.center td,.tbl.center th{text-align:center}
+
+/* ---------- 滚动出现 ---------- */
+.r{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.3,1)}
+.r.on{opacity:1;transform:none}
+
+/* ---------- 备注 ---------- */
+.note{display:none;margin-top:26px;padding:16px 18px;border-radius:12px;
+  background:#fffbe9;border:1px dashed #e8d9a8;font-size:15px;line-height:1.8;color:#6b5c2e}
+.note::before{content:"讲授要点";display:block;font-size:11.5px;letter-spacing:2px;
+  color:#a8873a;font-weight:700;margin-bottom:6px}
+body.show-notes .note{display:block}
+
+/* ---------- 浮动按钮 ---------- */
+#fabs{position:fixed;right:26px;bottom:26px;z-index:55;display:flex;flex-direction:column;
+  gap:10px;align-items:flex-end}
+a.fab{text-decoration:none}
+.fab{display:inline-flex;align-items:center;gap:9px;font-size:14.5px;font-weight:700;
+  color:#fff;background:linear-gradient(180deg,#12a88e,#0b8f79);border:none;border-radius:999px;
+  padding:12px 20px;cursor:pointer;box-shadow:0 10px 26px rgba(11,143,121,.32);
+  transition:transform .15s,box-shadow .15s;font-family:inherit}
+.fab:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(11,143,121,.4)}
+.fab.ghost{background:#fff;color:var(--ink2);border:1px solid var(--line2);
+  box-shadow:0 8px 22px rgba(22,32,47,.1);font-weight:600}
+.fab .dot{width:8px;height:8px;border-radius:50%;background:#fff;opacity:.9}
+.fab.ghost .dot{background:var(--line2)}
+
+/* ---------- 三维演示浮层 ---------- */
+
+/* ---------- 小按钮 ---------- */
+.ctl{display:inline-flex;align-items:center;gap:9px;font-family:inherit;font-size:15px;
+  color:var(--ink2);background:var(--panel);border:1px solid var(--line2);border-radius:10px;
+  padding:9px 16px;cursor:pointer;transition:.15s;margin-top:6px}
+.ctl:hover{border-color:var(--cyan);color:var(--cyan-d)}
+.ctl .dot{width:8px;height:8px;border-radius:50%;background:var(--cyan)}
+.ck{color:var(--cyan-d);font-weight:700}
+
+/* ---------- 打印 ---------- */
+@media print{
+  #fabs,#progress{display:none}
+  .page{page-break-after:always;padding:24px 0}
+  .r{opacity:1;transform:none}
+}
+
+@media (max-width:860px){
+  .page .wrap{padding:0 26px}
+  .cols,.cols.w6,.cols.w3{grid-template-columns:1fr}
+  .cover h1{font-size:48px}
+  h2{font-size:28px}
+  .fml{font-size:23px}
+  .fml.big{font-size:27px}
+  #fabs{right:14px;bottom:14px}
+}
+
+/* ---------- 表格（对比 / 步骤） ---------- */
+table{width:100%;border-collapse:separate;border-spacing:0 9px;margin:4px 0 2px}
+thead th{font-size:13.5px;color:var(--dim);font-weight:700;text-align:left;padding:2px 16px 0}
+tbody td{padding:14px 16px;background:var(--panel);font-size:19px;color:var(--ink2);
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);vertical-align:middle}
+tbody td:first-child{border-left:1px solid var(--line);border-radius:13px 0 0 13px;
+  font-weight:700;color:var(--cyan-d);white-space:nowrap}
+tbody td:last-child{border-right:1px solid var(--line);border-radius:0 13px 13px 0}
+tbody tr{box-shadow:var(--shadow)}
+
+/* ---------- 题目正文（文字 + 裁剪配图） ---------- */
+.figure.q .qtext{font-size:17.5px;line-height:1.85;color:var(--ink)}
+.figure.q .qline{margin:0 0 8px;text-align:justify}
+.figure.q .qline .qno{color:var(--cyan-d);margin-right:2px}
+.figure.q .qopt{display:inline-block;width:48%;vertical-align:top;margin:0 0 2px;font-size:17.5px}
+.figure.q .qfigs{margin:12px 0 10px;display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end}
+.figure.q .qfigs img{display:block;max-width:100%;height:auto}
+
+.figure.q .qfigs .cap{font-size:14px;color:var(--dim);text-align:center;margin-top:4px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.86em;line-height:1.15;margin:0 .18em}
+.fr>span:first-child{border-bottom:1px solid currentColor;padding:0 .18em}
+.fr>span:last-child{padding:0 .18em}
+.rt{border-top:1px solid currentColor;padding:0 1px;margin-right:-1px}
+
+/* ---------- 文字版答案 ---------- */
+.figure.q .atext{font-size:16.5px;line-height:1.9;color:var(--ink2)}
+.figure.q .atext .alab{color:var(--blue);font-weight:700;margin:0 0 8px}
+.figure.q .atext .alab b{color:var(--cyan-d)}
+.figure.q .atext .aexp{margin:0 0 6px;text-align:justify}
+.figure.q .atext .aexp:last-child{margin-bottom:0}
+
+/* ---------- 题目卡内边距（别贴着边框） ---------- */
+.figure.q .qtext{padding:22px clamp(18px,2.4vw,30px) 6px}
+.figure.q .qhint{padding-right:clamp(18px,2.4vw,30px)}
+.figure.q .atext{padding:4px 2px}
+
+/* ---------- 不同屏幕适配 ---------- */
+.page .wrap{padding:0 clamp(18px,4vw,52px)}
+h2{font-size:clamp(26px,3.1vw,38px)}
+.cover h1{font-size:clamp(36px,6.4vw,76px)}
+.cover .lead{font-size:clamp(17px,1.6vw,22px)}
+.figure.q .qtext{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .qopt{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .atext{font-size:clamp(15px,.4vw + 13px,17.5px)}
+
+.figure.q .qfigs{gap:clamp(10px,1.6vw,22px)}
+.fml{overflow-x:auto;overflow-y:hidden}
+table{display:table;width:100%}
+.tblwrap{overflow-x:auto}
+
+@media (max-width:760px){
+  .page{padding:48px 0 44px}
+  .figure.q .qopt{display:block;width:100%}
+  .figure.q .qfigs{justify-content:flex-start}
+  
+  tbody td{font-size:16px;padding:11px 12px}
+  thead th{padding:2px 12px 0}
+  .note{font-size:14px}
+}
+@media (max-width:480px){
+  .figure.q .qtext{padding:16px 14px 4px}
+  .figure.q .qhint{padding-right:14px}
+  
+}
+
+.m_img img{max-width:100%}
+.qtext img.qimg{max-width:100%;display:block;margin:10px 0}
+.tex-raw{font-family:ui-monospace,Consolas,monospace;font-size:.92em;color:#33415a;background:#f1f5fa;border-radius:4px;padding:0 3px}
+</style></head><body>
+<div id="progress"></div>
+<section class="page cover"><div class="wrap"><div class="tag">高中物理</div><h1>第5讲 研究小车速度随时间变化规律</h1><div class="rule"></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>第五讲:研究小车速度随时间变化规律</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>学习目标</h2></div><p>1.掌握打点计时器的使用方法及实验流程</p>
+<p>2.通过纸带数据计算结果并分析误差来源</p>
+<p><img class="qimg" src="img/L05/p-01.jpg"></p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>一、一、实验原理</h2></div><p>提问:(1)如何判断物体运动情况？</p>
+<p>1."位移差法”判断运动情况</p>
+<p><span class="tex" data-tex="\Delta x"></span> 为相邻相等时间内的位移差；</p>
+<p><span class="tex" data-tex="\Delta x = 0"></span> :匀速直线运动；</p>
+<p><span class="tex" data-tex="\Delta x"></span> =常数:匀变速直线运动；</p>
+<p><span class="tex" data-tex="\Delta x"></span> ≠常数:非匀变速直线运动，Δx增大时加速度增大， <span class="tex" data-tex="\Delta x )"></span> 减少时加速度减小.</p>
+<p>提问:(2)如何求解瞬时速度？</p>
+<p>"平均速度法”求瞬时速度</p>
+<p>计数点n对应的瞬时速度 <span class="tex" data-tex="v _ { n } = { \frac { x _ { n } + x _ { n + 1 } } { 2 T } }"></span></p>
+<p>纸带上端点位置的瞬时速度可用如下方法求解:（如v0）</p>
+<p><span class="tex" data-tex="v_{1}=\frac{x_{1}+x_{2}}{2T}\ , v_{2}=\frac{x_{2}+x_{3}}{2T}\ ,  结合  v_{1}=\frac{v_{0}+v_{2}}{2}\ ."></span></p>
+<p>可得: <span class="tex" data-tex="v _ { 0 } = 2 v _ { 1 } - v _ { 2 } = \frac { 2 x _ { 1 } + x _ { 2 } - x _ { 3 } } { 2 T }"></span></p>
+<p>也可配合匀变速直线运动速度公式 <span class="tex" data-tex="v = v _ { 0 } + a t"></span> 求解 <span class="tex" data-tex="\mathbf { \nabla } _ { \mathbf { \nabla } } \mathbf { \nabla } v _ { 0 }"></span></p>
+<p>提问:(3)如何求解加速度（公式）？</p>
+<p>逐差法”求匀变速直线运动的加速度</p>
+<p>$<span class="tex" data-tex=" \overline{a} = \frac{(x_{6} + x_{5} + x_{4}) - (x_{3} + x_{2} + x_{1})}{9T^{2}} "></span>$</p>
+<p>提问:(4)如何求解加速度（图像）？</p>
+<p>"图像法”求加速度</p>
+<p>①利用求出的各点瞬时速度，作出v一图像，图线的斜率即加速度</p>
+<p>②利用各计数点到起始点距离 <span class="tex" data-tex="i d _ { n }"></span> 求得平均速度 <span class="tex" data-tex="\frac { d _ { n } } { t } = \frac { d _ { b } } { n T }"></span> 作出 <span class="tex" data-tex="\frac { d _ { n } } { t } -"></span> t图像，图线斜率k <span class="tex" data-tex="= { \frac { 1 } { 2 } } a"></span> ③当 <span class="tex" data-tex="v_{0} = 0"></span> ，作出 <span class="tex" data-tex="\mathbf { \nabla } _ { | } d _ { n } - t ^ { 2 }"></span> 图像，图线斜率k <span class="tex" data-tex="{ \mathfrak { s } } = { \frac { 1 } { 2 } } a"></span></p>
+<p>提问:(5)数据不完整如何处理？</p>
+<p>数据不完整时的处理方法当纸带上给出的数据不完整时，可利用<span class="tex" data-tex="\Delta x = x_{2} - x_{1} = x_{3} - x_{2} = \cdots = x_{n} - x_{n - 1}"></span> 来求解某段距离或补齐数据.若求加速度则可利用<span class="tex" data-tex="a = { \frac { x _ { m } - x _ { n } } { ( m - n ) T ^ { 2 } } }"></span> 跳过缺少的数据段</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>二、二、实验步骤</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>仪器安装</h2></div><p>(1)把附有滑轮的长木板放在实验桌上，并使滑轮伸出桌面，把打点计时器固定在长木板上的一端，连接好电路.</p>
+<p>(2)把一条细绳拴在小车上，细绳跨过定滑轮，下边挂上合适的钩码，把纸带穿过 并把它的一端固定在小车的后面.</p>
+<p><img class="qimg" src="img/L05/p-02.jpg"></p>
+<p>（1）没有滑轮</p>
+<p>（2)打点计时器</p>
+<p>测量与记录</p>
+<p>(1)把小车停在靠近打点计时器处，先 ，后 ，让小车拖着纸带运动，打点计时器就在纸带上打下一系列的点，换上新纸带，重复三次</p>
+<p>(2)从三条纸带中选择一条比较理想的，舍掉开头一些比较密集的点，从后边便于测量的点开始确定计数点，为了计算方便和减小误差，通常用连续打点 的时间作为时间单位，即T= \_.正确使用毫米刻度尺测量每相邻两计数点间的距离，并填入设计的表格中</p>
+<p>(3)利用某一段时间的 等于这段时间 求得各计数点的瞬时速度</p>
+<p>(4)增减所挂钩码数，再重复实验两次</p>
+<p>（1）接通电源 释放小车(2)5次( 3 ) 0.1s (4)平均速度 中间时刻速度</p>
+<p>数据处理及实验结论</p>
+<p>(1)由实验数据得出v- 图象</p>
+<p>①根据表格中的v、数据，在平面直角坐标系中仔细描点，如图所示可以看到，对于每次实验，描出的几个点都</p>
+<p>②作一条直线，使同一次实验得到的各点尽量落到这条直线上，落不到直线上的点，应均匀分布在直线的两侧，这条直线就是本次实验的v-图象，它是一条</p>
+<p><img class="qimg" src="img/L05/p-03.jpg"></p>
+<p>(2)由实验得出的v- 图象进一步得出小车运动的速度随时间变化的规律，有两条途径进行分析</p>
+<p>①分析图象的特点得出:小车运动的v-t图象是一条倾斜的直线如图所示，当时间增加相同的值Δt时，速度也会增加相同的值Δv，由此得出结论:</p>
+<p>②通过函数关系进一步得出:既然小车的v-图象是一条倾斜的直线，那么v随t变化的函数关系式为 ，显然v与城“ " ，小车的速度</p>
+<p><img class="qimg" src="img/L05/p-04.jpg"></p>
+<p>(1)大致落在一条直线上 倾斜直线</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>三、三、注意事项</h2></div><p>(1)两个平行</p>
+<p>纸带、细绳要和长木板平行</p>
+<p>(2)两先两后</p>
+<p>实验中应先接通电源，后让小车运动；实验完毕应先断开电源，后取纸带</p>
+<p>(3)防止碰撞</p>
+<p>在到达长木板末端前应让小车停止运动，防止钩码落地和小车与滑轮相撞</p>
+<p>(4)个数适当</p>
+<p>小车的加速度宜适当大些，可以减小长度的测量误差，加速度大小以能在约50cm的纸带上清楚地取出6 \~7个计数点为宜</p>
+<p>(5)不画折线</p>
+<p>在坐标轴上描点连线时，不能连成折线，应让尽可能多的点分布在图线上，落不到图线上的点要均匀分布在图线的两侧</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>典题精练</h2></div><p>基础实验</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><h2>习题</h2></div><figure class="figure q r" data-q="01" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">1.</b> 如图为同一个打点计时器打出的四条纸带，则有（)</p><p class="qopt">A. 此图纸带加速度最大</p><p class="qopt">B. 此图纸带平均速度最小</p><p class="qopt">C. 此图纸带平均速度最大</p><p class="qopt">D. 此图纸带加速度最大
+
+<img class="qimg" src="img/L05/p-05.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p><p class="aexp">从图中可以发现在位移相同的情况下，C纸带所用时间最长，故C纸带平均速度最小，故BC错误；从图中可以发现纸带A的相邻的时间间隔位移之差比最大，所A纸带加速度最大，故D错误，A正确.故选A.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="02" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">2.</b> (1）以下是小攀在《利用电火花打点计时器研究匀变速直线运动》的实验中准备的器材.其中不需要的有 （用代号表示），还需要补充的是 (填物品名称). ①220V交流电源 ②电火花打点计时器 ③秒表 ④小车⑤带滑轮长木板 ⑥纸带 ⑦天平 ⑧钩码
+
+（2）接通电源让纸带（随物体）开始运动，这两个操作的时间关系应当是</p><p class="qopt">A. 释放纸带的同时接通电源</p><p class="qopt">B. 先释放纸带，再接通电源</p><p class="qopt">C. 先接通电源，再释放纸带</p><p class="qopt">D. 以上操作都可以
+
+(3）如图所示是他实验时得到的一条纸带（实验中交流电源的频率为50Hz)，依照打点的先后顺序取计数点为0、1、2、3、4、5，相邻两计数点间还有4个点未画出.
+
+<img class="qimg" src="img/L05/p-06.jpg">
+
+①根据纸带上记录的数据判断小车是做 运动；
+
+②若小车做匀加速运动，则加速度大小a=. <span class="tex" data-tex="\mathbf { m } / \mathbf { s } ^ { 2 }"></span> ；（保留3位有效数字）
+
+③小车在计数点2所对应的速度大小为v=m/s.（保留3位有效数字）</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）③⑦；刻度尺(2</b></p><p class="aexp">（1）在利用电火花打点计时器探究匀变速直线运动时，需要220V交流电源、电火花打点计时器、小车、带滑轮长木板，纸带，钩码及刻度尺，故不需要的有③⑦，还需要补充刻度尺.</p><p class="aexp">（2）接通电源让纸带开始运动这一步骤应该先接通电源再释放小车，故C正确故选C.</p><p class="aexp">(3)① 由于相邻两计数点之间的距离逐渐增大，故小车做的是加速运动.</p><p class="aexp">② 由于相邻两计数点间有4个点未画出，同时打点计时器的频率为50Hz，相邻两计数点之间的时间间隔T= 0.11s，根据匀变速直线运动的推论 <span class="tex" data-tex="\Delta x = a T ^ { 2 }"></span> 及逐差法可以得到<span class="tex" data-tex="a = \frac{(72.17 - 2 \times 6.00) \times 10^{-2}}{9 \times (0.1)^2} = 6.69  m/s ^2"></span></p><p class="aexp">根据匀变速直线运动中间时刻速度等于该段的平均速度，则计数点2所对应的速度<span class="tex" data-tex="v_{2} = \frac{(30.65 - 6.00) \times 10^{-2}}{2 \times 0.1} = 1.23  m/s ."></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="03" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">3.</b> 实验课上同学们利用打点计时器等器材，研究小车做匀变速直线运动的规律.其中一个小组的同学从所打的几条纸带中选取了一条点迹清晰的纸带，如图所示.图中O、A、B、C、D、E、F、G是按打点先后顺序依次选取的计数点，在纸带上选定的相邻两个记数点之间还有四个打出点没有画出.
+
+<img class="qimg" src="img/L05/p-07.jpg">
+
+(1）打点计时器使用的交流电频率为50Hz，则相邻两个计数点间的时间间隔为 S.
+
+(2）由图中的数据可知，打点计时器打下E点时小车运动的速度大小是 <span class="tex" data-tex="\mathbf { m } / \mathbf { s }"></span> ，小车运动的加速度大小是 <span class="tex" data-tex="\mathbf { m } / \mathbf { s } ^ { 2 }"></span> .(计算结果均保留2位有效数字)</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）0.1</b></p><p class="aexp">（1）相邻两个计数点之间有四个点未画，因此时间间隔为0.1s故答案为:0.1s.</p><p class="aexp">(2 ) 0.61 ; 0.38 .</p><p class="aexp">$<span class="tex" data-tex="
+v_{E}=\frac{DF}{2t}=\frac{(54.91-42.75)\times10^{-2}}{2\times0.1}=0.61\mathrm{m/s}
+"></span>$</p><p class="aexp">$<span class="tex" data-tex="
+D E = ( 4 8 . 6 4 - 4 2 . 7 5 ) \times 1 0 ^ { - 2 } = 0 . 0 5 8 9 \mathrm { m } ,
+"></span>$</p><p class="aexp">$<span class="tex" data-tex="
+EF = (54.91 - 48.64) \times 10^{-2} = 0.0627  m ,
+"></span>$</p><p class="aexp">$<span class="tex" data-tex="
+a = \frac{EF - DE}{t^{2}} = \frac{0.0627 - 0.0589}{0.01} = 0.38  m/s ^{2}
+"></span>$</p><p class="aexp">故答案为:0.61；0.38.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="04" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">4.</b> 某同学利用图示装置研究小车的匀变速直线运动
+
+<img class="qimg" src="img/L05/p-08.jpg">
+
+(1)实验中，必要的措施是()</p><p class="qopt">A. 细线必须与长木板平行</p><p class="qopt">B. 先接通电源再释放小车</p><p class="qopt">C. 小车的质量远大于钩码的质量</p><p class="qopt">D. 平衡小车与长木板间的摩擦力
+
+(2）他实验时将打点计时器接到频率为50Hz的交流电源上，得到一条纸带，打出的部分计数点如图所示（每相邻两个计数点间还有4个点，图中未画出). <span class="tex" data-tex="s _ { 1 } = 3 . 5 9 \mathrm { c m }"></span> <span class="tex" data-tex="s _ { 2 } = 4 . 4 1 \mathrm { c m }"></span> <span class="tex" data-tex="s _ { 3 } = 5 . 1 9 \mathrm { c m }"></span> , 84 = 5.97cm, <span class="tex" data-tex="s _ { 5 } = 6 . 7 8 \mathrm { c m }"></span> <span class="tex" data-tex="s_{6}=7.64cm"></span> . 则小车的加速度a =. <span class="tex" data-tex="\mathbf { m } / \mathbf { s } ^ { 2 }"></span> (要求充分利用测量的数据)，打点计时器在打B点时小车的速度vB =m/s. (结果均保留两位有效数字)
+
+<img class="qimg" src="img/L05/p-09.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）AB</b></p><p class="aexp">（1）</p><p class="aexp">只要物体做匀变速直线运动即可，所以C、D都不影响；A、B会影响实验的数据测量，所以需要控制.</p><p class="aexp">（2)小车的加速度 <span class="tex" data-tex="\frac{s_{4}+s_{5}+s_{6}-(s_{1}+s_{2}+s_{3})}{(3T)^{2}}=0.80\mathrm{m/s^{2}}"></span>打点计时器在打B点时小车的速度 <span class="tex" data-tex="\mathrm{i}v_{B}=\frac{s_{1}+s_{2}}{2T}=0.40\mathrm{m/s}"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="05" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">5.</b> 在“探究匀变速直线运动的规律”的实验时，如图是测得的一条纸带，本实验采用的打点计时器是电磁打点计时器，且纸带相邻两计数点之间还有4个点未画出，请回答:
+
+<img class="qimg" src="img/L05/p-10.jpg">
+
+(1)电磁打点计时器的额定工作电压是 .相邻两点之间的时间间隔是
+
+(2）若电磁打点计时器的打点周期为T，请用字母表示打E点时的速度:
+
+(3）若纸带在做匀变速直线运动，请用字母表示加速度a=</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）约8V的交流电压（或4～6V交流电压，或6V以下交流电压）;</b></p><p class="aexp">（1）电磁打点计时器的工作电压是约8V的交流电压（或4～6V交流电压，或6V以下交流电压），电源频率是50Hz，两个点之间的时间间隔是0.02s，且纸带相邻两计数点之间还有4个点未画出，因此相邻两计数点之间的时间间隔是0.1s.故答案为:约8V的交流电压（或4～6V交流电压，或6V以下交流电压）；0.1s</p><p class="aexp">（2）根据某段时间内的平均速度等于中间时刻的瞬时速度则有，E点的瞬时速度等于DF段的平均速度，所以 <span class="tex" data-tex="v_{E}=\frac{DF}{2T}=\frac{d_{5}-d_{3}}{2\times(5T)}=\frac{d_{5}-d_{3}}{10T}"></span>故答案为: <span class="tex" data-tex="\frac { d _ { 5 } - d _ { 3 } } { 1 0 T }"></span></p><p class="aexp">（3）</p><p class="aexp">由 <span class="tex" data-tex="\Delta x = a T ^ { 2 }"></span> 结合作差法，得 <span class="tex" data-tex="a = \frac{\Delta x}{\left( 15T \right)^{2}} = \frac{d_{6} - 2d_{3}}{\left( 15T \right)^{2}}"></span></p><p class="aexp">故答案为: <span class="tex" data-tex="\frac { d _ { 6 } - 2 d _ { 3 } } { \left( 1 5 T \right) ^ { 2 } }"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="06" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">6.</b> 某同学利用图1所示的实验装置，探究物块在水平桌面上的运动规律.物块在重物的牵引下开始运动，重物落地后，物块再运动一段距离停在桌面上（尚未到达滑轮处）.从纸带上便于测量的点开始，每5个点取1个计数点，相邻计数点间的距离如图2所示.打点计时器电源的频率为50Hz
+
+<img class="qimg" src="img/L05/p-11.jpg">
+
+图1
+
+<img class="qimg" src="img/L05/p-12.jpg">
+
+图2
+
+（1）通过分析纸带数据，可判断物块在两相邻计数点\_和\_之间某时刻开始减速
+
+(2）计数点5对应的速度大小为 <span class="tex" data-tex="\mathbf { m } / \mathbf { s }"></span> ，计数点6对应的速度大小为 <span class="tex" data-tex="\mathbf { m } / \mathbf { s }"></span> .（保留三位有效数字）
+
+（3）物块减速运动过程中加速度的大小为 <span class="tex" data-tex="\mathrm { l } a = \underline { { \hphantom { a } \hphantom { a } \hphantom { a } } } \mathrm { m } / \mathrm { s } ^ { 2 }"></span> ，若用 <span class="tex" data-tex="\frac { a } { g }"></span> 来计算物块与桌面间的动摩擦因数（g为重力加速度），则计算结果比动摩擦因数的真实值（填“偏大”或“偏小”）.</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）6；7</b></p><p class="aexp">（1）从纸带上的数据分析得知:在点计数点6之前，两点之间的位移逐渐增大，是加速运动，在计数点7之后，两点之间的位移逐渐减小，是减速运动，所以物块在相邻计数点6和7之间某时刻开始减速</p><p class="aexp">故答案为:6；7.</p><p class="aexp">（2）根据平均速度等于瞬时速度，则有: <span class="tex" data-tex="v_{5}=\frac{x_{46}}{2T}=\frac{0.1101+0.0900}{0.2}=1.00\mathrm{m/s}"></span></p><p class="aexp">$<span class="tex" data-tex="
+v_{6}=\frac{x_{57}}{2T}=\frac{0.1101+0.1288}{0.2}=1.20\mathrm{m/s}^{22}
+"></span>$</p><p class="aexp">故答案为:1.00；1.20.</p><p class="aexp">（3）由纸带可知，计数点7往后做减速运动，根据逐差法得:</p><p class="aexp">$<span class="tex" data-tex="
+a = { \frac { x _ { 9 - 1 1 } - x _ { 7 - 9 } } { ( 2 T ) ^ { 2 } } } = - 2 . 0 0 { \mathrm { m / s } } ^ { 2 } .
+"></span>$</p><p class="aexp">在减速阶段产生的加速度的力是滑动摩擦力和纸带受的阻力，所以计算结果比动摩擦因数的真实值偏大</p><p class="aexp">故答案为:2.00；偏大.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="07" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">7.</b> 在实验室中，某学生用电火花打点计时器研究小车的匀变速直线运动.他将打点计时器接到频率为50Hz的交流电源上，实验时得到一条纸带.他在纸带上便于测量的地方选取第一个计时点，在这个点下标明A，第六个点下标明B，第十一个点下标明C，第十六个点下标明D，第二十一个点下标明E.测量时发现B点已模糊不清，于是他测得AC长为14.12cm、CD长为10.63cm，DE长为1 3.01cm .
+
+<img class="qimg" src="img/L05/p-13.jpg">
+
+(1)实验时，下列说法正确的是（）</p><p class="qopt">A. 打点计时器应接在4～6V的交流电源上</p><p class="qopt">B. 打点计时器应接在220V的交流电源上</p><p class="qopt">C. 开始打点计时的时候应先释放纸带再接通电源</p><p class="qopt">D. 每打完一条纸带要及时切断电源，防止线圈过热而损坏
+
+(2)计算出打C点时小车的瞬时速度大小为 m/s；小车运动的加速度大小为 m/s² (结果均保留三位有效数字)
+
+(3）如果当时电网中交变电流的频率是f=51Hz，而做实验的同学并不知道，那么加速度的测量值与实际值相比 .（填“偏大”“偏小”或“不变”）</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）BD</b></p><p class="aexp">（1）A选项，B选项:实验使用的是电火花打点计时器，所以应该接在220V的电源上故A错误，故B正确；C选项:在开始打点计时时，为了提高纸带的利用率我们需要先接通电源后释放纸带，故C错误；D选项:由于打点计时器不可以长时间工作，所以每打完一条纸带都要立刻断开电源，故D正确.故选BD.</p><p class="aexp">（2）在第一个点下标明A，第六个点下标明B，第十一个点下标明C，第十六个点下标明D，第二十一个点下标明E；可以看出相邻的计数点间的时间间隔为 <span class="tex" data-tex="\mathbf { \mathit { T } } = \mathbf { 0 . 1 s }"></span> ，根据匀变速直线运动中时间中点的速度等于该过程中的平均速度，可以求出打纸带上C点时小车的瞬时速度大小， <span class="tex" data-tex="v_{C}=\frac{0.1412+0.1063+0.1301}{0.4}=0.944\mathrm{m/s}"></span></p><p class="aexp">(3）根据匀变速直线运动的推论公式 <span class="tex" data-tex="\Delta x = a T ^ { 2 }"></span> ，可以求出加速度的大小，电网频率为51Hz时，我们在进行计算时所用的时间比真实时间大，所以计算出的加速度偏小</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="08" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">8.</b> 某实验小组同学利用电磁打点计时器做“测定匀变速直线运动的加速度”的实验.装置如图甲所示，在调整好仪器后，正确操作得到点迹清晰的纸带
+
+<img class="qimg" src="img/L05/p-14.jpg">
+
+甲
+
+(1）关于该实验，下列说法正确的是</p><p class="qopt">A. 打点时先释放纸带再接通电源</p><p class="qopt">B. 应使重物的质量远小于小车的质量</p><p class="qopt">C. 应消除小车和长木板间的摩擦阻力的影响</p><p class="qopt">D. 应调整滑轮高度使连接小车的细绳与长木板平行
+
+(2）如图乙所示是某同学一次实验得到小车运动情况的纸带，他进行如下数据处理:在纸带上连续选取六个计时点A、B、C、D、E、F并测得A、C两点间的距离为 <span class="tex" data-tex="| \mathbf { \boldsymbol { x } _ { 1 } } |"></span> ，B、D两点间的距离为 <span class="tex" data-tex="| \mathbf { \boldsymbol { x } _ { 2 } } |"></span> ，已知打点计时器所用的交流电源的频率为f，则打点计时器在纸带上打下B点时小车运动的瞬时速度大小vB =. ；小车运动的加速度α=
+
+<img class="qimg" src="img/L05/p-15.jpg">
+
+(3）如图丙、丁所示是两位同学用同一组实验数据，分别作出的小车运动v一t图像，你认为作图正确的是
+
+乙
+
+<img class="qimg" src="img/L05/p-16.jpg">
+
+丙
+
+<img class="qimg" src="img/L05/p-17.jpg">
+
+丁</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）D（2）</b></p><p class="aexp">（1）A选项:实验时，不能先放开小车，再接通打点计时器电源，由于小车运动较快，可能会使打出来的点很少，不利于数据的采集和处理，故A错误；B选项:该实验不需要知道小车的合力，即不需要应使钩码质量远小于小车质量，故B错误；C选项:该实验不需要调节木板的倾斜度以平衡摩擦力，因研究测量小车做匀变速直线运动的加速度，只要小车受到作用力恒定即可，故C错误；D选项:调节滑轮的高度，使牵引木块的细绳与长木板保持平行，保证小车运动过程中受到的合力不变，故D正确；故选D.</p><p class="aexp">(2）已知打点计时器所用的交流电源的频率为f，该同学用刻度尺测出AC间的距离为 <span class="tex" data-tex="| \mathbf { \boldsymbol { x } } _ { 1 } |"></span> ，BD间的距离为 <span class="tex" data-tex="| \mathbf { \boldsymbol { x } _ { 2 } } |"></span> ，根据匀变速直线运动规律知道B点的瞬时速度等于A点到C点的平均速度；则打B点时小车运动的速度: <span class="tex" data-tex="v _ { B } = { \frac { x _ { 1 } } { 2 T } } = { \frac { 1 } { 2 } } x _ { 1 } f"></span> ，由公式: <span class="tex" data-tex="a = { \frac { \Delta x } { T ^ { 2 } } }"></span> 可求得加速度:<span class="tex" data-tex="a = \frac{\frac{x_{BC} - x_{AB}}{T^2} + \frac{x_{CD} - x_{BC}}{T^2}}{2} = \frac{x_2 - x_1}{2T^2} = \frac{1}{2}(x_2 - x_1)f^2"></span></p><p class="aexp">(3）如题目图丙、丁所示是两位同学用同一组实验数据，分别作出的小车运动v一t图像，作图正确的应该是丙图，原因是符合作图要求:点尽量分居在图像两侧，若相差较远，应舍去.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="09" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">9.</b> 在“探究小车速度随时间变化的规律”的实验中，利用打点计时器打出如图所示的一条纸带，其中1、2、3、4、5、6、7都为计数点，且相邻的两个计数点之间都有4个点.已知实验时打点计时器使用的电源频率为50Hz，现测得相邻计数点的间距分别为: <span class="tex" data-tex="s_{1}=7.05cm,\ s_{2}=7.68cm."></span> <span class="tex" data-tex="s_{3}=8.33  cm ,\ s_{4}=8.95  cm ,\ s_{5}=9.61  cm ,\ s_{6}=10.26  cm"></span>
+
+<img class="qimg" src="img/L05/p-18.jpg">
+
+图1
+
+(1）下表列出了打点计时器打下2、3、4、5、6计数点时小车的瞬时速度，请在表中填入打点计时器打下4、6点时小车的瞬时速度.
+
+| 位置 | 2 | 3 | 4 | 5 | 6 |
+| --- | --- | --- | --- | --- | --- |
+|  |  |  |  |  |  |
+| 速度/(m/s) | 0.737 | 0.801 |  | 0.928 |  |
+
+(2）以1点为计时起点，下图的坐标纸上画出小车的速度时间关系图线.
+
+<img class="qimg" src="img/L05/p-19.jpg">
+
+图2
+
+(3）根据你画出的小车的关系图线计算出的小车的加速度 <span class="tex" data-tex="\mathbf { m } / \mathbf { s } ^ { 2 }"></span> .（保留两效数字）</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）</b></p><p class="aexp">（3 ) 0.65</p><p class="aexp">【解析】（1）根据匀变速直线运动某时刻的瞬时速度等于一段时间内的平均速度，所以有:</p><p class="aexp">$<span class="tex" data-tex="
+\begin{aligned}v_{3} &amp;= \frac{x_{24}}{2T} \\&amp;= \frac{x_{3} + x_{4}}{2T} - \frac{8.33 + 8.95}{2 \times 0.1} \times 10^{-2}  m/s  \\&amp;= 0.864  m/s ^{-1} \\v_{5} &amp;= \frac{x_{46}}{2T} \\&amp;= \frac{x_{5} + x_{6}}{2T} \\&amp;= \frac{9.61 + 10.26}{2 \times 0.1} \times 10^{-2}  m/s  \\&amp;= 0.994  m/s ^{-1}\end{aligned}
+"></span>$</p><p class="aexp">（2）利用描点法可画出速度—时间图像:</p><p class="aexp">（3）在v-t图像中，图像的斜率表示加速度的大小，所以有:<span class="tex" data-tex="\begin{aligned} &amp;a = \frac{\Delta v}{\Delta t}\\ &amp;\begin{aligned}\\ &amp;= \frac{1.00 - 0.70}{0.50 - 0.04} \\&amp;= 0.65 m/s ^2 \quad .\\ &amp;\end{aligned}\\ \end{aligned}"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="10" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">10.</b> 某同学利用打点计时器研究做匀加速直线运动小车的运动情况，图1所示为该同学实验时打出的一条纸带中的部分计数点（后面计数点未画出），相邻计数点间有4个点迹未画出.（打点计时器每隔0.02s打出一个点）
+
+<img class="qimg" src="img/L05/p-21.jpg">
+
+图1
+
+<img class="qimg" src="img/L05/p-22.jpg">
+
+图2
+
+(1)下列说法正确的是（)</p><p class="qopt">A. 电磁打点计时器和电火花打点计时器打点的频率是不.一样的</p><p class="qopt">B. 打点计时器使用220V交流电源，电火花计时器使用4-6V低压直流电源</p><p class="qopt">C. 使用打点计时器时应先接通电源，后释放纸带</p><p class="qopt">D. 当纸带与运动物体连接时，打点计时器在纸带上打出点迹，不用测量和计算，从纸带上打出的点可以直接得到物体在某段时间内的平均速度
+
+(2）为研究小车的运动，此同学用剪刀沿虚线方向把纸带上OB、BD、DF...等各段纸带剪下将剪下的纸带一端对齐，按顺序贴好，如图2所示.简要说明怎样判断此小车是否做匀变速直线运动.方法:
+
+（3)在图1中 <span class="tex" data-tex="x_{1}=7.05 cm , x_{2}=7.68 cm , x_{3}=8.31 cm , x_{4}=8.94 cm , x_{5}=9.57 cm ,"></span> <span class="tex" data-tex="x _ { 6 } = 1 0 . 2 0 \mathrm { c m }"></span> ，则打下点迹A时，小车运动的速度大小是 <span class="tex" data-tex="\mathbf { m } / \mathbf { s }"></span> ，小车运动的加速度大小是 <span class="tex" data-tex="\mathbf { m } / \mathbf { s } ^ { 2 }"></span> .（本小题计算结果保留两位有效数字）
+
+(4）如果当时电网中交变电流的频率是f=49Hz，而做实验的同学并不知道，由此引起的系统误差将使加速度的测量值比实际值偏 .（填“大”或“小”）</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）C</b></p><p class="aexp">（1）A选项:电磁打点计时器和电火花打点计时器打点的频率是一样的，故A错误；B 选项:电火花计时器用220V交流电源，电磁打点计时器使用4-6V低压交流电源，故B错误；C选项:使用打点计时器时应先接通电源，后释放纸带，故C正确；D选项:当纸带与运动物体连接时，打点计时器在纸带上打出点迹，需要测量两点距离和计算才可得到物体在某段时间内的平均速度，故D错误故选C.</p><p class="aexp">(2）它们的长度分别等于x=vt，因为剪断的纸带所用的时间都是t= 0.1s，即时间t相等，所以纸带的长度之比等于此段纸带的平均速度之比；而此段纸带的平均速度等于这段纸带中间时刻的速度，最后得出结论纸带的长度之比等于此段纸带的平均速度之比，还等于各段纸带中间时刻的速度之比，即纸带的高度之比等于中间时刻速度之比，因此图2中的B、D、F、H、J、L，各点连起来恰好为一直线，说明每相邻两个纸带相差的长度相等，即<span class="tex" data-tex="\Delta x = a T ^ { 2 }"></span> ，所以说明小车做匀变速直线运动</p><p class="aexp">故答案为:连接纸带左上角（上方中点或纸带中点）为一条直线或每条纸带比前一条纸带长度增加量相等</p><p class="aexp">(3）匀变速直线运动中时间中点的瞬时速度等于该过程中的平均速度，由此可得:<span class="tex" data-tex="v_{A}=\frac{0.07+0.0768}{2\times0.1}\approx0.74 m/s"></span> 根据匀变速直线运动的推论 <span class="tex" data-tex="\Delta x = a T ^ { 2 }"></span> ，有:<span class="tex" data-tex="x_{6}-x_{3}=3a_{1}T^{2}"></span> <span class="tex" data-tex="x _ { 5 } - x _ { 2 } = 3 a _ { 3 } T ^ { 2 }"></span> <span class="tex" data-tex="x_{4} - x_{1} = 3a_{3}T^{2}"></span> <span class="tex" data-tex="a = \frac{(8.94 + 9.57 + 10.20 - 8.31 - 7.68 - 7.05) \times 0.02}{9 \times 0.01} \approx 0.63  m/s ^2"></span>故答案为:0.74；0.63</p><p class="aexp">(4）如果在某次实验中，交流电的频率为49Hz，那么实际周期大于0.02s，根据运动学公式<span class="tex" data-tex="\Delta x = a t ^ { 2 }"></span> 得:真实的加速度值就会偏小所以测量的加速度值与真实的加速度值相比是偏大的故答案为:大.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="11" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">11.</b> 在DIS中，光电门测量的是运动物体挡光时间内的平均速度，因为挡光片较窄，所以可看做测量的是瞬时速度.为了测量做匀变速直线运动小车的加速度，将宽度均为6的挡光片A、B固定在小车上，如右图所示.
+
+<img class="qimg" src="img/L05/p-23.jpg">
+
+（1）当小车匀变速经过光电时，测得A、B先后挡光的时间分别为 <span class="tex" data-tex="\Delta t _ { 1 }"></span> 和 <span class="tex" data-tex="| \Delta t _ { 2 }"></span> ，A、B开始挡光时刻的间隔为t，则小车的加速度a=
+
+（2）实验中，若挡光片的宽度较大，用上述方法测得的加速度与真实值间会有较大的差距，下列关于实验的测量值与真实值的判断中正确的是()</p><p class="qopt">A. 若小车加速，则测量值大于真实值；若小车减速，则测量值小于真实值</p><p class="qopt">B. 若小车加速，则测量值小于真实值；若小车减速，则测量值大于真实值</p><p class="qopt">C. 无论小车加速还是减速，测量值均大于真实值</p><p class="qopt">D. 无论小车加速还是减速，测量值均小于真实值</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）</b></p><p class="aexp">（1）通过第一个光电门的速度: <span class="tex" data-tex="v _ { 1 } = \frac { b } { \Delta t _ { 1 } }"></span> ，通过第一个光电门的速度 <span class="tex" data-tex="v _ { 2 } = \frac { b } { \Delta t _ { 2 } }"></span>故其加速度为: <span class="tex" data-tex="a = \frac { v _ { 2 } - v _ { 1 } } { t } = \frac { b } { t } \left( \frac { 1 } { \Delta t _ { 2 } } - \frac { 1 } { \Delta t _ { 1 } } \right)"></span>故答案为: <span class="tex" data-tex="\frac { b } { t } \left( \frac { 1 } { \Delta t _ { 2 } } - \frac { 1 } { \Delta t _ { 1 } } \right)"></span></p><p class="aexp">（2）</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+</div></section>
+<div id="fabs"><button class="fab ghost" id="fab-note"><span class="dot"></span><span class="t">讲授要点</span></button></div>
+<script src="../lib/katex.min.js"></script>
+<script>/* 课件：滚动阅读 + 三维演示开关 + 备注 */
+(function () {
+  'use strict';
+
+  /* ---------- 滚动出现 ---------- */
+  const io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) {
+        e.target.classList.add('on');
+        io.unobserve(e.target);
+      }
+    });
+  }, { rootMargin: '0px 0px -10% 0px', threshold: 0.05 });
+  document.querySelectorAll('.r').forEach(function (el) { io.observe(el); });
+
+  /* ---------- 题目图：按顺序一张一张加载（前面的先来） ---------- */
+  const qimgs = Array.prototype.slice.call(document.querySelectorAll('img.lazy-q'));
+  let busy = false;
+
+  function pickNext() {
+    const vh = window.innerHeight || 800;
+    // 视口附近优先，其余按文档顺序（从头往后）
+    const near = qimgs.find(function (im) {
+      if (im.dataset.loaded) return false;
+      const r = im.getBoundingClientRect();
+      return r.top < vh + 700 && r.bottom > -400;
+    });
+    if (near) return near;
+    return qimgs.find(function (im) { return !im.dataset.loaded; });
+  }
+
+  function pump() {
+    if (busy) return;
+    const im = pickNext();
+    if (!im) return;
+    busy = true;
+    im.dataset.loaded = '1';
+    im.addEventListener('load', function () {
+      busy = false;
+      im.classList.add('ready');
+      setTimeout(pump, 35);
+    }, { once: true });
+    im.addEventListener('error', function () {
+      busy = false;
+      setTimeout(pump, 500);
+    }, { once: true });
+    im.src = im.dataset.src;
+  }
+
+  let tick = 0;
+  window.addEventListener('scroll', function () {
+    if (++tick % 5) return;
+    if (!busy) pump();
+  }, { passive: true });
+
+  if (qimgs.length) {
+    if (document.readyState === 'complete') setTimeout(pump, 120);
+    else window.addEventListener('load', function () { setTimeout(pump, 120); });
+  }
+
+
+  /* ---------- 顶部进度 ---------- */
+  const bar = document.getElementById('progress');
+  function onScroll() {
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0).toFixed(2) + '%';
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+
+  /* ---------- 备注 ---------- */
+  const noteBtn = document.getElementById('fab-note');
+  function toggleNotes() {
+    const on = document.body.classList.toggle('show-notes');
+    if (noteBtn) noteBtn.querySelector('.t').textContent = on ? '隐藏要点' : '讲授要点';
+  }
+
+  if (noteBtn) noteBtn.addEventListener('click', toggleNotes);
+
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'n' || e.key === 'N') toggleNotes();
+  });
+
+  /* ---------- 题目卡：点一下出答案 ---------- */
+  document.querySelectorAll('.figure.q').forEach(function (fig) {
+    function toggle() {
+      const open = fig.classList.toggle('open');
+      const img = fig.querySelector('.ans img');
+      if (open && img && !img.getAttribute('src')) img.setAttribute('src', img.getAttribute('data-src'));
+      const hint = fig.querySelector('.qhint');
+      if (hint) hint.textContent = open ? '收起答案' : '点一下看答案';
+    }
+    fig.addEventListener('click', toggle);
+    fig.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    });
+  });
+
+  /* ---------- 给验收脚本用 ---------- */
+  window.__deck = {
+    count: document.querySelectorAll('.page').length,
+    notes: toggleNotes,
+    labUrl: (document.getElementById('fab-lab') || {}).href || '',
+    state: function () {
+      return { notes: document.body.classList.contains('show-notes') };
+    }
+  };
+})();
+
+
+/* ---------- 公式渲染（KaTeX） ---------- */
+(function () {
+  if (typeof katex === 'undefined') return;
+  var list = document.querySelectorAll('.tex');
+  for (var i = 0; i < list.length; i++) {
+    var el = list[i];
+    var src = el.getAttribute('data-tex') || '';
+    if (!src) continue;
+    try {
+      katex.render(src, el, { throwOnError: true, displayMode: false, strict: false });
+    } catch (e) {
+      el.textContent = src;
+      el.classList.add('tex-raw');
+    }
+  }
+})();
+</script></body></html>

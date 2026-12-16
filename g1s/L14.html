@@ -1,0 +1,532 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第14讲 传送带模型与板块模型 · 网页课件</title>
+<link rel="stylesheet" href="../lib/katex.min.css">
+<style>:root{
+  --bg:#f7f8fb; --panel:#ffffff; --ink:#16202f; --ink2:#33415a; --dim:#5f6f86;
+  --line:#e2e7f0; --line2:#cfd7e4;
+  --cyan:#0d9c84; --cyan-d:#0a7d6a; --soft-cyan:#e9f7f4;
+  --amber:#d07a1c; --amber-d:#a85f10; --soft-amber:#fdf3e6;
+  --blue:#2f6fd0; --soft-blue:#ecf2fc;
+  --red:#c9433c; --violet:#6b4ec9;
+  --shadow:0 10px 30px rgba(22,32,47,.07);
+  --shadow-lg:0 22px 60px rgba(22,32,47,.16);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);line-height:1.72;
+  font-family:"Microsoft YaHei","PingFang SC","Source Han Sans SC",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+img,svg,canvas{max-width:100%}
+
+/* ---------- 进度条 ---------- */
+#progress{position:fixed;left:0;top:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,var(--cyan),var(--blue));transition:width .12s linear}
+
+/* ---------- 页面 ---------- */
+.page{padding:72px 0 64px;position:relative}
+.page .wrap{max-width:1040px;margin:0 auto;padding:0 48px;position:relative}
+.page.fresh{border-top:1px solid var(--line)}
+
+.cover{padding:0;min-height:92vh;display:flex;align-items:center;
+  background:linear-gradient(160deg,#ffffff 0%,#f2f6fc 55%,#eaf3f8 100%)}
+.cover .wrap{padding-top:40px;padding-bottom:40px}
+.cover .eyebrow{font-size:15px;letter-spacing:4px;color:var(--cyan-d);font-weight:700}
+.cover h1{font-size:76px;line-height:1.12;margin:18px 0 18px;letter-spacing:2px;font-weight:800}
+.cover .lead{font-size:22px;color:var(--ink2);max-width:760px}
+.cover .rule{width:92px;height:5px;border-radius:3px;margin:26px 0 0;
+  background:linear-gradient(90deg,var(--cyan),var(--blue))}
+
+.divider .bignum{font-size:120px;font-weight:900;line-height:.92;color:#e9eef7;
+  letter-spacing:-2px;margin-bottom:-6px}
+.divider h2{font-size:46px;margin-bottom:12px}
+.divider .lead{font-size:20px;color:var(--dim);max-width:720px}
+
+/* ---------- 标题层级 ---------- */
+.tag{display:inline-block;font-size:13px;letter-spacing:3px;color:var(--cyan-d);
+  font-weight:700;margin-bottom:10px}
+h2{font-size:38px;line-height:1.28;font-weight:800;letter-spacing:.3px;margin-bottom:22px}
+h3{font-size:19px;font-weight:700;color:var(--ink);margin-bottom:8px}
+p{font-size:18px;color:var(--ink2);margin-bottom:14px}
+.lead{font-size:21px;color:var(--ink2)}
+.small{font-size:15.5px;color:var(--dim);line-height:1.85}
+.hl{color:var(--cyan-d);font-weight:700}
+.hl2{color:var(--amber-d);font-weight:700}
+.hl3{color:var(--blue);font-weight:700}
+.warn{color:var(--red);font-weight:700}
+b{font-weight:700;color:var(--ink)}
+
+/* ---------- 版式 ---------- */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.cols.w6{grid-template-columns:1.05fr .95fr}
+.cols.w3{grid-template-columns:repeat(3,1fr)}
+.cols>*{min-width:0}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.stack{display:flex;flex-direction:column;gap:14px}
+.mt{margin-top:20px}.mt2{margin-top:32px}
+.ctr{display:flex;align-items:center;justify-content:center}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;
+  padding:20px 22px;box-shadow:var(--shadow)}
+.card.cy{background:var(--soft-cyan);border-color:#c7e9e2}
+.card.am{background:var(--soft-amber);border-color:#f0dcc0}
+.card p,.card li{font-size:16px;line-height:1.72;color:var(--ink2);margin-bottom:0}
+.card p+p{margin-top:8px}
+
+.figure{background:var(--panel);border:1px solid var(--line);border-radius:18px;
+  padding:14px 16px 8px;box-shadow:var(--shadow)}
+.figure figcaption{font-size:14px;color:var(--dim);text-align:center;padding:8px 0 6px}
+
+/* ---------- 题目卡（点击出答案） ---------- */
+.figure.q{cursor:pointer;padding:0;overflow:hidden;transition:border-color .18s,box-shadow .18s}
+.figure.q:hover{border-color:var(--cyan);box-shadow:0 12px 30px rgba(13,156,132,.13)}
+.figure.q:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.figure.q .qimg{padding:14px 16px 4px}
+.figure.q .qimg img{width:100%;display:block}
+.figure.q .ans{display:none;border-top:1px dashed var(--line2);background:#fbfcfe;padding:12px 16px 14px}
+.figure.q .ans img{width:100%;display:block}
+
+/* 题目图：加载中占位（宽高已由属性占好，不会跳动） */
+.figure.q img.lazy-q{background:linear-gradient(100deg,#f1f4f9 25%,#e6edf6 45%,#f1f4f9 65%);
+  background-size:220% 100%;animation:qload 1.5s linear infinite;border-radius:6px}
+.figure.q img.lazy-q.ready{background:none;animation:none}
+@keyframes qload{0%{background-position:120% 0}100%{background-position:-40% 0}}
+
+.figure.q.open .ans{display:block}
+.figure.q .qhint{font-size:13.5px;font-weight:700;color:var(--cyan-d);text-align:right;
+  padding:4px 16px 12px}
+.figure.q .qhint::after{content:" ↓"}
+.figure.q.open .qhint::after{content:" ↑"}
+
+/* ---------- 列表 ---------- */
+ul.dot{list-style:none;display:flex;flex-direction:column;gap:11px}
+ul.dot>li{font-size:17.5px;line-height:1.7;color:var(--ink2);padding-left:24px;position:relative}
+ul.dot>li::before{content:"";position:absolute;left:2px;top:.66em;width:8px;height:8px;
+  border-radius:2px;background:var(--cyan);transform:rotate(45deg)}
+ul.num{list-style:none;counter-reset:n;display:flex;flex-direction:column;gap:13px}
+ul.num>li{counter-increment:n;position:relative;padding-left:50px;font-size:17.5px;
+  line-height:1.7;color:var(--ink2)}
+ul.num>li::before{content:counter(n);position:absolute;left:0;top:2px;width:30px;height:30px;
+  border-radius:9px;background:var(--soft-cyan);border:1px solid #bfe4dc;color:var(--cyan-d);
+  font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center}
+
+/* ---------- 公式 ---------- */
+.fml{font-family:"Cambria Math",Georgia,"Times New Roman",serif;font-size:30px;line-height:1.7;
+  text-align:center;color:var(--ink);background:var(--soft-cyan);border:1px solid #c7e9e2;
+  border-radius:14px;padding:14px 20px;margin:16px 0;overflow-x:auto}
+.fml i{font-style:italic;color:var(--cyan-d);padding:0 1px}
+.fml.big{font-size:38px;padding:18px 22px;background:var(--panel);border-color:#cfe9e4;
+  box-shadow:var(--shadow)}
+.fml.am{background:var(--soft-amber);border-color:#f0dcc0}
+.fml.am i{color:var(--amber-d)}
+.fml .op{color:var(--dim);padding:0 6px;font-style:normal}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.72em;line-height:1.18;margin:0 4px}
+.frac>span:first-child{border-bottom:1.5px solid rgba(22,32,47,.5);padding:0 6px 2px}
+
+/* ---------- 表格 ---------- */
+.tbl{width:100%;border-collapse:collapse;font-size:16.5px;background:var(--panel);
+  border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:10px}
+.tbl th{text-align:left;font-weight:700;color:var(--ink);padding:13px 14px;
+  background:#f1f4fa;border-bottom:1px solid var(--line);font-size:15.5px}
+.tbl td{padding:13px 14px;border-bottom:1px solid var(--line);color:var(--ink2);line-height:1.6}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .k{color:var(--amber-d);font-weight:700}
+.tbl.center td,.tbl.center th{text-align:center}
+
+/* ---------- 滚动出现 ---------- */
+.r{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.3,1)}
+.r.on{opacity:1;transform:none}
+
+/* ---------- 备注 ---------- */
+.note{display:none;margin-top:26px;padding:16px 18px;border-radius:12px;
+  background:#fffbe9;border:1px dashed #e8d9a8;font-size:15px;line-height:1.8;color:#6b5c2e}
+.note::before{content:"讲授要点";display:block;font-size:11.5px;letter-spacing:2px;
+  color:#a8873a;font-weight:700;margin-bottom:6px}
+body.show-notes .note{display:block}
+
+/* ---------- 浮动按钮 ---------- */
+#fabs{position:fixed;right:26px;bottom:26px;z-index:55;display:flex;flex-direction:column;
+  gap:10px;align-items:flex-end}
+a.fab{text-decoration:none}
+.fab{display:inline-flex;align-items:center;gap:9px;font-size:14.5px;font-weight:700;
+  color:#fff;background:linear-gradient(180deg,#12a88e,#0b8f79);border:none;border-radius:999px;
+  padding:12px 20px;cursor:pointer;box-shadow:0 10px 26px rgba(11,143,121,.32);
+  transition:transform .15s,box-shadow .15s;font-family:inherit}
+.fab:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(11,143,121,.4)}
+.fab.ghost{background:#fff;color:var(--ink2);border:1px solid var(--line2);
+  box-shadow:0 8px 22px rgba(22,32,47,.1);font-weight:600}
+.fab .dot{width:8px;height:8px;border-radius:50%;background:#fff;opacity:.9}
+.fab.ghost .dot{background:var(--line2)}
+
+/* ---------- 三维演示浮层 ---------- */
+
+/* ---------- 小按钮 ---------- */
+.ctl{display:inline-flex;align-items:center;gap:9px;font-family:inherit;font-size:15px;
+  color:var(--ink2);background:var(--panel);border:1px solid var(--line2);border-radius:10px;
+  padding:9px 16px;cursor:pointer;transition:.15s;margin-top:6px}
+.ctl:hover{border-color:var(--cyan);color:var(--cyan-d)}
+.ctl .dot{width:8px;height:8px;border-radius:50%;background:var(--cyan)}
+.ck{color:var(--cyan-d);font-weight:700}
+
+/* ---------- 打印 ---------- */
+@media print{
+  #fabs,#progress{display:none}
+  .page{page-break-after:always;padding:24px 0}
+  .r{opacity:1;transform:none}
+}
+
+@media (max-width:860px){
+  .page .wrap{padding:0 26px}
+  .cols,.cols.w6,.cols.w3{grid-template-columns:1fr}
+  .cover h1{font-size:48px}
+  h2{font-size:28px}
+  .fml{font-size:23px}
+  .fml.big{font-size:27px}
+  #fabs{right:14px;bottom:14px}
+}
+
+/* ---------- 表格（对比 / 步骤） ---------- */
+table{width:100%;border-collapse:separate;border-spacing:0 9px;margin:4px 0 2px}
+thead th{font-size:13.5px;color:var(--dim);font-weight:700;text-align:left;padding:2px 16px 0}
+tbody td{padding:14px 16px;background:var(--panel);font-size:19px;color:var(--ink2);
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);vertical-align:middle}
+tbody td:first-child{border-left:1px solid var(--line);border-radius:13px 0 0 13px;
+  font-weight:700;color:var(--cyan-d);white-space:nowrap}
+tbody td:last-child{border-right:1px solid var(--line);border-radius:0 13px 13px 0}
+tbody tr{box-shadow:var(--shadow)}
+
+/* ---------- 题目正文（文字 + 裁剪配图） ---------- */
+.figure.q .qtext{font-size:17.5px;line-height:1.85;color:var(--ink)}
+.figure.q .qline{margin:0 0 8px;text-align:justify}
+.figure.q .qline .qno{color:var(--cyan-d);margin-right:2px}
+.figure.q .qopt{display:inline-block;width:48%;vertical-align:top;margin:0 0 2px;font-size:17.5px}
+.figure.q .qfigs{margin:12px 0 10px;display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end}
+.figure.q .qfigs img{display:block;max-width:100%;height:auto}
+
+.figure.q .qfigs .cap{font-size:14px;color:var(--dim);text-align:center;margin-top:4px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.86em;line-height:1.15;margin:0 .18em}
+.fr>span:first-child{border-bottom:1px solid currentColor;padding:0 .18em}
+.fr>span:last-child{padding:0 .18em}
+.rt{border-top:1px solid currentColor;padding:0 1px;margin-right:-1px}
+
+/* ---------- 文字版答案 ---------- */
+.figure.q .atext{font-size:16.5px;line-height:1.9;color:var(--ink2)}
+.figure.q .atext .alab{color:var(--blue);font-weight:700;margin:0 0 8px}
+.figure.q .atext .alab b{color:var(--cyan-d)}
+.figure.q .atext .aexp{margin:0 0 6px;text-align:justify}
+.figure.q .atext .aexp:last-child{margin-bottom:0}
+
+/* ---------- 题目卡内边距（别贴着边框） ---------- */
+.figure.q .qtext{padding:22px clamp(18px,2.4vw,30px) 6px}
+.figure.q .qhint{padding-right:clamp(18px,2.4vw,30px)}
+.figure.q .atext{padding:4px 2px}
+
+/* ---------- 不同屏幕适配 ---------- */
+.page .wrap{padding:0 clamp(18px,4vw,52px)}
+h2{font-size:clamp(26px,3.1vw,38px)}
+.cover h1{font-size:clamp(36px,6.4vw,76px)}
+.cover .lead{font-size:clamp(17px,1.6vw,22px)}
+.figure.q .qtext{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .qopt{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .atext{font-size:clamp(15px,.4vw + 13px,17.5px)}
+
+.figure.q .qfigs{gap:clamp(10px,1.6vw,22px)}
+.fml{overflow-x:auto;overflow-y:hidden}
+table{display:table;width:100%}
+.tblwrap{overflow-x:auto}
+
+@media (max-width:760px){
+  .page{padding:48px 0 44px}
+  .figure.q .qopt{display:block;width:100%}
+  .figure.q .qfigs{justify-content:flex-start}
+  
+  tbody td{font-size:16px;padding:11px 12px}
+  thead th{padding:2px 12px 0}
+  .note{font-size:14px}
+}
+@media (max-width:480px){
+  .figure.q .qtext{padding:16px 14px 4px}
+  .figure.q .qhint{padding-right:14px}
+  
+}
+
+.m_img img{max-width:100%}
+.qtext img.qimg{max-width:100%;display:block;margin:10px 0}
+.tex-raw{font-family:ui-monospace,Consolas,monospace;font-size:.92em;color:#33415a;background:#f1f5fa;border-radius:4px;padding:0 3px}
+</style></head><body>
+<div id="progress"></div>
+<section class="page cover"><div class="wrap"><div class="tag">高中物理</div><h1>第14讲 传送带模型与板块模型</h1><div class="rule"></div></section><section class="page fresh"><div class="wrap"><p><img class="qimg" src="img/L14/p-01.jpg"></p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>第十四讲:传送带模型与板块模型</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>学习目标</h2></div><p>1.水平传送带模型</p>
+<p>2.简单板块模型</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>一、一、传送带模型——水平方向</h2></div><p>(1)传送带以速度 <span class="tex" data-tex="i v _ { 0 }"></span> 向右匀速运动，物块静止放在传送带左侧，分析物块的受力和运动情况；</p>
+<p><img class="qimg" src="img/L14/p-02.jpg"></p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>教法备注</h2></div><p>初速度为零的分析思路</p>
+<p><img class="qimg" src="img/L14/p-03.jpg"></p>
+<p>(2)传送带以速度 <span class="tex" data-tex="\bar { v } _ { 0 }"></span> 向右匀速运动，物块以速度 <span class="tex" data-tex="i v _ { 1 }"></span> 向右冲上传送带，分析物块的受力和运动情况；(分别讨论 <span class="tex" data-tex="v_{1}  v_{0}"></span> 的情况）</p>
+<p><img class="qimg" src="img/L14/p-04.jpg"></p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>教法备注</h2></div><p>初速度不为零，且与传送带速度方向一致时的分析思路</p>
+<p><img class="qimg" src="img/L14/p-05.jpg"></p>
+<p>(3)传送带以速度v₀向右匀速运动，物块以速度v₁向左冲上传送带，分析物块的受力和运动情况</p>
+<p><img class="qimg" src="img/L14/p-06.jpg"></p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>教法备注</h2></div><p>初速度不为零，且与传送带速度方向相反冲上传送带的分析思路</p>
+<p><img class="qimg" src="img/L14/p-07.jpg"></p>
+<p>注意:若题中未明确给出传送带的长度，只说传送带足够长，则同向情况下一定会与传送带速度相等反向情况下一定冲不过去。</p>
+<p>以上三种情况的常见问题</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>①从开始运动到与传送带速度相等的时间求解</h2></div><p>回答:</p>
+<p>1.同向:（1） <span class="tex" data-tex="0 \leqslant v_{1}  v _ { 1 } \; , \; v _ { 1 } = - v _ { 1 } + a t"></span></p>
+<p>④在传送带上运动到最短时间的情况及传送带所需速度最小值</p>
+<p>回答:</p>
+<p>若要最快通过传送带，应一直加速 <span class="tex" data-tex="v _ { m i n } ^ { 2 } - v _ { 1 } ^ { 2 } = 2 a L"></span></p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><h2>习题</h2></div><figure class="figure q r" data-q="01" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">1.</b> 如图，传送带以恒定的速度v顺时针转动，传送带长为L（足够长），现在A端由静止轻轻放上一小物块，小物块与传送带之间的摩擦因数为μ，求:
+
+<img class="qimg" src="img/L14/p-08.jpg">
+
+(1）小物块经过多长时间与传送带有共同速度.
+
+(2）从开始到小物块与传送带有共同速度的过程中，小物块的位移、传送带的位移以及小物块与传送带之间的相对位移分别为多少
+
+(3)小物块从A端运动到B端，共经历的时间为多少</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）</b></p><p class="aexp">（1）物块刚放上传送带时，物块速度为0，传送带速度为v，水平向右，物块受水平向右的滑动摩擦力，物块水平向右匀加速，传送带匀速，所以，在物块刚放上传送带到与传送带共速的过程中:</p><p class="aexp">对物块:</p><p class="aexp">$<span class="tex" data-tex="
+\mu mg = ma \Rightarrow a = \mu g
+"></span>$</p><p class="aexp">$<span class="tex" data-tex="
+v = a t _ { 1 } \Rightarrow t _ { 1 } = { \frac { v } { \mu g } } .
+"></span>$</p><p class="aexp">(2）物块刚放上传送带时，物块速度为0，传送带速度为v，水平向右，物块受水平向右的滑动摩擦力，物块水平向右匀加速，传送带匀速，所以，在物块刚放上传送带到与传送带共速的过程中:</p><p class="aexp">对物块:</p><p class="aexp">$<span class="tex" data-tex="
+\mu mg = ma \Rightarrow a = \mu g
+"></span>$</p><p class="aexp">$<span class="tex" data-tex="
+v = a t _ { 1 } \Rightarrow t _ { 1 } = { \frac { v } { \mu g } }
+"></span>$</p><p class="aexp">$<span class="tex" data-tex="
+x _ { 1 } = { \frac { 1 } { 2 } } a t _ { 1 } ^ { 2 } = { \frac { \stackrel { \leftrightarrow } { v ^ { 2 } } } { 2 \mu g } } ~ ,
+"></span>$</p><p class="aexp">对传送带 <span class="tex" data-tex="x _ { 2 } = v t _ { 1 } = { \frac { v ^ { 2 } } { \mu g } }"></span> ，所以 <span class="tex" data-tex="\Delta x = x _ { 2 } - x _ { 1 } = { \frac { v ^ { 2 } } { 2 \mu g } }"></span>（3）物块的速度达到与传送带相同后，物块与传送带一起向右匀速直线运动，在此过程中:对物块: <span class="tex" data-tex="x _ { 3 } = L - x _ { 1 } = L - { \frac { v ^ { 2 } } { 2 \mu g } }"></span> ，所以 <span class="tex" data-tex="t _ { 2 } = { \frac { x _ { 3 } } { \frac { v } { \mu } } } = { \frac { L } { v } } - { \frac { v } { 2 \mu g } }"></span>所以，物块从A到B的总时间为: <span class="tex" data-tex="\bar { t } = t _ { 1 } + t _ { 2 } = \frac { L } { v } + \frac { v } { 2 \mu g }"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="02" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">2.</b> 传送带被广泛地应用于机场和火车站，如图所示为一水平传送带装置示意图.绷紧的传送带AB始终保持恒定的速率运行，将行李无初速度地放在A处.设行李与传送带之间的动摩擦因数为μ，A、B间的距离为l.则（）A V B</p><p class="qopt">A. 行李在传动带上始终做匀加速直线运动</p><p class="qopt">B. 行李在传送带上始终受到向右的摩擦力</p><p class="qopt">C. 行李在传送带上可能有一段时间不受摩擦力</p><p class="qopt">D. <span class="tex" data-tex="\sqrt { \frac { 2 l } { \mu g } }"></span>行李在传送带上的时间一定小于
+
+<img class="qimg" src="img/L14/p-09.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">如果传送带足够长，物块匀加速到和传送带速度相同时就会匀速，此时不受摩擦力，C正确；AB.有可能匀速不受摩擦力；D.当传送带不够长时，时间恰好为 <span class="tex" data-tex="\sqrt { \frac { 2 l } { \mu g } }"></span>故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="03" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">3.</b> 如图所示是一条足够长的浅色水平传送带在自左向右匀速运行.现将一个木炭无初速度地放在传送带的最左端，木炭包在传送带上将会留下一段黑色的径迹.下列说法中正确的是（)左 右</p><p class="qopt">A. 黑色的径迹将出现在木炭包的左侧</p><p class="qopt">B. 木炭包的质量越大，径迹的长度越短</p><p class="qopt">C. 传送带运动的速度越大，径迹的长度越短</p><p class="qopt">D. 木炭包与传送带间动摩擦因数越大，径迹的长度越短
+
+<img class="qimg" src="img/L14/p-10.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">传送带比木炭包速度大，所以黑色的径迹在木炭包右侧.设传送带速度为v，木炭包与传送带的动摩擦因数为μ，则木炭包的加速度为 <span class="tex" data-tex="| a = \mu g"></span> ，木炭包加速所需时间 <span class="tex" data-tex="t = { \frac { v } { \mu g } }"></span> ，位移<span class="tex" data-tex="x = { \frac { v ^ { 2 } } { 2 \mu g } }"></span> 此过程中传送带的位移 <span class="tex" data-tex="x ^ { \prime } = v t = { \frac { v ^ { 2 } } { \mu g } }"></span> ，所以径迹的长度 <span class="tex" data-tex="i \Delta x = x ^ { \prime } - x = { \cfrac { v ^ { 2 } } { 2 \mu g } } ."></span>故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="04" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">4.</b> 用皮带传送一个质量为m=1kg的物体，将物体无初速度地放到皮带一端A点，绷紧的皮带始终保持 <span class="tex" data-tex="v = 3 \mathrm { m } / \mathrm { s }"></span> 的速度水平匀速运动.物体与皮带的动摩擦因数为 <span class="tex" data-tex="\mu = 0 . 2"></span> ，AB间的距离 <span class="tex" data-tex="\mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf \mathbf { \nabla } \mathbf { \nabla } \mathbf \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf \mathbf { \nabla } \mathbf { \nabla } \mathbf \mathbf { \nabla } \mathbf { \nabla } \mathbf \mathbf { \nabla } \mathbf { \nabla } \mathbf \mathbf { \nabla } \mathbf { \nabla } \mathbf { \nabla } \mathbf \mathbf { \nabla } \mathbf \mathbf { \nabla } \mathbf { \nabla } \mathbf \mathbf { \nabla } \mathbf { \nabla \nabla } \mathbf { \nabla } \mathbf \mathbf { \nabla } \mathbf { \nabla \mathbf } \mathbf { \nabla \mathbf { } \mathbf \mathbf { } \mathbf \mathbf { } \mathbf \mathbf { } \mathbf \mathbf { } \mathbf \mathbf { } \mathbf \mathbf { } \mathbf \mathbf { } \mathbf \mathbf { } \mathbf \mathbf { } \mathbf \mathbf { } \mathbf \mathbf { } \mathbf \mathbf { } \mathbf \mathbf { } \mathbf \mathbf {"></span> ，如图所示.求:
+
+<img class="qimg" src="img/L14/p-11.jpg">
+
+（1）物体从A运动到B需要多少时间.
+
+(2）要让工件用最短时间从A处传送到B处，说明并计算传送带的运行速率至少应多大</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）2.75s</b></p><p class="aexp">（1）在开始阶段，物体在水平方向上只受向左的摩擦力， <span class="tex" data-tex="f = \mu m g"></span> ，则加速度 <span class="tex" data-tex="\mathbf { \nabla } [ a = \mu g"></span>，当物体速度达到 <span class="tex" data-tex="\mathbf { \vert 3 m / s \vert }"></span> ，所用时间 <span class="tex" data-tex="| t _ { 1 } = \frac { v } { z } = 1 . 5 \mathrm { s }"></span> ，距离为 <span class="tex" data-tex="| x _ { 1 } = { \frac { v ^ { 2 } } { 2 a } } = 2 . 2 5 \mathrm { m }"></span> ，接下来做匀速运动，所用时间 <span class="tex" data-tex="t_{2}=\frac{s-x_{1}}{v}=\frac{6\overset{\alpha}{-}2.25}{3} s =1.25 s"></span> 总时间为<span class="tex" data-tex="t _ { 1 } + t _ { 2 } = 1 . 5 + 1 . 2 5 \mathrm { s } = 2 . 7 5 \mathrm { s }"></span></p><p class="aexp">(2）若要用时最短，则一直加速运动到B点，此时速度为 <span class="tex" data-tex="v = \sqrt{2as} = 2\sqrt{6}  m/s"></span> ，与传送带共速，则传送带速度为 <span class="tex" data-tex="v_{带} = v = 2\sqrt{6}  m/s"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="05" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">5.</b> 一水平传送带沿逆时针方向以5m/s的速度匀速转动，传送带上表面长6m，一质量为1kg的物体以<span class="tex" data-tex="\mathbf { 6 m } / \mathbf { s }"></span> 的速度水平向右从传送带左侧冲上传送带，物体与传送带间的动摩擦因数为0.4，取重力加速度为 <span class="tex" data-tex="1 0 \mathrm { m / s ^ { 2 } }"></span> ，下列说法正确的是()
+
+<img class="qimg" src="img/L14/p-12.jpg"></p><p class="qopt">A. 物体将从传送带右侧离开传送带</p><p class="qopt">B. 物体向右运动的最大距离为4.5m</p><p class="qopt">C. 物体离开传送带时的速度大小为6m/s</p><p class="qopt">D. 物体向右做减速运动的时间为3s</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">由牛顿第二定律可得物体在传送带上滑动的加速度大小 <span class="tex" data-tex="\lambda a = \frac{\mu mg}{m} = 4 m/s ^2"></span> ，则物体向右运动的最大距离 <span class="tex" data-tex="\mathrm{i}x = \frac{v^{2}}{2a} = \frac{36}{2 \times 4}\mathrm{m} = 4.5\mathrm{m}"></span> 物体向右做减速运动的时间t <span class="tex" data-tex="t = { \frac { v } { a } } = 1 . 5 \mathrm { s }"></span> ，由于 <span class="tex" data-tex="\dot { \boldsymbol { x } }  { \boldsymbol { L } }"></span> ，在离开木板前未达到共速。若 <span class="tex" data-tex="{ \boldsymbol { \mathrm { i } } } { \boldsymbol { x } } &lt; L"></span> ，在离开木板前已达到共速。</p><p class="aexp">思考1:如果地面不光滑，木板和地面的动摩擦因数为 <span class="tex" data-tex="| \mu _ { 2 }"></span> ，木块和木板的运动情况又如何？</p><p class="aexp">思考2:如果木块刚好没有滑下木板，则木板的长度应满足什么条件？</p><p class="aexp">(2)木板质量M，在光滑水平面以 <span class="tex" data-tex="v _ { 1 }"></span> 匀速运动，木块质量 <span class="tex" data-tex="m"></span> ，以速度 <span class="tex" data-tex="\left[ v _ { 0 } \right]"></span> 冲上木板，木板和木块之间的动摩擦因数为 <span class="tex" data-tex="\mu _ { 1 }"></span> ，分析木块和木板的受力、运动情况；</p><p class="aexp"><img class="qimg" src="img/L14/p-20.jpg"></p><p class="aexp">## 教法备注</p><p class="aexp">木板质量M，在光滑水平面以 <span class="tex" data-tex="v _ { 1 }"></span> 匀速运动，木块质量 <span class="tex" data-tex="\bar { \mathbf { \nabla } } m"></span> ，以速度 <span class="tex" data-tex="( v _ { 0 } )"></span> 冲上木板，木板和木块之间的动摩擦因数为 <span class="tex" data-tex="| \mu _ { 1 }"></span> 0 o</p><p class="aexp">分析:板和块都做匀减速，若二者速度同时减为零，则之后二者静止；若二者</p><p class="aexp"><img class="qimg" src="img/L14/p-21.jpg"></p><p class="aexp">v - t图如下所示.</p><p class="aexp">乙</p><p class="aexp"><img class="qimg" src="img/L14/p-22.jpg"></p><p class="aexp">思考:如果木块刚好没有滑下木板，则木板的长度应满足什么条件？</p><p class="aexp">(3)木板质量M，木块质量m，地面光滑，木板和木块之间的动摩擦因数为 <span class="tex" data-tex="| \mu _ { 1 }"></span> ，给木板一个水平向右的初速度 <span class="tex" data-tex="i v _ { 1 }"></span> 分析木块和木板的受力、运动情况</p><p class="aexp"><img class="qimg" src="img/L14/p-23.jpg"></p><p class="aexp">## 教法备注</p><p class="aexp">木板质量M，在光滑水平面以 <span class="tex" data-tex="v _ { 0 }"></span> 匀速运动，木块质量m，轻轻放在木板上，木板和木块之间的动摩擦因数为 <span class="tex" data-tex="| \mu _ { 1 }"></span></p><p class="aexp">分析:板减速，块加速，分析过程同上。</p><p class="aexp">思考:如果木块刚好没有滑下木板，则木板的长度应满足什么条件？</p><p class="aexp">## 典型例题</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="09" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">9.</b> 质量为2kg的木板B静止在水平面上，可视为质点的物块A从木板的左侧沿木板上表面水平冲上木板，如图甲所示，A和B经过1s达到同一速度，之后共同减速直至静止，A和B的v一t图象如图乙所示，重力加速度 <span class="tex" data-tex="g = 10  m/s ^2"></span> ，则下列说法正确的是()
+
+<img class="qimg" src="img/L14/p-24.jpg">
+
+<img class="qimg" src="img/L14/p-25.jpg"></p><p class="qopt">A. A与B上表面之间的动摩擦因数 <span class="tex" data-tex="\mu _ { 1 } = 0 . 4"></span></p><p class="qopt">B. B与水平面间的动摩擦因数 <span class="tex" data-tex="\mu _ { 2 } = 0 . 2"></span></p><p class="qopt">C. A的质量 <span class="tex" data-tex="m = 6 \mathrm { k g }"></span></p><p class="qopt">D. A的质量m = 3kg</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">A选项:由图象可以知道，A在0～1s内的加速度 <span class="tex" data-tex="{ \it { i } } a _ { 1 } = \frac { { \it { v } } _ { 1 } - { \it { v } } _ { 0 } } { { \it { t } } _ { 1 } } = - 2 \mathrm { m / s } ^ { 2 }"></span></p><p class="aexp">对A由牛顿第二定律得，</p><p class="aexp">$<span class="tex" data-tex="
+- \mu _ { 1 } m g = m a _ { 1 }
+"></span>$</p><p class="aexp">计算得出 <span class="tex" data-tex="| \mu _ { 1 } = 0 . 2"></span> .故A错误；</p><p class="aexp">B选项:由图象知，AB在1～3s内的加速度</p><p class="aexp">$<span class="tex" data-tex="
+a _ { 3 } = \frac { v _ { 3 } - v _ { 1 } } { t _ { 2 } } = - 1 \mathrm { m / s ^ { 2 } } ,
+"></span>$</p><p class="aexp">对AB由牛顿第二定律得，</p><p class="aexp">$<span class="tex" data-tex="
+- ( M + m ) g \mu _ { 2 } = ( M + m ) a _ { 3 }
+"></span>$</p><p class="aexp">计算得出 <span class="tex" data-tex="| \mu _ { 2 } = 0 . 1"></span> .故B错误；</p><p class="aexp">C选项:由图象可以知道B在0～1s内的加速度 <span class="tex" data-tex="i a _ { 2 } = \frac { v _ { 1 } - v _ { 0 } } { t _ { 1 } } = 2 \mathrm { m } / \mathrm { s } ^ { 2 }"></span></p><p class="aexp">对B由牛顿第二定律得， <span class="tex" data-tex="\mu _ { 1 } m g - \mu _ { 2 } ( M + m ) g = M a _ { 2 }"></span> 1</p><p class="aexp">代入数据计算得出 <span class="tex" data-tex="m = 6 \mathrm { k g }"></span> .所以C选项是正确的，D错误；</p><p class="aexp">所以C选项是正确的.</p><p class="aexp">故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="10" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">10.</b> 如图所示，物块A、木板B的质量均为 <span class="tex" data-tex="m = 1 0 \mathrm { k g }"></span> ，不计A的大小，B板长 <span class="tex" data-tex="L = 3 \mathrm { m }"></span> .开始时A、B均静止.现使A以某一水平初速度从B的最左端开始运动.已知A与B、B与水平面之间的动摩擦因数分别为 <span class="tex" data-tex="\mu_{1}=0.3  和  \mu_{2}=0.1 , g 取 10 m/s ^{2}"></span>
+
+<img class="qimg" src="img/L14/p-26.jpg">
+
+(1）若物块A刚好没有从B上滑下来，则A的初速度是多大？
+
+(2）若把木板B放在光滑水平面上，让A仍以（1）问中的初速度从B的最左端开始运动，则A能否与B脱离？最终A和B的速度各是多大？</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）A的初速度是</b></p><p class="aexp">（1） <span class="tex" data-tex="a_{1}=3\mathrm{m/s^{2}}, a_{2}=\frac{\mu_{1}\mathrm{mg}-\mu_{2}\cdot2\mathrm{mg}}{m}=1\mathrm{m/s^{2}}"></span></p><p class="aexp">$<span class="tex" data-tex="
+\begin{array} { r } { \left\{ \begin{array} { l l } { v _ { 0 } - a _ { 1 } t = a _ { 2 } t } \\ { v _ { 0 } t - \frac { 1 } { 2 } a _ { 1 } t ^ { 2 } - \frac { 1 } { 2 } a _ { 2 } t ^ { 2 } = L } \end{array} \right. } \\ { \therefore v _ { 0 } = 2 \sqrt { 6 } \mathrm { m / s } . } \end{array}
+"></span>$</p><p class="aexp">故答案为:A的初速度是 <span class="tex" data-tex="2 \sqrt { 6 } \mathrm { m } / \mathrm { s }"></span></p><p class="aexp">（2） <span class="tex" data-tex="a_{1}=3\mathrm{m/s^{2}} , a_{2}=3\mathrm{m/s^{2}}"></span> 1</p><p class="aexp">$<span class="tex" data-tex="
+v _ { 0 } - a _ { 1 } t = a _ { 2 } t ,
+"></span>$</p><p class="aexp">$<span class="tex" data-tex="
+\therefore a = \frac{\sqrt{6}}{3}  s  , v = \sqrt{6}  m/s  ,
+"></span>$</p><p class="aexp">$<span class="tex" data-tex="
+\Delta x = v _ { 0 } t - \frac { 1 } { 2 } a _ { 1 } t ^ { 2 } - \frac { 1 } { 2 } a _ { 2 } t ^ { 2 } = 4 - 3 \times \frac { 6 } { 9 } = 2 \mathrm { m } &lt; L ,
+"></span>$</p><p class="aexp">故A、B共速后一起匀速直线运动.</p><p class="aexp">故答案为:A与B不会脱离， <span class="tex" data-tex="v_{A}=v_{B}=\sqrt{6}\mathrm{m/s}"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="11" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">11.</b> 如图所示，一长木板B放在光滑的水平地面上，在其右端放一小铁块A（大小可忽略不计）.现给长木板B一个向右的初速度 <span class="tex" data-tex="i v _ { 0 }"></span> ，由于摩擦，B向右做匀减速运动，加速度大小为 <span class="tex" data-tex="| \mathbf { a _ { 1 } } |"></span> ，A向右做匀加速运动，加速度大小为 <span class="tex" data-tex="| a _ { 2 } |"></span> ，最后A、B达到共同速度后一起向右匀速运动.
+
+<img class="qimg" src="img/L14/p-27.jpg">
+
+(1）经多长时间A和B达到共同速度？并求出共同速度v的大小.
+
+(2）为了保证小铁块不从长木板上掉下，求长木板的最小长度L</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）</b></p><p class="aexp">（1）设经过时间tA和B达到共同速度，则 <span class="tex" data-tex="v = v_{0} - a_{1}t = a_{2}t"></span> ，解得 <span class="tex" data-tex="t t = { \frac { v _ { 0 } } { a _ { 1 } + a _ { 2 } } }"></span> 1</p><p class="aexp">$<span class="tex" data-tex="
+v = { \frac { a _ { 2 } v _ { 0 } } { a _ { 1 } + a _ { 2 } } }
+"></span>$</p><p class="aexp">(2）当A位于B最左端时，A、B速度相同，此时B有最小长度，则长木板的最小长度</p><p class="aexp">$<span class="tex" data-tex="
+L = { \frac { v + v _ { 0 } } { 2 } } t - { \frac { v } { 2 } } t = { \frac { v _ { 0 } ^ { 2 } } { 2 ( a _ { 1 } + a _ { 2 } ) } }
+"></span>$</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="12" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">12.</b> 如图所示，一质量M=2.0kg的长方形木板B在光滑的水平地面上正以3m/s的速度运动，某时刻在其右端轻放一质量m=1.0kg的小滑块A（可视为质点）.已知A、B之间的动摩擦因数 <span class="tex" data-tex="\mu = 0 . 2 0"></span>，取重力加速度 <span class="tex" data-tex="g = 10  m/s ^2"></span> ，要使最后A不滑离B板，试求:木板B的最小长度L
+
+<img class="qimg" src="img/L14/p-28.jpg"></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>$L</b></p><p class="aexp">对A进行受力分析 <span class="tex" data-tex="\mu m g = m a _ { 1 } \; , \; v _ { 1 } = a _ { 1 } t \; , \; x _ { 1 } = \frac { 1 } { 2 } a _ { 1 } t ^ { 2 }"></span></p><p class="aexp">对B进行受力分析: <span class="tex" data-tex="\mu m g = M a _ { 2 } ,   v _ { 2 } = v _ { 0 } - a _ { 2 } t ,   x _ { 2 } = v _ { 0 } t - \frac { 1 } { 2 } a _ { 2 } t ^ { 2 }"></span></p><p class="aexp">A、B共速时 <span class="tex" data-tex="v _ { 1 } = v _ { 2 } , L = x _ { 2 } - x _ { 1 }"></span></p><p class="aexp">解得 <span class="tex" data-tex="L = 1 . 5 \mathrm { m }"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="13" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">13.</b> 如图所示，质量 <span class="tex" data-tex="M = 4 . 0 \mathrm { k g }"></span> 的长木板B静止在光滑的水平地面上，在其右端放一质量 <span class="tex" data-tex="m = 1.0  kg"></span>小滑块A（可视为质点）.初始时刻，A、B分别以 <span class="tex" data-tex="v_{0} = 2.0  m/s"></span> 向左、向右运动，最后A恰好没有滑离B板.已知A、B之间的动摩擦因数 <span class="tex" data-tex="\mu = 0 . 4 0"></span> ，取 <span class="tex" data-tex="g = 10  m/s ^2"></span> .求:
+
+<img class="qimg" src="img/L14/p-29.jpg">
+
+(1)A、B相对运动时的加速度 <span class="tex" data-tex="\mathrm { i } a _ { A }"></span> 和 <span class="tex" data-tex="| a _ { B }"></span> 的大小与方向.
+
+(2）A相对地面速度为零时，B相对地面运动已发生的位移大小x</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）A的加速度为</b></p><p class="aexp">（1）A、B都受到大小为μmg的作用，根据牛顿第二定律</p><p class="aexp"><span class="tex" data-tex="\mu mg = ma_{A} , \textcircled{1}"></span></p><p class="aexp">则 <span class="tex" data-tex="a_{A}=\mu g=4.0\mathrm{m/s^{2}}"></span> ，②水平向右</p><p class="aexp">$<span class="tex" data-tex="
+\mu mg = Ma_{B} , \textcircled{3}
+"></span>$</p><p class="aexp"><span class="tex" data-tex="a _ { B } = { \frac { \mu m g } { M } } = 1 . 0 { \mathrm { m / s ^ { 2 } } }"></span> ，④水平向左</p><p class="aexp">(2) <span class="tex" data-tex="t = \frac { v _ { 0 } } { a _ { A } } = 0 . 5 \mathrm { s } , \textcircled { 1 }"></span></p><p class="aexp">$<span class="tex" data-tex="
+x _ { B } = \stackrel { \rightharpoonup } { v _ { 0 } }   t + \frac { 1 } { 2 } a _ { B } t ^ { 2 } = 2 \times 0 . 5 + \frac { 1 } { 2 } \times ( - 1 ) \times 0 . 2 5 = 0 . 8 7 5 \mathrm { m } .
+"></span>$</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+</div></section>
+<div id="fabs"><button class="fab ghost" id="fab-note"><span class="dot"></span><span class="t">讲授要点</span></button></div>
+<script src="../lib/katex.min.js"></script>
+<script>/* 课件：滚动阅读 + 三维演示开关 + 备注 */
+(function () {
+  'use strict';
+
+  /* ---------- 滚动出现 ---------- */
+  const io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) {
+        e.target.classList.add('on');
+        io.unobserve(e.target);
+      }
+    });
+  }, { rootMargin: '0px 0px -10% 0px', threshold: 0.05 });
+  document.querySelectorAll('.r').forEach(function (el) { io.observe(el); });
+
+  /* ---------- 题目图：按顺序一张一张加载（前面的先来） ---------- */
+  const qimgs = Array.prototype.slice.call(document.querySelectorAll('img.lazy-q'));
+  let busy = false;
+
+  function pickNext() {
+    const vh = window.innerHeight || 800;
+    // 视口附近优先，其余按文档顺序（从头往后）
+    const near = qimgs.find(function (im) {
+      if (im.dataset.loaded) return false;
+      const r = im.getBoundingClientRect();
+      return r.top < vh + 700 && r.bottom > -400;
+    });
+    if (near) return near;
+    return qimgs.find(function (im) { return !im.dataset.loaded; });
+  }
+
+  function pump() {
+    if (busy) return;
+    const im = pickNext();
+    if (!im) return;
+    busy = true;
+    im.dataset.loaded = '1';
+    im.addEventListener('load', function () {
+      busy = false;
+      im.classList.add('ready');
+      setTimeout(pump, 35);
+    }, { once: true });
+    im.addEventListener('error', function () {
+      busy = false;
+      setTimeout(pump, 500);
+    }, { once: true });
+    im.src = im.dataset.src;
+  }
+
+  let tick = 0;
+  window.addEventListener('scroll', function () {
+    if (++tick % 5) return;
+    if (!busy) pump();
+  }, { passive: true });
+
+  if (qimgs.length) {
+    if (document.readyState === 'complete') setTimeout(pump, 120);
+    else window.addEventListener('load', function () { setTimeout(pump, 120); });
+  }
+
+
+  /* ---------- 顶部进度 ---------- */
+  const bar = document.getElementById('progress');
+  function onScroll() {
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0).toFixed(2) + '%';
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+
+  /* ---------- 备注 ---------- */
+  const noteBtn = document.getElementById('fab-note');
+  function toggleNotes() {
+    const on = document.body.classList.toggle('show-notes');
+    if (noteBtn) noteBtn.querySelector('.t').textContent = on ? '隐藏要点' : '讲授要点';
+  }
+
+  if (noteBtn) noteBtn.addEventListener('click', toggleNotes);
+
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'n' || e.key === 'N') toggleNotes();
+  });
+
+  /* ---------- 题目卡：点一下出答案 ---------- */
+  document.querySelectorAll('.figure.q').forEach(function (fig) {
+    function toggle() {
+      const open = fig.classList.toggle('open');
+      const img = fig.querySelector('.ans img');
+      if (open && img && !img.getAttribute('src')) img.setAttribute('src', img.getAttribute('data-src'));
+      const hint = fig.querySelector('.qhint');
+      if (hint) hint.textContent = open ? '收起答案' : '点一下看答案';
+    }
+    fig.addEventListener('click', toggle);
+    fig.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    });
+  });
+
+  /* ---------- 给验收脚本用 ---------- */
+  window.__deck = {
+    count: document.querySelectorAll('.page').length,
+    notes: toggleNotes,
+    labUrl: (document.getElementById('fab-lab') || {}).href || '',
+    state: function () {
+      return { notes: document.body.classList.contains('show-notes') };
+    }
+  };
+})();
+
+
+/* ---------- 公式渲染（KaTeX） ---------- */
+(function () {
+  if (typeof katex === 'undefined') return;
+  var list = document.querySelectorAll('.tex');
+  for (var i = 0; i < list.length; i++) {
+    var el = list[i];
+    var src = el.getAttribute('data-tex') || '';
+    if (!src) continue;
+    try {
+      katex.render(src, el, { throwOnError: true, displayMode: false, strict: false });
+    } catch (e) {
+      el.textContent = src;
+      el.classList.add('tex-raw');
+    }
+  }
+})();
+</script></body></html>

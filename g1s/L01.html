@@ -1,0 +1,548 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第1讲 运动的描述 · 网页课件</title>
+<link rel="stylesheet" href="../lib/katex.min.css">
+<style>:root{
+  --bg:#f7f8fb; --panel:#ffffff; --ink:#16202f; --ink2:#33415a; --dim:#5f6f86;
+  --line:#e2e7f0; --line2:#cfd7e4;
+  --cyan:#0d9c84; --cyan-d:#0a7d6a; --soft-cyan:#e9f7f4;
+  --amber:#d07a1c; --amber-d:#a85f10; --soft-amber:#fdf3e6;
+  --blue:#2f6fd0; --soft-blue:#ecf2fc;
+  --red:#c9433c; --violet:#6b4ec9;
+  --shadow:0 10px 30px rgba(22,32,47,.07);
+  --shadow-lg:0 22px 60px rgba(22,32,47,.16);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);line-height:1.72;
+  font-family:"Microsoft YaHei","PingFang SC","Source Han Sans SC",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+img,svg,canvas{max-width:100%}
+
+/* ---------- 进度条 ---------- */
+#progress{position:fixed;left:0;top:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,var(--cyan),var(--blue));transition:width .12s linear}
+
+/* ---------- 页面 ---------- */
+.page{padding:72px 0 64px;position:relative}
+.page .wrap{max-width:1040px;margin:0 auto;padding:0 48px;position:relative}
+.page.fresh{border-top:1px solid var(--line)}
+
+.cover{padding:0;min-height:92vh;display:flex;align-items:center;
+  background:linear-gradient(160deg,#ffffff 0%,#f2f6fc 55%,#eaf3f8 100%)}
+.cover .wrap{padding-top:40px;padding-bottom:40px}
+.cover .eyebrow{font-size:15px;letter-spacing:4px;color:var(--cyan-d);font-weight:700}
+.cover h1{font-size:76px;line-height:1.12;margin:18px 0 18px;letter-spacing:2px;font-weight:800}
+.cover .lead{font-size:22px;color:var(--ink2);max-width:760px}
+.cover .rule{width:92px;height:5px;border-radius:3px;margin:26px 0 0;
+  background:linear-gradient(90deg,var(--cyan),var(--blue))}
+
+.divider .bignum{font-size:120px;font-weight:900;line-height:.92;color:#e9eef7;
+  letter-spacing:-2px;margin-bottom:-6px}
+.divider h2{font-size:46px;margin-bottom:12px}
+.divider .lead{font-size:20px;color:var(--dim);max-width:720px}
+
+/* ---------- 标题层级 ---------- */
+.tag{display:inline-block;font-size:13px;letter-spacing:3px;color:var(--cyan-d);
+  font-weight:700;margin-bottom:10px}
+h2{font-size:38px;line-height:1.28;font-weight:800;letter-spacing:.3px;margin-bottom:22px}
+h3{font-size:19px;font-weight:700;color:var(--ink);margin-bottom:8px}
+p{font-size:18px;color:var(--ink2);margin-bottom:14px}
+.lead{font-size:21px;color:var(--ink2)}
+.small{font-size:15.5px;color:var(--dim);line-height:1.85}
+.hl{color:var(--cyan-d);font-weight:700}
+.hl2{color:var(--amber-d);font-weight:700}
+.hl3{color:var(--blue);font-weight:700}
+.warn{color:var(--red);font-weight:700}
+b{font-weight:700;color:var(--ink)}
+
+/* ---------- 版式 ---------- */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.cols.w6{grid-template-columns:1.05fr .95fr}
+.cols.w3{grid-template-columns:repeat(3,1fr)}
+.cols>*{min-width:0}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.stack{display:flex;flex-direction:column;gap:14px}
+.mt{margin-top:20px}.mt2{margin-top:32px}
+.ctr{display:flex;align-items:center;justify-content:center}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;
+  padding:20px 22px;box-shadow:var(--shadow)}
+.card.cy{background:var(--soft-cyan);border-color:#c7e9e2}
+.card.am{background:var(--soft-amber);border-color:#f0dcc0}
+.card p,.card li{font-size:16px;line-height:1.72;color:var(--ink2);margin-bottom:0}
+.card p+p{margin-top:8px}
+
+.figure{background:var(--panel);border:1px solid var(--line);border-radius:18px;
+  padding:14px 16px 8px;box-shadow:var(--shadow)}
+.figure figcaption{font-size:14px;color:var(--dim);text-align:center;padding:8px 0 6px}
+
+/* ---------- 题目卡（点击出答案） ---------- */
+.figure.q{cursor:pointer;padding:0;overflow:hidden;transition:border-color .18s,box-shadow .18s}
+.figure.q:hover{border-color:var(--cyan);box-shadow:0 12px 30px rgba(13,156,132,.13)}
+.figure.q:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.figure.q .qimg{padding:14px 16px 4px}
+.figure.q .qimg img{width:100%;display:block}
+.figure.q .ans{display:none;border-top:1px dashed var(--line2);background:#fbfcfe;padding:12px 16px 14px}
+.figure.q .ans img{width:100%;display:block}
+
+/* 题目图：加载中占位（宽高已由属性占好，不会跳动） */
+.figure.q img.lazy-q{background:linear-gradient(100deg,#f1f4f9 25%,#e6edf6 45%,#f1f4f9 65%);
+  background-size:220% 100%;animation:qload 1.5s linear infinite;border-radius:6px}
+.figure.q img.lazy-q.ready{background:none;animation:none}
+@keyframes qload{0%{background-position:120% 0}100%{background-position:-40% 0}}
+
+.figure.q.open .ans{display:block}
+.figure.q .qhint{font-size:13.5px;font-weight:700;color:var(--cyan-d);text-align:right;
+  padding:4px 16px 12px}
+.figure.q .qhint::after{content:" ↓"}
+.figure.q.open .qhint::after{content:" ↑"}
+
+/* ---------- 列表 ---------- */
+ul.dot{list-style:none;display:flex;flex-direction:column;gap:11px}
+ul.dot>li{font-size:17.5px;line-height:1.7;color:var(--ink2);padding-left:24px;position:relative}
+ul.dot>li::before{content:"";position:absolute;left:2px;top:.66em;width:8px;height:8px;
+  border-radius:2px;background:var(--cyan);transform:rotate(45deg)}
+ul.num{list-style:none;counter-reset:n;display:flex;flex-direction:column;gap:13px}
+ul.num>li{counter-increment:n;position:relative;padding-left:50px;font-size:17.5px;
+  line-height:1.7;color:var(--ink2)}
+ul.num>li::before{content:counter(n);position:absolute;left:0;top:2px;width:30px;height:30px;
+  border-radius:9px;background:var(--soft-cyan);border:1px solid #bfe4dc;color:var(--cyan-d);
+  font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center}
+
+/* ---------- 公式 ---------- */
+.fml{font-family:"Cambria Math",Georgia,"Times New Roman",serif;font-size:30px;line-height:1.7;
+  text-align:center;color:var(--ink);background:var(--soft-cyan);border:1px solid #c7e9e2;
+  border-radius:14px;padding:14px 20px;margin:16px 0;overflow-x:auto}
+.fml i{font-style:italic;color:var(--cyan-d);padding:0 1px}
+.fml.big{font-size:38px;padding:18px 22px;background:var(--panel);border-color:#cfe9e4;
+  box-shadow:var(--shadow)}
+.fml.am{background:var(--soft-amber);border-color:#f0dcc0}
+.fml.am i{color:var(--amber-d)}
+.fml .op{color:var(--dim);padding:0 6px;font-style:normal}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.72em;line-height:1.18;margin:0 4px}
+.frac>span:first-child{border-bottom:1.5px solid rgba(22,32,47,.5);padding:0 6px 2px}
+
+/* ---------- 表格 ---------- */
+.tbl{width:100%;border-collapse:collapse;font-size:16.5px;background:var(--panel);
+  border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:10px}
+.tbl th{text-align:left;font-weight:700;color:var(--ink);padding:13px 14px;
+  background:#f1f4fa;border-bottom:1px solid var(--line);font-size:15.5px}
+.tbl td{padding:13px 14px;border-bottom:1px solid var(--line);color:var(--ink2);line-height:1.6}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .k{color:var(--amber-d);font-weight:700}
+.tbl.center td,.tbl.center th{text-align:center}
+
+/* ---------- 滚动出现 ---------- */
+.r{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.3,1)}
+.r.on{opacity:1;transform:none}
+
+/* ---------- 备注 ---------- */
+.note{display:none;margin-top:26px;padding:16px 18px;border-radius:12px;
+  background:#fffbe9;border:1px dashed #e8d9a8;font-size:15px;line-height:1.8;color:#6b5c2e}
+.note::before{content:"讲授要点";display:block;font-size:11.5px;letter-spacing:2px;
+  color:#a8873a;font-weight:700;margin-bottom:6px}
+body.show-notes .note{display:block}
+
+/* ---------- 浮动按钮 ---------- */
+#fabs{position:fixed;right:26px;bottom:26px;z-index:55;display:flex;flex-direction:column;
+  gap:10px;align-items:flex-end}
+a.fab{text-decoration:none}
+.fab{display:inline-flex;align-items:center;gap:9px;font-size:14.5px;font-weight:700;
+  color:#fff;background:linear-gradient(180deg,#12a88e,#0b8f79);border:none;border-radius:999px;
+  padding:12px 20px;cursor:pointer;box-shadow:0 10px 26px rgba(11,143,121,.32);
+  transition:transform .15s,box-shadow .15s;font-family:inherit}
+.fab:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(11,143,121,.4)}
+.fab.ghost{background:#fff;color:var(--ink2);border:1px solid var(--line2);
+  box-shadow:0 8px 22px rgba(22,32,47,.1);font-weight:600}
+.fab .dot{width:8px;height:8px;border-radius:50%;background:#fff;opacity:.9}
+.fab.ghost .dot{background:var(--line2)}
+
+/* ---------- 三维演示浮层 ---------- */
+
+/* ---------- 小按钮 ---------- */
+.ctl{display:inline-flex;align-items:center;gap:9px;font-family:inherit;font-size:15px;
+  color:var(--ink2);background:var(--panel);border:1px solid var(--line2);border-radius:10px;
+  padding:9px 16px;cursor:pointer;transition:.15s;margin-top:6px}
+.ctl:hover{border-color:var(--cyan);color:var(--cyan-d)}
+.ctl .dot{width:8px;height:8px;border-radius:50%;background:var(--cyan)}
+.ck{color:var(--cyan-d);font-weight:700}
+
+/* ---------- 打印 ---------- */
+@media print{
+  #fabs,#progress{display:none}
+  .page{page-break-after:always;padding:24px 0}
+  .r{opacity:1;transform:none}
+}
+
+@media (max-width:860px){
+  .page .wrap{padding:0 26px}
+  .cols,.cols.w6,.cols.w3{grid-template-columns:1fr}
+  .cover h1{font-size:48px}
+  h2{font-size:28px}
+  .fml{font-size:23px}
+  .fml.big{font-size:27px}
+  #fabs{right:14px;bottom:14px}
+}
+
+/* ---------- 表格（对比 / 步骤） ---------- */
+table{width:100%;border-collapse:separate;border-spacing:0 9px;margin:4px 0 2px}
+thead th{font-size:13.5px;color:var(--dim);font-weight:700;text-align:left;padding:2px 16px 0}
+tbody td{padding:14px 16px;background:var(--panel);font-size:19px;color:var(--ink2);
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);vertical-align:middle}
+tbody td:first-child{border-left:1px solid var(--line);border-radius:13px 0 0 13px;
+  font-weight:700;color:var(--cyan-d);white-space:nowrap}
+tbody td:last-child{border-right:1px solid var(--line);border-radius:0 13px 13px 0}
+tbody tr{box-shadow:var(--shadow)}
+
+/* ---------- 题目正文（文字 + 裁剪配图） ---------- */
+.figure.q .qtext{font-size:17.5px;line-height:1.85;color:var(--ink)}
+.figure.q .qline{margin:0 0 8px;text-align:justify}
+.figure.q .qline .qno{color:var(--cyan-d);margin-right:2px}
+.figure.q .qopt{display:inline-block;width:48%;vertical-align:top;margin:0 0 2px;font-size:17.5px}
+.figure.q .qfigs{margin:12px 0 10px;display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end}
+.figure.q .qfigs img{display:block;max-width:100%;height:auto}
+
+.figure.q .qfigs .cap{font-size:14px;color:var(--dim);text-align:center;margin-top:4px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.86em;line-height:1.15;margin:0 .18em}
+.fr>span:first-child{border-bottom:1px solid currentColor;padding:0 .18em}
+.fr>span:last-child{padding:0 .18em}
+.rt{border-top:1px solid currentColor;padding:0 1px;margin-right:-1px}
+
+/* ---------- 文字版答案 ---------- */
+.figure.q .atext{font-size:16.5px;line-height:1.9;color:var(--ink2)}
+.figure.q .atext .alab{color:var(--blue);font-weight:700;margin:0 0 8px}
+.figure.q .atext .alab b{color:var(--cyan-d)}
+.figure.q .atext .aexp{margin:0 0 6px;text-align:justify}
+.figure.q .atext .aexp:last-child{margin-bottom:0}
+
+/* ---------- 题目卡内边距（别贴着边框） ---------- */
+.figure.q .qtext{padding:22px clamp(18px,2.4vw,30px) 6px}
+.figure.q .qhint{padding-right:clamp(18px,2.4vw,30px)}
+.figure.q .atext{padding:4px 2px}
+
+/* ---------- 不同屏幕适配 ---------- */
+.page .wrap{padding:0 clamp(18px,4vw,52px)}
+h2{font-size:clamp(26px,3.1vw,38px)}
+.cover h1{font-size:clamp(36px,6.4vw,76px)}
+.cover .lead{font-size:clamp(17px,1.6vw,22px)}
+.figure.q .qtext{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .qopt{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .atext{font-size:clamp(15px,.4vw + 13px,17.5px)}
+
+.figure.q .qfigs{gap:clamp(10px,1.6vw,22px)}
+.fml{overflow-x:auto;overflow-y:hidden}
+table{display:table;width:100%}
+.tblwrap{overflow-x:auto}
+
+@media (max-width:760px){
+  .page{padding:48px 0 44px}
+  .figure.q .qopt{display:block;width:100%}
+  .figure.q .qfigs{justify-content:flex-start}
+  
+  tbody td{font-size:16px;padding:11px 12px}
+  thead th{padding:2px 12px 0}
+  .note{font-size:14px}
+}
+@media (max-width:480px){
+  .figure.q .qtext{padding:16px 14px 4px}
+  .figure.q .qhint{padding-right:14px}
+  
+}
+
+.m_img img{max-width:100%}
+.qtext img.qimg{max-width:100%;display:block;margin:10px 0}
+.tex-raw{font-family:ui-monospace,Consolas,monospace;font-size:.92em;color:#33415a;background:#f1f5fa;border-radius:4px;padding:0 3px}
+</style></head><body>
+<div id="progress"></div>
+<section class="page cover"><div class="wrap"><div class="tag">高中物理</div><h1>第1讲 运动的描述</h1><div class="rule"></div></section><section class="page fresh"><div class="wrap"><p><img class="qimg" src="img/L01/p-01.jpg"></p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>第一讲:运动的描述</h2></div><p><img class="qimg" src="img/L01/p-02.jpg"></p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>情景再现</h2></div><p>第一次世界大战期间，一名法国飞行员在2000米的高空飞行的时候，发现脸庞有一个小东西，飞行员以为是昆虫，敏捷地一把抓了过来，令他吃惊的是，抓到的竟是一颗德国子弹，这名法国飞行员真的能抓住这颗高速飞行的子弹吗？</p>
+<p><img class="qimg" src="img/L01/p-03.jpg"></p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>学习目标</h2></div><p>1.认识描述运动的物理量</p>
+<p>2.能够定量描述物体的运动状态</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>一、机械运动</h2></div><p>1.概念:一个物体相对于另一个物体的位置的改变叫作机械运动，简称运动。</p>
+<p>2.形式:包括平动，转动，振动等运动形式。</p>
+<p>3.分类:按轨迹分为直线运动和曲线运动。</p>
+<p>4.性质:</p>
+<p>①物质性:机械运动是物质的运动，恩格斯说:这世上除了运动着的物质之外，什么都没有.</p>
+<p>②相对性:我们描述一个运动的物体的时候总是要选择一个物体作为参考</p>
+<p>③空间性:没有空间也就没有了运动的场所，一切运动都要发生在空间中</p>
+<p>④时间性:变化是一个过程，一个人长高、苹果落地、从学渣变成学霸都是时间积累的结果.</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><h2>习题</h2></div><figure class="figure q r" data-q="01" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">1.</b> 下列现象是机械运动的是()</p><p class="qopt">A. 上海的磁悬浮列车正在高速行驶</p><p class="qopt">B. 中国的综合国力正在飞速发展</p><p class="qopt">C. 煤炭正在熊熊燃烧</p><p class="qopt">D. 奥运冠军刘翔在110米栏决赛中</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>AD解析】A选项:磁悬浮列车高速行驶时相对于地面在运动，故属于机械运动，故A正确B选项:综合国力的发展不是位置的变化，故不是机械运动，故B错误；</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="02" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">2.</b> 下列关于质点的说法中，正确的是()</p><p class="qopt">A. 质点是一个理想化模型，实际上并不存在，所以，引入这个概念没有多大意义</p><p class="qopt">B. 只有体积很小的物体才能看作质点</p><p class="qopt">C. 凡轻小的物体，皆可看作质点</p><p class="qopt">D. 如果物体的形状和大小对所研究的问题属于无关或次要因素时，即可把物体看作质点</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">方法一:能否把物体当做质点，看的是物体的大小和形状对所研究的问题是否有较大影响，而且质点这个概念的引入极大的简化了我们对很多问题的研究方法二:A.质点是一个理想化模型，实际上并不存在，引入这个概念可以简化我们分析的问题，不是没有意义，故A错误；B.体积大的物体也可以看做质点，比如地球，故B错误；C.轻小的物体，不一定可以看做质点，要看它的形状对分析的问题有没有影响，故C错误；D.如果物体的形状和大小对所研究的问题属于无关或次要因素时，即可把物体看作质点，故D正确.故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="03" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">3.</b> 2019年10月1日，为了庆祝建国70周年，我国在天安门广场举行了盛大的阅兵式，展现了我们国家强大的综合国力，大大提升了我们的民族自信心和自豪感.其中非常引人注目的就是我们航空方队，20架直升机组成的“70”字样编队飞过天安门上空.在执行任务的过程中，飞行员若认为自己处于静止状态，则他选取的参考系可能是（)
+
+<img class="qimg" src="img/L01/p-04.jpg"></p><p class="qopt">A. 天安门城楼</p><p class="qopt">B. 邻近的直升机</p><p class="qopt">C. 飞机上的旋翼（螺旋桨）</p><p class="qopt">D. 天安门广场上飘扬的红旗</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">飞行员若认为自己处于静止，则飞行员所选参考系应相对飞行员是静止的，而天安门城楼、飞机上的旋翼以及天安门上的红旗都是相对飞行员是运动的，只有邻近的飞机相对飞行员才是静止的.故飞行员选择的参考系是邻近的飞行员，故B选项正确故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="04" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">4.</b> 下列关于质点的说法，正确的是()</p><p class="qopt">A. 研究火车从深圳到北京运行需要的时间，由于火车长所以不能把火车看做质点</p><p class="qopt">B. 研究一辆100m长的火车通过200m长的隧道所需的时间，能把火车看做质点</p><p class="qopt">C. 研究体操运动员在比赛时，裁判不能把运动员看作做质点来评分</p><p class="qopt">D. 研究地球围绕太阳公转时，由于地球太大，所以不能把地球看作质点</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">A选项:研究火车从深圳到北京运行需要的时间，由于深圳到北京的路程远大于火车尺寸，故火车大小和形状可以忽略，不影响求得的时间，可以看作质点；故A错误；B选项:研究一列100m长的火车通过200m长的隧道所需的时间，火车的长度不能忽略，故此时火车不能看做质点，故B错误；C选项:研究体操运动员在比赛时，运动员的大小和形状不能忽略，所以不能把运动员看做质点，故C正确；D选项:研究地球绕太阳公转时，地球的大小相对于地球和太阳之间的距离来说太小了，完全可以忽略，此时可以看成质点，故D错误故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="05" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">5.</b> 下列各种情况中，可以把研究对象看作质点的是()</p><p class="qopt">A. 在苹果园摘苹果，找成熟的大苹果，可将苹果视为质点</p><p class="qopt">B. 导弹将目标锁定敌舰的要害，如弹药舱，可将敌舰视为质点</p><p class="qopt">C. 设计月球车在月球表面抓土壤的动作，可将月球车视为质点</p><p class="qopt">D. 计算飞机在两地间的往返时间，可将飞机视为质点</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">A选项:由于这个研究问题是要确定苹果的大小，因此苹果不能看作质点，故A错误；B选项:由于该选项是确定敌舰的要害，既然要确定要害，就要看航艇的形状、大小，故不能看作质点，故B错误；C选项:由于该选项考虑的是月球车抓土壤的动作，既然研究工作月球车就不能看作质点，故C错误；D选项:该选项主要考察的是飞机位置的变化，该研究问题中飞机的大小形状体积可以忽略，故可看作质点，故D正确.故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="06" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">6.</b> 在研究下列问题时，可以把其看作质点的是（)</p><p class="qopt">A. 研究汽车通过某一路标所用的时间</p><p class="qopt">B. 研究汽车在斜坡上有无翻倒的危险</p><p class="qopt">C. 研究火车过桥时，可将火车看作质点</p><p class="qopt">D. 计算火车从南京开往北京所用的时间</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">火车从南京开往北京由于距离很远所以火车长度可以忽略不计故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="07" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">7.</b> 下面是我国宋代诗人陈与义所写的一首诗:”飞花两岸照船红，百里榆堤半日风.卧看满天云不动，不知云与我俱东.”诗中描述”我”的运动时所选取的参照物是（）</p><p class="qopt">A. 飞花</p><p class="qopt">B. 两岸</p><p class="qopt">C. 船</p><p class="qopt">D. 云</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">参考系是为了研究问题方便而假定静止不动的物体，故只要研究对象与参考系的相对位置不发生变化，则观察到的结果是物体静止不动.在本题中船是向东高速行驶，而“卧看满天云不动”是指“云与我”保持相对静止，即“云与我”以相同的速度相对于地球向东运动.所以诗中关于“我”的运动描述时所选取的参考系是两岸，故B正确，故ACD错误故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="08" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">8.</b> 观察图中的烟和小旗，关于甲，乙两车相对于房子的运动情况，下列说法正确的是（）
+
+<img class="qimg" src="img/L01/p-09.jpg">
+
+<img class="qimg" src="img/L01/p-10.jpg">
+
+<img class="qimg" src="img/L01/p-11.jpg"></p><p class="qopt">A. 甲，乙两车一定向左运动</p><p class="qopt">B. 甲、乙两车一定向右运动</p><p class="qopt">C. 甲车可能运动，乙车可能向右运动</p><p class="qopt">D. 甲车可能静止，乙车向左运动</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">由烟囱冒出烟的方向可知风向向左，甲车上的旗帜向左飘，则甲车可能静止，可能向右运动，也可能以小于风速的速度向左运动，乙车上的旗帜向右飘，则乙车一定以大于风速的速度向左运动.故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="09" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">9.</b> 如图所示，一架执行救援任务的直升飞机悬停在钻井平台的上空，救生员抱着伤病员，缆绳正在将他们拉上飞机.若以救生员为参考系，则处于静止状态的是（)</p><p class="qopt">A. 伤病员</p><p class="qopt">B. 直升飞机</p><p class="qopt">C. 钻井平台</p><p class="qopt">D. 直升飞机驾驶员
+
+<img class="qimg" src="img/L01/p-12.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p><p class="aexp">以救生员为参考系，则处于静止状态的救生员抱着的伤病员，直升飞机、钻井平台、直升飞机的驾驶员都相对于救生员向下运动.故A正确，BCD错误.故选A.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="11" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">11.</b> 如下图所示是表示时间的坐标轴，请思考讨论:
+
+<img class="qimg" src="img/L01/p-14.jpg">
+
+(1）图中A点和B点的意义是时间还是时刻，如何描述？
+
+(2）AB之间的线段表示什么？
+
+(3)"前2s"在图中怎么表示？
+
+(4)“第6s”在图中怎么表示？
+
+(5)“第2s末”和“第3s初”在图中怎么表示？它们是同一个时刻吗？</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）A:第3s末，第4s初；B:第4s末，第5s初</b></p><p class="aexp">（1）A点和B点是两个时刻，分别指第3s末（第4s初）和第4s末（第5s初）.</p><p class="aexp">(2）是时间，且时间为1s.</p><p class="aexp">(3）0～2s之间的线段表示为前2秒.</p><p class="aexp">(4)5～6s之间的线段表示第6秒.</p><p class="aexp">(5)数字2所在的点，是同一时刻.（时间间隔和时刻的表示)</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="12" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">12.</b> 2017年在天津市举行的第十三届全运会上，甲乙两名运动员均参加了400m比赛，其中甲在第2跑道起跑，乙在第3跑道起跑，最后都通过终点线，则甲、乙通过的位移大小x甲、 <span class="tex" data-tex="x  乙"></span> 和通过的路程 <span class="tex" data-tex="{ \left| { x _ {  甲  } } \right| } ^ { \prime }"></span> <span class="tex" data-tex="x _ { Z } ^ { \prime }"></span> 之间的关系是()
+
+<img class="qimg" src="img/L01/p-16.jpg">
+
+A. <span class="tex" data-tex="x_{ 甲 } &gt; x_{ 乙 } , x_{ 甲 }  x_{ 乙 } , x_{ 甲 } \prime &gt; x_{ 乙 } \prime"></span> C. <span class="tex" data-tex="x_{ 甲 }  F _ { 2 }"></span> | 表示大小时正值大于负值,表示性质时比较绝对值.如<span class="tex" data-tex="\mathbf { \mathit { \mathbf { \mathit { t } } } } _ { 1 } = - \mathbf { 3 } ^ { \circ } \mathbf { C } ,"></span><span class="tex" data-tex="t _ { 2 } = 2 ^ { \circ } \mathbf { C } ,"></span>,则<span class="tex" data-tex="t _ { 1 }  q _ { 2 }"></span> |
+
+## 典题精炼</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="17" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">17.</b> 下列关于矢量和标量的说法中正确的是()</p><p class="qopt">A. 取定正方向，做直线运动的甲、乙两物体位移 <span class="tex" data-tex="x_{ 甲 } = 3 m"></span> <span class="tex" data-tex="x_{ 乙 } = -5 m"></span> ，则 <span class="tex" data-tex="\left| x_{ 甲 } &gt; x_{ 乙 } \right."></span></p><p class="qopt">B. 甲、乙两运动物体的位移大小均为50m，这两个物体的位移必定相同</p><p class="qopt">C. 温度计读数有正有负，所以温度也是矢量</p><p class="qopt">D. 温度计读数的正负号表示温度高低，不表示方向，温度是标量</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">A选项:位移是矢量，其大小是其绝对值，则知甲的位移小于乙的位移.故A错误；B选项:位移是矢量，只有大小和方向都相同时，位移才相同，所以两运动物体的位移大小均为50m，这两个物体的位移不一定相同.故B错误；C选项:温度是标量，其正负表示温度的高低，不表示方向，故C错误；D选项:温度是标量，其正负表示温度的高低，不表示方向，故D正确；故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="18" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">18.</b> 下列关于速度的说法中正确的是()</p><p class="qopt">A. 速度是表示物体运动快慢的物理量，它既有大小，又有方向，是矢量</p><p class="qopt">B. 平均速度就是速度的平均值，它只有大小没有方向，是标量</p><p class="qopt">C. 瞬时速率有时简称速率，它表示瞬时速度的大小，是标量</p><p class="qopt">D. 若物体在某段时间内的平均速度等于零，则它在这段时间内任一时刻的瞬时速度一定为零</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>AC</b></p><p class="aexp">A、速度表示物体运动快慢，是矢量，既有大小又有方向，A正确；B、平均速度表示一段时间内位移的大小，既有大小又有方向，是矢量，B错误；C、瞬时速率简称速率，而速瞬时速度的大小称之为速率，是标量.C正确；D、平均速度和瞬时速度没有关系，比如做绕圆一周，位移为0，所以速度为0，但瞬时速度不为0.D错误.故选AC.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="19" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">19.</b> 我用运动员刘翔获得雅典奥运会110米跨栏冠军，成线是12秒91，在男子110米跨栏中夺得金牌实现了我国在短跑中多年的梦想，是亚洲第一飞人.刘翔之所以能够取得冠军，取决于他在110米中（)</p><p class="qopt">A. 某时刻的瞬时速度大</p><p class="qopt">B. 撞线时的瞬时速度大</p><p class="qopt">C. 平均速度大</p><p class="qopt">D. 起跑时的加速度大</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">径赛比的是时间，故位移相等的情况下，平均速度越大，时间越短故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="20" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">20.</b> 短跑运动员在百米竞赛中，测得5s末的速度是9m/s，10s末到达终点时的速度是10.2m/s，则全程内的平均速度是()</p><p class="qopt">A. 5.1m/s</p><p class="qopt">B. 9m/s</p><p class="qopt">C. 10m/s</p><p class="qopt">D. 10.2m/s</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">方法一:根据题意知，位移的大小为x= 100m，时间为t = 10s；</p><p class="aexp">故平均速度 <span class="tex" data-tex="v = { \frac { x } { t } } = { \frac { 1 0 0 } { 1 0 } } = 1 0 { \mathrm { m } } / { \mathrm { s } }"></span> 。</p><p class="aexp">故选C.</p><p class="aexp">方法二:已知路程和时间，根据 <span class="tex" data-tex="v = { \frac { s } { t } }"></span> 得到全程的平均速度全程内的平均速度 <span class="tex" data-tex="iv = \frac{s}{t} = \frac{100 m }{10 s } = 10 m/s"></span>故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="21" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">21.</b> 物体在甲、乙两地往返一次，从甲到乙的平均速度为 <span class="tex" data-tex="| 4 \mathbf { m } / \mathbf { s } |"></span> ，返回时的平均速度为 <span class="tex" data-tex="1 6 \mathrm { { \bf m } / \bf s }"></span> ，则物体往返一次平均速度的大小和平均速率分别是()</p><p class="qopt">A. 0 <span class="tex" data-tex="\mathtt { 5 m / s }"></span></p><p class="qopt">B. <span class="tex" data-tex="\mathbf { 5 m } / \mathbf { s }"></span> 4 <span class="tex" data-tex="4 . 8 \mathrm { { m } / s }"></span></p><p class="qopt">C. 0 <span class="tex" data-tex="4 . 8 \mathrm { { m } / s }"></span></p><p class="qopt">D. <span class="tex" data-tex="\mathbf { 5 m } / \mathbf { s }"></span> <span class="tex" data-tex="\mathtt { 5 m / s }"></span></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">平均速度为位移除以时间，平均速率为路程除以时间，故 <span class="tex" data-tex="\bar { v } _ { x } = 0"></span> 7 <span class="tex" data-tex="\overline{v}_{s}=\frac{2x}{\frac{x}{4}+\frac{x}{6}}=4.8 m/s"></span>故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="22" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">22.</b> 关于加速度表达式 <span class="tex" data-tex="\mathbf { \hat { \nabla } } a = { \frac { \Delta v } { \Delta t } }"></span> 的下列说法，正确的是（）</p><p class="qopt">A. 表示速度的变化率，是标量</p><p class="qopt">B. 加速度a与 <span class="tex" data-tex="\Delta v _ { \iota }"></span> 成正比，与 <span class="tex" data-tex="\Delta t"></span> 城反比</p><p class="qopt">C. 利用 <span class="tex" data-tex="a = \frac { \Delta v } { \Delta t }"></span> 求得的加速度是 <span class="tex" data-tex="\Delta _ { l }"></span> 时间内的平均加速度</p><p class="qopt">D. <span class="tex" data-tex="\Delta v"></span> 表示在 <span class="tex" data-tex="\Delta"></span> 时间内物体速度的变化量，它的方向可能与加速度a的方向相反</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">A选项: <span class="tex" data-tex="a = \frac { \Delta v } { \Delta t }"></span> 是加速度的定义式，加速度是矢量，则 <span class="tex" data-tex="\frac { \Delta v } { \Delta t }"></span> 是矢量，故A错误</p><p class="aexp">B选项:根据加速度的定义 <span class="tex" data-tex="a = \frac { \Delta v } { \Delta t }"></span> 可知，当时间 <span class="tex" data-tex="\Delta t"></span> 一定时，加速度 <span class="tex" data-tex="i a"></span> 与速度的变化 <span class="tex" data-tex="i \Delta \tau"></span> 成正比，当 <span class="tex" data-tex="\triangle v -"></span> 一定时，加速度a与Δt成反比，故B错误；C选项:利用 <span class="tex" data-tex="a = \frac { \Delta v } { \Delta t }"></span> 求得的加速度是 <span class="tex" data-tex="\triangle"></span> 时间内的平均加速度，故C正确；D 选项:加速度 <span class="tex" data-tex="\mathbf { \dot { \rho } } _ { a }"></span> 的方向与速度变化量 <span class="tex" data-tex="\triangle v"></span> 的方向相同，故D错误；故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="23" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">23.</b> 关于速度和加速度的关系，下列说法中正确的是()</p><p class="qopt">A. 物体加速度的方向为负方向时，则速度一定变小</p><p class="qopt">B. 物体的速度变化越快，则加速度就越大</p><p class="qopt">C. 物体加速度的方向保持不变，则速度方向可能发生变化</p><p class="qopt">D. 物体加速度的大小不断变小，则速度大小也不断变小</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BC</b></p><p class="aexp">A、当初速度方向也为负方向时，物体加速度方向与速度方向相同，做加速运动，故A错误；B、根据加速度的定义式 <span class="tex" data-tex="\mathbf { \mathit { t } } a = \frac { \triangle \mathbf { \mathit { v } } } { \triangle \mathbf { \mathit { t } } }"></span> 可知物体的加速度等于物体的速度的变化率，速度变化越快，则加速度就越大，故B正确；C、加速度的方向不变，速度的方向也可能变化，比如平抛运动.故C正确；D、物体加速度方向与速度方向相同，做加速运动，加速度虽然减小，但速度增大，故D错误故选: <span class="tex" data-tex="\mathsf { B C }"></span></p><p class="aexp">【素养】科学推理</p><p class="aexp">24.一辆汽车正在做匀加速直线运动，若汽车的加速度方向与速度方向一致，当加速度减小时，则() A. 汽车的速度也减小B. 汽车的速度仍在增大C. 当加速度减小到零时，汽车静止D. 当加速度减小到零时，汽车的位移仍然不断增大</p><p class="aexp">【答案】BD</p><p class="aexp">【解析】A、B选项:汽车的加速度方向与速度方向一致，汽车在做加速运动，速度增大.故A错误，B正确. C、D选项:加速度减小，汽车的速度增加由快变慢，但速度仍在增加，当加速度为零时，汽车做匀速运动，速度达到最大，位移一直增大.故C错误，D正确.故选:BD.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="25" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">25.</b> 关于速度、速度的变化和加速度的关系，下列说法中正确的是()</p><p class="qopt">A. 速度变化的方向为正，加速度的方向为负</p><p class="qopt">B. 物体加速度增大，速度一定越来越大</p><p class="qopt">C. 速度越来越大，加速度一定越来越大</p><p class="qopt">D. 加速度增大，速度可能越来越小</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">A选项:加速度的方向与速度变化量的方向相同，速度变化的方向为正，加速度方向为正，故A错误；B选项:当加速度方向与速度方向相反，加速度增大，速度减小，故B错误；C选项:当加速度方向与速度方向相同，加速度减小，速度增大，故C错误；D选项:加速度增大，速度可能越来越小，当加速度方向与速度方向相反时，速度可能越来越小，故D正确.故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="26" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">26.</b> 下列说法正确的是()</p><p class="qopt">A. 运动物体在某一时刻的速度可能很大而加速度可能为零</p><p class="qopt">B. 运动物体在某一时刻的速度可能为零而加速度可能不为零</p><p class="qopt">C. 在初速度为正、加速度为负的匀变速直线运动中，速度不可能增大</p><p class="qopt">D. 初速度为正、加速度为正的匀变速直线运动中，当加速度减小时，它的速度也减小</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>AB</b></p><p class="aexp">方法一:A.速度很大，加速度可以很小，甚至为0，A正确；B.自由落体运动，初速度为零，加速度不为零，B正确；</p><p class="aexp">C.物体先做减速，减速到0后，开始做反向的加速运动，C错；D.当加速度减小时，做加速度减小的加速运动，D错.选AB.方法二:A.匀速直线运动速度很大，加速度为零，故A正确；B.物体的速度为零，但物体的加速度的变化率可以不为零，即物体的加速度不为零.例如竖直上抛到最高点，故B正确；C.加速度的方向与速度方向相同，物体就做加速运动，加速度的方向与速度方向相反就做减速.初速度为正、加速度为负说明两者方向相反，速度减小，在特定情况下，竖直上抛的下降过程中，可以出现速度增大，故C错误；D.在初速度为正、加速度为正的匀变速直线运动中，两者方向相同，当加速度减小时，它的速度增大，故D错误.故选AB.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="27" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">27.</b> 根据给出的物体的速度和加速度的正、负值，下列对物体运动种类的判断正确的是() A. 若 <span class="tex" data-tex="v_{0} &gt; 0  、 a  0，则物体做减速运动 D. 若 "></span>v _ { 0 } &gt; 0  、 a &gt; 0$ ，则物体做加速运动</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>CD</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="28" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">28.</b> 下列质点做匀变速直线运动，正确的说法是()</p><p class="qopt">A. 若加速度方向与速度方向相同，即使加速度很小，物体的速度还是增大的</p><p class="qopt">B. 若加速度方向与速度方向相反，即使加速度很大，物体的速度还是减小的</p><p class="qopt">C. 不管加速度方向与速度方向关系怎样，物体的速度都是增大的</p><p class="qopt">D. 因为物体做匀变速运动，故其加速度是均匀变化的</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>AB</b></p><p class="aexp">加速度与速度同向，则为加速运动；加速度与速度方向相反，则为减速运动，与加速度大小无关，故AB对，C错；匀变速运动是指速度均匀变化，加速度不变的运动，D错.</p><p class="aexp"><img class="qimg" src="img/L01/p-25.jpg"></p><p class="aexp">故选AB.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="29" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">29.</b> 一物体以6m/s的速度沿一光滑倾斜木板从底端向上滑行，经过2s后物体已向下滑行，速度大小为<span class="tex" data-tex="\mathbf { 1 m } / \mathbf { s }"></span> ，若选择沿木板向上为正方向，用a表示加速度，以下表示正确的是（)</p><p class="qopt">A. <span class="tex" data-tex="a = - 3 . 5 \mathrm { m / s ^ { 2 } }"></span> ，负号表示加速度大小比零小</p><p class="qopt">B. <span class="tex" data-tex="a = - 3 . 5 \mathrm { m / s ^ { 2 } }"></span> ，负号表示加速度的方向沿斜面向下</p><p class="qopt">C. <span class="tex" data-tex="a = + 2 . 5 \mathrm { m / s ^ { 2 } }"></span> ，正号表示加速度沿斜面向上</p><p class="qopt">D. <span class="tex" data-tex="a = + 3 . 5 \mathrm { m / s ^ { 2 } }"></span> ，正号表示加速度沿斜面向上</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="30" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">30.</b> 关于速度和加速度，下列说法正确的是(）</p><p class="qopt">A. 加速度与速度同向，速度一定增大</p><p class="qopt">B. 速度为零，加速度为零</p><p class="qopt">C. 加速度越大，速度越大</p><p class="qopt">D. 加速度与速度反向，速度也可能增大</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+</div></section>
+<div id="fabs"><button class="fab ghost" id="fab-note"><span class="dot"></span><span class="t">讲授要点</span></button></div>
+<script src="../lib/katex.min.js"></script>
+<script>/* 课件：滚动阅读 + 三维演示开关 + 备注 */
+(function () {
+  'use strict';
+
+  /* ---------- 滚动出现 ---------- */
+  const io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) {
+        e.target.classList.add('on');
+        io.unobserve(e.target);
+      }
+    });
+  }, { rootMargin: '0px 0px -10% 0px', threshold: 0.05 });
+  document.querySelectorAll('.r').forEach(function (el) { io.observe(el); });
+
+  /* ---------- 题目图：按顺序一张一张加载（前面的先来） ---------- */
+  const qimgs = Array.prototype.slice.call(document.querySelectorAll('img.lazy-q'));
+  let busy = false;
+
+  function pickNext() {
+    const vh = window.innerHeight || 800;
+    // 视口附近优先，其余按文档顺序（从头往后）
+    const near = qimgs.find(function (im) {
+      if (im.dataset.loaded) return false;
+      const r = im.getBoundingClientRect();
+      return r.top < vh + 700 && r.bottom > -400;
+    });
+    if (near) return near;
+    return qimgs.find(function (im) { return !im.dataset.loaded; });
+  }
+
+  function pump() {
+    if (busy) return;
+    const im = pickNext();
+    if (!im) return;
+    busy = true;
+    im.dataset.loaded = '1';
+    im.addEventListener('load', function () {
+      busy = false;
+      im.classList.add('ready');
+      setTimeout(pump, 35);
+    }, { once: true });
+    im.addEventListener('error', function () {
+      busy = false;
+      setTimeout(pump, 500);
+    }, { once: true });
+    im.src = im.dataset.src;
+  }
+
+  let tick = 0;
+  window.addEventListener('scroll', function () {
+    if (++tick % 5) return;
+    if (!busy) pump();
+  }, { passive: true });
+
+  if (qimgs.length) {
+    if (document.readyState === 'complete') setTimeout(pump, 120);
+    else window.addEventListener('load', function () { setTimeout(pump, 120); });
+  }
+
+
+  /* ---------- 顶部进度 ---------- */
+  const bar = document.getElementById('progress');
+  function onScroll() {
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0).toFixed(2) + '%';
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+
+  /* ---------- 备注 ---------- */
+  const noteBtn = document.getElementById('fab-note');
+  function toggleNotes() {
+    const on = document.body.classList.toggle('show-notes');
+    if (noteBtn) noteBtn.querySelector('.t').textContent = on ? '隐藏要点' : '讲授要点';
+  }
+
+  if (noteBtn) noteBtn.addEventListener('click', toggleNotes);
+
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'n' || e.key === 'N') toggleNotes();
+  });
+
+  /* ---------- 题目卡：点一下出答案 ---------- */
+  document.querySelectorAll('.figure.q').forEach(function (fig) {
+    function toggle() {
+      const open = fig.classList.toggle('open');
+      const img = fig.querySelector('.ans img');
+      if (open && img && !img.getAttribute('src')) img.setAttribute('src', img.getAttribute('data-src'));
+      const hint = fig.querySelector('.qhint');
+      if (hint) hint.textContent = open ? '收起答案' : '点一下看答案';
+    }
+    fig.addEventListener('click', toggle);
+    fig.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    });
+  });
+
+  /* ---------- 给验收脚本用 ---------- */
+  window.__deck = {
+    count: document.querySelectorAll('.page').length,
+    notes: toggleNotes,
+    labUrl: (document.getElementById('fab-lab') || {}).href || '',
+    state: function () {
+      return { notes: document.body.classList.contains('show-notes') };
+    }
+  };
+})();
+
+
+/* ---------- 公式渲染（KaTeX） ---------- */
+(function () {
+  if (typeof katex === 'undefined') return;
+  var list = document.querySelectorAll('.tex');
+  for (var i = 0; i < list.length; i++) {
+    var el = list[i];
+    var src = el.getAttribute('data-tex') || '';
+    if (!src) continue;
+    try {
+      katex.render(src, el, { throwOnError: true, displayMode: false, strict: false });
+    } catch (e) {
+      el.textContent = src;
+      el.classList.add('tex-raw');
+    }
+  }
+})();
+</script></body></html>
