@@ -1,0 +1,711 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>复合场与现代应用 · 网页课件</title>
+<link rel="stylesheet" href="../lib/katex.min.css">
+<style>:root{
+  --bg:#f7f8fb; --panel:#ffffff; --ink:#16202f; --ink2:#33415a; --dim:#5f6f86;
+  --line:#e2e7f0; --line2:#cfd7e4;
+  --cyan:#0d9c84; --cyan-d:#0a7d6a; --soft-cyan:#e9f7f4;
+  --amber:#d07a1c; --amber-d:#a85f10; --soft-amber:#fdf3e6;
+  --blue:#2f6fd0; --soft-blue:#ecf2fc;
+  --red:#c9433c; --violet:#6b4ec9;
+  --shadow:0 10px 30px rgba(22,32,47,.07);
+  --shadow-lg:0 22px 60px rgba(22,32,47,.16);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);line-height:1.72;
+  font-family:"Microsoft YaHei","PingFang SC","Source Han Sans SC",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+img,svg,canvas{max-width:100%}
+
+/* ---------- 进度条 ---------- */
+#progress{position:fixed;left:0;top:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,var(--cyan),var(--blue));transition:width .12s linear}
+
+/* ---------- 页面 ---------- */
+.page{padding:72px 0 64px;position:relative}
+.page .wrap{max-width:1040px;margin:0 auto;padding:0 48px;position:relative}
+.page.fresh{border-top:1px solid var(--line)}
+
+.cover{padding:0;min-height:92vh;display:flex;align-items:center;
+  background:linear-gradient(160deg,#ffffff 0%,#f2f6fc 55%,#eaf3f8 100%)}
+.cover .wrap{padding-top:40px;padding-bottom:40px}
+.cover .eyebrow{font-size:15px;letter-spacing:4px;color:var(--cyan-d);font-weight:700}
+.cover h1{font-size:76px;line-height:1.12;margin:18px 0 18px;letter-spacing:2px;font-weight:800}
+.cover .lead{font-size:22px;color:var(--ink2);max-width:760px}
+.cover .rule{width:92px;height:5px;border-radius:3px;margin:26px 0 0;
+  background:linear-gradient(90deg,var(--cyan),var(--blue))}
+
+.divider .bignum{font-size:120px;font-weight:900;line-height:.92;color:#e9eef7;
+  letter-spacing:-2px;margin-bottom:-6px}
+.divider h2{font-size:46px;margin-bottom:12px}
+.divider .lead{font-size:20px;color:var(--dim);max-width:720px}
+
+/* ---------- 标题层级 ---------- */
+.tag{display:inline-block;font-size:13px;letter-spacing:3px;color:var(--cyan-d);
+  font-weight:700;margin-bottom:10px}
+h2{font-size:38px;line-height:1.28;font-weight:800;letter-spacing:.3px;margin-bottom:22px}
+h3{font-size:19px;font-weight:700;color:var(--ink);margin-bottom:8px}
+p{font-size:18px;color:var(--ink2);margin-bottom:14px}
+.lead{font-size:21px;color:var(--ink2)}
+.small{font-size:15.5px;color:var(--dim);line-height:1.85}
+.hl{color:var(--cyan-d);font-weight:700}
+.hl2{color:var(--amber-d);font-weight:700}
+.hl3{color:var(--blue);font-weight:700}
+.warn{color:var(--red);font-weight:700}
+b{font-weight:700;color:var(--ink)}
+
+/* ---------- 版式 ---------- */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.cols.w6{grid-template-columns:1.05fr .95fr}
+.cols.w3{grid-template-columns:repeat(3,1fr)}
+.cols>*{min-width:0}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.stack{display:flex;flex-direction:column;gap:14px}
+.mt{margin-top:20px}.mt2{margin-top:32px}
+.ctr{display:flex;align-items:center;justify-content:center}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;
+  padding:20px 22px;box-shadow:var(--shadow)}
+.card.cy{background:var(--soft-cyan);border-color:#c7e9e2}
+.card.am{background:var(--soft-amber);border-color:#f0dcc0}
+.card p,.card li{font-size:16px;line-height:1.72;color:var(--ink2);margin-bottom:0}
+.card p+p{margin-top:8px}
+
+.figure{background:var(--panel);border:1px solid var(--line);border-radius:18px;
+  padding:14px 16px 8px;box-shadow:var(--shadow)}
+.figure figcaption{font-size:14px;color:var(--dim);text-align:center;padding:8px 0 6px}
+
+/* ---------- 题目卡（点击出答案） ---------- */
+.figure.q{cursor:pointer;padding:0;overflow:hidden;transition:border-color .18s,box-shadow .18s}
+.figure.q:hover{border-color:var(--cyan);box-shadow:0 12px 30px rgba(13,156,132,.13)}
+.figure.q:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.figure.q .qimg{padding:14px 16px 4px}
+.figure.q .qimg img{width:100%;display:block}
+.figure.q .ans{display:none;border-top:1px dashed var(--line2);background:#fbfcfe;padding:12px 16px 14px}
+.figure.q .ans img{width:100%;display:block}
+
+/* 题目图：加载中占位（宽高已由属性占好，不会跳动） */
+.figure.q img.lazy-q{background:linear-gradient(100deg,#f1f4f9 25%,#e6edf6 45%,#f1f4f9 65%);
+  background-size:220% 100%;animation:qload 1.5s linear infinite;border-radius:6px}
+.figure.q img.lazy-q.ready{background:none;animation:none}
+@keyframes qload{0%{background-position:120% 0}100%{background-position:-40% 0}}
+
+.figure.q.open .ans{display:block}
+.figure.q .qhint{font-size:13.5px;font-weight:700;color:var(--cyan-d);text-align:right;
+  padding:4px 16px 12px}
+.figure.q .qhint::after{content:" ↓"}
+.figure.q.open .qhint::after{content:" ↑"}
+
+/* ---------- 列表 ---------- */
+ul.dot{list-style:none;display:flex;flex-direction:column;gap:11px}
+ul.dot>li{font-size:17.5px;line-height:1.7;color:var(--ink2);padding-left:24px;position:relative}
+ul.dot>li::before{content:"";position:absolute;left:2px;top:.66em;width:8px;height:8px;
+  border-radius:2px;background:var(--cyan);transform:rotate(45deg)}
+ul.num{list-style:none;counter-reset:n;display:flex;flex-direction:column;gap:13px}
+ul.num>li{counter-increment:n;position:relative;padding-left:50px;font-size:17.5px;
+  line-height:1.7;color:var(--ink2)}
+ul.num>li::before{content:counter(n);position:absolute;left:0;top:2px;width:30px;height:30px;
+  border-radius:9px;background:var(--soft-cyan);border:1px solid #bfe4dc;color:var(--cyan-d);
+  font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center}
+
+/* ---------- 公式 ---------- */
+.fml{font-family:"Cambria Math",Georgia,"Times New Roman",serif;font-size:30px;line-height:1.7;
+  text-align:center;color:var(--ink);background:var(--soft-cyan);border:1px solid #c7e9e2;
+  border-radius:14px;padding:14px 20px;margin:16px 0;overflow-x:auto}
+.fml i{font-style:italic;color:var(--cyan-d);padding:0 1px}
+.fml.big{font-size:38px;padding:18px 22px;background:var(--panel);border-color:#cfe9e4;
+  box-shadow:var(--shadow)}
+.fml.am{background:var(--soft-amber);border-color:#f0dcc0}
+.fml.am i{color:var(--amber-d)}
+.fml .op{color:var(--dim);padding:0 6px;font-style:normal}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.72em;line-height:1.18;margin:0 4px}
+.frac>span:first-child{border-bottom:1.5px solid rgba(22,32,47,.5);padding:0 6px 2px}
+
+/* ---------- 表格 ---------- */
+.tbl{width:100%;border-collapse:collapse;font-size:16.5px;background:var(--panel);
+  border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:10px}
+.tbl th{text-align:left;font-weight:700;color:var(--ink);padding:13px 14px;
+  background:#f1f4fa;border-bottom:1px solid var(--line);font-size:15.5px}
+.tbl td{padding:13px 14px;border-bottom:1px solid var(--line);color:var(--ink2);line-height:1.6}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .k{color:var(--amber-d);font-weight:700}
+.tbl.center td,.tbl.center th{text-align:center}
+
+/* ---------- 滚动出现 ---------- */
+.r{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.3,1)}
+.r.on{opacity:1;transform:none}
+
+/* ---------- 备注 ---------- */
+.note{display:none;margin-top:26px;padding:16px 18px;border-radius:12px;
+  background:#fffbe9;border:1px dashed #e8d9a8;font-size:15px;line-height:1.8;color:#6b5c2e}
+.note::before{content:"讲授要点";display:block;font-size:11.5px;letter-spacing:2px;
+  color:#a8873a;font-weight:700;margin-bottom:6px}
+body.show-notes .note{display:block}
+
+/* ---------- 浮动按钮 ---------- */
+#fabs{position:fixed;right:26px;bottom:26px;z-index:55;display:flex;flex-direction:column;
+  gap:10px;align-items:flex-end}
+a.fab{text-decoration:none}
+.fab{display:inline-flex;align-items:center;gap:9px;font-size:14.5px;font-weight:700;
+  color:#fff;background:linear-gradient(180deg,#12a88e,#0b8f79);border:none;border-radius:999px;
+  padding:12px 20px;cursor:pointer;box-shadow:0 10px 26px rgba(11,143,121,.32);
+  transition:transform .15s,box-shadow .15s;font-family:inherit}
+.fab:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(11,143,121,.4)}
+.fab.ghost{background:#fff;color:var(--ink2);border:1px solid var(--line2);
+  box-shadow:0 8px 22px rgba(22,32,47,.1);font-weight:600}
+.fab .dot{width:8px;height:8px;border-radius:50%;background:#fff;opacity:.9}
+.fab.ghost .dot{background:var(--line2)}
+
+/* ---------- 三维演示浮层 ---------- */
+
+/* ---------- 小按钮 ---------- */
+.ctl{display:inline-flex;align-items:center;gap:9px;font-family:inherit;font-size:15px;
+  color:var(--ink2);background:var(--panel);border:1px solid var(--line2);border-radius:10px;
+  padding:9px 16px;cursor:pointer;transition:.15s;margin-top:6px}
+.ctl:hover{border-color:var(--cyan);color:var(--cyan-d)}
+.ctl .dot{width:8px;height:8px;border-radius:50%;background:var(--cyan)}
+.ck{color:var(--cyan-d);font-weight:700}
+
+/* ---------- 打印 ---------- */
+@media print{
+  #fabs,#progress{display:none}
+  .page{page-break-after:always;padding:24px 0}
+  .r{opacity:1;transform:none}
+}
+
+@media (max-width:860px){
+  .page .wrap{padding:0 26px}
+  .cols,.cols.w6,.cols.w3{grid-template-columns:1fr}
+  .cover h1{font-size:48px}
+  h2{font-size:28px}
+  .fml{font-size:23px}
+  .fml.big{font-size:27px}
+  #fabs{right:14px;bottom:14px}
+}
+
+/* ---------- 表格（对比 / 步骤） ---------- */
+table{width:100%;border-collapse:separate;border-spacing:0 9px;margin:4px 0 2px}
+thead th{font-size:13.5px;color:var(--dim);font-weight:700;text-align:left;padding:2px 16px 0}
+tbody td{padding:14px 16px;background:var(--panel);font-size:19px;color:var(--ink2);
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);vertical-align:middle}
+tbody td:first-child{border-left:1px solid var(--line);border-radius:13px 0 0 13px;
+  font-weight:700;color:var(--cyan-d);white-space:nowrap}
+tbody td:last-child{border-right:1px solid var(--line);border-radius:0 13px 13px 0}
+tbody tr{box-shadow:var(--shadow)}
+
+/* ---------- 题目正文（文字 + 裁剪配图） ---------- */
+.figure.q .qtext{font-size:17.5px;line-height:1.85;color:var(--ink)}
+.figure.q .qline{margin:0 0 8px;text-align:justify}
+.figure.q .qline .qno{color:var(--cyan-d);margin-right:2px}
+.figure.q .qopt{display:inline-block;width:48%;vertical-align:top;margin:0 0 2px;font-size:17.5px}
+.figure.q .qfigs{margin:12px 0 10px;display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end}
+.figure.q .qfigs img{display:block;max-width:100%;height:auto}
+
+.figure.q .qfigs .cap{font-size:14px;color:var(--dim);text-align:center;margin-top:4px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.86em;line-height:1.15;margin:0 .18em}
+.fr>span:first-child{border-bottom:1px solid currentColor;padding:0 .18em}
+.fr>span:last-child{padding:0 .18em}
+.rt{border-top:1px solid currentColor;padding:0 1px;margin-right:-1px}
+
+/* ---------- 文字版答案 ---------- */
+.figure.q .atext{font-size:16.5px;line-height:1.9;color:var(--ink2)}
+.figure.q .atext .alab{color:var(--blue);font-weight:700;margin:0 0 8px}
+.figure.q .atext .alab b{color:var(--cyan-d)}
+.figure.q .atext .aexp{margin:0 0 6px;text-align:justify}
+.figure.q .atext .aexp:last-child{margin-bottom:0}
+
+/* ---------- 题目卡内边距（别贴着边框） ---------- */
+.figure.q .qtext{padding:22px clamp(18px,2.4vw,30px) 6px}
+.figure.q .qhint{padding-right:clamp(18px,2.4vw,30px)}
+.figure.q .atext{padding:4px 2px}
+
+/* ---------- 不同屏幕适配 ---------- */
+.page .wrap{padding:0 clamp(18px,4vw,52px)}
+h2{font-size:clamp(26px,3.1vw,38px)}
+.cover h1{font-size:clamp(36px,6.4vw,76px)}
+.cover .lead{font-size:clamp(17px,1.6vw,22px)}
+.figure.q .qtext{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .qopt{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .atext{font-size:clamp(15px,.4vw + 13px,17.5px)}
+
+.figure.q .qfigs{gap:clamp(10px,1.6vw,22px)}
+.fml{overflow-x:auto;overflow-y:hidden}
+table{display:table;width:100%}
+.tblwrap{overflow-x:auto}
+
+@media (max-width:760px){
+  .page{padding:48px 0 44px}
+  .figure.q .qopt{display:block;width:100%}
+  .figure.q .qfigs{justify-content:flex-start}
+  
+  tbody td{font-size:16px;padding:11px 12px}
+  thead th{padding:2px 12px 0}
+  .note{font-size:14px}
+}
+@media (max-width:480px){
+  .figure.q .qtext{padding:16px 14px 4px}
+  .figure.q .qhint{padding-right:14px}
+  
+}
+
+.m_img img{max-width:100%}
+.qtext img.qimg{max-width:100%;display:block;margin:10px 0}
+.tex-raw{font-family:ui-monospace,Consolas,monospace;font-size:.92em;color:#33415a;background:#f1f5fa;border-radius:4px;padding:0 3px}
+</style></head><body>
+<div id="progress"></div>
+<section class="page cover"><div class="wrap"><div class="tag">高中物理</div><h1>复合场与现代应用</h1><div class="rule"></div></section><section class="page fresh"><div class="wrap"><p># 复合场与现代应用</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>一、带电粒子在复合场中的运动特点</h2></div><p>复合场:电场、磁场、重力场并存，或其中某两种场并存，或分区域存在；</p>
+<p>是否考虑重力:一般来讲，质子、α粒子、离子等微观粒子，不考虑重力；带电液滴、尘埃、小球等，除题目指明外，一般都应考虑重力，有时还应根据题目的隐含条件来判断.</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>1. 直线运动</h2></div><p>当带电微粒的速度平行于磁场时，不受洛伦兹力，因此可能做匀速运动也可能做变速运动；</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>2.（匀速）圆周运动</h2></div><p>必定满足电场力和重力平衡，当粒子速度方向与磁场方向垂直时，洛仑兹力提供向心力，使带电粒子做匀速圆周运动.</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><h2>习题</h2></div><figure class="figure q r" data-q="01" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">1.</b> 如图所示，空间中存在匀强电场和匀强磁场，电场和磁场的方向水平且互相垂直.一带电微粒沿直线由a向b运动，在此过程中（）
+
+<img class="qimg" src="img/L03/p-01.jpg"></p><p class="qopt">A. 微粒做匀加速直线运动</p><p class="qopt">B. 微粒的动量减小</p><p class="qopt">C. 微粒的电势能增加</p><p class="qopt">D. 微粒的机械能增加</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">AB.由于粒子做直线运动，可判断粒子带负电，做匀速直线运动，故AB错误；C.电场力水平向左，a→ 过程中，电场力和位移夹角小于90°，做正功，电势能减小，故C错误；D.电场力做正功，洛伦兹力不做功，故机械能增加，故D正确.故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="02" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">2.</b> 一个质量为m、带电量为+g的小球，由长为的细线吊在天花板下，空间有竖直向下的匀强磁场.现小球恰好以速率 <span class="tex" data-tex="v _ { 0 } ^ { \mathrm { ~ \scriptsize ~ \dot { ~ } } }"></span> 在水平面内做匀速圆周运动，轨道平面与地面的距离为h，细线与竖直方向的夹角为θ，如图所示.已知重力加速度为g，空气阻力忽略不计.下列选项正确的是（）
+
+<img class="qimg" src="img/L03/p-02.jpg"></p><p class="qopt">A. 小球的向心加速度大小为 <span class="tex" data-tex="a = g \tan \theta"></span></p><p class="qopt">B. 由题中数据不能求得磁感应强度的大小</p><p class="qopt">C. 某时刻剪断细线，小球将做平抛运动</p><p class="qopt">D. 剪断细线后，小球落到地面时速度大小为 <span class="tex" data-tex="\sqrt { v _ { 0 } ^ { 2 } + 2 g h }"></span></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">AB选项:小球做圆周运动时，受向下的重力、细线的拉力和指向圆心的洛伦兹力作用由牛顿第二定律可知 <span class="tex" data-tex="\left| m g \tan \theta + q v _ { 0 } B = m a = m \frac { v _ { 0 } ^ { 2 } } { l \sin \theta } \right|"></span> ，则小球的向心力加速度大小<span class="tex" data-tex="a &gt; g \tan \theta"></span> ，由题中数据可求得磁感应强度B的大小，故AB错误；C选项:某时刻剪断细线，小球因为有水平速度，则受到洛伦兹力作用，小球的运动不是平抛运动，故C错误；D选项:剪断细线后，小球运动过程中洛伦兹力不做功，则由机械能守恒定律<span class="tex" data-tex="\frac { 1 } { 2 } m v _ { 0 } ^ { 2 } + m g h = \frac { 1 } { 2 } m v ^ { 2 }"></span> ，解得小球落到地面时速度大小为 <span class="tex" data-tex="v = \sqrt { v _ { 0 } ^ { 2 } + 2 g h }"></span> ，故D正确；故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="03" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">3.</b> 如图所示，一个质量为m，带电荷量为+g的圆环，可在水平放置的足够长的粗糙绝缘细杆上滑动，细杆处于磁感应强度为B的匀强磁场中，磁场方向垂直纸面向里.现给圆环向右的初速度 <span class="tex" data-tex="i v _ { 0 }"></span> ，在以后的运动过程中，圆环的带电量不变，不计空气阻力，关于圆环运动的v一图像，下列选项中一定错误的是()
+
+<img class="qimg" src="img/L03/p-03.jpg"></p><p class="qopt">A.
+
+<img class="qimg" src="img/L03/p-04.jpg"></p><p class="qopt">B.
+
+<img class="qimg" src="img/L03/p-05.jpg"></p><p class="qopt">C.
+
+<img class="qimg" src="img/L03/p-06.jpg"></p><p class="qopt">D.
+
+<img class="qimg" src="img/L03/p-07.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">已知圆环受到的洛伦兹力方向是竖直向上的，重力是竖直向下的；</p><p class="aexp">A选项:假设洛伦兹力大小和重力大小相等，即 <span class="tex" data-tex="q v B = m g"></span> ，则竖直方向合力为零，水平方向摩擦力为零，则圆环可能做匀速运动，故A正确；</p><p class="aexp">B选项，C选项:假设洛伦兹力小于重力，则竖直方向上可得: <span class="tex" data-tex="N = m g - q v B"></span> ，则水平方向受到的滑动摩擦力为: <span class="tex" data-tex="f = \mu N = \mu ( m g - q v B )"></span> ，由于速度越来越小，则滑动摩擦力越来越大，则由牛顿第二定律可得: <span class="tex" data-tex="f = m a"></span> ，联立可得: <span class="tex" data-tex="a = { \frac { \mu ( m g - q v B ) } { m } }"></span> ，则圆环可能做加速度越来越大的减速运动，故B错误，故C正确；</p><p class="aexp">D选项:假设洛伦兹力大于重力，则竖直方向上由受力分析可得: <span class="tex" data-tex="N = q v B - m g"></span> ，则水平方向受到的滑动摩擦力为: <span class="tex" data-tex="f = \mu N = \mu ( q v B - m g )"></span> ，由于速度越来越小，则滑动摩擦力越来越小则由牛顿第二定律可得: <span class="tex" data-tex="f = m a"></span> ，联立可得: <span class="tex" data-tex="a = { \frac { \mu ( q v B - m g ) } { m } }"></span> ，则圆环可能做加速度越来越小的减速运动，当洛伦兹力等于重力时，竖直方向上压力: <span class="tex" data-tex="N = 0"></span> ，则滑动摩擦力: <span class="tex" data-tex="f = 0"></span>则此时圆环开始匀速运动，故D正确；</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="04" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">4.</b> 如图所示，空间有一个范围足够大的匀强磁场，磁感应强度为B，一个质量为m、电荷量为+q的带电小圆环套在一根固定的绝缘水平细杆上，杆足够长，环与杆的动摩擦因数为μ.现给环一个向右的初速度v0，在圆环整个运动过程中，下列说法正确的是（）
+
+<img class="qimg" src="img/L03/p-08.jpg"></p><p class="qopt">A. 如果磁场方向垂直纸面向里，圆环克服摩擦力做的功一定为 <span class="tex" data-tex="\frac { 1 } { 2 } m v _ { 0 } ^ { 2 }"></span></p><p class="qopt">B. 如果磁场方向垂直纸面向里，圆环克服摩擦力做的功一定为 <span class="tex" data-tex="\frac { \stackrel { 2 } { 1 } } { \stackrel { 2 } { . } } m v _ { 0 } ^ { 2 } - \frac { m ^ { 3 } g ^ { 2 } } { 2 B ^ { 2 } q ^ { 2 } }"></span></p><p class="qopt">C. 如果磁场方向垂直纸面向外，圆环克服摩擦力做的功一定为 <span class="tex" data-tex="\frac { 1 } { 2 } m v _ { 0 } ^ { 2 }"></span></p><p class="qopt">D. 如果磁场方向垂直纸面向外，圆环克服摩擦力做的功一定为 <span class="tex" data-tex="\frac { \stackrel { 2 } { 1 } } { 2 } m v _ { 0 } ^ { 2 } - \frac { m ^ { 3 } g ^ { 2 } } { 2 B ^ { 2 } q ^ { 2 } }"></span></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">AB.洛伦兹力向上，重力向下，若 <span class="tex" data-tex="q v _ { 0 } B &gt; m g"></span> 则圆环先减速，减速到当 <span class="tex" data-tex="qvB = mg"></span> <span class="tex" data-tex="v = { \frac { m g } { q B } }"></span> 时，圆环开始匀速，此后一直匀速，由动能定理可知 <span class="tex" data-tex="W _ { f } = \frac { 1 } { 2 } m v _ { 0 } ^ { 2 } - \frac { m ^ { 3 } g ^ { 2 } } { 2 B ^ { 2 } q ^ { 2 } }"></span> ;若<span class="tex" data-tex="q v _ { 0 } B \leqslant m g"></span> ，则圆环一直减速，由动能定理可知 <span class="tex" data-tex="W _ { f } = \frac { 1 } { 2 } m v _ { 0 } ^ { 2 }"></span> ，故AB错误；CD.洛伦兹力向下，重力向下，则圆环一直减速，由动能定理可知 <span class="tex" data-tex="W _ { f } = \frac { 1 } { 2 } m v _ { 0 } ^ { 2 }"></span> ，故C错误，D正确.故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="05" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">5.</b> 如图所示，竖直平面MN与纸面垂直，MN右侧的空间存在着垂直纸面向内的匀强磁场和水平向左的匀强电场，MN左侧的水平面光滑，右侧的水平面粗糙.质量为m的物体A静止在MN左侧的水平面上，已知该物体带负电，电荷量的大小为为q.一质量为 <span class="tex" data-tex="\frac { 1 } { 3 } m"></span> 的不带电的物体B以速度v0冲向物体A并发生弹性碰撞，碰撞前后物体A的电荷量保持不变.求:
+
+<img class="qimg" src="img/L03/p-09.jpg">
+
+（1）碰撞后物体A的速度大小 <span class="tex" data-tex="\boldsymbol { v } _ { A }"></span>
+
+(2）若A与水平面的动摩擦因数为μ，重力加速度的大小为g，磁感应强度的大小为 <span class="tex" data-tex="B = { \frac { 3 m g } { q v _ { 0 } } }"></span> ，电场强度的大小为 <span class="tex" data-tex="E = { \frac { 4 \mu m g } { q } }"></span> .已知物体A从MN开始向右移动的距离为l时，速度增加到最大值.求:
+
+①此过程中物体A克服摩擦力所做的功 <span class="tex" data-tex="W"></span>
+
+②此过程所经历的时间t.</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）</b></p><p class="aexp">（1）设A、B碰撞后的速度分别为 <span class="tex" data-tex="v _ { A } , v _ { B }"></span> ，由于A、B发生弹性碰撞，动量、动能守恒，则有:</p><p class="aexp">$<span class="tex" data-tex="
+\frac { 1 } { 3 } m v _ { 0 } = \frac { 1 } { 3 } m v _ { B } + m v _ { A } \textcircled { 1 } ,
+"></span>$</p><p class="aexp">$<span class="tex" data-tex="
+\frac { 1 } { 2 } \cdot \frac { 1 } { 3 } m v _ { 0 } ^ { 2 } = \frac { 1 } { 2 } \cdot \frac { 1 } { 3 } m v _ { B } ^ { 2 } + \frac { 1 } { 2 } m v _ { A } ^ { 2 } \textcircled { 2 } ,
+"></span>$</p><p class="aexp">联立①②可得: <span class="tex" data-tex="v _ { A } = \frac { 1 } { 2 } v _ { 0 } \textcircled { 3 }"></span></p><p class="aexp">(2)① A的速度达到最大值 <span class="tex" data-tex="v _ { \mathbf { m } }"></span> 时合力为零，受力如图所示</p><p class="aexp"><img class="qimg" src="img/L03/p-10.jpg"></p><p class="aexp">竖直方向合力为零，有: <span class="tex" data-tex="N = q v_{\mathrm{m}} B + m g \textcircled{4}"></span></p><p class="aexp">水平方向合力为零，有: <span class="tex" data-tex="q E = \mu N \textcircled { 5 }"></span></p><p class="aexp">根据动能定理，有 <span class="tex" data-tex="q E l - W = \frac { 1 } { 2 } m v _ { \mathrm { m } } ^ { 2 } - \frac { 1 } { 2 } m v _ { A } ^ { 2 }"></span></p><p class="aexp">联立③④⑤⑥并代入相相关数据可得 <span class="tex" data-tex="W = 4 \mu m g l - \frac { 3 } { 8 } m v _ { 0 } ^ { 2 }"></span></p><p class="aexp">② 方法一:设任意时刻A物体运动的速度为v，取一段含此时刻的极短时间Δt，设此段时间内速度的改变量为 <span class="tex" data-tex="\Delta v"></span> ，根据动量定理有:<span class="tex" data-tex="\sum qE\Delta t - \sum \mu(mg + qvB)\Delta t = \sum m\Delta v\textcircled{7}"></span>而∑v∆t=1⑧ <span class="tex" data-tex="\sum m \Delta v = m v _ { \mathrm { m } } - m v _ { A } \textcircled { 9 }"></span>联立③④⑤⑦⑧⑨并代入相关数据可得 <span class="tex" data-tex="t = \sum \Delta t = \frac { l } { v _ { 0 } } + \frac { v _ { 0 } } { 6 \mu g }"></span>方法二:在此过程中，设A物体运动的平均速度为ʊ，根据动量定理有:<span class="tex" data-tex="q E t - \mu \bar { N } t = m v _ { \mathrm { m } } - m v _ { A } \textcircled { 7 }"></span> <span class="tex" data-tex="\bar { N } = m g + q \bar { v } B \textcircled { s }"></span>依题意有: <span class="tex" data-tex="\bar { v } t = l \textcircled { 9 }"></span>联立③④⑤⑦⑧⑨并代入相关数据可得 <span class="tex" data-tex="t = { \frac { l } { v _ { 0 } } } + { \frac { v _ { 0 } } { 6 \mu g } }"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="06" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">6.</b> 根据牛顿力学经典理论，只要物体的初始条件和受力情况确定，就可以预知物体此后的运动情况
+
+(1）如图所示，空间存在水平方向的匀强磁场（垂直纸面向里），磁感应强度大小为B，一质量为m，电荷量为+q的带电粒子在磁场中做匀速圆周运动，经过M点时速度的大小为v，方向水平向左，不计粒子所受重力.求粒子做匀速圆周运动的半径r和周期T
+
+<img class="qimg" src="img/L03/p-11.jpg">
+
+X × X × X
+
+(2）如图所示，空间存在竖直向下的匀强电场和水平的匀强磁场（垂直纸面向里)，电场强度大小为E，磁感应强度大小为B，一质量为m、电荷量为+q的带电粒子在场中运动，不计粒子所受重力.
+
+$<span class="tex" data-tex="
+\begin{array} { l } { \times } \\ { \times } \\ { \times } \\ { \times } \\ { \times } \\ \end{array} \begin{array} { l } { \times } \\ { \times } \\ { \times } \\ { \times } \\ { \times } \\ { \times } \\ { \times } \\ \end{array} \begin{array} { l } { \times } \\ { \times } \\ { \times } \\ { \times } \\ { \times } \\ { \times } \\ { \times } \\ { \times } \\ \end{array} \begin{array} { l } { \times } \\ { \times } \\ { \times } \\ { \times } \\ { \times } \\ { \times } \\ { \times } \\ { \times } \\ { \times } \\ { \times } \\ \end{array} \begin{array} { l } { \times } \\ { \times } \\ { \times } \\ { \times } \\ { \times } \\ { \times } \\ { \times } \\ { \times } \\ { \times } \\ { \times } \\ { \times } \\ \end{array} \begin{array} { l } { \times } \\ { \times } \\ { \times } \\ { \times } \\ { \times } \\ { \times } \\ { \times } \\ { \times } \\ { \times } \\ { \times } \\ \end{array} \begin{array} { l } { \times } \\ { \times } \\ { \times } \\ { \times } \\ { \times } \\ { \times } \\ { \times } \\ { \times } \\ { \times } \\ { \times } \\ \end{array}
+"></span><span class="tex" data-tex="
+
+①若该带电粒子在场中做水平向右的匀速直线运动，求该粒子速度 "></span>i v ^ { \prime }<span class="tex" data-tex=" 的大小.
+
+②若该粒子在M点由静止释放，其运动将比较复杂.为了研究该粒子的运动，可以应用运动的合成与分解的方法，将它为0的初速度分解为大小相等的水平向左和水平向右的速度.求粒子沿电场方向运动的最大距离 "></span>\mathbf { i } y _ { \mathbf { m } }<span class="tex" data-tex=" 和运动过程中的最大速率 "></span>i \mathbf { \boldsymbol { v } _ { m } }$</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）</b></p><p class="aexp">（1）粒子在磁场中只受洛伦兹力作用，故粒子做匀速圆周运动，洛伦兹力做向心力，故有: <span class="tex" data-tex="B v q = { \frac { m v ^ { 2 } } { r } }"></span>所以，粒子做匀速圆周运动的半径 <span class="tex" data-tex="r = { \frac { m v } { q B } }"></span> ，周期 <span class="tex" data-tex="T = { \frac { 2 \pi r } { v } } = { \frac { 2 \pi m } { q B } }"></span></p><p class="aexp">(2)①粒子运动过程受电场力和洛伦兹力作用，由粒子做匀速直线运动可得:粒子受力平衡，故有: <span class="tex" data-tex="B v ^ { \prime } q = q E"></span> ，所以，粒子速度 <span class="tex" data-tex="i v ^ { \prime } = { \frac { E } { B } }"></span></p><p class="aexp">②粒子运动过程受电场力和洛伦兹力作用，故将粒子运动分解为两部分，一部分洛伦兹力和向心力平衡，做匀速直线运动；一部分只受洛伦兹力作用，做匀速圆周运动；故由①可知:带电粒子由静止释放，将其初速度分解为相等的水平向左和水平向右的速度 <span class="tex" data-tex="i v ^ { \prime }"></span>那么，带电粒子的运动可分解为沿水平方向的匀速直线运动和在竖直平面内的匀速圆周运动；那么，带电粒子的运动可分解为沿水平方向的匀速直线运动和在竖直平面内的匀速圆周运动；根据洛伦兹力做向心力可得: <span class="tex" data-tex="B v ^ { \prime } q = { \frac { m { v ^ { \prime } } ^ { 2 } } { r } }"></span>故圆周运动的轨道半径 <span class="tex" data-tex="\boldsymbol { r } = \frac { m \boldsymbol { v } ^ { \prime } } { q B } = \frac { m E } { q B ^ { 2 } }"></span>所以，粒子沿电场方向运动的最大距离 <span class="tex" data-tex="\left\{ y _ { \mathrm { m } } = 2 r = { \frac { 2 m E } { q B ^ { 2 } } } \right."></span>运动过程中的最大速率 <span class="tex" data-tex="i v _ { \mathrm { m } } = 2 v ^ { \prime } = { \frac { 2 E } { B } }"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="07" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">7.</b> 如图所示，在x0且y | 匀强电场中的偏转 | 匀强磁场中的偏转 | 
+偏转条件 | 带点粒子以初速度v0垂直射入匀强电场 | 带点粒子以初速度v0垂直射入匀强磁场 | 
+受力特征 | 只受恒定的电场力，方向与初速度垂直 | 只受大小恒定的洛伦兹力，方向始终与速度垂直 | 
+运动特点 | 匀变速曲线运动（类平抛运动） | 匀速圆周运动 | 
+轨迹图 |  |  | 
+运动规律 |  <span class="tex" data-tex="v _ { x } { = } v _ { 0 } , \; v _ { y } { = } \frac { q E } { \underline { { m } } _ { 0 } } t ;"></span>  <span class="tex" data-tex="x = v _ { 0 } t , y = \frac { q \widetilde { E } t ^ { 2 } } { 2 m }"></span>  |  <span class="tex" data-tex="R   =   \frac { m v _ { 0 } } { q B }"></span>  <span class="tex" data-tex="T   =   \frac { 2 ^ { \frac { q } { \pi m } } } { q B }"></span>  | 
+
+
+## 典例剖析</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="08" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">8.</b> 一个带电粒子以初速度v₀垂直于电场方向向右射入匀强电场区域，穿出电场后接着又进入匀强磁场区域.设电场和磁场区域有明确的分界线，且分界线与电场强度方向平行，如图中的虚线所示.在下图所示的几种轨迹中，可能出现的是（)
+
+A.
+
+<img class="qimg" src="img/L03/p-13.jpg">
+
+B.
+
+<img class="qimg" src="img/L03/p-14.jpg">
+
+C.
+
+<img class="qimg" src="img/L03/p-15.jpg">
+
+<img class="qimg" src="img/L03/p-16.jpg"></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>AD</b></p><p class="aexp">AC.当粒子垂直进入匀强电场时，由图可知，电场力向下，粒子向下运动，则粒子带正电，当进入磁场时由左手定则可得A中洛伦兹力垂直速度向上，C中洛伦兹力垂直速度向下，故A正确，C错误；</p><p class="aexp">B.当粒子垂直进入匀强电场时，由图知，电场力向下，则粒子带负电，当进入磁场时由左手定则可得洛伦兹力垂直速度向下，故B错误；D.当粒子垂直进入匀强电场时，由图可知，电场力向上，则粒子带正电，当进入磁场时由左手定则可得洛伦兹力垂直速度向下，故D正确；选AD.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="09" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">9.</b> 如图所示，分界线MN左侧存在平行于纸面水平向右的有界匀强电场，右侧存在垂直纸面向里的有界匀强磁场.电场强度 <span class="tex" data-tex="E = 2 0 0 \mathrm { N / C }"></span> ，磁感应强度 <span class="tex" data-tex="B = 1 . 0 \mathrm { T }"></span> .一质量 <span class="tex" data-tex="\mathrm { { } _ { \mathrm { { } } } m = 2 . 0 \times 1 0 ^ { - 1 2 } k g . }"></span> 、电荷量<span class="tex" data-tex="q = + 1 . 0 \times 1 0 ^ { - 1 0 }"></span> C的带电质点，从A点由静止开始在电场中加速运动，经 <span class="tex" data-tex="t _ { 1 } = 2 . 0 \times 1 0 ^ { - 3 } \mathrm { s }"></span> ，在0点处沿垂直边界的方向射入磁场，在磁场中做匀速圆周运动.不计带电质点所受重力及空气阻力求:
+
+<img class="qimg" src="img/L03/p-17.jpg">
+
+（1）带电质点刚离开电场时的速度大小v.
+
+(2）带电质点在磁场中做匀速圆周运动的半径R.
+
+(3）带电质点在磁场中运动半周的时间 <span class="tex" data-tex="| t _ { 2 } |"></span></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）</b></p><p class="aexp">（1）带电质点在电场中所受电场力 <span class="tex" data-tex="F = q E"></span></p><p class="aexp">根据牛顿第二定律可知，质点运动的加速度 <span class="tex" data-tex="a = F / m"></span> -</p><p class="aexp">所以质点离开电场时的速度 <span class="tex" data-tex="v = a t _ { 1 } = { \frac { q E } { m } } t _ { 1 } = 2 0 { \mathrm { m / s } } ."></span></p><p class="aexp">(2）质点进入磁场做匀速圆周运动，洛伦兹力提供向心力，根据牛顿第二定律有:</p><p class="aexp">$<span class="tex" data-tex="
+q v B = m v ^ { 2 } / R
+"></span>$</p><p class="aexp">解得: <span class="tex" data-tex="R = { \frac { m v } { q B } } = 0 . 4 0 { \mathrm { m } }"></span></p><p class="aexp">(3）质点在磁场中运动半周的时间 <span class="tex" data-tex="t _ { 2 } = { \frac { \pi R } { v } } = 6 . 2 8 \times 1 0 ^ { - 2 } \mathrm { s } ."></span> （或6 <span class="tex" data-tex=". \mathbf { 3 } \times 1 0 ^ { - 2 } \mathbf { s } \; )"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="10" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">10.</b> 如图所示xOy坐标系中，在y&gt;0区域内存在垂直坐标平面向里的匀强磁场；在 <span class="tex" data-tex="- l \leqslant x \leqslant"></span> 0的第III象限内存在沿y轴负方向的匀强电场；在x&gt;0的第IV象限内有一个带负电的固定点电荷（图中未标出）.一质量为m，带电量为q的带正电粒子，以初速度v沿x轴正方向从x轴上的 <span class="tex" data-tex="M ( - l , 0 )"></span> 点射入电场区域，粒子重力可忽略.粒子经过N <span class="tex" data-tex="\left( 0 , - \frac { \sqrt { 3 } } { 2 } l \right)"></span> 点后，以恒定速率经P <span class="tex" data-tex="l \left( \frac { \sqrt { 3 } } { 2 } l , 0 \right)"></span> 点进入磁场区域并回到M点.求:
+
+<img class="qimg" src="img/L03/p-18.jpg">
+
+(1）匀强电场的电场强度E.
+
+（2）匀强磁场的磁感应强度B.
+
+（3）粒子从N点到M点所用的时间t.（结果可保留根式）</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>$\mathrm</b></p><p class="aexp">（1）粒子在电场中做类平抛运动，设其时间为t₀，根据类平抛规律可得:<span class="tex" data-tex="l = v _ { 0 } t _ { 0 }"></span> <span class="tex" data-tex="\frac { \sqrt { 3 } } { 2 } l = \frac { 1 } { 2 } a t _ { 0 } ^ { 2 }"></span>根据牛顿第二定律可得: <span class="tex" data-tex="E q = m a"></span>联立解得: <span class="tex" data-tex="E = { \frac { \sqrt { 3 } m v _ { 0 } ^ { 2 } } { q l } }"></span></p><p class="aexp">（2）沿电场线方向根据运动学规律可得: <span class="tex" data-tex="v _ { y } = a t _ { 0 } = \sqrt { 3 } v _ { 0 }"></span>设粒子在N点时速度与y轴负方向的夹角为θ，根据几何关系可得: <span class="tex" data-tex="\tan \theta = \frac{v_{0}}{v_{y}} = \frac{\sqrt{3}}{3}"></span>即N点时粒子速度v与y轴负方向成 <span class="tex" data-tex="1 3 0 ^ { \circ }"></span> 角， <span class="tex" data-tex="v = 2 v _ { 0 }"></span>分析可知，粒子在磁场中圆周运动的圆心 <span class="tex" data-tex="O _ { 2 }"></span> 如图所示</p><p class="aexp"><img class="qimg" src="img/L03/p-19.jpg"></p><p class="aexp">根据几何关系可得 <span class="tex" data-tex="R _ { 2 } = \frac { 2 + \sqrt { 3 } } { 2 } l ."></span></p><p class="aexp">$<span class="tex" data-tex="
+\left( q v B = m { \frac { v ^ { 2 } } { R _ { 2 } } } \right)
+"></span>$</p><p class="aexp">解得 <span class="tex" data-tex="B = \frac { 4 ( 2 - \sqrt { 3 } ) m v _ { 0 } } { q l }"></span></p><p class="aexp">(3）粒子在第四象限以固定的负电荷为圆心做匀速圆周运动，分析如图所示<span class="tex" data-tex="R_{1}\cos\theta + R_{1}\sin\theta = \frac{\sqrt{3}l}{2}"></span> <span class="tex" data-tex="R _ { 1 } = \frac { 3 - \sqrt { 3 } } { 2 } l ."></span> 1粒子在第四象限电场中做圆周运动的周期: <span class="tex" data-tex="T _ { 1 } = \frac { 2 \pi R _ { 1 } } { v }"></span>粒子在第四象限运动的时间: <span class="tex" data-tex="t _ { 1 } = \frac { 7 } { 1 2 } T _ { 1 }"></span>粒子在x轴上方磁场中运动的周期 <span class="tex" data-tex="\overline{T_{2}} = \frac{2\pi m}{qB} = \frac{(2 + \sqrt{3})\pi l}{2v_{0}}"></span></p><p class="aexp">粒子在x轴上方磁场中运动的时间 <span class="tex" data-tex="t _ { 2 } = \frac { 1 } { 6 } T _ { 2 }"></span></p><p class="aexp">解得 <span class="tex" data-tex="t = t _ { 1 } + t _ { 2 } = { \frac { 5 ( 5 - { \sqrt { 3 } } ) \pi l } { 2 4 v _ { 0 } } }"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="11" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">11.</b> 如图所示，在 <span class="tex" data-tex="[ x O y ]"></span> 平面内第二象限存在水平向左的匀强偏转电场，第一象限和第四象限存在垂直纸面向里的匀强磁场，有一质量为m，电荷量为e的电子，从x轴上的p点以初速度v0垂直于x轴进入电场，而后经过y轴上A点进入右侧磁场做圆周运动，轨迹交于x轴上的C点，电子在C点的速度垂直于x轴指向y轴负方向，已知P点坐标（-L，0)，A点坐标（0，2L)，忽略电子所受重力求:
+
+$<span class="tex" data-tex="
+\begin{array}{c|cccc}&amp;  &amp;  &amp;  &amp;  \\\hline\hline E &amp;  &amp;  &amp;  &amp;  \\\hline\hline\hline\longleftarrow &amp; A &amp;  &amp;  &amp;  &amp;  \\\hline\hline\longleftarrow &amp; A &amp;  &amp;  &amp;  &amp;  \\\hline\hline\longleftarrow &amp; A &amp;  &amp;  &amp;  &amp;  \\\hline\hline\longleftarrow &amp;  &amp;  &amp;  &amp;  &amp;  \\\hline\hline\end{array}\begin{array}{c}y \\\times &amp; \times &amp; \times &amp; \times \\\times &amp;  &amp;  &amp;  \\\times &amp; \times &amp; \times \\\times &amp; \times &amp; \times &amp;  \\\hline\times &amp; \times &amp; \times &amp;  \\\hline\hline\end{array}
+"></span>$
+
+(1）求偏转电场的电场强度
+
+(2）匀强磁场的磁感应强度B的大小.
+
+(3）若想让电子从第一象限射出后在第四象限做直线运动，需加匀强电场，求所加匀强电场的大小和方向.</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）</b></p><p class="aexp">（1）由题可知，粒子做类平抛运动，即 <span class="tex" data-tex="2 L = v _ { 0 } t \; , \; L = \frac { 1 } { 2 } a t ^ { 2 }"></span> 根据牛顿第二定律<span class="tex" data-tex="E e = m a"></span> 解得电场强度为: <span class="tex" data-tex="E = { \frac { m { v _ { 0 } } ^ { 2 } } { 2 L e } }"></span></p><p class="aexp">设电子经过A点时的速度大小为v，x轴方向的分速度 <span class="tex" data-tex="v _ { x } = a t = { \sqrt { \frac { 2 e E L } { m } } }"></span> ，y轴方向分速度: <span class="tex" data-tex="v _ { y } = v _ { 0 } = { \sqrt { \frac { 2 e E L } { m } } }"></span> 电子进入磁场时的速度 <span class="tex" data-tex="v = { \sqrt { { v _ { x } } ^ { 2 } + { v _ { y } } ^ { 2 } } } = { \sqrt { 2 } } v _ { 0 }"></span> ;设v的方向与y轴夹角θ，则有 <span class="tex" data-tex="\cos \theta = \frac{v_{y}}{v} = \frac{\sqrt{2}}{2} , \theta = 45^{\circ}"></span> ，电子在磁场中做匀速圆周运动，由几何关系可知: <span class="tex" data-tex="R = \frac { 2 L } { \cos \theta } = 2 \sqrt { 2 } L , \; e v B = m \frac { v ^ { 2 } } { R } ."></span> ，解得: <span class="tex" data-tex="B = { \frac { m v _ { 0 } } { 2 e L } }"></span></p><p class="aexp">(3）根据左手定则，当粒子进入第四象限受到的洛伦兹力 <span class="tex" data-tex="f_{ 洛 } = Bev"></span> ，方向向左，即粒子若做直线运动， <span class="tex" data-tex="E _ { 2 } e = B e v _ { 2 }"></span> ，即 <span class="tex" data-tex="E _ { 2 } = B v _ { 2 }"></span> ，结合2中的速度，可知 <span class="tex" data-tex="E _ { 2 } = \frac { \sqrt { 2 } m { v _ { 0 } } ^ { 2 } } { 2 L e }"></span> ，方向向左.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="12" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">12.</b> 在平面直角坐标系 <span class="tex" data-tex="\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \"></span> 中，第I象限存在沿y轴负方向的匀强电场，第IV象限存在垂直于坐标平面向外的匀强磁场，磁感应强度为B.一质量为m、电荷量为q的带正电的粒子从y轴正半轴上的M点以速度 <span class="tex" data-tex="i v _ { 0 }"></span> 垂直于y轴射入电场，经x轴上的N点与x轴正方向成 <span class="tex" data-tex="\theta = 6 0 ^ { \circ }"></span> 角射入磁场，最后从y轴负半轴上的<span class="tex" data-tex="P _ { l }"></span> 点垂直于y轴射出磁场.如图所示，不计粒子重力.求:
+
+<img class="qimg" src="img/L03/p-20.jpg">
+
+（1）M、N两点间的电势差 <span class="tex" data-tex="U _ { M N }"></span>
+
+(2）粒子在磁场中运动的轨道半径r.
+
+(3）粒子从M点运动到P点的总时间t.</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）</b></p><p class="aexp">（1）从M到N粒子做类平抛运动，所以 <span class="tex" data-tex="v _ { N } = { \frac { v _ { 0 } } { \cos \theta } } = 2 v _ { 0 }"></span>由动能定理得 <span class="tex" data-tex="t q U _ { M N } = \frac { 1 } { 2 } m v _ { N } ^ { 2 } - \frac { 1 } { 2 } m v _ { 0 } ^ { 2 }"></span>解得 <span class="tex" data-tex="t U _ { M N } = \frac { 3 m v ^ { 2 } } { 2 q }"></span>（2）由 <span class="tex" data-tex="qvB = m\frac{v^{2}}{r}  得  r = \frac{2mv_{0}}{qB}"></span></p><p class="aexp">（3）由几何分析可知，带电粒子在电场中运动时间 <span class="tex" data-tex="t_{1} = \frac{r \sin \theta}{v_{0}} = \frac{\sqrt{3} m}{q B}"></span>带电粒子在磁场中偏转了 <span class="tex" data-tex="\left\{ \frac{2}{3} \pi \right."></span> ，所以 <span class="tex" data-tex="t _ { 2 } = { \frac { { \frac { 2 } { 3 } } \pi \times r } { 2 v _ { 0 } } } = { \frac { 2 \pi m } { 3 q B } }"></span>所以粒子从M点运动到P点的总时间 <span class="tex" data-tex="t = t _ { 1 } + t _ { 2 } = { \frac { \sqrt { 3 } m } { q B } } + { \frac { 2 \pi m } { 3 q B } } = ( { \sqrt { 3 } } + { \frac { 2 \pi } { 3 } } ) { \frac { m } { q B } }"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="13" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">13.</b> 如图1所示，空间分布着方向平行于纸面、宽度为d的水平匀强电场.在紧靠电场右侧半径为R的圆形区域内，分布着垂直于纸面向里的匀强磁场.一个质量为m、电荷量为一q的粒子从左极板上A点由静止释放后，在M点离开加速电场，并以速度v0沿半径方向射入匀强磁场区域，然后从N点射出.MN两点间的圆心角 <span class="tex" data-tex="\angle MON = 120^{\circ}"></span> ，粒子重力可忽略不计.
+
+<img class="qimg" src="img/L03/p-21.jpg">
+
+图1
+
+(1)求加速电场场强 <span class="tex" data-tex="| E _ { 0 } |"></span> 的大小.
+
+（2）求匀强磁场的磁感应强度B的大小.
+
+（3）若仅将该圆形区域的磁场改为平行于纸面的匀强电场，如图2所示，带电粒子垂直射入该电场后仍然从N点射出.求该匀强电场场强的大小</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）</b></p><p class="aexp">（1）根据动能定理有 <span class="tex" data-tex="q E _ { 0 } d = \frac { 1 } { 2 } m v _ { 0 } ^ { 2 }"></span> 1</p><p class="aexp">解得 <span class="tex" data-tex="E _ { 0 } = \frac { m v _ { 0 } ^ { 2 } } { 2 q d }"></span>故答案为 <span class="tex" data-tex="\frac { \bar { m } v _ { 0 } ^ { 2 } } { 2 q d }"></span></p><p class="aexp">（2）粒子运动轨迹如图所示，</p><p class="aexp"><img class="qimg" src="img/L03/p-22.jpg"></p><p class="aexp">粒子在磁场中做匀速圆周运动，根据牛顿第二定律有<span class="tex" data-tex="q v _ { 0 } B = m { \frac { v _ { 0 } ^ { 2 } } { r } }"></span>由几何关系可得 <span class="tex" data-tex="\tan 3 0 ^ { \circ } = { \frac { R } { r } }"></span> 1解得 <span class="tex" data-tex="B = \frac { \sqrt { 3 } m v _ { 0 } } { 3 R q }"></span>故答案为: <span class="tex" data-tex="\frac { \sqrt { 3 } m v _ { 0 } } { 3 R q }"></span></p><p class="aexp">(3）粒子在偏转电场中做类平抛运动，运动轨迹如图所示，根据运动的合成分解及几何关系在x方向有 <span class="tex" data-tex="R + R \cos 60^{\circ} = v_{0}t"></span>在y方向有 <span class="tex" data-tex="R\sin60^{\circ}=\frac{1}{2}at^{2}"></span>根据牛顿第二定律有 <span class="tex" data-tex="E q = m a"></span>联立解得 <span class="tex" data-tex="E = \frac { 4 \sqrt { 3 } m v _ { 0 } ^ { 2 } } { 9 R q }"></span>故答案为: <span class="tex" data-tex="\frac { \left[ 4 \sqrt { 3 } m v _ { 0 } ^ { 2 } \right] } { 9 R q }"></span></p><p class="aexp"><img class="qimg" src="img/L03/p-23.jpg"></p><p class="aexp">图2</p><p class="aexp"><img class="qimg" src="img/L03/p-24.jpg"></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="14" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">14.</b> 如图甲所示，水平加速电场的加速电压为 <span class="tex" data-tex="| U _ { 0 }"></span> ，在它的右侧有由水平正对放置的平行金属板a、6构成的偏转电场，已知偏转电场的板长 <span class="tex" data-tex="L = 0.10    m"></span> ，板间距离 <span class="tex" data-tex="\mathrm { i } d = 5 . 0 \times 1 0 ^ { - 2 } \mathrm { m }"></span> ，两板间接有如图乙所示的随时间变化的电压U，且a板电势高于6板电势.在金属板右侧存在有界的匀强磁场，磁场的左边界为与金属板右侧重合的竖直平面MN，MN右侧的磁场范围足够大，磁感应强度<span class="tex" data-tex="B = 5 . 0 \times 1 0 ^ { - 3 } \mathrm { T }"></span> ，方向与偏转电场正交向里（垂直纸面向里）.质量和电荷量都相同的带正电的粒子从静止开始经过电压 <span class="tex" data-tex="U_{0}=50V"></span> 的加速电场后，连续沿两金属板间的中线 <span class="tex" data-tex="o o ^ { \prime }"></span> 方向射入偏转电场中，中线 <span class="tex" data-tex="O O ^ { \prime }"></span> 与磁场边界MN垂直.已知带电粒子的比荷 <span class="tex" data-tex="\frac { q } { m } = 1 . 0 \times 1 0 ^ { 8 } \mathrm { C / k g }"></span> ，不计粒子所受的重力和粒子间的相互作用力，忽略偏转电场两板间电场的边缘效应，在每个粒子通过偏转电场区域的极短时间内，偏转电场可视作恒定不变
+
+<img class="qimg" src="img/L03/p-25.jpg">
+
+甲
+
+<img class="qimg" src="img/L03/p-26.jpg">
+
+乙
+
+(1）求t=0时刻射入偏转电场的粒子在磁场边界上的入射点和出射点间的距离
+
+(2）求粒子进入磁场时的最大速度
+
+（3）
+
+对于所有进入磁场中的粒子，如果要增大粒子在磁场边界上的入射点和出射点间的距离，应该采取哪些措施？试从理论上推理说明</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）</b></p><p class="aexp">（1）设经过加速电场加速后，粒子的速度为 <span class="tex" data-tex="| v _ { 0 } |"></span>根据动能定理有 <span class="tex" data-tex="q U _ { 0 } = \frac { 1 } { 2 } m v _ { 0 } ^ { 2 }"></span> ，解得 <span class="tex" data-tex="t v _ { 0 } = \sqrt { \frac { 2 q U _ { 0 } } { m } } = 1 . 0 \times 1 0 ^ { 5 } \mathrm { m / s }"></span>由于t=0时刻偏转电场的场强为零，所以此时射入偏转电场的粒子将匀速穿过电场而以 <span class="tex" data-tex="v _ { 0 }"></span>的速度垂直磁场边界进入磁场中，在磁场中的运动轨迹为半圆设粒子在磁场中做匀速圆周运动的半径为r，由洛仑兹力公式和牛顿第二定律得 <span class="tex" data-tex="\cdot q v _ { 0 } B = m { \frac { v _ { 0 } ^ { 2 } } { r } }"></span>解得 <span class="tex" data-tex="\ddagger r = \frac { m v _ { 0 } } { q B }"></span>所以粒子在磁场边界上的入射点和出射点间的距离 <span class="tex" data-tex="d = 2r = 0.40 m"></span></p><p class="aexp">(2）设粒子以最大偏转量离开偏转电场，即轨迹经过金属板右侧边缘处，进入磁场时ab板的电压为 <span class="tex" data-tex="| U _ { \mathbf { m } }"></span> ，则粒子进入偏转电场后，加速度 <span class="tex" data-tex="i a = \frac { q U _ { \mathrm { m } } } { m d }"></span>水平方向 <span class="tex" data-tex="L = v _ { 0 } t"></span>竖直方向 <span class="tex" data-tex="y = { \frac { 1 } { 2 } } a t ^ { 2 } = { \frac { d } { 2 } }"></span>解得 <span class="tex" data-tex="U _ { \mathrm { m } } = { \frac { 2 { \bar { U } } _ { 0 } d ^ { 2 } } { L ^ { 2 } } } = 2 5 \mathrm { V }"></span>所以，电压 <span class="tex" data-tex="U _ { \mathrm { m } } = 2 5 \mathrm { V }"></span> 时对应粒子进入磁场的速度最大，设最大速度大小为 <span class="tex" data-tex="| v _ { \mathbf { m } }"></span> ，方向与<span class="tex" data-tex="o o ^ { \prime }"></span> 的夹角为θ，则对于粒子通过加速电场和偏转电场的过程，根据动能定理有<span class="tex" data-tex="q U _ { 0 } + q \frac { U _ { \mathrm { m } } } { 2 } = m { v _ { \mathrm { m } } } ^ { 2 }"></span>解得 <span class="tex" data-tex="v_{\mathrm{m}}=\sqrt{\frac{2qU_{0}}{m}+\frac{qU_{\mathrm{m}}}{m}}=\frac{\sqrt{5}}{2}\times10^{5}\mathrm{m/s}=1.1\times10^{5}\mathrm{m/s}"></span> <span class="tex" data-tex="\tan \theta = \frac{v_{y}}{v_{0}} = \frac{1}{2}"></span> ，即 <span class="tex" data-tex="\theta = \arctan { \frac { 1 } { 2 } }"></span> (或 <span class="tex" data-tex="\cos \theta = \frac { v _ { 0 } } { v _ { \mathrm { m } } } = \frac { 2 } { 5 } \sqrt { 5 }"></span> ，即 <span class="tex" data-tex="\theta = \operatorname { a r c c o s } { \frac { 2 } { 5 } } { \sqrt { 5 } }   )"></span></p><p class="aexp">（3）设任意时刻进入磁场的粒子，其进入磁场时速度方向与 <span class="tex" data-tex="O O ^ { \prime }"></span> 的夹角为α，则其速度大小<span class="tex" data-tex="v = { \frac { v _ { 0 } } { \cos \alpha } }"></span> I粒子在磁场中做圆周运动的轨迹半径 <span class="tex" data-tex="R = { \frac { m v } { q B } } = { \frac { m v _ { 0 } } { q B \cos \alpha } }"></span> I由如图所示的几何关系可知，粒子在磁场边界上的入射点和出射点间的距离<span class="tex" data-tex="x = 2 R \cos \alpha = \frac{2mv_{0}}{qB} = \frac{2}{B} \sqrt{\frac{2mU_{0}}{q}} ,"></span></p><p class="aexp">所以要增大粒子在磁场边界上的入射点和出射点间的距离x，应该减小匀强磁场的磁感应强度B，或增大加速电压 <span class="tex" data-tex="U _ { 0 }"></span></p><p class="aexp"><img class="qimg" src="img/L03/p-27.jpg"></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="16" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">16.</b> 如图所示为质谱仪的工作原理图，初速度忽略不计的带电粒子进入加速电场，经加速电场加速后进入速度选择器，在速度选择器中做直线运动通过平板S的狭缝P进入平板S下的偏转磁场，磁场的方向垂直于纸面，磁感应强度大小为 <span class="tex" data-tex="B _ { 2 }"></span> ，粒子最终打在胶片 <span class="tex" data-tex="A _ { 1 } A _ { 2 } ."></span> 上，粒子打在胶片上的位置离狭缝P距离为L，加速电场两板间的电压为U，速度选择器两板间的电场强度大小为E，不计粒子的重力则下列判断正确的是(）
+
+<img class="qimg" src="img/L03/p-30.jpg"></p><p class="qopt">A. 速度选择器两板间磁场的方向垂直于纸面向里</p><p class="qopt">B. 平板S下面的偏转磁场方向垂直于纸面向外</p><p class="qopt">C. 粒子经加速电场加速后获得的速度大小为 <span class="tex" data-tex="\frac { 4 U } { B _ { 2 } L }"></span></p><p class="qopt">D. 速度选择器两板间磁场的磁感应强度大小为 <span class="tex" data-tex="\frac { \overleftarrow { E } B _ { 2 } L } { 4 U }"></span></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BCD</b></p><p class="aexp">A.粒子经加速电压加速，根据加速电压可知，粒子带正电，要使粒子沿直线运动，粒子在速度选择器中受到的电场力与洛伦兹力应大小相等，由此可以判断出速度选择器中磁场的方向垂直于纸面向外，故A错误；B.离子进入偏转磁场后向左偏转，根据左手定则可知，偏转磁场的方向垂直于纸面向外，故B正确；CD.粒子经加速电场加速，有: <span class="tex" data-tex="q U = { \frac { 1 } { 2 } } m v ^ { 2 }"></span>在速度选择器中有: <span class="tex" data-tex="q E = q v B _ { 1 }"></span>粒子在偏转磁场中做圆周运动，洛伦兹力提供向心力，有: <span class="tex" data-tex="q v B _ { 2 } = { \frac { m v ^ { 2 } } { \displaystyle { \frac { L } { 2 } } } }"></span>联立解得: <span class="tex" data-tex="v = \frac { 4 U } { B _ { 2 } L } ,   B _ { 1 } = \frac { E B _ { 2 } L } { 4 U }"></span> ，故CD正确.故选BCD.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="17" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">17.</b> 如图甲所示，在坐标系xOy平面内，y轴的左侧，有一个速度选择器，其中的电场强度为E，磁感应强度为 <span class="tex" data-tex="B _ { 0 }"></span> ，粒子源不断地释放出沿x轴正方向运动，质量均为m、电量均为+q、速度大小不同的粒子，在y轴的右侧有一匀强磁场、磁感应强度大小恒为B，方向垂直于xOy平面，且随时间做周期性变化（不计其产生的电场对粒子的影响），规定垂直xOy平面向里的磁场方向为正，如图乙所示，在离y轴足够远的地方有一个与y轴平行的荧光屏，假设带电粒子在y轴右侧运动的时间达到磁场的一个变化周期之后，失去电量变成中性粒子（粒子的重力可以忽略不计）
+
+<img class="qimg" src="img/L03/p-31.jpg">
+
+<img class="qimg" src="img/L03/p-32.jpg">
+
+(1）从O点射入周期性变化磁场的粒子速度多大；
+
+（2）如果磁场的变化周期恒定为 <span class="tex" data-tex="\displaystyle { \mathit { i T } = \frac { \pi m } { q B } }"></span> ，要使不同时刻从原点O进入变化磁场的粒子运动时间等于磁场的一个变化周期，则荧光屏离开y轴的距离至少多大；
+
+(3）如果磁场的变化周期T可以改变，试求从t=0时刻经过原点O的粒子打在荧光屏上的位置离x轴的距离与磁场变化周期T的关系</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）</b></p><p class="aexp">（1）粒子在加速器内加速，由动能定理得 <span class="tex" data-tex="q U = { \frac { 1 } { 2 } } { m v _ { 1 } } ^ { 2 } - 0 ."></span>解得，粒子刚进入狭缝 <span class="tex" data-tex="S _ { 1 }"></span> 时速度 <span class="tex" data-tex="i v _ { 1 }"></span> 的大小: <span class="tex" data-tex="v _ { 1 } = { \sqrt { \frac { 2 q U } { m } } } ."></span>故答案为: <span class="tex" data-tex="\sqrt { \frac { 2 q U } { m } }"></span></p><p class="aexp">（2）粒子在速度选择器内做直线运动满足: <span class="tex" data-tex="q E _ { 0 } = q v _ { 2 } B _ { 0 }"></span>可得刚进入狭缝 <span class="tex" data-tex="S _ { 2 }"></span> 时速度 <span class="tex" data-tex="i v _ { 2 }"></span> 的大小 <span class="tex" data-tex="v _ { 2 } = \frac { E _ { 0 } } { B _ { 0 } }"></span>故答案为: <span class="tex" data-tex="\frac { E _ { 0 } } { B _ { 0 } }"></span></p><p class="aexp">（3）方案一:在粒子偏转区加匀强电场，示意图:</p><p class="aexp"><img class="qimg" src="img/L03/p-39.jpg"></p><p class="aexp">粒子在匀强电场中做类平抛运动:</p><p class="aexp"><span class="tex" data-tex="L = v _ { 2 } t { \frac { 1 } { 2 } } L = { \frac { 1 } { 2 } } { \frac { q E } { m } } t ^ { 2 }"></span> 解得: <span class="tex" data-tex="E = { \frac { m { E _ { 0 } } ^ { 2 } } { q L { B _ { 0 } } ^ { 2 } } }"></span></p><p class="aexp">方案二:在粒子偏转区加匀强磁场，示意图:</p><p class="aexp"><img class="qimg" src="img/L03/p-40.jpg"></p><p class="aexp">粒子在匀强磁场中做匀速圆周运动，由几何知识得:</p><p class="aexp"><span class="tex" data-tex="r ^ { 2 } = L ^ { 2 } + \left( r - \frac { L } { 2 } \right) ^ { 2 }"></span> 解得 <span class="tex" data-tex="r = { \frac { 5 } { 4 } } L"></span></p><p class="aexp">粒子在磁场中做圆周运动，洛伦兹力提供向心力</p><p class="aexp">由牛顿第二定律得 <span class="tex" data-tex="q { v _ { 2 } } B = m { \frac { { v _ { 2 } } ^ { 2 } } { r } }"></span> ，解得: <span class="tex" data-tex="B = \frac { 4 m E _ { 0 } } { 5 q L B _ { 0 } }"></span></p><p class="aexp">故答案为:</p><p class="aexp"><img class="qimg" src="img/L03/p-41.jpg"></p><p class="aexp">V加电场时，电场强度 <span class="tex" data-tex="\frac { m { E _ { 0 } } ^ { 2 } } { q { L } { B _ { 0 } } ^ { 2 } }"></span> ；加磁场时，磁感应强度 <span class="tex" data-tex="\frac { 4 m E _ { 0 } } { 5 q L B _ { 0 } }"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="21" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">21.</b> 速度相同的一束粒子（不计重力）经速度选择器射入质谱仪后的运动轨迹如图所示，则下列相关说法中正确的是()
+
+<img class="qimg" src="img/L03/p-44.jpg"></p><p class="qopt">A. 该束带电粒子带正电</p><p class="qopt">B. 速度选择器的 <span class="tex" data-tex="P _ { 1 }"></span> 极板带负电</p><p class="qopt">C. 能通过狭缝 <span class="tex" data-tex="S _ { 0 }"></span> 的带电粒子的速率等于 <span class="tex" data-tex="\frac { E } { B _ { 1 } }"></span></p><p class="qopt">D. 若粒子在磁场中运动半径越大，则该粒子的比荷越大</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>AC</b></p><p class="aexp">A.由图可知，带电粒子进入匀强磁场 <span class="tex" data-tex="B _ { 2 }"></span> 时向下偏转，所以粒子所受的洛伦兹力方向向下，根据左手定则判断得知该束粒子带正电.故A正确；B.在平行金属板中受到电场力和洛伦兹力两个作用而做匀速直线运动，由左手定则可知，洛伦兹力方向竖直向上，则电场力方向向下，粒子带正电，电场强度方向向下，所以速度选择器的 <span class="tex" data-tex="P _ { 1 }"></span>极板带正电.故B错误；C.粒子能通过狭缝，电场力与洛伦兹力平衡，则有: <span class="tex" data-tex="q v B _ { 1 } = q E"></span> ，解得: <span class="tex" data-tex="v = { \frac { E } { B _ { 1 } } }"></span> .故C正确；D.粒子进入匀强磁场 <span class="tex" data-tex="B _ { 2 }"></span> 中受到洛伦兹力而做匀速圆周运动，由牛顿第二定律得: <span class="tex" data-tex="\frac { 1 } { q v B } = m \frac { v ^ { 2 } } { r }"></span>，解得: <span class="tex" data-tex="r = { \frac { m v } { q B } }"></span> .可见，由于v是一定的，B不变，半径r越大，则 <span class="tex" data-tex="\frac { q } { m }"></span> 越小.故D错误故选AC.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="22" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">22.</b> 在考古中为了测定古物的年代，可通过测定古物中碳14与碳12的比例，其物理过程可简化为如图所示，碳14与碳12经电离后的原子核带电量都为q，从容器A下方的小孔S不断飘入电压为U的加速电场，经过S正下方的小孔 <span class="tex" data-tex=", O 后"></span> ，沿SO方向垂直进入磁感应强度为B，方向垂直纸面向外的匀强磁场中，最后打在相机底片D上并被吸收.已知D与O在同一平面内，其中碳12在底片D上的落点到O的距离为x，不考虑粒子重力和粒子在小孔S处的初速度
+
+<img class="qimg" src="img/L03/p-45.jpg">
+
+（1）求碳12的比荷.
+
+（2）由于粒子间存在相互作用，从O进入磁场的粒子在纸面内将发生不同程度的微小偏转（粒子进入磁场速度大小的变化可忽略），其方向与竖直方向的最大偏角为α，求碳12在底片D上的落点到O的距离的范围
+
+（3）实际上，加速电场的电压也会发生微小变化（设电压变化范围为 <span class="tex" data-tex="\boldsymbol { U } \pm \Delta \boldsymbol { U }   )"></span> ，从而导致进入磁场的粒子的速度大小也有所不同.现从容器A中飘入碳14与碳12最终均能打在底片D上，若要使这两种粒子的落点区域不重叠，则∆U应满足什么条件.（粒子进入磁场时的速度方向与竖直方向的最大偏角仍为α)</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）</b></p><p class="aexp">（1）导电液体通过测量管时，相当于导线做切割磁感线的运动，在电极a、c间切割感应线的液柱长度为D，设液体的流速为v，则产生的感应电动势为:</p><p class="aexp">$<span class="tex" data-tex="
+E = B D v . . . \textcircled { 1 }
+"></span>$</p><p class="aexp">由流量的定义，有:</p><p class="aexp">$<span class="tex" data-tex="
+Q = S v = { \frac { \pi D ^ { 2 } } { 4 } } v . . . \textcircled { 2 }
+"></span>$</p><p class="aexp">联立①②式解得:</p><p class="aexp">$<span class="tex" data-tex="
+E = B D \frac { 4 Q } { \pi D ^ { 2 } } = \frac { 4 B Q } { \pi D } = \frac { 4 \times 2 . 0 5 \times 1 0 ^ { - 3 } \times 0 . 1 2 } { 3 \times 0 . 4 } = 8 . 2 \times 1 0 ^ { - 4 } \mathrm { V } .
+"></span>$</p><p class="aexp">答:E的大小为 <span class="tex" data-tex="8 . 2 \times 1 0 ^ { - 4 } \mathrm { V }"></span></p><p class="aexp">故答案为: <span class="tex" data-tex="8 . 2 \times 1 0 ^ { - 4 } \mathrm { V }"></span></p><p class="aexp">（2）能使仪表显示的流量变为正值的方法简便，合理即可，如:改变通电线圈中电流的方向，使磁场B反向，或将传感器输出端对调接入显示仪表.故答案为:改变通电线圈中电流的方向，使磁场B反向，或将传感器输出端对调接入显示仪表.</p><p class="aexp">（3）传感器的显示仪表构成闭合电路，有闭合电路欧姆定律: I士<span class="tex" data-tex="\begin{aligned} &amp;I = \frac{E}{R + r}\\ &amp;U = IR = \frac{RE}{R + r} = \frac{E}{1 + \frac{r}{R}} ... \textcircled{3}\\ \end{aligned}"></span>输入显示仪表是a、c间的电压U，流量示数和U一一对应，E与液体电阻率无关，而r随电阻率的变化而变化，由③式可看出，r变化相应的U也随之变化.在实际流量不变的情况下，仪表显示的流量示数会随a、c间的电压U的变化而变化，增大R，使 <span class="tex" data-tex="R &gt; &gt; r"></span> ，则<span class="tex" data-tex="U \approx E"></span> ，这样就可以降低液体电阻率的变化对显示仪表流量示数的影响答:电极a、c间输出电压U的表达式为 <span class="tex" data-tex="U = { \frac { R E } { R + r } }"></span> .增大R，使 <span class="tex" data-tex="R &gt; &gt; r \; , \; U \approx E"></span> ，可以降低液体电阻率的变化对显示仪表流量示数的影响故答案为: <span class="tex" data-tex="U = { \frac { R E } { R + r } }"></span> ；增大R，使 <span class="tex" data-tex="R &gt; &gt; r \; , \; U \approx E"></span> 可以降低液体电阻率的变化对显示仪表流量示数的影响</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="44" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">44.</b> 据中新社北京某日报道:中国科学家首次在实验中发现量子反常霍尔效应，引起国际物理学界巨大反响，是具有诺贝尔奖级的成绩.利用霍尔效应制作的霍尔元件，广泛应用于测量和自动控制等领域.如图是霍尔元件的工作原理示意图，磁感应强度B垂直于霍尔元件的工作面向下，上、下工作面间的距离为d，通入图示方向的电流I时，C、D两侧面间会形成电势差 <span class="tex" data-tex="{ \mathcal { W } } _ { C D }"></span> ，下列说法中正确的是（）
+
+<img class="qimg" src="img/L03/p-78.jpg"></p><p class="qopt">A. 仅增大磁感应强度时，电势差 <span class="tex" data-tex="| U _ { C D } |"></span> 不变</p><p class="qopt">B. 若霍尔元件的自由电荷是自由电子，则CD点的电势中Φ <span class="tex" data-tex="\phantom { } ^ { \prime } C &gt; \Phi _ { D }"></span></p><p class="qopt">C. 仅减小上、下工作面间的距离d时，电势差 <span class="tex" data-tex="U _ { C D }"></span> 变大</p><p class="qopt">D. 仅增大通入的电流时，电势差 <span class="tex" data-tex="{ \mathcal { : } } U _ { C D }"></span> 变大</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>CD</b></p><p class="aexp">ACD、根据CD间存在电势差，之间就存在电场，电子在电场力和洛伦兹力作用下处于平衡，</p><p class="aexp">设霍尔元件的长宽分别为a、b；而上、下工作面间的距离为d，则有: <span class="tex" data-tex="q { \frac { U } { b } } = q v B ."></span> <span class="tex" data-tex="I = n q v S = n q v b d"></span> ，则: <span class="tex" data-tex="U _ { C D } = \frac { I B } { n q d }"></span> ，n由材料决定，故U与材料有关；U还与厚度d成反比，同时还与磁场B与电流I有关，故A错误，CD正确；</p><p class="aexp">B、根据左手定则，电子向C侧面偏转，C表面带负电，D表面带正电，所以D表面的电势高，则<span class="tex" data-tex="U _ { C D } &lt; 0"></span> ，即中Φ <span class="tex" data-tex="\phantom { } _ { ( C } &lt; \Phi _ { D }"></span> .故B错误.故选CD.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="45" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">45.</b> 利用霍尔效应制作的霍尔元件，广泛应用于测量和自动控制等领域.如图所示是霍尔元件的工作原理示意图，磁感应强度B垂直于霍尔元件的工作面向下，通入图示方向的电流I，C、D两侧面会形成电势差，该电势差可以反映磁感应强度B的强弱，则下列说法正确的是（）
+
+<img class="qimg" src="img/L03/p-79.jpg"></p><p class="qopt">A. 若元件是正离子导电，则C侧面电势高于D侧面电势</p><p class="qopt">B. 若元件是自由电子导电，则C侧面电势高于D侧面电势</p><p class="qopt">C. 在测沿竖直方向的地球北极上方的地磁场强弱时，元件的工作面应保持水平</p><p class="qopt">D. 在测沿水平方向的地球赤道上方的地磁场强弱时，元件的工作面应保持水平</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>AC</b></p><p class="aexp">A.若元件的载流子是正离子，由左手定则可知，正离子受到的洛伦兹力方向向C侧面偏，则C侧面的电势高于D侧面的电势，故A正确；B.若元件的载流子是自由电子，由左手定则可知，电子受到的洛伦兹力方向向C侧面偏，则D侧面的电势高于C侧面的电势，故B错误；CD.地球赤道上方的地磁场方向水平，在测地球赤道上方的地磁场强弱时，元件的工作面应保持竖直，故C正确，D错误故选AC.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="46" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">46.</b> 如图1所示，厚度为h，宽度为d的导体板放在匀强磁场中，磁场方向垂直于板的两个侧面向里，当电流通过导体板时，在导体板的上侧面A和下侧面A'之间会产生电势差，这种现象称为霍尔效应霍尔效应可解释如下:外部磁场的洛仑兹力使运动的电子聚集在导体板的一侧，在导体板的另一侧会出现多余的正电荷，从而形成横向电场，横向电场对电子施加与洛仑兹力方向相反的电场力，当电场力与洛伦兹力达到平衡时，导体板上下两侧之间就会形成稳定的电势差
+
+<img class="qimg" src="img/L03/p-80.jpg">
+
+图1
+
+（1）达到稳定时，导体板上下侧面的电势哪个更高.
+
+(2）若测得上侧面A和下侧面A'之间的电压为 <span class="tex" data-tex="U _ { 1 }"></span> ，磁感应强度为 <span class="tex" data-tex="B _ { 1 }"></span> ，求此时电子做匀速直线运动的速度为多少.
+
+(3）由于电流和电压很容易测量，因此霍尔效应经常被用于检测磁感应强度的大小.若已知该导体内部单位体积内自由电子数为n，电子电量为e，测得通过电流为I时，导体板上下侧面的电压为U，求此时磁感应强度B的大小</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）下侧面</b></p><p class="aexp">（1）导体的电子定向移动形成电流，电子的运动方向与电流方向相反，电流方向向右，则电子向左运动，由左手定则判断，电子会偏向A端面，A板上出现等量的正电荷电场线向上，所以侧面A的电势低于下侧面A'的电势</p><p class="aexp">（2）由于粒子做匀速直线运动，故电场力和洛伦兹力大小相等，即 <span class="tex" data-tex="\frac { U _ { 1 } } { h } e = B e v _ { 1 }"></span> ，解得匀速的线速度 <span class="tex" data-tex="i v _ { 1 } = \frac { U _ { 1 } } { B h }"></span></p><p class="aexp">（3）根据电流的决定式 <span class="tex" data-tex="i I = \frac { q } { \Delta t }"></span> ，可得 <span class="tex" data-tex="\cdot I = { \frac { n e v \Delta t \cdot h d } { \Delta t } } = n e v _ { 2 } h \cdot d"></span> 解得运行的速度为<span class="tex" data-tex="v _ { 2 } = \frac { I } { n e h d }"></span> 根据受力平衡 <span class="tex" data-tex="B e v _ { 2 } = \frac { U } { h } e"></span> ，解得 <span class="tex" data-tex="B = { \frac { n U e d } { I } }"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="47" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">47.</b> 1879年美国物理学家霍尔在研究载流导体在磁场中受力情况时，发现了一种新的电磁效应:将导体置于磁场中，并沿垂直磁场方向通入电流，则在导体中垂直于电流和磁场的方向会产生一个横向电势差，这种现象后来被称为霍尔效应，这个横向的电势差称为霍尔电势差
+
+（1）如图所示，某长方体导体 <span class="tex" data-tex="a b c d a ^ { \prime } b ^ { \prime } c ^ { \prime } d ^ { \prime }"></span> 的高度为h、宽度为l，其中的载流子为自由电子，其电荷量为e，处在与 <span class="tex" data-tex="a b b ^ { \prime } a ^ { \prime }"></span> 面垂直的匀强磁场中，磁感应强度为 <span class="tex" data-tex="B _ { 0 }"></span> .在导体中通有垂直于 <span class="tex" data-tex="\cdot b c c ^ { \prime } b ^ { \prime }"></span>面的电流，若测得通过导体的恒定电流为I.横向霍尔电势差为 <span class="tex" data-tex="| U _ { \mathbf { H } }"></span> ，求此导体中单位体积内自由电子的个数
+
+<img class="qimg" src="img/L03/p-81.jpg">
+
+(2）对于某种确定的导体材料，其单位体积内的载流子数目n和载流子所带电荷量q均为定值，人们将 <span class="tex" data-tex="i H = { \frac { 1 } { n q } }"></span> 定义为该导体材料的霍尔系数.利用霍尔系数H已知的材料可以制成测量磁感应强度的探头，有些探头的体积很小，其正对横截面（相当于图中的 <span class="tex" data-tex="ab^{\prime}a^{\prime} 面"></span> ）的面积可以在<span class="tex" data-tex="\mathtt { 0 . 1 c m ^ { 2 } }"></span> 以下，因此可以用来较精确的测量空间某一位置的磁感应强度.如图乙所示为一种利用霍尔效应测磁感应强度的仪器，其中的探头装在探杆的前端，且使探头的正对横截面与探杆垂直.这种仪器既可以控制通过探头的恒定电流的大小I，又可以监测出探头所产生的霍尔电势差 <span class="tex" data-tex="\mathcal { U } _ { \mathbf { H } }"></span> ，并自动计算出探头所测位置磁场的磁感应强度的大小，且显示在仪器的显示窗内.
+
+<img class="qimg" src="img/L03/p-82.jpg">
+
+①在利用上述仪器测量磁感应强度的过程中，对探杆的放置方位有何要求
+
+②要计算出所测位置磁场的磁感应强度，除了要知道H，I、 <span class="tex" data-tex="U _ { \mathbf { H } ^ { \prime } }"></span> 外，还需要知道哪个物理量，并用字母表示.推导出用上述这些物理量表示所测位置磁感应强度大小的表达式.</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）</b></p><p class="aexp">（1）设单位体积内电子数为n，自由电子定向移动的速率为v，则 <span class="tex" data-tex="I = n e h l v"></span></p><p class="aexp">当形成恒定电流I时 <span class="tex" data-tex="B _ { 0 } e v = e \cdot { \frac { U _ { \mathrm { { H } } } } { h } }"></span></p><p class="aexp">解得: <span class="tex" data-tex="n = \frac { B _ { 0 } I } { e U _ { \mathrm { H } } l }"></span></p><p class="aexp">(2)① 应调整探头放置的方向，即使探杆与磁场方向平行， <span class="tex" data-tex="令 U_{ H }"></span> 最大.</p><p class="aexp">②</p><p class="aexp">设探头中载流子所带电荷量为q，当探头处于磁感应强度为B的磁场中，有 <span class="tex" data-tex="\langle q v B = q { \frac { U _ { \mathrm { H } } } { h } }"></span>又: <span class="tex" data-tex="I = n q h l i"></span> 和 <span class="tex" data-tex="H = { \frac { I } { h q } }"></span>联立可得: <span class="tex" data-tex="B = \frac { U _ { \mathrm { H } } l } { H I }"></span>所以还需要知道探头沿磁场方向的宽度l</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="48" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">48.</b> 利用霍尔效应制作的霍尔元件以及传感器，广泛应用于测量和自动控制等领域.如图1，将一金属或半导体薄片垂直置于磁场B中，在薄片的两个侧面a、b间通以电流I时，另外两侧c、f间产生电势差（霍尔电压），这一现象称为霍尔效应.其原因是薄片中的移动电荷受洛伦兹力的作用向一侧偏转和积累，于是c、f间建立起电场 <span class="tex" data-tex="E _ { H }"></span> ，同时产生霍尔电压 <span class="tex" data-tex="U _ { H }"></span> .当电荷所受的电场力和洛伦兹力平衡时， <span class="tex" data-tex="E_{H}  和  U_{H}"></span> 达到稳定值.
+
+<img class="qimg" src="img/L03/p-83.jpg">
+
+图1
+
+<img class="qimg" src="img/L03/p-84.jpg">
+
+图2
+
+<img class="qimg" src="img/L03/p-85.jpg">
+
+图3
+
+(1）设半导体薄片的宽度（c、f间距）为l，请写出 <span class="tex" data-tex="U _ { H }"></span> 和 <span class="tex" data-tex="E _ { H }"></span> 的关系式；若半导体材料是电子导电的，请判断图1中c、f哪端的电势高；
+
+(2）已知半导体薄片内单位体积中导电的自由电荷数为n，每个电荷量为q.理论表明霍尔电压 <span class="tex" data-tex="U _ { H }"></span>的大小与I和B以及霍尔元件厚度d、材料的性质有关.试推导出 <span class="tex" data-tex="U _ { H }"></span> 的表达式，并指出表达式中体现材料性质的物理量；
+
+(3）图2是霍尔测速仪的示意图，将非磁性圆盘固定在转轴上，圆盘的周边等距离地嵌装着m个永磁体，相邻永磁体的极性相反.霍尔元件置于被测圆盘的边缘附近.当圆盘匀速转动时，霍尔元件输出的电压脉动信号图象如图3所示.若在时间t内，霍尔元件输出的脉冲数目为P，请导出圆盘转速N的表达式</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）</b></p><p class="aexp">（1）由场强与电势差关系知 <span class="tex" data-tex="U _ { H } = E _ { H } l"></span> .导体或半导体中的电子定向移动形成电流，电流方向向右，实际是电子向左运动.</p><p class="aexp">由左手定则判断，电子会偏向f端面，使其电势低，同时相对的c端电势高</p><p class="aexp">故答案为: <span class="tex" data-tex="U _ { H }"></span> 和 <span class="tex" data-tex="E _ { H }"></span> 的关系式 <span class="tex" data-tex="U _ { H } = E _ { H } l"></span> ，c端电势高.</p><p class="aexp">（2）当电场力与洛伦兹力平衡时，有 <span class="tex" data-tex="q E _ { H } = q v B"></span> 1</p><p class="aexp">解得 <span class="tex" data-tex="E _ { H } = v B"></span> 又有电流的微观表达式: <span class="tex" data-tex="I = n q v S"></span> ，其中 <span class="tex" data-tex="S = l d"></span></p><p class="aexp">解得 <span class="tex" data-tex="v = { \frac { I } { n e l d } } ,"></span></p><p class="aexp">则有: <span class="tex" data-tex="\begin{array} { c } { { n e w } } \\ { { U _ { H } = E _ { H } l = \displaystyle \frac { I B } { n q d } } } \end{array}"></span> ，n、q及其组合可以体现材料性质</p><p class="aexp">故答案为: <span class="tex" data-tex="U _ { H }"></span> 的表达式 <span class="tex" data-tex="\dot { U } _ { H } = \frac { I B } { n q d } , n _ { \mathrm { v } }"></span> g及其组合可以体现材料性质</p><p class="aexp">（3）由于在时间t内，霍尔元件输出的脉冲数目为 <span class="tex" data-tex="P"></span> 1</p><p class="aexp">则有: <span class="tex" data-tex="P = m N t ,"></span></p><p class="aexp">圆盘转速为 <span class="tex" data-tex="N = { \frac { P } { m t } }"></span></p><p class="aexp">故答案为:圆盘转速N的表达式 <span class="tex" data-tex="N = { \frac { P } { m t } }"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+</div></section>
+<div id="fabs"><button class="fab ghost" id="fab-note"><span class="dot"></span><span class="t">讲授要点</span></button></div>
+<script src="../lib/katex.min.js"></script>
+<script>/* 课件：滚动阅读 + 三维演示开关 + 备注 */
+(function () {
+  'use strict';
+
+  /* ---------- 滚动出现 ---------- */
+  const io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) {
+        e.target.classList.add('on');
+        io.unobserve(e.target);
+      }
+    });
+  }, { rootMargin: '0px 0px -10% 0px', threshold: 0.05 });
+  document.querySelectorAll('.r').forEach(function (el) { io.observe(el); });
+
+  /* ---------- 题目图：按顺序一张一张加载（前面的先来） ---------- */
+  const qimgs = Array.prototype.slice.call(document.querySelectorAll('img.lazy-q'));
+  let busy = false;
+
+  function pickNext() {
+    const vh = window.innerHeight || 800;
+    // 视口附近优先，其余按文档顺序（从头往后）
+    const near = qimgs.find(function (im) {
+      if (im.dataset.loaded) return false;
+      const r = im.getBoundingClientRect();
+      return r.top < vh + 700 && r.bottom > -400;
+    });
+    if (near) return near;
+    return qimgs.find(function (im) { return !im.dataset.loaded; });
+  }
+
+  function pump() {
+    if (busy) return;
+    const im = pickNext();
+    if (!im) return;
+    busy = true;
+    im.dataset.loaded = '1';
+    im.addEventListener('load', function () {
+      busy = false;
+      im.classList.add('ready');
+      setTimeout(pump, 35);
+    }, { once: true });
+    im.addEventListener('error', function () {
+      busy = false;
+      setTimeout(pump, 500);
+    }, { once: true });
+    im.src = im.dataset.src;
+  }
+
+  let tick = 0;
+  window.addEventListener('scroll', function () {
+    if (++tick % 5) return;
+    if (!busy) pump();
+  }, { passive: true });
+
+  if (qimgs.length) {
+    if (document.readyState === 'complete') setTimeout(pump, 120);
+    else window.addEventListener('load', function () { setTimeout(pump, 120); });
+  }
+
+
+  /* ---------- 顶部进度 ---------- */
+  const bar = document.getElementById('progress');
+  function onScroll() {
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0).toFixed(2) + '%';
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+
+  /* ---------- 备注 ---------- */
+  const noteBtn = document.getElementById('fab-note');
+  function toggleNotes() {
+    const on = document.body.classList.toggle('show-notes');
+    if (noteBtn) noteBtn.querySelector('.t').textContent = on ? '隐藏要点' : '讲授要点';
+  }
+
+  if (noteBtn) noteBtn.addEventListener('click', toggleNotes);
+
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'n' || e.key === 'N') toggleNotes();
+  });
+
+  /* ---------- 题目卡：点一下出答案 ---------- */
+  document.querySelectorAll('.figure.q').forEach(function (fig) {
+    function toggle() {
+      const open = fig.classList.toggle('open');
+      const img = fig.querySelector('.ans img');
+      if (open && img && !img.getAttribute('src')) img.setAttribute('src', img.getAttribute('data-src'));
+      const hint = fig.querySelector('.qhint');
+      if (hint) hint.textContent = open ? '收起答案' : '点一下看答案';
+    }
+    fig.addEventListener('click', toggle);
+    fig.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    });
+  });
+
+  /* ---------- 给验收脚本用 ---------- */
+  window.__deck = {
+    count: document.querySelectorAll('.page').length,
+    notes: toggleNotes,
+    labUrl: (document.getElementById('fab-lab') || {}).href || '',
+    state: function () {
+      return { notes: document.body.classList.contains('show-notes') };
+    }
+  };
+})();
+
+
+/* ---------- 公式渲染（KaTeX） ---------- */
+(function () {
+  if (typeof katex === 'undefined') return;
+  var list = document.querySelectorAll('.tex');
+  for (var i = 0; i < list.length; i++) {
+    var el = list[i];
+    var src = el.getAttribute('data-tex') || '';
+    if (!src) continue;
+    try {
+      katex.render(src, el, { throwOnError: true, displayMode: false, strict: false });
+    } catch (e) {
+      el.textContent = src;
+      el.classList.add('tex-raw');
+    }
+  }
+})();
+</script></body></html>

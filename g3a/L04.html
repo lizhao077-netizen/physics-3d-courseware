@@ -1,0 +1,871 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>带电粒子在电场中的运动综合应用 · 网页课件</title>
+<link rel="stylesheet" href="../lib/katex.min.css">
+<style>:root{
+  --bg:#f7f8fb; --panel:#ffffff; --ink:#16202f; --ink2:#33415a; --dim:#5f6f86;
+  --line:#e2e7f0; --line2:#cfd7e4;
+  --cyan:#0d9c84; --cyan-d:#0a7d6a; --soft-cyan:#e9f7f4;
+  --amber:#d07a1c; --amber-d:#a85f10; --soft-amber:#fdf3e6;
+  --blue:#2f6fd0; --soft-blue:#ecf2fc;
+  --red:#c9433c; --violet:#6b4ec9;
+  --shadow:0 10px 30px rgba(22,32,47,.07);
+  --shadow-lg:0 22px 60px rgba(22,32,47,.16);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);line-height:1.72;
+  font-family:"Microsoft YaHei","PingFang SC","Source Han Sans SC",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+img,svg,canvas{max-width:100%}
+
+/* ---------- 进度条 ---------- */
+#progress{position:fixed;left:0;top:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,var(--cyan),var(--blue));transition:width .12s linear}
+
+/* ---------- 页面 ---------- */
+.page{padding:72px 0 64px;position:relative}
+.page .wrap{max-width:1040px;margin:0 auto;padding:0 48px;position:relative}
+.page.fresh{border-top:1px solid var(--line)}
+
+.cover{padding:0;min-height:92vh;display:flex;align-items:center;
+  background:linear-gradient(160deg,#ffffff 0%,#f2f6fc 55%,#eaf3f8 100%)}
+.cover .wrap{padding-top:40px;padding-bottom:40px}
+.cover .eyebrow{font-size:15px;letter-spacing:4px;color:var(--cyan-d);font-weight:700}
+.cover h1{font-size:76px;line-height:1.12;margin:18px 0 18px;letter-spacing:2px;font-weight:800}
+.cover .lead{font-size:22px;color:var(--ink2);max-width:760px}
+.cover .rule{width:92px;height:5px;border-radius:3px;margin:26px 0 0;
+  background:linear-gradient(90deg,var(--cyan),var(--blue))}
+
+.divider .bignum{font-size:120px;font-weight:900;line-height:.92;color:#e9eef7;
+  letter-spacing:-2px;margin-bottom:-6px}
+.divider h2{font-size:46px;margin-bottom:12px}
+.divider .lead{font-size:20px;color:var(--dim);max-width:720px}
+
+/* ---------- 标题层级 ---------- */
+.tag{display:inline-block;font-size:13px;letter-spacing:3px;color:var(--cyan-d);
+  font-weight:700;margin-bottom:10px}
+h2{font-size:38px;line-height:1.28;font-weight:800;letter-spacing:.3px;margin-bottom:22px}
+h3{font-size:19px;font-weight:700;color:var(--ink);margin-bottom:8px}
+p{font-size:18px;color:var(--ink2);margin-bottom:14px}
+.lead{font-size:21px;color:var(--ink2)}
+.small{font-size:15.5px;color:var(--dim);line-height:1.85}
+.hl{color:var(--cyan-d);font-weight:700}
+.hl2{color:var(--amber-d);font-weight:700}
+.hl3{color:var(--blue);font-weight:700}
+.warn{color:var(--red);font-weight:700}
+b{font-weight:700;color:var(--ink)}
+
+/* ---------- 版式 ---------- */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.cols.w6{grid-template-columns:1.05fr .95fr}
+.cols.w3{grid-template-columns:repeat(3,1fr)}
+.cols>*{min-width:0}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.stack{display:flex;flex-direction:column;gap:14px}
+.mt{margin-top:20px}.mt2{margin-top:32px}
+.ctr{display:flex;align-items:center;justify-content:center}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;
+  padding:20px 22px;box-shadow:var(--shadow)}
+.card.cy{background:var(--soft-cyan);border-color:#c7e9e2}
+.card.am{background:var(--soft-amber);border-color:#f0dcc0}
+.card p,.card li{font-size:16px;line-height:1.72;color:var(--ink2);margin-bottom:0}
+.card p+p{margin-top:8px}
+
+.figure{background:var(--panel);border:1px solid var(--line);border-radius:18px;
+  padding:14px 16px 8px;box-shadow:var(--shadow)}
+.figure figcaption{font-size:14px;color:var(--dim);text-align:center;padding:8px 0 6px}
+
+/* ---------- 题目卡（点击出答案） ---------- */
+.figure.q{cursor:pointer;padding:0;overflow:hidden;transition:border-color .18s,box-shadow .18s}
+.figure.q:hover{border-color:var(--cyan);box-shadow:0 12px 30px rgba(13,156,132,.13)}
+.figure.q:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.figure.q .qimg{padding:14px 16px 4px}
+.figure.q .qimg img{width:100%;display:block}
+.figure.q .ans{display:none;border-top:1px dashed var(--line2);background:#fbfcfe;padding:12px 16px 14px}
+.figure.q .ans img{width:100%;display:block}
+
+/* 题目图：加载中占位（宽高已由属性占好，不会跳动） */
+.figure.q img.lazy-q{background:linear-gradient(100deg,#f1f4f9 25%,#e6edf6 45%,#f1f4f9 65%);
+  background-size:220% 100%;animation:qload 1.5s linear infinite;border-radius:6px}
+.figure.q img.lazy-q.ready{background:none;animation:none}
+@keyframes qload{0%{background-position:120% 0}100%{background-position:-40% 0}}
+
+.figure.q.open .ans{display:block}
+.figure.q .qhint{font-size:13.5px;font-weight:700;color:var(--cyan-d);text-align:right;
+  padding:4px 16px 12px}
+.figure.q .qhint::after{content:" ↓"}
+.figure.q.open .qhint::after{content:" ↑"}
+
+/* ---------- 列表 ---------- */
+ul.dot{list-style:none;display:flex;flex-direction:column;gap:11px}
+ul.dot>li{font-size:17.5px;line-height:1.7;color:var(--ink2);padding-left:24px;position:relative}
+ul.dot>li::before{content:"";position:absolute;left:2px;top:.66em;width:8px;height:8px;
+  border-radius:2px;background:var(--cyan);transform:rotate(45deg)}
+ul.num{list-style:none;counter-reset:n;display:flex;flex-direction:column;gap:13px}
+ul.num>li{counter-increment:n;position:relative;padding-left:50px;font-size:17.5px;
+  line-height:1.7;color:var(--ink2)}
+ul.num>li::before{content:counter(n);position:absolute;left:0;top:2px;width:30px;height:30px;
+  border-radius:9px;background:var(--soft-cyan);border:1px solid #bfe4dc;color:var(--cyan-d);
+  font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center}
+
+/* ---------- 公式 ---------- */
+.fml{font-family:"Cambria Math",Georgia,"Times New Roman",serif;font-size:30px;line-height:1.7;
+  text-align:center;color:var(--ink);background:var(--soft-cyan);border:1px solid #c7e9e2;
+  border-radius:14px;padding:14px 20px;margin:16px 0;overflow-x:auto}
+.fml i{font-style:italic;color:var(--cyan-d);padding:0 1px}
+.fml.big{font-size:38px;padding:18px 22px;background:var(--panel);border-color:#cfe9e4;
+  box-shadow:var(--shadow)}
+.fml.am{background:var(--soft-amber);border-color:#f0dcc0}
+.fml.am i{color:var(--amber-d)}
+.fml .op{color:var(--dim);padding:0 6px;font-style:normal}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.72em;line-height:1.18;margin:0 4px}
+.frac>span:first-child{border-bottom:1.5px solid rgba(22,32,47,.5);padding:0 6px 2px}
+
+/* ---------- 表格 ---------- */
+.tbl{width:100%;border-collapse:collapse;font-size:16.5px;background:var(--panel);
+  border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:10px}
+.tbl th{text-align:left;font-weight:700;color:var(--ink);padding:13px 14px;
+  background:#f1f4fa;border-bottom:1px solid var(--line);font-size:15.5px}
+.tbl td{padding:13px 14px;border-bottom:1px solid var(--line);color:var(--ink2);line-height:1.6}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .k{color:var(--amber-d);font-weight:700}
+.tbl.center td,.tbl.center th{text-align:center}
+
+/* ---------- 滚动出现 ---------- */
+.r{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.3,1)}
+.r.on{opacity:1;transform:none}
+
+/* ---------- 备注 ---------- */
+.note{display:none;margin-top:26px;padding:16px 18px;border-radius:12px;
+  background:#fffbe9;border:1px dashed #e8d9a8;font-size:15px;line-height:1.8;color:#6b5c2e}
+.note::before{content:"讲授要点";display:block;font-size:11.5px;letter-spacing:2px;
+  color:#a8873a;font-weight:700;margin-bottom:6px}
+body.show-notes .note{display:block}
+
+/* ---------- 浮动按钮 ---------- */
+#fabs{position:fixed;right:26px;bottom:26px;z-index:55;display:flex;flex-direction:column;
+  gap:10px;align-items:flex-end}
+a.fab{text-decoration:none}
+.fab{display:inline-flex;align-items:center;gap:9px;font-size:14.5px;font-weight:700;
+  color:#fff;background:linear-gradient(180deg,#12a88e,#0b8f79);border:none;border-radius:999px;
+  padding:12px 20px;cursor:pointer;box-shadow:0 10px 26px rgba(11,143,121,.32);
+  transition:transform .15s,box-shadow .15s;font-family:inherit}
+.fab:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(11,143,121,.4)}
+.fab.ghost{background:#fff;color:var(--ink2);border:1px solid var(--line2);
+  box-shadow:0 8px 22px rgba(22,32,47,.1);font-weight:600}
+.fab .dot{width:8px;height:8px;border-radius:50%;background:#fff;opacity:.9}
+.fab.ghost .dot{background:var(--line2)}
+
+/* ---------- 三维演示浮层 ---------- */
+
+/* ---------- 小按钮 ---------- */
+.ctl{display:inline-flex;align-items:center;gap:9px;font-family:inherit;font-size:15px;
+  color:var(--ink2);background:var(--panel);border:1px solid var(--line2);border-radius:10px;
+  padding:9px 16px;cursor:pointer;transition:.15s;margin-top:6px}
+.ctl:hover{border-color:var(--cyan);color:var(--cyan-d)}
+.ctl .dot{width:8px;height:8px;border-radius:50%;background:var(--cyan)}
+.ck{color:var(--cyan-d);font-weight:700}
+
+/* ---------- 打印 ---------- */
+@media print{
+  #fabs,#progress{display:none}
+  .page{page-break-after:always;padding:24px 0}
+  .r{opacity:1;transform:none}
+}
+
+@media (max-width:860px){
+  .page .wrap{padding:0 26px}
+  .cols,.cols.w6,.cols.w3{grid-template-columns:1fr}
+  .cover h1{font-size:48px}
+  h2{font-size:28px}
+  .fml{font-size:23px}
+  .fml.big{font-size:27px}
+  #fabs{right:14px;bottom:14px}
+}
+
+/* ---------- 表格（对比 / 步骤） ---------- */
+table{width:100%;border-collapse:separate;border-spacing:0 9px;margin:4px 0 2px}
+thead th{font-size:13.5px;color:var(--dim);font-weight:700;text-align:left;padding:2px 16px 0}
+tbody td{padding:14px 16px;background:var(--panel);font-size:19px;color:var(--ink2);
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);vertical-align:middle}
+tbody td:first-child{border-left:1px solid var(--line);border-radius:13px 0 0 13px;
+  font-weight:700;color:var(--cyan-d);white-space:nowrap}
+tbody td:last-child{border-right:1px solid var(--line);border-radius:0 13px 13px 0}
+tbody tr{box-shadow:var(--shadow)}
+
+/* ---------- 题目正文（文字 + 裁剪配图） ---------- */
+.figure.q .qtext{font-size:17.5px;line-height:1.85;color:var(--ink)}
+.figure.q .qline{margin:0 0 8px;text-align:justify}
+.figure.q .qline .qno{color:var(--cyan-d);margin-right:2px}
+.figure.q .qopt{display:inline-block;width:48%;vertical-align:top;margin:0 0 2px;font-size:17.5px}
+.figure.q .qfigs{margin:12px 0 10px;display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end}
+.figure.q .qfigs img{display:block;max-width:100%;height:auto}
+
+.figure.q .qfigs .cap{font-size:14px;color:var(--dim);text-align:center;margin-top:4px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.86em;line-height:1.15;margin:0 .18em}
+.fr>span:first-child{border-bottom:1px solid currentColor;padding:0 .18em}
+.fr>span:last-child{padding:0 .18em}
+.rt{border-top:1px solid currentColor;padding:0 1px;margin-right:-1px}
+
+/* ---------- 文字版答案 ---------- */
+.figure.q .atext{font-size:16.5px;line-height:1.9;color:var(--ink2)}
+.figure.q .atext .alab{color:var(--blue);font-weight:700;margin:0 0 8px}
+.figure.q .atext .alab b{color:var(--cyan-d)}
+.figure.q .atext .aexp{margin:0 0 6px;text-align:justify}
+.figure.q .atext .aexp:last-child{margin-bottom:0}
+
+/* ---------- 题目卡内边距（别贴着边框） ---------- */
+.figure.q .qtext{padding:22px clamp(18px,2.4vw,30px) 6px}
+.figure.q .qhint{padding-right:clamp(18px,2.4vw,30px)}
+.figure.q .atext{padding:4px 2px}
+
+/* ---------- 不同屏幕适配 ---------- */
+.page .wrap{padding:0 clamp(18px,4vw,52px)}
+h2{font-size:clamp(26px,3.1vw,38px)}
+.cover h1{font-size:clamp(36px,6.4vw,76px)}
+.cover .lead{font-size:clamp(17px,1.6vw,22px)}
+.figure.q .qtext{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .qopt{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .atext{font-size:clamp(15px,.4vw + 13px,17.5px)}
+
+.figure.q .qfigs{gap:clamp(10px,1.6vw,22px)}
+.fml{overflow-x:auto;overflow-y:hidden}
+table{display:table;width:100%}
+.tblwrap{overflow-x:auto}
+
+@media (max-width:760px){
+  .page{padding:48px 0 44px}
+  .figure.q .qopt{display:block;width:100%}
+  .figure.q .qfigs{justify-content:flex-start}
+  
+  tbody td{font-size:16px;padding:11px 12px}
+  thead th{padding:2px 12px 0}
+  .note{font-size:14px}
+}
+@media (max-width:480px){
+  .figure.q .qtext{padding:16px 14px 4px}
+  .figure.q .qhint{padding-right:14px}
+  
+}
+
+.m_img img{max-width:100%}
+.qtext img.qimg{max-width:100%;display:block;margin:10px 0}
+.tex-raw{font-family:ui-monospace,Consolas,monospace;font-size:.92em;color:#33415a;background:#f1f5fa;border-radius:4px;padding:0 3px}
+</style></head><body>
+<div id="progress"></div>
+<section class="page cover"><div class="wrap"><div class="tag">高中物理</div><h1>带电粒子在电场中的运动综合应用</h1><div class="rule"></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>带电粒子在电场中的运动综合应用</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>学习目标</h2></div><p>1、能够解决带电粒子的加速和偏转问题；</p>
+<p>2、学会带电粒子在复合场中的运动解决方法</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><h2>习题</h2></div><figure class="figure q r" data-q="01" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">1.</b> 思考:简述导体在电场中达到静电平衡的过程
+
+<img class="qimg" src="img/L04/p-01.jpg">
+
+图a
+
+<img class="qimg" src="img/L04/p-02.jpg">
+
+图b
+
+<img class="qimg" src="img/L04/p-03.jpg">
+
+图c</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="02" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">2.</b> 如图所示，平行板电容器与电动势为E的直流电源（内阻不计）连接，电容器下极板接地，一带电油滴位于电容器中的P点且恰好处于静止状态，现将平行板电容器的上极板竖直向下移动一小段距离，P点的电势如何变化？
+
+<img class="qimg" src="img/L04/p-04.jpg">
+
+【备注】场强E增大，而P点与下极板间的距离不变，则由公式 <span class="tex" data-tex="\varphi _ { P } - 0 = U = E \mathrm { d }"></span> 分析可知，P点与下极板间电势差将增大，而P点的电势高于下极板的电势，则知P点的电势将增大
+
+## 一、带电粒子在电场中的运动
+
+## 1. 带电粒子是否考虑重力
+
+(1）基本粒子:如电子、质子、α粒子、离子等，除有说明或明确的暗示以外，一般都不考虑重力（但并不忽略质量）
+
+(2）带电颗粒:如液滴、油滴、尘埃、小球等，除有说明或明确的暗示外，一般都不忽略重力.但如果重力远小于它在电场中受到的电场力，则其重力可忽略不计.但两力相差不多甚至重力更大时，就不能忽略重力了.
+
+## 2. 加速电场
+
+<img class="qimg" src="img/L04/p-05.jpg">
+
+如图，当电场力的方向与运动方向在一条直线上时，粒子做加速直线运动或减速直线运动，由动能定理算速度: <span class="tex" data-tex="qU = \Delta E_{\mathrm{k}} = \frac{mv_{\mathrm{t}}^{2}}{2} - \frac{mv_{\mathrm{0}}^{2}}{2}"></span>若带电粒子初速度为0，有 <span class="tex" data-tex="\langle q U = { \frac { 1 } { 2 } } m v ^ { 2 }"></span> ，则 <span class="tex" data-tex="v = { \sqrt { \frac { 2 q U } { m } } }"></span>
+
+## 典例剖析</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="01" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">1.</b> 如图甲所示，平行金属板中央有一个静止的电子(不计重力），两板间距离足够大，当两板间加上如图乙所示的交变电压后，在图中，反映电子速度v、位移s和加速变a三个物理量随时间的变化规律可能正确的是()
+
+<img class="qimg" src="img/L04/p-06.jpg">
+
+甲
+
+乙</p><p class="qopt">A.
+
+<img class="qimg" src="img/L04/p-07.jpg"></p><p class="qopt">B.
+
+<img class="qimg" src="img/L04/p-08.jpg"></p><p class="qopt">C.
+
+<img class="qimg" src="img/L04/p-09.jpg"></p><p class="qopt">D.
+
+<img class="qimg" src="img/L04/p-10.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>AD</b></p><p class="aexp">分析电子一个周期内的运动情况: <span class="tex" data-tex="0 . \frac { T } { 4 }"></span> 时间内，电子从静止开始向A板做匀加速直线运动， <span class="tex" data-tex="\frac { T } { 4 }   \sim   \frac { T } { 2 }"></span> 沿原方向做匀减速直线运动<span class="tex" data-tex="\frac { T } { 2 }"></span> 时刻速度为零， <span class="tex" data-tex="\frac { T } { 2 } { \sim } \frac { 3 } { 4 }"></span> T时间内向B板做匀加速直线运动 <span class="tex" data-tex="\frac { 3 } { 4 } T _ { 1 }"></span> T时间内做匀减速直线运动接着周而复始. AC.根据匀变速运动速度图象是倾斜的直线可知，A图符合电子的运动情况，故A正确，C错误；B.电子做匀变速直线运动时x一t图象应是抛物线，故B错误；D.根据电子的运动情况:匀加速运动和匀减速运动交替产生，而匀变速运动的加速度不变a一t图象应平行于横轴，故D正确.故选AD.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="02" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">2.</b> 如图甲所示，两平行金属板竖直放置，左极板接地，中间有小孔，右极板电势随时间变化的规律如图乙所示，一个电子原来静止在左极板小孔处，不计电子的重力，下列说法正确的是（）
+
+<img class="qimg" src="img/L04/p-11.jpg">
+
+<img class="qimg" src="img/L04/p-12.jpg"></p><p class="qopt">A. 从t= 0时刻释放电子，电子始终向右运动，直到打到右极板上</p><p class="qopt">B. 从t = 0时刻释放电子，电子可能在两板间振动</p><p class="qopt">C. 从 <span class="tex" data-tex="t = { \frac { 1 } { 4 } }"></span> T时刻释放电子，电子可能在两板间振动，也可能打到右极板上</p><p class="qopt">D. 从 <span class="tex" data-tex="t = { \frac { \vec { 3 } T } { 8 } }"></span> 时刻释放电子，电子必然打到左极板上</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>AC</b></p><p class="aexp">方法一:AB.若t= 0时刻释放电子，在前 <span class="tex" data-tex="\frac { T } { 2 }"></span> 内，电子受到的电场力向右，向右做匀加速直线运动；后 <span class="tex" data-tex="\frac { T } { 2 }"></span> 内，电子受到向左的电场力作用，电子继续向右做匀减速直线运动；接着周而复始，所以电子一直向右做单向的直线运动，直到打在右板上.即电子将重复先加速后减速，直到打到右极板，不会在两板间振动，故A正确，B错误；C. 从 <span class="tex" data-tex="t = { \frac { 1 } { 4 } } l"></span> T时刻释放电子，在 <span class="tex" data-tex="\frac { 1 } { 4 } T \sim \frac { 1 } { 2 } \lambda"></span> T内，电子向右做匀加速直线运动；在 <span class="tex" data-tex="\frac { 1 } { 2 } T \sim \frac { 3 } { 4 } T"></span>内，电子受到的电场力向左，电子继续向右做匀减速直线运动， <span class="tex" data-tex="\frac { 3 } { 4 }"></span> T时刻速度为零；在 <span class="tex" data-tex="\frac { 3 } { 4 } T \sim T"></span>内电子受到向左的电场力，向左做初速度为零的匀加速直线运动，在 <span class="tex" data-tex="T \sim \frac { 5 } { 4 }"></span> T内电子受到向右的电场力，向左做匀减速运动，在 <span class="tex" data-tex="\frac { 5 } { 4 }"></span> T时刻速度减为零；接着重复，若两板距离足够大时，电子在两板间振动，故C正确；D.同理，若从 <span class="tex" data-tex="t = { \frac { 3 } { 8 } }"></span> T时刻释放电子，电子有可能到达右极板，也有可能从左极板射出，这取决于两板间的距离，故D错误故选AC.</p><p class="aexp">方法二:分析电子在一个周期内的运动情况AB.从t = 0时刻释放电子，前 <span class="tex" data-tex="\frac { T } { 2 }"></span> 内，电子受到的电场力向右，电子向右做匀加速直线运动；后<span class="tex" data-tex="\frac { T } { 2 }"></span> 内，电子受到向左的电场力作用，电子向右做匀减速直线运动；接着周而复始，所以电子一直向右做单向的直线运动，直到打在右板上，故A正确，B错误；C.从 <span class="tex" data-tex="t = { \frac { T } { 4 } }"></span> 时刻释放电子，在 <span class="tex" data-tex="\frac { T } { 4 } \sim \frac { T } { 2 }"></span> 内，电子向右做匀加速直线运动；在 <span class="tex" data-tex="\frac { T } { 2 } \sim \frac { 5 T } { 8 }"></span> 内，电子受到的电场力向左，电子继续向右做匀减速直线运动， <span class="tex" data-tex="\frac { 5 T } { 8 }"></span> 时刻速度为零；在 <span class="tex" data-tex="\frac { 5 T } { 8 } \sim"></span> T内电子受到向左的电场力，向左做初速度为零的匀加速直线运动，在 <span class="tex" data-tex="T \sim \frac { 5 T } { 4 }"></span> 内电子受到向右的电场力向左做匀减速运动，在 <span class="tex" data-tex="\frac { 5 T } { 4 }"></span> 时刻速度减为零；接着重复.若两板距离足够大时，电子在两板间振动，故C正确；D、用同样的方法分析从 <span class="tex" data-tex="t = { \frac { 3 T } { 8 } }"></span> T时刻释放电子的运动情况，电子先向右运动，后向左运动，由于一个周期内向左运动的位移大于向右运动的位移，电子最终从左极板的小孔离开电场.也可能电子在向右过程中就碰到右极板，故D错误故选AC.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="03" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">3.</b> 如图甲所示，用一个类似夹子的绝缘装置，使一个带正电的粒子（不计重力）静止于平行金属板中央的O点，两板间距离足够大，当两板间加上如图乙所示的交变电压后，某时刻打开装置释放这个带电粒子，以下对粒子运动描述正确的是（）
+
+<img class="qimg" src="img/L04/p-13.jpg">
+
+甲
+
+<img class="qimg" src="img/L04/p-14.jpg"></p><p class="qopt">A. t = 0，粒子将先向A板运动再向B板运动，t = T时刻回到O点</p><p class="qopt">B. <span class="tex" data-tex="t = 0"></span> ，粒子将先向B板运动再向A板运动，t =T时刻回到O点</p><p class="qopt">C. <span class="tex" data-tex="t = { \frac { T } { 4 } }"></span> ，粒子将一直向B板运动，</p><p class="qopt">D. <span class="tex" data-tex="t = { \frac { T } { 2 } }"></span> ，粒子将一直向B板运动</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>AC</b></p><p class="aexp">AB、t =0时刻放开粒子，粒子的受力图(B→ A为正方向)，v-如下:</p><p class="aexp"><img class="qimg" src="img/L04/p-15.jpg"></p><p class="aexp"><img class="qimg" src="img/L04/p-16.jpg"></p><p class="aexp">可知粒子以0为中心，左右摆动.当t=T时，回到0点，故A正确，B错误C、 <span class="tex" data-tex="t = { \frac { T } { 4 } }"></span> 时刻放开粒子，粒子的受力图(B →A为正方向)，v-如下:</p><p class="aexp"><img class="qimg" src="img/L04/p-17.jpg"></p><p class="aexp"><img class="qimg" src="img/L04/p-18.jpg"></p><p class="aexp">D、 <span class="tex" data-tex="\begin{array} { c } { { \bullet } } \\ { { t = \frac { T } { 2 } } } \\ { { \bullet } } \end{array}"></span> 时刻放开粒子，粒子的受力图(B → A为正方向)，υ - 如下</p><p class="aexp"><img class="qimg" src="img/L04/p-19.jpg"></p><p class="aexp"><img class="qimg" src="img/L04/p-20.jpg"></p><p class="aexp">故选AC.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="04" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">4.</b> 如图甲所示，M、N为一对竖直放置的平行金属板，中心各有一小孔P和Q，PQ连线垂直金属板，现有质量 <span class="tex" data-tex="\mathrm { { } _ { i } m = 2 . 0 \times 1 0 ^ { - 2 7 } k g }"></span> ，电荷量 <span class="tex" data-tex="\mathbf { \mathit { i q } } = 1 . 6 \times 1 0 ^ { - 1 9 }"></span> C带正电的粒子连续不断地从小孔P飘入M、N板之间，带电粒子在小孔P处的初速可忽略.在M、N间加有如图乙所示的交变电压，且t=0时M板电势高于N板电势.带电粒子在M、N间运动过程中，粒子所受重力以及粒子之间的相互作用力均可忽略不计
+
+<img class="qimg" src="img/L04/p-21.jpg">
+
+甲
+
+<img class="qimg" src="img/L04/p-22.jpg">
+
+乙
+
+（1）如果两平行金属板间距离 <span class="tex" data-tex="d = 5.0cm"></span> ，求:
+
+①带电粒子从小孔Q中射出时的最大速度值
+
+②在 <span class="tex" data-tex="i t = 0 . 1 2 5 \times 1 0 ^ { - 5 } \mathrm { s }"></span> 时飘入小孔P的带电粒子到达小孔Q时的动能
+
+（2）如果在 <span class="tex" data-tex="[ n \sim ( n + 0 . 2 5 ) ] \times 1 0 ^ { - 5 }"></span> s时间内 <span class="tex" data-tex="( \quad n = 0 \quad , \quad 1 \quad , \quad 2 \ldots \ldots . \quad )"></span> ，由小孔P飘入的带电粒子都能从小孔Q中射出，则两板间距离d应满足怎样的条件.</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1)①</b></p><p class="aexp">（1)①带电粒子所受电场力 <span class="tex" data-tex="F_{电}=qE=\frac{qU}{d}=\frac{1.6 \times 10^{-19} \times 2.5}{5.0 \times 10^{-2}} N =8.0 \times 10^{-18} N"></span>带电粒子在电场中运动的加速度 <span class="tex" data-tex="\mathrm{i}a=\frac{F_{ 电 }}{m}=\frac{8.0 \times 10^{-18}}{2.0 \times 10^{-27}} \mathrm{~m} / \mathrm{s}^{2}=4.0 \times 10^{9} \mathrm{~m} / \mathrm{s}^{2}"></span>带电粒子经过半个周期加速运动，前进的距离<span class="tex" data-tex="s = { \frac { 1 } { 2 } } a { \left( { \frac { T } { 2 } } \right) } ^ { 2 } = { \frac { 1 } { 2 } } \times 4 . 0 \times 1 0 ^ { 9 } \times { \left( 0 . 5 0 \times 1 0 ^ { - 5 } \right) } ^ { 2 } \mathrm { m } = 5 . 0 \times 1 0 ^ { - 2 } \mathrm { m } = 5 . 0 \mathrm { c m } ."></span>即从t = 0时刻飘入P孔的粒子经过0.5T时间刚好运动到Q孔，并从Q孔射出此时的速度即最大速度 <span class="tex" data-tex="i v _ { \mathrm { m } } = a { \bigg ( } { \frac { T } { 2 } } { \bigg ) } = 4 . 0 \times 1 0 ^ { 9 } \times 0 . 5 \times 1 0 ^ { - 5 } \mathrm { m / s } = 2 . 0 \times 1 0 ^ { 4 } \mathrm { m / s }"></span></p><p class="aexp">②在 <span class="tex" data-tex="t = 0 . 1 2 5 \times 1 0 ^ { - 5 } ;"></span> s时刻飘入P孔的带电粒子在 <span class="tex" data-tex="t _ { 1 } = ( 0 . 5 0 - 0 . 1 2 5 ) \times 1 0 ^ { - 5 } ;"></span> s时间内加速向右运动位移 <span class="tex" data-tex="s _ { 1 } = \frac { 1 } { 2 } a t _ { 1 } ^ { 2 } = 2 . 8 1 \mathrm { c m }"></span>粒子做减速运动的位移 <span class="tex" data-tex="s_{2}=d-s_{1}=2.19cm"></span> 1设带电粒子到达小孔Q的动能为 <span class="tex" data-tex="E _ { \mathbf { k } Q }"></span>由动能定理 <span class="tex" data-tex="E _ { \mathrm { k } Q } - E _ { \mathrm { k } P } = q E ( s _ { 1 } - s _ { 2 } )"></span>解得 <span class="tex" data-tex="E _ { \mathrm { k } Q } = 5 . 0 \times 1 0 ^ { - 2 0 } \mathrm { J }"></span></p><p class="aexp">（2）如果只在 <span class="tex" data-tex="\mathrm { i } [ n \sim ( n + 0 . 2 5 ) ] \times 1 0 ^ { - 5 } \mathrm { s }"></span> 内，即在每个周期的 <span class="tex" data-tex="0 \sim \frac { T } { 4 }"></span> 时间内从小孔P飘入的粒子均能从Q孔射出，只要每个周期内 <span class="tex" data-tex="t _ { 1 } = \frac { T } { 4 }"></span> 时刻从小孔P飘入的带电粒子能从Q孔射出，则在每个周期内 <span class="tex" data-tex="| t _ { 1 } = \frac { T } { 4 }"></span> 之前飘入小孔P的粒子就一定能从Q孔射出，每个周期内每个周期内 <span class="tex" data-tex="t _ { 1 } = \frac { T } { 4 }"></span> 时刻飘入的带电粒子，在 <span class="tex" data-tex="\frac { T } { 4 } \sim \frac { T } { 2 }"></span> 时间内向右加速运动，在 <span class="tex" data-tex="\frac { T } { 2 } \sim \frac { 3 T } { 4 }"></span> 时间内向右减速到零，此后则返回向左运动.所以，在每个周期内 <span class="tex" data-tex="t _ { 1 } = { \frac { T } { 4 } }"></span> 时刻飘入的带电粒子，在<span class="tex" data-tex="t _ { 2 } = \frac { 3 T } { 4 }"></span> 时刻向右运动到最远点，并可从小孔Q中射出，则两板间距离d应满足的条件是<span class="tex" data-tex="t _ { 1 } \sim t _ { 2 }"></span> 时间内的位移 <span class="tex" data-tex="\cdot s = d \; , \; s = 2 \times \frac { 1 } { 2 } a ^ { \prime } \bigg ( \frac { T } { 4 } \bigg ) ^ { 2 } = \frac { U q } { m d } \frac { T ^ { 2 } } { 1 6 } \geqslant d ."></span></p><p class="aexp">所以 <span class="tex" data-tex="d ^ { 2 } \leqslant 1 . 2 5 \times 1 0 ^ { - 3 }"></span></p><p class="aexp">即两板间距离d应满足的条件是 <span class="tex" data-tex="d \leqslant 2.5\sqrt{2}  cm"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="05" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">5.</b> 三个α粒子在同一地点沿同一方向飞入偏转电场，出现了如图所示的轨迹，由此可以判断下列不正确的是（）
+
+<img class="qimg" src="img/L04/p-24.jpg"></p><p class="qopt">A. 在b飞离电场的同时，a刚好打在负极板上</p><p class="qopt">B. 和c同时飞离电场</p><p class="qopt">C. 进电场时c的速度最大，a的速度最小</p><p class="qopt">D. 动能的增加值c最小，a和b一样大</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">A、三个粒子的质量和电量都相同，则可知加速度都相同.a、6两粒子在竖直方向上的位移相等，根据 <span class="tex" data-tex="y = { \frac { 1 } { 2 } } a t ^ { 2 }"></span> ，可知运动时间相等，故A正确；B、b、c竖直方向上的位移不等 <span class="tex" data-tex="y _ { c }  v _ { b }"></span>根据 <span class="tex" data-tex="t _ { a } = t _ { b } , x _ { b } &gt; x _ { a }"></span> ，则 <span class="tex" data-tex="v _ { b } &gt; v _ { a }"></span>所以有: <span class="tex" data-tex="v _ { c } &gt; v _ { b } &gt; v _ { a }"></span> ，故C正确；D、根据动能定理知，a、6两电荷，电场力做功一样多，所以动能增加量相等，c电荷电场力做功最少，动能增加量最小，故D正确.本题选错误的，故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="06" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">6.</b> 如图所示，A为粒子源，在A和极板B间的加速电压为 <span class="tex" data-tex="| U _ { 1 }"></span> ，在两水平放置的平行带电板C、D间的电压为 <span class="tex" data-tex="| U _ { 2 }"></span> ，现设有质量为m，电荷量为q的质子初速度为零，从A被加速电压 <span class="tex" data-tex="U _ { 1 }"></span> 加速后水平进入竖直方向的匀强电场，平行带电板的极板的长度为L，两板间的距离为d，不计带电粒子的重力，求:
+
+<img class="qimg" src="img/L04/p-25.jpg">
+
+(1）带电粒子在射出B板时的速度
+
+（2）带电粒子在C、D极板间运动的时间.
+
+(3）带电粒子飞出C、D电场时在竖直方向上发生的位移y</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）</b></p><p class="aexp">（1）由动能定理得: <span class="tex" data-tex="\mathbf { : } W = q U _ { 1 } = { \frac { 1 } { 2 } } m { v _ { 0 } } ^ { 2 }"></span> 则 <span class="tex" data-tex="v _ { 0 } = \sqrt { \frac { 2 q U _ { 1 } } { m } }"></span>（2）离子在偏转电场中运动的时间t <span class="tex" data-tex="L = v _ { 0 } t \; , \; t = \frac { L } { v _ { 0 } } = L \sqrt { \frac { m } { 2 U _ { 1 } q } }"></span> (3）设粒子在离开偏转电场时纵向偏移量为 <span class="tex" data-tex="\verb | a = { \frac { F } { m } } = { \frac { q U _ { 2 } } { m d } } \quad , \quad y = { \frac { 1 } { 2 } } a t ^ { 2 }"></span>综合解得 <span class="tex" data-tex="\mathbf { \dot { \mathit { y } } } = \frac { L ^ { 2 } U _ { 2 } } { 4 d U _ { 1 } }"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="07" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">7.</b> 如图所示，让大量的一价氢离子、一价氦离子和二价氦离子从同一位置经过同一加速电场A由静止开始加速，然后在同一偏转电场B里偏转.忽略离子的重力及离子间的相互作用力.下列说法正确的是（）
+
+<img class="qimg" src="img/L04/p-26.jpg"></p><p class="qopt">A. 它们始终为一股离子束</p><p class="qopt">B. 它们会分离为二股离子束</p><p class="qopt">C. 它们会分离为三股离子束</p><p class="qopt">D. 它们会分离为无数股离子束</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p><p class="aexp">方法一:加速阶段都是直线运动故轨迹相同，偏转阶段由于水平竖直速度之比相同，故偏转轨迹也一样，因此它们始终为一股离子束方法二:设正电荷的电量为q，加速电压为 <span class="tex" data-tex="| U _ { 1 }"></span> ，偏转电压为 <span class="tex" data-tex="U _ { 2 }"></span> ，偏转电极板为L，板间距离为d根据动能定理得加速电场中 <span class="tex" data-tex="q U _ { 1 } = \frac { 1 } { 2 } m v _ { 0 } ^ { 2 }"></span>偏转电场中运动时间t <span class="tex" data-tex="= \frac { L } { v _ { 0 } }"></span>偏转距离 <span class="tex" data-tex="y = \frac{1}{2}at^{2} = \frac{1}{2}\frac{qU_{2}}{md}\left( \frac{L}{v_{0}} \right)^{2}"></span>得到 <span class="tex" data-tex="y = \frac { U _ { 2 } L ^ { 2 } } { 4 d U _ { 1 } }"></span>设偏转角度为θ，则 <span class="tex" data-tex="\tan \theta = \frac{v_{y}}{v_{0}} = \frac{U_{2}L}{2dU_{1}}"></span></p><p class="aexp">由上可以知道y、θ与带电粒子的质量、电荷量无关，则一价氢离子、一价氦离子、二价氦离子在偏转电场轨迹重合，所以混合物始终为一股.故A正确，BCD错误.故选A.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="08" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">8.</b> 如图，质量相同的带电粒子P，Q以相同的速度沿垂直于电场方向射入匀强电场中，P从平行板间正中央射入，Q从下极板边缘处射入，它们都打到上极板同一点，不计粒子重力，从开始射入到打到上板的过程中() p Qo 1</p><p class="qopt">A. 它们的运动时间tQ &gt; tp</p><p class="qopt">B. 他们的电势能减小量之比<span class="tex" data-tex="\Delta E _ { P } : \Delta E _ { Q } = 1 : 2"></span></p><p class="qopt">C. 它们所带的电量之比qp:qQ = 1:2</p><p class="qopt">D. 它们的动量增量之比 <span class="tex" data-tex="\Delta P _ { P } : \Delta P _ { Q } = 1 : 2"></span>
+
+<img class="qimg" src="img/L04/p-27.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>CD</b></p><p class="aexp">P，Q运动为类平抛运动，初速度一样，水平位移一样，所以运动时间一样，由<span class="tex" data-tex="h = { \frac { 1 } { 2 } } a t ^ { 2 }"></span> 可知，运动加速度之比为1:2，又因质量相同，故电场力之比为1:2，场强相同，所以电量之比为1:2，电势能减小量由电场力做功Eqd可知1:4，动量增量由动量定理 <span class="tex" data-tex="E q t = \Delta P"></span>可知1:2.故选CD.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="09" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">9.</b> 静电场有很多性质，其中之一就是电场力做功只与电荷运动的初末位置有关，与运动的路径无关（1）如图所示，电子以初速度v沿平行于板面的方向从A点射入偏转电场，并从另一侧的某点射出.已知电子质量为m，电荷量为e.偏转电场可以看作匀强电场，极板间电压为U，极板长
+
+度为L，板间距为d.忽略电子所受重力.
+
+<img class="qimg" src="img/L04/p-28.jpg">
+
+①求电子通过偏转电场的过程中的加速度大小a.
+
+②求电子通过偏转电场的过程中电场力对电子所做的功W
+
+（2）某同学突发奇想，设计了下图所示的永动机模型.如图所示，在水平方向上设置相反方向的匀强电场，在场中放置一光滑圆形绝缘管道，将带正电的小球放置于管道中某点，在电场力的作用下，小球的速度会逐渐变大，一直运动下去.请你结合静电场的基本性质，分析论证这位同学的设计是否可行
+
+<img class="qimg" src="img/L04/p-29.jpg"></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1)①</b></p><p class="aexp">（1)①根据牛顿第二定律: <span class="tex" data-tex="E e = m a"></span>在匀强电场中: <span class="tex" data-tex="U = E d"></span>解得 <span class="tex" data-tex="a = { \frac { U e } { m d } }"></span> I</p><p class="aexp">电子在垂直于板面方向做匀加速直线运动 <span class="tex" data-tex="y = { \frac { 1 } { 2 } } a t ^ { 2 }"></span>平行板面方向做匀速直线运动: <span class="tex" data-tex="L = v _ { 0 } t"></span>联立以上各式解得: <span class="tex" data-tex="y = \frac { 1 } { 2 } \cdot \frac { U e L ^ { 2 } } { d m v _ { 0 } ^ { 2 } }"></span>根据公式 <span class="tex" data-tex="W = E e y"></span>解得: <span class="tex" data-tex="W = \frac { U ^ { 2 } e ^ { 2 } L ^ { 2 } } { 2 d ^ { 2 } m v _ { 0 } ^ { 2 } }"></span></p><p class="aexp">(2）此永动机设计不可行.根据电场的性质，电场力做功只与电荷运动的初末位置有关，与运动的路径无关；而在他设计的电场中，如果带电小球从C点沿圆轨道左右两侧轨道运动至</p><p class="aexp">D点，电场力做功不相同，即电场力做功与路径有关，这违背了电场的性质，因此这样的电场是不可能存在的，那么利用这样的电场来实现该同学设计是不可能的</p><p class="aexp"><img class="qimg" src="img/L04/p-30.jpg"></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="10" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">10.</b> 示波器是一种用来观察电信号的电子仪器，其核心部件是示波管，下图是示波管的原理图.示波管由电子枪、偏转电极和荧光屏组成，管内抽成真空.电子从灯丝K发射出来（初速度可不计），经电压为 <span class="tex" data-tex="U _ { 0 }"></span> 的加速电场加速后，以垂直于偏转电场的方向先后进入偏转电极 <span class="tex" data-tex="Y Y ^ { \prime }"></span> <span class="tex" data-tex="X X ^ { \prime }"></span> . 当偏转电极XX'、 <span class="tex" data-tex="Y Y ^ { \prime } ,"></span> 上都不加电压时，电子束从电子枪射出后，沿直线运动，打在荧光屏的中 <span class="tex" data-tex="心 O_{i}"></span> 点，在那里产生一个亮斑.若要荧光屏上的A点出现亮斑，则(）
+
+<img class="qimg" src="img/L04/p-33.jpg">
+
+<img class="qimg" src="img/L04/p-34.jpg">
+
+甲示波管的结构 乙 荧光屏(甲图中从右向左看)</p><p class="qopt">A. 电极X、Y接电源的正极， <span class="tex" data-tex="X ^ { \prime } ."></span> <span class="tex" data-tex="Y ^ { \prime }"></span> 接电源的负极</p><p class="qopt">B. 电极X、 <span class="tex" data-tex="Y ^ { \prime }"></span> 接电源的正极， <span class="tex" data-tex="X ^ { \prime } ."></span> Y接电源的负极</p><p class="qopt">C. 电极 <span class="tex" data-tex="X ^ { \prime } ."></span> 、Y接电源的正极，X、 <span class="tex" data-tex="Y ^ { \prime }"></span> 接电源的负极</p><p class="qopt">D. 电极 <span class="tex" data-tex="| X ^ { \prime } |"></span> 、 <span class="tex" data-tex="Y ^ { \prime }"></span> 接电源的正极，X、Y接电源的负极</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">要使电子达到A点，则电子在YY中应向下偏转，故 <span class="tex" data-tex="[ Y ^ { \prime }"></span> 应接电源的正极，在 <span class="tex" data-tex="X X ^ { \prime }"></span> 应向X偏转，故X应接电源的正极，故B正确.故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="11" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">11.</b> 示波器是一种常见的电学仪器，可以在荧光屏上显示出被检测的电压随时间变化的情况，电子经电压 <span class="tex" data-tex="U _ { 1 }"></span> 加速后进入偏转电场.下列关于所加竖直偏转电压 <span class="tex" data-tex="U _ { 2 }"></span> 、水平偏转电压 <span class="tex" data-tex="U _ { 3 }"></span> 与荧光屏上所得的图形的说法中不正确的是()
+
+<img class="qimg" src="img/L04/p-35.jpg">
+
+<img class="qimg" src="img/L04/p-36.jpg">
+
+<img class="qimg" src="img/L04/p-37.jpg">
+
+乙
+
+<img class="qimg" src="img/L04/p-38.jpg">
+
+<img class="qimg" src="img/L04/p-39.jpg">
+
+<img class="qimg" src="img/L04/p-40.jpg"></p><p class="qopt">A. 如果只在 <span class="tex" data-tex="U _ { 2 } ."></span> 上加上图甲所示的电压，则在荧光屏上看到的图形如图(a)</p><p class="qopt">B. 如果只在 <span class="tex" data-tex="U _ { 3 }"></span> 上加上图乙所示的电压，则在荧光屏上看到的图形如图(b)</p><p class="qopt">C. 如果同时在 <span class="tex" data-tex="U_{2}  和  U_{3}"></span> 上加上图甲、乙所示的电压，则在荧光屏上看到的图形如图(c)</p><p class="qopt">D. 如果同时在 <span class="tex" data-tex="U_{2}  和  U_{3}"></span> 上加上图甲、乙所示的电压，则在荧光屏上看到的图形如图(d)</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">A.如果只在 <span class="tex" data-tex="U _ { 2 }"></span> 上加上甲图所示的电压，电子只在竖直方向偏转，且偏转距离不一，故在荧光屏上看到的图形为一竖直图线，如图(a)，所以A选项是正确的；</p><p class="aexp">B.如果只在 <span class="tex" data-tex="U_{3}  上加上乙"></span> 图所示的电压，电子只在水平方向偏转，且偏转距离不一，故在荧光屏上看到的图形为一水平线段，如图(b)，所以B选项正确；</p><p class="aexp">C. 如果同时在 <span class="tex" data-tex="U_{2}  和  U_{3}"></span> 上加上甲、乙所示的电压，在水平方向扫描，则在荧光屏上看到的图形如甲图形，故C错误；</p><p class="aexp">D.如果同时在 <span class="tex" data-tex="U_{2}  和  U_{3}"></span> 上加上甲、乙所示的电压，在水平方向扫描，则在荧光屏显示的与甲同波形，为图(d)，所以D选项是正确的.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="12" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">12.</b> 图示为示波管的示意图，竖直偏转电极的极板长 <span class="tex" data-tex="l = 4.0  cm"></span> ，两板间距离 <span class="tex" data-tex="d = 1.0  cm"></span> ，极板右端与荧光屏的距离 <span class="tex" data-tex="L = 1 8 \mathrm { c m }"></span> . 由阴极发出的电子经电场加速后，以 <span class="tex" data-tex="v = 1 . 6 \times 1 0 ^ { 7 } \mathrm { m } /"></span> s的速度沿中心线进入竖直偏转电场.若电子由阴极逸出时的初速度、电子所受重力及电子之间的相互作用力均可忽略不计，已知电子的电荷量 <span class="tex" data-tex="\mathrm { t } e = 1 . 6 \times 1 0 ^ { - 1 9 } \mathrm { C }"></span> ，质量 <span class="tex" data-tex="\mathrm { { } _ { \mathrm { { } } } m = 0 . 9 1 \times 1 0 ^ { - 3 0 } k g }"></span>
+
+<img class="qimg" src="img/L04/p-41.jpg">
+
+(1）求加速电压 <span class="tex" data-tex="U _ { 0 }"></span> 的大小.
+
+(2）要使电子束不打在偏转电极的极板上，求加在竖直偏转电极上的电压U应满足的条件.
+
+(3)若在竖直偏转电极 <span class="tex" data-tex="u = 40\sin 100\pi t"></span> 的交变电压.
+
+①分析物理量的数量级是解决物理问题的常用办法，试通过计算说明电子在经过上述偏转电极的过程中可以近似认为偏转电压恒定
+
+②求电子经过上述偏转电极后打在荧光屏上亮线的长度</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）728V</b></p><p class="aexp">（1）对于电子通过加速电场的过程，根据动能定理有 <span class="tex" data-tex="e U _ { 0 } = { \frac { 1 } { 2 } } m v ^ { 2 }"></span>解得 <span class="tex" data-tex="U _ { 0 } = 7 2 8 \mathrm { V }"></span></p><p class="aexp">(2）设偏转电场电压为 <span class="tex" data-tex="U _ { 1 }"></span> 时，电子刚好飞出偏转电场，则此时电子沿电场方向的位移恰为 <span class="tex" data-tex="\frac { 1 } { 2 } d"></span> I即 <span class="tex" data-tex="{ \frac { d } { 2 } } = { \frac { 1 } { 2 } } a t ^ { 2 } = { \frac { 1 } { 2 } } \cdot { \frac { e U _ { 1 } } { m d } } t ^ { 2 }"></span>电子通过偏转电场的时间t <span class="tex" data-tex="= \frac { l } { v }"></span> 1解得 <span class="tex" data-tex="U _ { 1 } = { \frac { d ^ { 2 } m } { e t ^ { 2 } } } = 9 1 \mathrm { V }"></span></p><p class="aexp">所以，为使电子束不打在偏转电极上，加在偏转电极上的电压U应小于91V.</p><p class="aexp">( 3 )① 由 <span class="tex" data-tex="u = 40\sin 100\pi t  (V)可知 \omega = 100\pi  rad/s ,\ U_{ m } = 40 V"></span>偏转电场变化的周期 <span class="tex" data-tex="T = { \frac { 2 \pi } { \omega } } = 0 . 0 2 \mathbf { s } ."></span> ，而 <span class="tex" data-tex="t = \frac { l } { v } = 2 . 5 \times 1 0 ^ { - 9 } \mathrm { s } . T \gg t ."></span> 可见每个电子通过偏转电场的过程中，电场可视为稳定的匀强电场</p><p class="aexp">①</p><p class="aexp">当极板间加最大电压时，电子有最大偏转量 <span class="tex" data-tex="\mathrm{t} y_{\mathrm{m}}=\frac{1}{2} \frac{e U_{\mathrm{m}}}{m d} t^{2}=0.20 \mathrm{cm}"></span>电子飞出偏转电场时平行极板方向分速度 <span class="tex" data-tex="v _ { x } = v"></span>垂直极板方向的分速度 <span class="tex" data-tex="v _ { y } = a _ { y } t = { \frac { e U _ { \mathrm { m } } } { m d } } t"></span>电子离开偏转电场到达荧光屏的时间 <span class="tex" data-tex="\begin{array} { l } { \displaystyle { \boldsymbol { t } ^ { \prime } = \frac { L } { v _ { x } } = \frac { L } { v } } } \end{array}"></span>电子离开偏转电场后在竖直方向的位移为 <span class="tex" data-tex="y _ { 2 } = v _ { y } t ^ { \prime } = 2 . 0 \mathrm { c m }"></span>电子打在荧光屏上的总偏移量 <span class="tex" data-tex="Y _ { \mathrm { m } } = y _ { \mathrm { m } } + y _ { 2 } = 2 . 2 \mathrm { c m }"></span>电子打在荧光屏产生亮线的长度为 <span class="tex" data-tex="2Y_{\mathrm{m}} = 4.4\mathrm{cm}"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="13" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">13.</b> 如图所示，真空玻璃管内，加热的阴极K发出的电子（初速度可忽略不计）经阳极A与阴极K之间的电压 <span class="tex" data-tex="\bar { U } _ { 1 }"></span> 形成的加速电场加速后，从阳极A的小孔射出，由水平放置的平行正对偏转极板从M、N的左端中点以平行于极板的方向射入两极板之间的区域.若M、N两极板间无电压，电子将沿水平直线打在荧光屏上的O点；若在M、N两极板间加电压 <span class="tex" data-tex="U _ { 2 }"></span> ，形成平行纸面的偏转电场，则电子将打在荧光屏上的P点；已知电子质量为m，电荷量为e.M、N两极板长均为 <span class="tex" data-tex="L _ { 1 }"></span> 、两极板间距离为d，极板右端到荧光屏的距离为 <span class="tex" data-tex="L _ { 2 }"></span>
+
+<img class="qimg" src="img/L04/p-42.jpg">
+
+（1）忽略电子所受重力及它们之间的相互作用力，求:
+
+①电子从阳极A小孔射出时速度 <span class="tex" data-tex="i v _ { 0 }"></span> 的大小.
+
+②电子从偏转电场射出时沿垂直板面方向的速度 <span class="tex" data-tex="v _ { y }"></span>
+
+(2）在解决一些实际问题时，为了简化问题，常忽略一些影响相对较小的量，这对最终的计算结果并没有太大的影响，因此这种处理是合理的.如在计算电子打在荧光屏上的位置时，对于电子离开M、N板间的偏转电场后运动到荧光屏的过程，可以忽略电子所受的重力.请利用下列数据分析说明为什么这样处理是合理的.已知
+
+<span class="tex" data-tex="U _ { 2 } = 2 . 0 \times 1 0 ^ { 2 } \mathrm { V } \; , \; d = 4 . 0 \times 1 0 ^ { - 2 } \mathrm { m } \; , \; m = 9 . 1 \times 1 0 ^ { - 3 1 } \mathrm { k g } \; , \; e = 1 . 6 \times 1 0 ^ { - 1 9 } C"></span> <span class="tex" data-tex="L _ { 1 } = 5 . 0 \times 1 0 ^ { - 2 } \mathrm { m } , L _ { 2 } = 0 . 1 0 \mathrm { m }"></span> ，重力加速度 <span class="tex" data-tex="g = 10  m/s ^2"></span></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）</b></p><p class="aexp">（1)①设电子经电压 <span class="tex" data-tex="U _ { 1 }"></span> 加速后的速度为 <span class="tex" data-tex="| v _ { 0 } |"></span> ，根据动能定理:</p><p class="aexp">$<span class="tex" data-tex="
+U _ { 1 } e = \frac { 1 } { 2 } m v _ { 0 } ^ { 2 }
+"></span>$</p><p class="aexp">解得 <span class="tex" data-tex="v _ { 0 } = \sqrt { \frac { 2 e U _ { 1 } } { m } }"></span></p><p class="aexp">②电子进入M、N间的匀强电场中，在水平方向以 <span class="tex" data-tex="| v _ { 0 } |"></span> 的速度做匀速直线运动，竖直方向受电场力的作用做初速度为零的加速运动，其加速度为:<span class="tex" data-tex="a = { \frac { e E } { m } } = { \frac { e U _ { 2 } } { m d } }"></span>电子通过匀强电场的时间t <span class="tex" data-tex="= \frac { L _ { 1 } } { v _ { 0 } }"></span> 1电子离开匀强电场时竖直方向的速度 <span class="tex" data-tex="( v _ { y } )"></span> 为:<span class="tex" data-tex="v_{y}=at=\frac{eU_{2}L_{1}}{mdv_{0}}=\frac{eU_{2}L_{1}}{md}\sqrt{\frac{m}{2eU_{1}}}=\frac{U_{2}L_{1}}{d}\sqrt{\frac{e}{2mU_{1}}}"></span></p><p class="aexp">(2)电子通过偏转电场的时间</p><p class="aexp">$<span class="tex" data-tex="
+t _ { 1 } = L _ { 1 } / v _ { 0 } ,
+"></span>$</p><p class="aexp">电子离开偏转电场时沿垂直偏转极板方向的速度分量 <span class="tex" data-tex="v _ { y } = a _ { y } t _ { 1 } = \frac { e U _ { 2 } } { d m } \frac { L _ { 1 } } { v _ { 0 } }"></span>电子离开偏转电场到荧光屏的运动时间 <span class="tex" data-tex="t _ { 2 } = L _ { 2 } / v _ { 0 }"></span></p><p class="aexp">若不计重力，电子离开偏转电场到荧光屏的过程中，沿垂直偏转极板方向的位移<span class="tex" data-tex="y _ { 1 } = v _ { y } t _ { 2 } = { \frac { e U _ { 2 } L _ { 1 } L _ { 2 } } { d m v _ { 0 } ^ { 2 } } }"></span></p><p class="aexp">若考虑到重力的作用，则电子离开偏转电场到荧光屏的过程中，沿垂直偏转极板方向的位移 <span class="tex" data-tex="y _ { 2 } = v _ { y } t _ { 2 } + \frac { 1 } { 2 } g t _ { 2 } ^ { 2 } = \frac { e U _ { 2 } L _ { 1 } L _ { 2 } } { d m v _ { 0 } ^ { 2 } } + \frac { 1 } { 2 } g \frac { L _ { 2 } ^ { 2 } } { v _ { 0 } ^ { 2 } } ."></span></p><p class="aexp">由于重力影响，电子离开偏转电场到荧光屏的过程中，沿垂直偏转极板方向位移增加量为<span class="tex" data-tex="\Delta y = y _ { 2 } - y _ { 1 } = \frac { 1 } { 2 } g \frac { L _ { 2 } ^ { 2 } } { v _ { 0 } ^ { 2 } }"></span></p><p class="aexp">由于重力的影响，电子离开偏转电场到荧光屏的过程中，沿垂直偏转极板方向位移的增加量与忽略电子所受重力时的位移的比值</p><p class="aexp">$<span class="tex" data-tex="
+\frac { \Delta y } { y _ { 1 } } = \frac { g L _ { 2 } d m } { 2 e U _ { 2 } L _ { 1 } } \approx 1 0 ^ { - 1 4 } .
+"></span>$</p><p class="aexp">即重力对电子打在荧光屏上的位置影响非常小，所以计算电子偏转量时可以忽略电子所受的重力.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="14" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">14.</b> 示波器是一种用来观察电信号的电子仪器，其核心部件是示波管，如图所示是示波管的原理图.示波管由电子枪、偏转电极和荧光屏组成，管内抽成真空.电子从灯丝K发射出来（初速度可不计），经电压为 <span class="tex" data-tex="U _ { 0 }"></span> 的加速电场加速后，以垂直于偏转电场的方向先后进入偏转电极 <span class="tex" data-tex="| Y Y ^ { \prime } |"></span> <span class="tex" data-tex="X X ^ { \prime }"></span> .当偏转电极 <span class="tex" data-tex="X X ^ { \prime }"></span> 、 <span class="tex" data-tex="Y Y ^ { \prime } ,"></span> 上都不加电压时，电子束从电子枪射出后，沿直线运动，打在荧光屏的中 <span class="tex" data-tex="心 O"></span>点，在那里产生一个亮斑.
+
+<img class="qimg" src="img/L04/p-43.jpg">
+
+甲示波管的结构
+
+乙 荧光屏(甲图中从右向左看)
+
+(1)只在偏转电极 <span class="tex" data-tex="| Y Y ^ { \prime } |"></span> 上加不变的电压 <span class="tex" data-tex="U _ { 1 }"></span> ，电子束能打在荧光屏上产生一个亮斑.已知偏转电极<span class="tex" data-tex="Y Y ^ { \prime }"></span> 的极板长为 <span class="tex" data-tex="L"></span> ，板间的距离为d， <span class="tex" data-tex="Y Y ^ { \prime }"></span> 间的电场可看做匀强电场.电子的电荷量为e，质量为 <span class="tex" data-tex="| m \rrangle"></span> ，不计电子的重力以及电子间的相互作用力.求电子刚飞出 <span class="tex" data-tex="Y Y ^ { \prime }"></span> 间电场时垂直于极板方向偏移的距离.
+
+（2)只在偏转电极 <span class="tex" data-tex="Y Y ^ { \prime }"></span> 上加 <span class="tex" data-tex="u = U _ { 1 }"></span> sint的交流电压，试在图中画出荧光屏上的图形
+
+<img class="qimg" src="img/L04/p-44.jpg">
+
+（3）在 <span class="tex" data-tex="Y Y ^ { \prime } ,"></span> 上加如左图所示的正弦交流电压，同时在X <span class="tex" data-tex="[ X ^ { \prime } ]"></span> 上加如中图所示的周期性变化的电压假设 <span class="tex" data-tex="U _ { X X ^ { \prime } } = - U _ { 2 }"></span> 和 <span class="tex" data-tex="U _ { X X ^ { \prime } } = U _ { 2 }"></span> 时，电子束分别打在荧光屏上的A、B两点，试在右图中画出荧光屏上的图形.
+
+<img class="qimg" src="img/L04/p-45.jpg">
+
+<img class="qimg" src="img/L04/p-46.jpg">
+
+<img class="qimg" src="img/L04/p-47.jpg"></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）</b></p><p class="aexp">（1）在加速电场中 <span class="tex" data-tex="e U _ { 0 } = \frac { 1 } { 2 } m v _ { 0 } ^ { 2 } - 0 ."></span></p><p class="aexp">在偏转电场中</p><p class="aexp">平行于极板方向 <span class="tex" data-tex="L = v _ { 0 } t"></span></p><p class="aexp">垂直于极板方向 <span class="tex" data-tex="a = { \frac { e U _ { 1 } } { d m } } \quad y = { \frac { 1 } { 2 } } a t ^ { 2 }"></span></p><p class="aexp">可得 <span class="tex" data-tex="y = \frac { U _ { 1 } L ^ { 2 } } { 4 U _ { 0 } d }"></span></p><p class="aexp">（2）</p><p class="aexp">（3）</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="15" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">15.</b> 如图所示，在水平向右的匀强电场中，质量为m的带电小球，以初速度v从M点竖直向上运动，通过N点时，速度大小为2v，方向与电场方向相反，则小球从M运动到N的过程（）
+
+<img class="qimg" src="img/L04/p-51.jpg"></p><p class="qopt">A. 动能增加 <span class="tex" data-tex="\frac { 1 } { 2 } m v ^ { 2 }"></span></p><p class="qopt">B. 机械能增加2 <span class="tex" data-tex="\mathit { l m v } ^ { 2 }"></span></p><p class="qopt">C. 重力势能增加 <span class="tex" data-tex="\frac { 3 } { 2 } m v ^ { 2 }"></span></p><p class="qopt">D. 电势能增加 <span class="tex" data-tex="2 m v ^ { 2 }"></span></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">小球的运动可以看成竖直方向的竖直上抛和水平方向的匀加速直线运动A选项:小球的动能增加量为 <span class="tex" data-tex="\frac { 1 } { 2 } m ( 2 v ) ^ { 2 } - \frac { 1 } { 2 } m v ^ { 2 } = \frac { 3 } { 2 } m v ^ { 2 }"></span> ，故A错误；B选项:除重力外，只有电场力做功，电场力做功等于小球机械能的增加量，则电场力做功等于水平方向小球动能的增加量 <span class="tex" data-tex="\frac { 1 } { 2 } m ( 2 v ) ^ { 2 } = 2 m v ^ { 2 }"></span> ，故B正确；C选项:在竖直方向，小球做竖直上抛运动，到达N点时竖直方向速度为0，竖直方向动能减小量为 <span class="tex" data-tex="\frac { 1 } { 2 } m v ^ { 2 }"></span> ，即重力势能增加 <span class="tex" data-tex="\frac { 1 } { 2 } m v ^ { 2 }"></span> ，故C错误；D选项:电场力做正功，电势能减小，故D错误；故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="16" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">16.</b> 平行板电容器的两个极板与水平地面成一角度，两极板与一个直流电源相连，若一个带电油滴恰能沿如图所示的水平直虚线通过该电容器，在此过程中，下列说法正确的是（）
+
+<img class="qimg" src="img/L04/p-52.jpg"></p><p class="qopt">A. 油滴所受的重力完全可以忽略不计</p><p class="qopt">B. 油滴运动的加速度大小不变、方向水平向左</p><p class="qopt">C. 油滴一直水平向右做匀速直线运动</p><p class="qopt">D. 油滴在电场中的电势能逐渐减小</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">对物体受力分析可知:</p><p class="aexp"><img class="qimg" src="img/L04/p-53.jpg"></p><p class="aexp">物体向右做匀减速运动，合力向左，电场力做负功，电势能变大故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="19" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">19.</b> 如图，一个带正电的物体m，由静止开始从斜面上A点下滑，滑到水平面BC上的D点停下来.已知物体与斜面及水平面间的动摩擦因数相同，不计物体经过B处时的机械能损失.现在ABC所在空间加竖直向下的匀强电场，再次让物体m从A点由静止开始下滑，结果物体在水平面上的 <span class="tex" data-tex="D ^ { \prime }"></span> 点停下来.关于 <span class="tex" data-tex="| D ^ { \prime } \rangle"></span> 点与D点的位置关系，以下说法正确的是()
+
+<img class="qimg" src="img/L04/p-55.jpg">
+
+<img class="qimg" src="img/L04/p-56.jpg"></p><p class="qopt">A. <span class="tex" data-tex="D ^ { \prime }"></span> 点一定在D点左侧</p><p class="qopt">B. <span class="tex" data-tex="D ^ { \prime } ,"></span> 点可能在D点右侧</p><p class="qopt">C. <span class="tex" data-tex="D ^ { \prime } ,"></span> 点一定与D点重合</p><p class="qopt">D. 无法确定 <span class="tex" data-tex="D ^ { \prime } )"></span> 点在D点左侧还是右侧</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">方法一:设AB斜面与水平方向夹角为θ，长度为s，BD段长度为L，根据动能定理得<span class="tex" data-tex="m g s \sin \theta - \mu m g \cos \theta s - \mu m g L = 0"></span> 有电场时，设 <span class="tex" data-tex="\cdot B D ^ { \prime }"></span> 段长度为L，根据动能定理得<span class="tex" data-tex="(mg + Eq)s\sin\theta - \mu(mg + Eq)\cos\theta s - \mu(mg + Eq)L&#x27; = 0"></span> ，解得， <span class="tex" data-tex="L ^ { \prime } = L"></span> ，所以 <span class="tex" data-tex="D ^ { \prime } ,"></span> 点与D点重合，C正确</p><p class="aexp">故选C.</p><p class="aexp">方法二: <span class="tex" data-tex="mgS_{AB}\sin\theta-\mu mgS_{AB}\cos\theta-\mu mgS_{BD}=0"></span></p><p class="aexp">加电场时:</p><p class="aexp">$<span class="tex" data-tex="
+( m g + q E ) S _ { A B } \sin \theta - \mu ( m g + q E ) S _ { A B } \cos \theta - \mu ( m g + q E ) S _ { B D } = 0 \textcircled { 2 }
+"></span>$</p><p class="aexp">将两式对比得到， <span class="tex" data-tex="S _ { B D } = S _ { B D ^ { \prime } }"></span> ，则D'点一定与D点重合.故C正确；</p><p class="aexp">故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="20" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">20.</b> 如图所示的是一质量为m，所带电荷量为+g的小球用长为L的绝缘细线拴接，另一端固定在O点整个装置处在水平向右的匀强电场中.现将小球拉直放至与O等高的水平位置A点，将小球由静止释放，小球恰能摆到与竖直方向成θ角的位置，如图所示，由此可以判定（）
+
+<img class="qimg" src="img/L04/p-57.jpg"></p><p class="qopt">A. 小球在下摆过程中机械能守恒</p><p class="qopt">B. 小球在经过最低点时速度最大</p><p class="qopt">C. 匀强电场的电场强度 <span class="tex" data-tex="E = { \frac { m g \tan \theta } { q } }"></span></p><p class="qopt">D. 小球向左摆动过程中机械能减少</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">根据动能定理得 <span class="tex" data-tex="mgL\cos\theta - EqL(1 + \sin\theta) = 0"></span> ，解得 <span class="tex" data-tex="E = \frac{mg\cos\theta}{q(1 + \sin\theta)}"></span> ，故C错误；小球下摆过程中电场力做负功，机械能减小，故A错误；细线方向与重力和电场力合力方向相同时，小球的动能最大，故B错误；小球向左摆过程中电场力做负功，所以机械能减小，故D正确.故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="21" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">21.</b> 如图所示，长度为的轻绳上端固定在0点，下端系一质量为m，电荷量为+q的小球.整个装置处于水平向右，场强大小为 <span class="tex" data-tex="\frac { 3 m g } { 4 q }"></span> 的匀强电场中.
+
+<img class="qimg" src="img/L04/p-58.jpg">
+
+(1）求小球在电场中受到的电场力大小 <span class="tex" data-tex=". F"></span>
+
+(2）当小球处于图中A位置时，保持静止状态.若剪断细绳，求剪断瞬间小球的加速度大小a
+
+(3）现把小球置于图中位置B处，使OB沿着水平方向，轻绳处于拉直状态.小球从位置B无初速度释放.不计小球受到的空气阻力.求小球通过最低点时的速度大小v</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）</b></p><p class="aexp">（1）小球所受的电场力 <span class="tex" data-tex="F = q E = { \frac { 3 } { 4 } } m g"></span></p><p class="aexp">（2）根据平行四边形定则小球受到的重力和电场力的的合力</p><p class="aexp">$<span class="tex" data-tex="
+F_{ 合 } = \sqrt{(mg)^2 + (qE)^2} = \frac{5}{4}mg
+"></span>$</p><p class="aexp">根据牛顿第二定律 <span class="tex" data-tex="F_{ 合 } = ma"></span></p><p class="aexp">所以，小球的加速度 <span class="tex" data-tex="i a = { \frac { 5 } { 4 } } g"></span></p><p class="aexp">(3)根据动能定理有 <span class="tex" data-tex="\stackrel { 2 } { m g l - q E l } = \frac { 1 } { 2 } m v ^ { 2 } - 0 ."></span></p><p class="aexp">解得 <span class="tex" data-tex="v = { \frac { \sqrt { 2 g l } } { 2 } }"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="22" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">22.</b> 如图所示，在沿水平方向的匀强电场中有一固定点O，用一根长度为 <span class="tex" data-tex="l = 0.20 m"></span> 的绝缘轻线把质量为 <span class="tex" data-tex="m = 0 . 1 0 \mathrm { k g }"></span> ，带有正电荷的金属小球悬挂在O点，小球静止在B点时轻线与竖直方向的夹角为<span class="tex" data-tex="\theta = 3 7 ^ { \circ }"></span> ，现将小球拉至位置A，使轻线水平张紧后由静止释放 <span class="tex" data-tex="g  取  10  m/s ^2 , \sin 37^\circ = 0.60"></span>
+
+<span class="tex" data-tex="\cos 3 7 ^ { \circ } = 0 . 8 0"></span> .求:
+
+<img class="qimg" src="img/L04/p-59.jpg">
+
+(1）小球所受电场力的大小.
+
+(2）小球通过最低点C时的速度大小.
+
+(3)小球通过最低点C时轻线对小球的拉力</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）0.75N（2）</b></p><p class="aexp">（1）小球受重力mg、电场力F和拉力T，其静止时受力如图所示:</p><p class="aexp"><img class="qimg" src="img/L04/p-60.jpg"></p><p class="aexp">根据共点力平衡条件有: <span class="tex" data-tex="F = mg \tan 37^{\circ} = 0.75  N"></span></p><p class="aexp">(2）设小球到达最低点时的速度为v，小球从水平位置运动到最低点的过程中，根据动能定理有: <span class="tex" data-tex="m g l - F l = { \frac { 1 } { 2 } } m v ^ { 2 }"></span> •1解得: <span class="tex" data-tex="v = \sqrt{2gl(1 - \tan 37^{\circ})} = 1.0  m/s"></span></p><p class="aexp">(3）设小球通过最低点C时细线对小球的拉力大小为 <span class="tex" data-tex="1 T ^ { \prime }"></span>根据牛顿第二定律有 <span class="tex" data-tex="T ^ { \prime } - m g = m { \frac { v ^ { 2 } } { l } }"></span>解得: <span class="tex" data-tex="T ^ { \prime } = 1 . 5 \mathrm { N }"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="23" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">23.</b> 如图所示，在地面上方的水平匀强电场中，一个质量为m，电荷量为+q的小球，系在一根长为L的绝缘细线一端，可以在竖直平面内绕O点做圆周运动，AB为圆周的水平直径，CD为竖直直径.已知重力加速度为g，电场强度 <span class="tex" data-tex="E = { \frac { m g } { q } }"></span> ，不计空气阻力，下列说法正确的是（(）
+
+<img class="qimg" src="img/L04/p-61.jpg"></p><p class="qopt">A. 若小球在竖直平面内绕O点恰好做完整圆周运动，则它运动过程中的最小速度 <span class="tex" data-tex="v _ { \mathrm { m i n } } = \sqrt { g L }"></span></p><p class="qopt">B. 若小球在竖直平面内绕O点做圆周运动，则小球运动到D点时机械能最大</p><p class="qopt">C. 若将小球在A点由静止开始释放，它将在ACBD圆弧上往复运动</p><p class="qopt">D. 若剪断细线将小球在A点以大小为 <span class="tex" data-tex="\sqrt { g L }"></span> 的速度竖直向上抛出，它将能够到达B点</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">A选项:由于电场强度 <span class="tex" data-tex="E = { \frac { m g } { q } }"></span> ，故 <span class="tex" data-tex="\mathbf { \mathit { i } } m \mathbf { \mathit { g } } = E \mathbf { \mathit { q } }"></span> ，物体的加速度大小为 <span class="tex" data-tex="a = { \sqrt { 2 g } }"></span> ，故若小球在竖直平面内绕O点做圆周运动，则它运动的最小速度为v，则有: <span class="tex" data-tex="{ \sqrt { 2 } } m g = { \frac { m v ^ { 2 } } { L } }"></span> ，解得，<span class="tex" data-tex="v = { \sqrt { { \sqrt { 2 } } g L } }"></span> ，故A错误；B选项:除重力和弹力外其它力做功等于机械能的增加值，若小球在竖直平面内绕O点做圆周运动，则小球运动到B点时，电场力做功最多，故到B点时的机械能最大，故B错误；C选项:小球受合力方向与电场方向夹角 <span class="tex" data-tex="4 5 ^ { \circ }"></span> 斜向下，故若将小球在A点由静止开始释放，它将沿合力方向做匀加速直线运动，故C错误；D 选项:小球运动的最小速度为 <span class="tex" data-tex="v = { \sqrt { \sqrt { 2 } g L } }"></span> 若将小球在A点以大小为 <span class="tex" data-tex="\sqrt { g L }"></span> 的速度竖直向上抛出，小球将不会沿圆周运动，因此小球在竖直方向做竖直上抛，水平方向做匀加速，当竖直上抛合位移为0时，小球刚好运动到B点，故D正确.故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="24" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">24.</b> 如图所示，一带电小球用丝线悬挂在水平方向的匀强电场中，当小球静止后把悬线烧断，则小球在电场中将作()
+
+<img class="qimg" src="img/L04/p-62.jpg"></p><p class="qopt">A. 自由落体运动</p><p class="qopt">B. 曲线运动</p><p class="qopt">C. 沿着悬线的延长线作匀加速直线运动</p><p class="qopt">D. 变加速直线运动</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">方法一: <span class="tex" data-tex="F_{ 合 }"></span> 与mg均为恒力，其合力 <span class="tex" data-tex="F_{ 合 } = \sqrt{ \left( qE \right)^2 + \left( mg \right)^2 }"></span> ，方向指向悬线延长线故选C.</p><p class="aexp">方法二:悬线烧断前，小球受重力、拉力、电场力平衡，重力和电场力的合力与拉力等值反向；烧断细线，物体受重力、电场力，两个力合力恒定，沿细线方向，合力方向与速度方向在同一条直线上，所以物体沿着悬线的延长线做匀加速直线运动，所以C选项正确，ABD错误</p><p class="aexp">方法三:悬线烧断前小球静止，所以受合外力为零，即重力和电场力的合力沿悬线的反向延长线且为恒力；烧断后重力和电场力不变，小球从静止开始沿悬线的延长线做初速为零的匀加速运动，故C正确.</p><p class="aexp">故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="25" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">25.</b> 如图所示，在沿水平方向的匀强电场中有一固定点O，用一根长度为l=0.20m的绝缘轻线把质量<span class="tex" data-tex="m = 0 . 1 0 \mathrm { k g }"></span> 、带有正电荷的金属小球悬挂在O点，小球静止在B点时轻线与竖直方向的夹角 <span class="tex" data-tex="\theta = 3 7 ^ { \circ }"></span>.现将小球拉至位置A，使轻线水平张紧后由静止释放.取 <span class="tex" data-tex="\sin 37^{\circ} = 0.6 , \cos 37^{\circ} = 0.8"></span>
+
+<span class="tex" data-tex="g = 10  m/s ^2"></span> .求:
+
+<img class="qimg" src="img/L04/p-63.jpg">
+
+(1)小球所受电场力的大小.
+
+(2)小球通过最低点C时的速度大小.
+
+(3)小球通过最低点C时轻线对小球的拉力大小.</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）</b></p><p class="aexp">（1）小球受重力mg、电场力F和拉力T，其静止时受力如图所示</p><p class="aexp">根据共点力平衡条件有: <span class="tex" data-tex="F = mg \tan 37^{\circ} = 0.75  N"></span></p><p class="aexp"><img class="qimg" src="img/L04/p-64.jpg"></p><p class="aexp">(2）设小球到达最低点时的速度为v，小球从水平位置运动到最低点的过程中，根据动能定理有: <span class="tex" data-tex="m g l - F l = { \frac { 1 } { 2 } } m v ^ { 2 }"></span> 解得: <span class="tex" data-tex="v = \sqrt{2gl(1 - \tan 37^{\circ})} = 1.0  m/s"></span> (3）设小球通过最低点C时细线对小球的拉力大小为 <span class="tex" data-tex="1 T ^ { \prime }"></span>根据牛顿第二定律有: <span class="tex" data-tex="T ^ { \prime } - m g = m { \frac { v ^ { 2 } } { l } }"></span>解得: <span class="tex" data-tex="T ^ { \prime } = 1 . 5 \mathrm { N }"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="26" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">26.</b> 一质量为m的带电液滴以竖直向下的初速度 <span class="tex" data-tex="[ v _ { 0 } ]"></span> 进入某电场中.由于电场力和重力的作用，液滴沿竖直方向下落一段距离h后，速度变为0.在此过程中，以下判断正确的是（重力加速度为g）（）
+
+<img class="qimg" src="img/L04/p-65.jpg"></p><p class="qopt">A. 液滴一定带负电</p><p class="qopt">B. 重力对液滴做的功为 <span class="tex" data-tex="\frac { 1 } { 2 } m { v _ { 0 } } ^ { 2 } + m g h"></span></p><p class="qopt">C. 合外力对液滴做的功为 <span class="tex" data-tex="- { \frac { 1 } { 2 } } m { v _ { 0 } } ^ { 2 }"></span></p><p class="qopt">D. 液滴的机械能减少了 <span class="tex" data-tex="\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \"></span></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">A.因为电场力和重力都是恒力，液滴沿竖直方向下落一段距离h后，速度变为0，说明液滴一定做减速运动，它受到的电场力的方向一定向上，由于电场的方向向上，所以液滴带正电，故A错误；B.带电液滴下落h高度，重力做功 <span class="tex" data-tex="W _ { \mathrm { G } } = m g h"></span> ，故B错误；C.由动能定理得: <span class="tex" data-tex="W_{ 合 } = \Delta E_{ k } = 0 - \frac{1}{2}mv_{0}^{2}"></span> ，所以C选项是正确的；D.由功能关系: <span class="tex" data-tex="W_{ 电 } = -mgh - \frac{1}{2}mv_{0}^{2}"></span> ，所以电场力做负功，其值为 <span class="tex" data-tex="- \frac { 1 } { 2 } m v _ { 0 } ^ { 2 } - m g h"></span> ，根据除重力以外的力做功，导致机械能变化，可以知道，液滴的机械能减少，减少了 <span class="tex" data-tex="\frac { 1 } { 2 } m v _ { 0 } ^ { 2 } + m g h"></span>故D选项错误.</p><p class="aexp">故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="27" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">27.</b> 在方向水平、足够大的匀强电场中，一不可伸长的绝缘细线的一端连着一个质量为m、带电量为q的带电小球，另一端固定于O点，细线长为L，平衡时细线与竖直方向的夹角成30°.规定小球运动到电场最右端电势能为零，最低端重力势能为零
+
+<img class="qimg" src="img/L04/p-67.jpg">
+
+(1)电场强度的大小.
+
+(2）给小球一个速度，使得小球恰好能做圆周运动，小球在什么位置电势能和重力势能之和最大？最大值是多少</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）</b></p><p class="aexp">（1）带电小球在重力、电场力和细线的拉力的作用下处于平衡，受力如图</p><p class="aexp"><img class="qimg" src="img/L04/p-68.jpg"></p><p class="aexp">则有 <span class="tex" data-tex="qE = mg \tan 30^{\circ}"></span></p><p class="aexp">解得 <span class="tex" data-tex="E = { \frac { \sqrt { 3 } m g } { 3 q } }"></span> 4</p><p class="aexp">(2）将电场和重力场的复合场等效成一个新的重力场，场的方向即为小球静止时绳的方向斜向右下，</p><p class="aexp">此时 <span class="tex" data-tex="\tau g ^ { \prime } = \frac { 2 \sqrt { 3 } } { 3 } g ^ { \prime }"></span> I</p><p class="aexp"><img class="qimg" src="img/L04/p-69.jpg"></p><p class="aexp">最高点如图所示A点，运动过程中，重力势能，电势能，动能三者之和保持不变，电势能和重力势能之和最大，即动能最小，故图中A点动能最小，</p><p class="aexp">故电势能和重力势能之和最大，</p><p class="aexp">$<span class="tex" data-tex="
+E _ { \mathrm { p m a x } } = m g L ( 1 + \cos 3 0 ^ { \circ } ) + E q L ( 1 + \sin 3 0 ^ { \circ } ) = m g L ( \sqrt { 3 } + 1 ) .
+"></span>$</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="28" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">28.</b> 如图1所示，一长为l且不可伸长的绝缘细线，一端固定于 <span class="tex" data-tex="\cdot O _ { i }"></span> 点，另一端拴一质量为m的带电小球.空间存在一场强为E、方向水平向右的匀强电场.当小球静止时，细线与竖直方向的夹角为 <span class="tex" data-tex="1 \theta = 3 7 ^ { \circ }"></span>.已知重力加速度为g， <span class="tex" data-tex="\sin 37^{\circ} = 0.6 , \cos 37^{\circ} = 0.8"></span>
+
+<img class="qimg" src="img/L04/p-70.jpg">
+
+图1
+
+(1）判断小球所带电荷的性质，并求出小球所带的电荷量 <span class="tex" data-tex="\pmb { q }"></span>
+
+(2）如图2所示，将小球拉至A点，使细线处于水平拉直状态.释放小球，小球由静止开始向下摆动，当小球摆到B点时速度恰好为零.
+
+<img class="qimg" src="img/L04/p-71.jpg">
+
+图2
+
+①求小球摆动过程中最大速度 <span class="tex" data-tex="\mathbf { \nabla } ^ { \prime } v _ { \mathbf { m } }"></span> 的大小.
+
+②三位同学对小球摆动到B点时所受合力的大小 <span class="tex" data-tex="\cdot F_{ 合 }"></span> 进行了讨论:第一位同学认为<span class="tex" data-tex="F_{ 合 } &gt; mg"></span> ；第二位同学认为 <span class="tex" data-tex="F_{ 合 }  R，则小球一定能到达B点C. 若小球到达C点时对轨道压力为6mg，则 "></span>H = { \frac { 9 } { 2 } } R<span class="tex" data-tex=" D. 若H = 3R，则小球到达C点时对轨道压力为 "></span>5 m g$</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">A 选项:若H=R，假设小球从最高点能到C点，根据动能定理<span class="tex" data-tex="mg(H + R) - qER = \frac{1}{2}mv_{C}^{2} - 0"></span> ，结合 <span class="tex" data-tex="E = { \frac { 2 m g } { q } }"></span> ，解得 <span class="tex" data-tex="\cdot v _ { C } = 0"></span> ，故在C点需要的向心力为零，但电场力和重力的合力向上，大于需要的向心力，小球不能沿着轨道过C点，说明球到达C点前已经离开了轨道，故A错误；B选项:</p><p class="aexp">小球刚好能到B点时，由弹力提供向心力，则满足过B点的速度 <span class="tex" data-tex="\dot { \boldsymbol { v } } _ { B } \geqslant 0"></span> 对小球由A点正上方高为H处到B的全过程应用动能定理有 <span class="tex" data-tex="\mathit { l m g } H - q E R = \frac { 1 } { 2 } m v _ { B } ^ { 2 } - 0 ."></span> ，联立 <span class="tex" data-tex="E = { \frac { 2 m g } { q } }"></span> 可得 <span class="tex" data-tex="h \geqslant 2 R"></span>，故B错误；</p><p class="aexp">C选项:过C点的压力为6mg，则由牛顿第三定律知轨道的支持力为6mg，对C点受力分析有<span class="tex" data-tex="N + q E - m g = m { \frac { v _ { C } ^ { 2 } } { R } }"></span> ，从初始位置到C由动能定理有 <span class="tex" data-tex="\mathrm { \mathit { l m g } } ( H + R ) - q E R = \frac { 1 } { 2 } m v _ { C } ^ { 2 } - 0"></span> ，解得 <span class="tex" data-tex="H = { \frac { 9 } { 2 } } R"></span> ，故C正确；</p><p class="aexp">D 选项:若H = 3R，对球从初始位置到C过程根据动能定理有，<span class="tex" data-tex="mg(H + R) - qER = \frac{1}{2}mv_{C}^{2} - 0"></span> 解得 <span class="tex" data-tex="v _ { C } { &#x27; } = 2 { \sqrt { g R } }"></span> 在C点合力提供向心力，故<span class="tex" data-tex="N + q E - m g = m \frac { m \not { \mathrm { c } } ^ { 2 } } { R } ."></span> ，可得 <span class="tex" data-tex="N = 3 m g"></span> ，根据牛顿第三定律，压力为 <span class="tex" data-tex="3 m g"></span> ，故D错误故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="31" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">31.</b> 在电场强度大小为E的匀强电场中，将一个质量为m、电量为q的小球由静止开始释放，它沿与竖直方向成θ角的直线做斜向下匀加速运动.下列关于对带电小球的电势能 <span class="tex" data-tex="E _ { 1 }"></span> 和机械能 <span class="tex" data-tex="E _ { 2 }"></span> 的变化情况的判断中，正确的是() A. 若 <span class="tex" data-tex="\tan \theta = { \frac { q E } { m g } }"></span> ，则 <span class="tex" data-tex="E _ { 1 }"></span> 和 <span class="tex" data-tex="E _ { 2 }"></span> 都增加 B. 若 <span class="tex" data-tex="\sin \theta = { \frac { q E } { m g } }"></span> ，则 <span class="tex" data-tex="E _ { 1 }"></span> 和 <span class="tex" data-tex="E _ { 2 }"></span> 都不变C. 若 <span class="tex" data-tex="\sin \theta  { \frac { q { \tilde { E } } } { m g } }"></span> ，则 <span class="tex" data-tex="E _ { 1 }"></span> 增加， <span class="tex" data-tex="E _ { 2 }"></span> 减少</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">A选项: <span class="tex" data-tex="\tan \theta = { \frac { E q } { m g } }"></span> ，有两种情况，如图所示</p><p class="aexp"><img class="qimg" src="img/L04/p-74.jpg"></p><p class="aexp">①电场力做正功，电势能 <span class="tex" data-tex="E _ { 1 }"></span> 减小，机械能 <span class="tex" data-tex="E _ { 2 }"></span> 增加；②电场力做负功，电势能 <span class="tex" data-tex="E _ { 1 }"></span> 增大，机械能 <span class="tex" data-tex="E _ { 2 }"></span>减小，故A错误；</p><p class="aexp">B选项: <span class="tex" data-tex="\sin \theta = { \frac { E q } { m g } }"></span> 如图所示，电场力与运动方向垂直，电场力不做功， <span class="tex" data-tex="E _ { 1 }"></span> 与 <span class="tex" data-tex="E _ { 2 }"></span> 都不变，故B正确；</p><p class="aexp"><img class="qimg" src="img/L04/p-75.jpg"></p><p class="aexp">C选项: <span class="tex" data-tex="\sin \theta  { \frac { E q } { m g } }"></span> 的情况，故D错误</p><p class="aexp">故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="32" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">32.</b> 如图所示，O、A、B、C为一粗糙绝缘水平面上的四点，不计空气阻力，一电荷量为一Q的点电荷固定在O点，现有一质量为m、电荷量为一Q的小金属块（可视为质点），从A点由静止沿它们的连线向右运动，到B点时速度最大，其大小为 <span class="tex" data-tex="| v _ { \mathtt { m a x } }"></span> ，小金属块最后停止在C点.已知小金属块与水平面间的动摩擦因数为μ、AB间距离为L、静电力常量为k，则(）
+
+<img class="qimg" src="img/L04/p-77.jpg"></p><p class="qopt">A. 在点电荷-Q形成的电场中，A、B两点间的电势差为 <span class="tex" data-tex="\frac { 2 \mu m g L + m v ^ { 2 } { } _ { \mathrm { m a x } } } { 2 q }"></span></p><p class="qopt">B. 在小金属块由A向C运动的过程中，电势能先增大后减小</p><p class="qopt">C. OB间的距离为 <span class="tex" data-tex="\sqrt { \frac { k Q q } { \mu m g } }"></span></p><p class="qopt">D. 从B到C的过程中，小金属块的动能全部转化为电势能</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">A选项:滑块从A到B过程，由动能定理得 <span class="tex" data-tex="- q U _ { A B } - \mu m g L = \frac { 1 } { 2 } m v ^ { 2 } - 0 ."></span> 得A、B两点间的电势差 <span class="tex" data-tex="U _ { A B } = - \frac { 2 \mu m g L + m v _ { \mathrm { ~ m ~ } } ^ { 2 } } { 2 q }"></span> ，故A错误；</p><p class="aexp">B选项:小金属块由A点向O点运动的过程中，电场力一直做正功，电势能一直减小，故B错误；</p><p class="aexp">C选项:由题意知，A到B过程，金属块做减速运动，B到O过程做加速运动，在B点金属块所受的滑动摩擦力与库仑力平衡，则有 <span class="tex" data-tex="i \mu m g = k { \frac { Q q } { r ^ { 2 } } }"></span> ，得 <span class="tex" data-tex="\mathbf { : } r = { \sqrt { \frac { k Q q } { \mu m g } } }"></span> ，故C正确；D选项:从B到C的过程中，小金属块的动能全部转化为电势能和内能，故D错误故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="33" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">33.</b> 如图所示，质量为m的带负电的小物块处于倾角为37°的光滑斜面上，当整个装置处于竖直向下的匀强电场中时，小物块恰处于静止.现将电场方向突然改为水平向右，而场强大小不变，则（)
+
+<img class="qimg" src="img/L04/p-78.jpg"></p><p class="qopt">A. 小物块仍静止</p><p class="qopt">B. 小物块沿斜面加速上滑</p><p class="qopt">C. 小物块沿斜面加速下滑</p><p class="qopt">D. 小物块将脱离斜面运动</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">电场向下时，小球处于平衡状态，由于斜面光滑，若小球受弹力，则不可以平衡，故小球只能受重力和向上的电场力而处于平衡，故电场力F=mg；当电场方向水平向右时，电场力水平向左，因电场力等于重力，故合力方向沿与水平地面成45°的方向上，如图所示，将合力再沿斜面和垂直于斜面分解，则可知垂直斜面方向受力平衡，合力沿斜面方向，故物体沿斜面向下加速运动，故选项C正确，ABD错误故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="34" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">34.</b> 如图所示，水平放置的平行板电容器两极板间距为d，一质量为m、电荷量为一q的带负电微粒，从上极板M的边缘以初速度v0射入，它恰好沿直线运动并从下极板N的边缘射出，则下列说法正确的是（）
+
+<img class="qimg" src="img/L04/p-79.jpg"></p><p class="qopt">A. 微粒的加速度不为零</p><p class="qopt">B. 微粒的电势能减少了mgd</p><p class="qopt">C. 两极板间的电势差为 <span class="tex" data-tex="\frac { m g d } { q }"></span></p><p class="qopt">D. M板的电势低于N板的电势</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">由题目可知，微粒做匀速直线运动，加速度为零，故A错误；重力做功为mgd，微粒的重力势能减小，动能不变，根据能量守恒定理可知，微粒的电势能增加了 <span class="tex" data-tex="i m g d"></span> ，故B错误；由以上可知微粒的电势能增加量 <span class="tex" data-tex="\Delta E _ { \mathrm { p } } = m g d"></span> ，又 <span class="tex" data-tex="\Delta E _ { \mathrm { p } } = q U"></span> ，得到两极板的电势差 <span class="tex" data-tex="i U = { \frac { m g d } { q } }"></span>，故C正确；有题目可知电场力方向竖直向上，微粒带负电，电场强度方向竖直向下，M板的电势高于N板的电势，故D错误.故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="36" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">36.</b> 如图所示，一个质量为m带正电的小球处于水平方向的匀强电场中，电场强度的大小为E，小球的带电量 <span class="tex" data-tex="i q = { \frac { 4 m g } { 3 E } }"></span> .将小球以初速度 <span class="tex" data-tex="i v _ { 0 } ,"></span> 竖直向上抛出，重力加速度为g.求:
+
+<img class="qimg" src="img/L04/p-82.jpg">
+
+(1)小球经过多长时间到达最高点.
+
+(2)小球运动到与出发点等高的水平面时与出发点的距离
+
+(3)小球运动过程中最小速度的大小.</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）</b></p><p class="aexp">（1）小球竖直方向向上抛运动: <span class="tex" data-tex="t _ { 1 } = \frac { v _ { 0 } } { g }"></span></p><p class="aexp">(2）小球在水平方向上做初速度为O的匀加速直线运动 <span class="tex" data-tex="E q = m a"></span></p><p class="aexp">得到 <span class="tex" data-tex="a = { \frac { 4 } { 3 } } g"></span> 1</p><p class="aexp">小球运动到与出发点等高的水平面所用时间为 <span class="tex" data-tex="t = \frac { 2 v _ { 0 } } { g }"></span></p><p class="aexp">此时与出发点的距离为: <span class="tex" data-tex="x = \frac { 8 v _ { 0 } ^ { 2 } } { 3 g }"></span></p><p class="aexp">（3）小球在电场中的受力如图所示:</p><p class="aexp"><img class="qimg" src="img/L04/p-83.jpg"></p><p class="aexp"><img class="qimg" src="img/L04/p-84.jpg"></p><p class="aexp"><span class="tex" data-tex="\tan \theta = { \frac { 3 } { 4 } } ,"></span></p><p class="aexp">当速度方向与合力方向垂直时，速度最小.</p><p class="aexp">把最小速度沿水平方向和竖直方向分解为 <span class="tex" data-tex="| v _ { x } |"></span> 和 <span class="tex" data-tex="v _ { y }"></span></p><p class="aexp">则: <span class="tex" data-tex="\tan \theta = { \frac { v _ { x } } { v _ { y } } } = { \frac { a t } { v _ { 0 } - g t } } = { \frac { 3 } { 4 } }"></span> I</p><p class="aexp">得到: <span class="tex" data-tex="t = \frac { 9 { v _ { 0 } } ^ { 5 } } { 2 5 g }"></span> 1</p><p class="aexp">此时 <span class="tex" data-tex="v _ { x } = a t = { \frac { 1 2 v _ { 0 } } { 2 5 } } , v _ { y } = v _ { 0 } - g t = { \frac { 1 6 v _ { 0 } } { 2 5 } } ."></span> 1</p><p class="aexp">$<span class="tex" data-tex="
+v _ { m } = { \sqrt { v _ { x } ^ { 2 } + v _ { y } ^ { 2 } } } = { \frac { 4 v _ { 0 } } { 5 } }
+"></span>$</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="37" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">37.</b> 如图所示，一绝缘轨道由一段足够长的水平光滑的直杆MN和一半径为R的光滑半圆环MAP组成，固定在竖直平面内.现将一质量为m的带正电荷的小环套在MN杆上，由D点静止释放，刚好能到达P点.已知小环所受的电场力为重力的 <span class="tex" data-tex="\frac { 1 } { 2 }"></span>
+
+<img class="qimg" src="img/L04/p-85.jpg">
+
+(1)求DM间的距离.
+
+(2)小环运动到A点受到轨道的支持力.
+
+（3）若将小环由M点右侧Q处静止释放，小环从P处射出后第一次落点在水平直杆MN上，求Q点距M点的最近距离.</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）4R（2）</b></p><p class="aexp">（1）小环刚好到达P点时，速度为零.设DM距离为x，对小环从D点到P点过程，由动能定理得<span class="tex" data-tex="q E x - 2 m g R = 0 - 0"></span> 1又由题意 <span class="tex" data-tex="q E = { \frac { 1 } { 2 } } m g"></span>联立解得， <span class="tex" data-tex="x = 4 R"></span></p><p class="aexp">（2）从P到A点，由动能定理得 <span class="tex" data-tex="q E R + m g R = \frac { 1 } { 2 } m v _ { A } ^ { 2 }"></span>在A点，由牛顿第二定律得 <span class="tex" data-tex="N - q E = { \frac { m v _ { A } ^ { 2 } } { R } }"></span>得 <span class="tex" data-tex="\cdot N = { \frac { 7 } { 2 } } m g ."></span></p><p class="aexp">(3）小环从P处射出后，在水平方向为匀减速运动.设水平位移为x， <span class="tex" data-tex="x = v_{0}t + \frac{1}{2}at^{2} = v_{0}t + (-\frac{1}{2}g)t^{2}"></span>刚好落到M点时， <span class="tex" data-tex="x = 0 = v_{0}t + (-\frac{1}{2}g)t^{2}"></span>竖直方向为自由落体 <span class="tex" data-tex="2 R = { \frac { 1 } { 2 } } g t ^ { 2 }"></span>解得: <span class="tex" data-tex="v _ { 0 } = { \sqrt { g R } }"></span>设Q点到M点的距离为L，则由动能定理 <span class="tex" data-tex="E q L - m g 2 R = \frac { 1 } { 2 } m v _ { 0 } ^ { 2 }"></span> 可得: <span class="tex" data-tex="L = 5 R"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="38" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">38.</b> 如图所示，在水平方向的匀强电场中，有一带电体P自O点竖直向上射出，它的初动能为4J，当它上升到最高点M时，它的动能为5J，则物体折回通过与O在同一水平线上的 <span class="tex" data-tex="| O |"></span> 点时，其动能为（）
+
+<img class="qimg" src="img/L04/p-86.jpg"></p><p class="qopt">A. 9J</p><p class="qopt">B. 14J</p><p class="qopt">C. 19J</p><p class="qopt">D. 24J</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">竖直方向:粒子做竖直上抛运动，则运动时间 <span class="tex" data-tex="t _ { 1 } = { \frac { v } { g } }"></span> 水平方向:粒子做初速度为零的匀加速直线运动.水平位移: <span class="tex" data-tex="x _ { 1 } = \frac { 1 } { 2 } a t _ { 1 } ^ { 2 }"></span> ，上升的过程电场力做功: <span class="tex" data-tex="W _ { 1 } = q E x _ { 1 }"></span> ，最高点时，竖直方向的速度为0，故小球的动能与电场力做的功相等，即: <span class="tex" data-tex="W _ { 1 } = 5 \mathrm { J }"></span> 下降的过程中，竖直方向做自由落体运动，与竖直上抛是对称的所以下降的时间: <span class="tex" data-tex="t _ { 2 } = t _ { 1 }"></span> 水平方向的总位移:<span class="tex" data-tex="x _ { 2 } = \frac { 1 } { 2 } a ( t _ { 1 } + t _ { 2 } ) ^ { 2 } = 4 x _ { 1 }"></span> ，全过程中电场力做功: <span class="tex" data-tex="W_{2}=qEx_{2}=4qEx_{1}=4W_{1}=20J"></span> ，全过程中，重力做功为0，根据动能定理: <span class="tex" data-tex="W_{2}=E_{\mathrm{k 末 }}-E_{\mathrm{k 初 }}"></span> 所以: <span class="tex" data-tex="E_{\mathrm{k 末 }} = E_{\mathrm{k 初 }} + W_{2} = 24\mathrm{J}"></span>物体折回通过与O点在同一水平线上的O点时，动能为24J故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="39" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">39.</b> 如图所示，在A点固定一正电荷，电量为Q，在离A高度为H的C处由静止释放某带同种电荷的液珠，开始运动瞬间的加速度大小恰好为重力加速度g，已知静电常量为k，两电荷均可看成点电荷，不计空气阻力.求:
+
+(1）请分析释放液珠瞬间，它的加速度方向？求液珠的比荷（即电荷量与质量的比）
+
+(2）液珠速度最大时离A点的距离h.
+
+(3）若已知在点电荷Q的电场中，某点的电势可表示成 <span class="tex" data-tex="\varphi = { \frac { k Q } { r } }"></span> ，其中r为该点到Q的距离（选无限远的电势为零）.求液珠能到达的最高点B离A点的高度 <span class="tex" data-tex="\dot { \boldsymbol { r } } _ { B }"></span></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）加速度方向向上，</b></p><p class="aexp">（1）液珠开始运动的加速度大小为g，可知液珠在C处释放时加速度方向向上，</p><p class="aexp">设液珠的电量为q，质量为m，有 <span class="tex" data-tex="k \frac { \dot { Q } q } { H ^ { 2 } } - m g = m g"></span> 解得比荷为: <span class="tex" data-tex="\frac { q } { m } = \frac { 2 g H ^ { 2 } } { k Q }"></span></p><p class="aexp">（2）当液珠速度最大时，库仑力与重力相等，有: <span class="tex" data-tex="k { \frac { Q q } { { \it h } ^ { 2 } } } = m g"></span> ，解得比荷为: <span class="tex" data-tex="h = \sqrt { 2 } H"></span></p><p class="aexp">（3）设CB间的电势差为 <span class="tex" data-tex="| U _ { C B }"></span> ，有: <span class="tex" data-tex="U _ { C B } = \varphi _ { C } - \varphi _ { B } \stackrel { n } { = } \frac { k Q } { H } - \frac { k Q } { r _ { B } }"></span></p><p class="aexp">根据动能定理有: <span class="tex" data-tex="qU_{CB}-mg(r_{B}-H)=0-0"></span> ，解得: <span class="tex" data-tex="r _ { B } = 2 H"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="40" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">40.</b> 如图所示，在竖直平面内，光滑绝缘直杆AC与半径为R的圆周交于B、C两点，在圆心处有一固定的正点电荷，B为AC的中点，C点位于圆周的最低点.现有一质量为m、电荷量为一q、套在杆上的带负电小球从A点由静止开始沿杆下滑.已知重力加速度为g，A点距过C点的水平面的竖直高度为3R，小球滑到B点时的速度大小为2 <span class="tex" data-tex="\sqrt { g R }"></span> .求:
+
+<img class="qimg" src="img/L04/p-87.jpg">
+
+(1)小球滑至C点时的速度的大小.
+
+（2）A、B两点的电势差 <span class="tex" data-tex="{ \mathcal { U } } _ { A B }"></span>
+
+(3）若以C点作为零电势点，试确定A点的电势.</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）</b></p><p class="aexp">（1）小球运动如图所示:</p><p class="aexp"><img class="qimg" src="img/L04/p-88.jpg"></p><p class="aexp">AB、BC使用动能定量</p><p class="aexp">由几何关系可得BC的竖直高度 <span class="tex" data-tex="h _ { B C } = \frac { 3 } { 2 }"></span> R因B、C两点电势相等，故小球从B到C的过程中电场力做功为零.对小球从B到C过程应用动能定理，有 <span class="tex" data-tex="\mathrm { i } m g { \frac { 3 } { 2 } } R = { \frac { 1 } { 2 } } m v _ { C } ^ { 2 } - { \frac { 1 } { 2 } } m v _ { B } ^ { 2 }"></span> 1解得 <span class="tex" data-tex="{ \sf t } v _ { C } = \sqrt { 7 g R }"></span></p><p class="aexp">（2）对小球从A到B过程应用动能定理，有 <span class="tex" data-tex="m g \frac { 3 } { 2 } R + W _ { A B } = \frac { 1 } { 2 } m g v _ { B } ^ { 2 }"></span> <span class="tex" data-tex="\begin{array} { l } { { \displaystyle W _ { A B } = \frac { 1 } { 2 } m g R } } \\ { { \displaystyle U _ { A B } = \frac { W _ { A B } } { - q } = - \frac { m g R } { 2 q } \; . } } \end{array}"></span></p><p class="aexp">（3）因 <span class="tex" data-tex="\varphi _ { B } = \varphi _ { C }"></span> ，故 <span class="tex" data-tex="U _ { A B } = U _ { A C } = - { \frac { m g R } { 2 q } }"></span> ; 又 <span class="tex" data-tex="U _ { A C } = \varphi _ { A } - \varphi _ { C } \mathrm { ~ , ~ } \varphi _ { C } = 0"></span> 因此<span class="tex" data-tex="\varphi _ { A } = \varphi _ { C } + U _ { A C } = - { \frac { m g R } { 2 q } }"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="41" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">41.</b> 如图所示，气核、气核、氚核三种粒子从同一位置无初速地飘入电场线水平向右的加速电场 <span class="tex" data-tex="E _ { 1 }"></span> ，之后进入电场线竖直向下的匀强电场 <span class="tex" data-tex="E _ { 2 }"></span> 发生偏转，最后打在屏上.整个装置处于真空中，不计粒子重力及其相互作用，那么（）
+
+<img class="qimg" src="img/L04/p-90.jpg"></p><p class="qopt">A. 偏转电场 <span class="tex" data-tex="E _ { 2 } ^ { - 1 }"></span> 对三种粒子做功一样多</p><p class="qopt">B. 三种粒子打到屏上时速度一样大</p><p class="qopt">C. 三种粒子运动到屏上所用时间相同</p><p class="qopt">D. 三种粒子一定打到屏上的同一位置</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>AD</b></p><p class="aexp">A.根据动能定理有 <span class="tex" data-tex="{ \mathit { l q } } E _ { 1 }  { \mathit { d } } = \frac { 1 } { 2 } m v _ { 1 } ^ { 2 }"></span> 得带电粒子经加速电场加速后获得的速度<span class="tex" data-tex="v _ { 1 } = \sqrt { \frac { 2 q E _ { 1 } d } { m } }"></span>在偏转电场中，由 <span class="tex" data-tex="l = v_{1}t_{2}  及  y = \frac{qE_{2}}{2m}"></span> t得，带电粒子经偏转电场的侧向位移 <span class="tex" data-tex="\mathit { l y } = \frac { E _ { 2 } l ^ { 2 } } { 4 E _ { 1 } d }"></span> ，则三种粒子在偏转电场中的侧向位移大小相等，又三种粒子带电荷量相同，根据 <span class="tex" data-tex="W = q E _ { 2 } y _ { 1 }"></span> 导，偏转电场 <span class="tex" data-tex="E _ { 2 } ^ { - }"></span> 对三种粒子做功一样多，故A正确；B.根据动能定理 <span class="tex" data-tex="q E _ { 1 } d + q E _ { 2 } y = { \frac { 1 } { 2 } } m v _ { 2 } ^ { 2 }"></span> ，得到粒子离开偏转电场 <span class="tex" data-tex="E _ { 2 }"></span> 打到屏上时的速度<span class="tex" data-tex="v _ { 2 } = \sqrt { \frac { 2 ( q E _ { 1 } d + q E _ { 2 } y ) } { m } }"></span> ，由于三种粒子的质量不相等，故 <span class="tex" data-tex="\left\{ v _ { 2 } \right\}"></span> 不一样大，故B错误；C. 粒子打在屏上所用的时间 <span class="tex" data-tex="t = { \frac { d } { { \frac { v _ { 1 } } { 2 } } } } + { \frac { L ^ { \prime } } { v _ { 2 } } } = { \frac { 2 d } { v _ { 1 } } } + { \frac { L ^ { \prime } } { v _ { 2 } } }"></span> (L'为偏转电场左端到屏的水平距离），由于 <span class="tex" data-tex="v _ { 1 }"></span> 和 <span class="tex" data-tex="v _ { 2 }"></span> 都与 <span class="tex" data-tex="\sqrt { \frac { 1 } { m } }"></span> 成正比，m不一样大，所以三种粒子打在屏上的时间不相同，故C错误；D.根据 <span class="tex" data-tex="v _ { y } = { \frac { q E _ { 2 } } { m } } t"></span> 2及 <span class="tex" data-tex="\tan \theta = { \frac { v _ { y } } { v _ { 1 } } }"></span> 得，带电粒子的偏转角的正切值 <span class="tex" data-tex="\tan \theta = { \frac { E _ { 2 } l } { 2 E _ { 1 } d } }"></span> ，即:三种带电粒子的偏转角相等，又由于它们的侧位移相等，故三种粒子打到屏上的同一位置，故D正确故选AD.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="42" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">42.</b> 如图所示，在竖直向上的匀强电场中，一根不可伸长的绝缘细绳的一端系着一个带电小球，另一端固定于 <span class="tex" data-tex="\cdot O _ { i }"></span> 点，小球在竖直平面内做匀速圆周运动，最高点为a，最低点为b，不计空气阻力，则（）
+
+<img class="qimg" src="img/L04/p-91.jpg"></p><p class="qopt">A. 小球带负电</p><p class="qopt">B. 电场力跟重力平衡</p><p class="qopt">C. 小球在从a点运动到b点的过程中，电势能减小</p><p class="qopt">D. 小球在运动过程中机械能守恒</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">AB.据题小球在竖直平面内做匀速圆周运动，受到重力，电场力和细绳的拉力，电场力与重力平衡，则知小球带正电，故A错误，B正确；C.小球在从a点运动到b点的过程中，电场力做负功，小球的电势能增大，故C错误；D.由于电场力做功，所以小球在运动过程中机械能不守恒，故D错误故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+</div></section>
+<div id="fabs"><button class="fab ghost" id="fab-note"><span class="dot"></span><span class="t">讲授要点</span></button></div>
+<script src="../lib/katex.min.js"></script>
+<script>/* 课件：滚动阅读 + 三维演示开关 + 备注 */
+(function () {
+  'use strict';
+
+  /* ---------- 滚动出现 ---------- */
+  const io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) {
+        e.target.classList.add('on');
+        io.unobserve(e.target);
+      }
+    });
+  }, { rootMargin: '0px 0px -10% 0px', threshold: 0.05 });
+  document.querySelectorAll('.r').forEach(function (el) { io.observe(el); });
+
+  /* ---------- 题目图：按顺序一张一张加载（前面的先来） ---------- */
+  const qimgs = Array.prototype.slice.call(document.querySelectorAll('img.lazy-q'));
+  let busy = false;
+
+  function pickNext() {
+    const vh = window.innerHeight || 800;
+    // 视口附近优先，其余按文档顺序（从头往后）
+    const near = qimgs.find(function (im) {
+      if (im.dataset.loaded) return false;
+      const r = im.getBoundingClientRect();
+      return r.top < vh + 700 && r.bottom > -400;
+    });
+    if (near) return near;
+    return qimgs.find(function (im) { return !im.dataset.loaded; });
+  }
+
+  function pump() {
+    if (busy) return;
+    const im = pickNext();
+    if (!im) return;
+    busy = true;
+    im.dataset.loaded = '1';
+    im.addEventListener('load', function () {
+      busy = false;
+      im.classList.add('ready');
+      setTimeout(pump, 35);
+    }, { once: true });
+    im.addEventListener('error', function () {
+      busy = false;
+      setTimeout(pump, 500);
+    }, { once: true });
+    im.src = im.dataset.src;
+  }
+
+  let tick = 0;
+  window.addEventListener('scroll', function () {
+    if (++tick % 5) return;
+    if (!busy) pump();
+  }, { passive: true });
+
+  if (qimgs.length) {
+    if (document.readyState === 'complete') setTimeout(pump, 120);
+    else window.addEventListener('load', function () { setTimeout(pump, 120); });
+  }
+
+
+  /* ---------- 顶部进度 ---------- */
+  const bar = document.getElementById('progress');
+  function onScroll() {
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0).toFixed(2) + '%';
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+
+  /* ---------- 备注 ---------- */
+  const noteBtn = document.getElementById('fab-note');
+  function toggleNotes() {
+    const on = document.body.classList.toggle('show-notes');
+    if (noteBtn) noteBtn.querySelector('.t').textContent = on ? '隐藏要点' : '讲授要点';
+  }
+
+  if (noteBtn) noteBtn.addEventListener('click', toggleNotes);
+
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'n' || e.key === 'N') toggleNotes();
+  });
+
+  /* ---------- 题目卡：点一下出答案 ---------- */
+  document.querySelectorAll('.figure.q').forEach(function (fig) {
+    function toggle() {
+      const open = fig.classList.toggle('open');
+      const img = fig.querySelector('.ans img');
+      if (open && img && !img.getAttribute('src')) img.setAttribute('src', img.getAttribute('data-src'));
+      const hint = fig.querySelector('.qhint');
+      if (hint) hint.textContent = open ? '收起答案' : '点一下看答案';
+    }
+    fig.addEventListener('click', toggle);
+    fig.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    });
+  });
+
+  /* ---------- 给验收脚本用 ---------- */
+  window.__deck = {
+    count: document.querySelectorAll('.page').length,
+    notes: toggleNotes,
+    labUrl: (document.getElementById('fab-lab') || {}).href || '',
+    state: function () {
+      return { notes: document.body.classList.contains('show-notes') };
+    }
+  };
+})();
+
+
+/* ---------- 公式渲染（KaTeX） ---------- */
+(function () {
+  if (typeof katex === 'undefined') return;
+  var list = document.querySelectorAll('.tex');
+  for (var i = 0; i < list.length; i++) {
+    var el = list[i];
+    var src = el.getAttribute('data-tex') || '';
+    if (!src) continue;
+    try {
+      katex.render(src, el, { throwOnError: true, displayMode: false, strict: false });
+    } catch (e) {
+      el.textContent = src;
+      el.classList.add('tex-raw');
+    }
+  }
+})();
+</script></body></html>

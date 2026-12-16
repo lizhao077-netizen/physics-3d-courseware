@@ -1,0 +1,685 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>静电场——力的性质 · 网页课件</title>
+<link rel="stylesheet" href="../lib/katex.min.css">
+<style>:root{
+  --bg:#f7f8fb; --panel:#ffffff; --ink:#16202f; --ink2:#33415a; --dim:#5f6f86;
+  --line:#e2e7f0; --line2:#cfd7e4;
+  --cyan:#0d9c84; --cyan-d:#0a7d6a; --soft-cyan:#e9f7f4;
+  --amber:#d07a1c; --amber-d:#a85f10; --soft-amber:#fdf3e6;
+  --blue:#2f6fd0; --soft-blue:#ecf2fc;
+  --red:#c9433c; --violet:#6b4ec9;
+  --shadow:0 10px 30px rgba(22,32,47,.07);
+  --shadow-lg:0 22px 60px rgba(22,32,47,.16);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);line-height:1.72;
+  font-family:"Microsoft YaHei","PingFang SC","Source Han Sans SC",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+img,svg,canvas{max-width:100%}
+
+/* ---------- 进度条 ---------- */
+#progress{position:fixed;left:0;top:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,var(--cyan),var(--blue));transition:width .12s linear}
+
+/* ---------- 页面 ---------- */
+.page{padding:72px 0 64px;position:relative}
+.page .wrap{max-width:1040px;margin:0 auto;padding:0 48px;position:relative}
+.page.fresh{border-top:1px solid var(--line)}
+
+.cover{padding:0;min-height:92vh;display:flex;align-items:center;
+  background:linear-gradient(160deg,#ffffff 0%,#f2f6fc 55%,#eaf3f8 100%)}
+.cover .wrap{padding-top:40px;padding-bottom:40px}
+.cover .eyebrow{font-size:15px;letter-spacing:4px;color:var(--cyan-d);font-weight:700}
+.cover h1{font-size:76px;line-height:1.12;margin:18px 0 18px;letter-spacing:2px;font-weight:800}
+.cover .lead{font-size:22px;color:var(--ink2);max-width:760px}
+.cover .rule{width:92px;height:5px;border-radius:3px;margin:26px 0 0;
+  background:linear-gradient(90deg,var(--cyan),var(--blue))}
+
+.divider .bignum{font-size:120px;font-weight:900;line-height:.92;color:#e9eef7;
+  letter-spacing:-2px;margin-bottom:-6px}
+.divider h2{font-size:46px;margin-bottom:12px}
+.divider .lead{font-size:20px;color:var(--dim);max-width:720px}
+
+/* ---------- 标题层级 ---------- */
+.tag{display:inline-block;font-size:13px;letter-spacing:3px;color:var(--cyan-d);
+  font-weight:700;margin-bottom:10px}
+h2{font-size:38px;line-height:1.28;font-weight:800;letter-spacing:.3px;margin-bottom:22px}
+h3{font-size:19px;font-weight:700;color:var(--ink);margin-bottom:8px}
+p{font-size:18px;color:var(--ink2);margin-bottom:14px}
+.lead{font-size:21px;color:var(--ink2)}
+.small{font-size:15.5px;color:var(--dim);line-height:1.85}
+.hl{color:var(--cyan-d);font-weight:700}
+.hl2{color:var(--amber-d);font-weight:700}
+.hl3{color:var(--blue);font-weight:700}
+.warn{color:var(--red);font-weight:700}
+b{font-weight:700;color:var(--ink)}
+
+/* ---------- 版式 ---------- */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.cols.w6{grid-template-columns:1.05fr .95fr}
+.cols.w3{grid-template-columns:repeat(3,1fr)}
+.cols>*{min-width:0}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.stack{display:flex;flex-direction:column;gap:14px}
+.mt{margin-top:20px}.mt2{margin-top:32px}
+.ctr{display:flex;align-items:center;justify-content:center}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;
+  padding:20px 22px;box-shadow:var(--shadow)}
+.card.cy{background:var(--soft-cyan);border-color:#c7e9e2}
+.card.am{background:var(--soft-amber);border-color:#f0dcc0}
+.card p,.card li{font-size:16px;line-height:1.72;color:var(--ink2);margin-bottom:0}
+.card p+p{margin-top:8px}
+
+.figure{background:var(--panel);border:1px solid var(--line);border-radius:18px;
+  padding:14px 16px 8px;box-shadow:var(--shadow)}
+.figure figcaption{font-size:14px;color:var(--dim);text-align:center;padding:8px 0 6px}
+
+/* ---------- 题目卡（点击出答案） ---------- */
+.figure.q{cursor:pointer;padding:0;overflow:hidden;transition:border-color .18s,box-shadow .18s}
+.figure.q:hover{border-color:var(--cyan);box-shadow:0 12px 30px rgba(13,156,132,.13)}
+.figure.q:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.figure.q .qimg{padding:14px 16px 4px}
+.figure.q .qimg img{width:100%;display:block}
+.figure.q .ans{display:none;border-top:1px dashed var(--line2);background:#fbfcfe;padding:12px 16px 14px}
+.figure.q .ans img{width:100%;display:block}
+
+/* 题目图：加载中占位（宽高已由属性占好，不会跳动） */
+.figure.q img.lazy-q{background:linear-gradient(100deg,#f1f4f9 25%,#e6edf6 45%,#f1f4f9 65%);
+  background-size:220% 100%;animation:qload 1.5s linear infinite;border-radius:6px}
+.figure.q img.lazy-q.ready{background:none;animation:none}
+@keyframes qload{0%{background-position:120% 0}100%{background-position:-40% 0}}
+
+.figure.q.open .ans{display:block}
+.figure.q .qhint{font-size:13.5px;font-weight:700;color:var(--cyan-d);text-align:right;
+  padding:4px 16px 12px}
+.figure.q .qhint::after{content:" ↓"}
+.figure.q.open .qhint::after{content:" ↑"}
+
+/* ---------- 列表 ---------- */
+ul.dot{list-style:none;display:flex;flex-direction:column;gap:11px}
+ul.dot>li{font-size:17.5px;line-height:1.7;color:var(--ink2);padding-left:24px;position:relative}
+ul.dot>li::before{content:"";position:absolute;left:2px;top:.66em;width:8px;height:8px;
+  border-radius:2px;background:var(--cyan);transform:rotate(45deg)}
+ul.num{list-style:none;counter-reset:n;display:flex;flex-direction:column;gap:13px}
+ul.num>li{counter-increment:n;position:relative;padding-left:50px;font-size:17.5px;
+  line-height:1.7;color:var(--ink2)}
+ul.num>li::before{content:counter(n);position:absolute;left:0;top:2px;width:30px;height:30px;
+  border-radius:9px;background:var(--soft-cyan);border:1px solid #bfe4dc;color:var(--cyan-d);
+  font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center}
+
+/* ---------- 公式 ---------- */
+.fml{font-family:"Cambria Math",Georgia,"Times New Roman",serif;font-size:30px;line-height:1.7;
+  text-align:center;color:var(--ink);background:var(--soft-cyan);border:1px solid #c7e9e2;
+  border-radius:14px;padding:14px 20px;margin:16px 0;overflow-x:auto}
+.fml i{font-style:italic;color:var(--cyan-d);padding:0 1px}
+.fml.big{font-size:38px;padding:18px 22px;background:var(--panel);border-color:#cfe9e4;
+  box-shadow:var(--shadow)}
+.fml.am{background:var(--soft-amber);border-color:#f0dcc0}
+.fml.am i{color:var(--amber-d)}
+.fml .op{color:var(--dim);padding:0 6px;font-style:normal}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.72em;line-height:1.18;margin:0 4px}
+.frac>span:first-child{border-bottom:1.5px solid rgba(22,32,47,.5);padding:0 6px 2px}
+
+/* ---------- 表格 ---------- */
+.tbl{width:100%;border-collapse:collapse;font-size:16.5px;background:var(--panel);
+  border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:10px}
+.tbl th{text-align:left;font-weight:700;color:var(--ink);padding:13px 14px;
+  background:#f1f4fa;border-bottom:1px solid var(--line);font-size:15.5px}
+.tbl td{padding:13px 14px;border-bottom:1px solid var(--line);color:var(--ink2);line-height:1.6}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .k{color:var(--amber-d);font-weight:700}
+.tbl.center td,.tbl.center th{text-align:center}
+
+/* ---------- 滚动出现 ---------- */
+.r{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.3,1)}
+.r.on{opacity:1;transform:none}
+
+/* ---------- 备注 ---------- */
+.note{display:none;margin-top:26px;padding:16px 18px;border-radius:12px;
+  background:#fffbe9;border:1px dashed #e8d9a8;font-size:15px;line-height:1.8;color:#6b5c2e}
+.note::before{content:"讲授要点";display:block;font-size:11.5px;letter-spacing:2px;
+  color:#a8873a;font-weight:700;margin-bottom:6px}
+body.show-notes .note{display:block}
+
+/* ---------- 浮动按钮 ---------- */
+#fabs{position:fixed;right:26px;bottom:26px;z-index:55;display:flex;flex-direction:column;
+  gap:10px;align-items:flex-end}
+a.fab{text-decoration:none}
+.fab{display:inline-flex;align-items:center;gap:9px;font-size:14.5px;font-weight:700;
+  color:#fff;background:linear-gradient(180deg,#12a88e,#0b8f79);border:none;border-radius:999px;
+  padding:12px 20px;cursor:pointer;box-shadow:0 10px 26px rgba(11,143,121,.32);
+  transition:transform .15s,box-shadow .15s;font-family:inherit}
+.fab:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(11,143,121,.4)}
+.fab.ghost{background:#fff;color:var(--ink2);border:1px solid var(--line2);
+  box-shadow:0 8px 22px rgba(22,32,47,.1);font-weight:600}
+.fab .dot{width:8px;height:8px;border-radius:50%;background:#fff;opacity:.9}
+.fab.ghost .dot{background:var(--line2)}
+
+/* ---------- 三维演示浮层 ---------- */
+
+/* ---------- 小按钮 ---------- */
+.ctl{display:inline-flex;align-items:center;gap:9px;font-family:inherit;font-size:15px;
+  color:var(--ink2);background:var(--panel);border:1px solid var(--line2);border-radius:10px;
+  padding:9px 16px;cursor:pointer;transition:.15s;margin-top:6px}
+.ctl:hover{border-color:var(--cyan);color:var(--cyan-d)}
+.ctl .dot{width:8px;height:8px;border-radius:50%;background:var(--cyan)}
+.ck{color:var(--cyan-d);font-weight:700}
+
+/* ---------- 打印 ---------- */
+@media print{
+  #fabs,#progress{display:none}
+  .page{page-break-after:always;padding:24px 0}
+  .r{opacity:1;transform:none}
+}
+
+@media (max-width:860px){
+  .page .wrap{padding:0 26px}
+  .cols,.cols.w6,.cols.w3{grid-template-columns:1fr}
+  .cover h1{font-size:48px}
+  h2{font-size:28px}
+  .fml{font-size:23px}
+  .fml.big{font-size:27px}
+  #fabs{right:14px;bottom:14px}
+}
+
+/* ---------- 表格（对比 / 步骤） ---------- */
+table{width:100%;border-collapse:separate;border-spacing:0 9px;margin:4px 0 2px}
+thead th{font-size:13.5px;color:var(--dim);font-weight:700;text-align:left;padding:2px 16px 0}
+tbody td{padding:14px 16px;background:var(--panel);font-size:19px;color:var(--ink2);
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);vertical-align:middle}
+tbody td:first-child{border-left:1px solid var(--line);border-radius:13px 0 0 13px;
+  font-weight:700;color:var(--cyan-d);white-space:nowrap}
+tbody td:last-child{border-right:1px solid var(--line);border-radius:0 13px 13px 0}
+tbody tr{box-shadow:var(--shadow)}
+
+/* ---------- 题目正文（文字 + 裁剪配图） ---------- */
+.figure.q .qtext{font-size:17.5px;line-height:1.85;color:var(--ink)}
+.figure.q .qline{margin:0 0 8px;text-align:justify}
+.figure.q .qline .qno{color:var(--cyan-d);margin-right:2px}
+.figure.q .qopt{display:inline-block;width:48%;vertical-align:top;margin:0 0 2px;font-size:17.5px}
+.figure.q .qfigs{margin:12px 0 10px;display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end}
+.figure.q .qfigs img{display:block;max-width:100%;height:auto}
+
+.figure.q .qfigs .cap{font-size:14px;color:var(--dim);text-align:center;margin-top:4px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-size:.86em;line-height:1.15;margin:0 .18em}
+.fr>span:first-child{border-bottom:1px solid currentColor;padding:0 .18em}
+.fr>span:last-child{padding:0 .18em}
+.rt{border-top:1px solid currentColor;padding:0 1px;margin-right:-1px}
+
+/* ---------- 文字版答案 ---------- */
+.figure.q .atext{font-size:16.5px;line-height:1.9;color:var(--ink2)}
+.figure.q .atext .alab{color:var(--blue);font-weight:700;margin:0 0 8px}
+.figure.q .atext .alab b{color:var(--cyan-d)}
+.figure.q .atext .aexp{margin:0 0 6px;text-align:justify}
+.figure.q .atext .aexp:last-child{margin-bottom:0}
+
+/* ---------- 题目卡内边距（别贴着边框） ---------- */
+.figure.q .qtext{padding:22px clamp(18px,2.4vw,30px) 6px}
+.figure.q .qhint{padding-right:clamp(18px,2.4vw,30px)}
+.figure.q .atext{padding:4px 2px}
+
+/* ---------- 不同屏幕适配 ---------- */
+.page .wrap{padding:0 clamp(18px,4vw,52px)}
+h2{font-size:clamp(26px,3.1vw,38px)}
+.cover h1{font-size:clamp(36px,6.4vw,76px)}
+.cover .lead{font-size:clamp(17px,1.6vw,22px)}
+.figure.q .qtext{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .qopt{font-size:clamp(15.5px,.45vw + 13.5px,18.5px)}
+.figure.q .atext{font-size:clamp(15px,.4vw + 13px,17.5px)}
+
+.figure.q .qfigs{gap:clamp(10px,1.6vw,22px)}
+.fml{overflow-x:auto;overflow-y:hidden}
+table{display:table;width:100%}
+.tblwrap{overflow-x:auto}
+
+@media (max-width:760px){
+  .page{padding:48px 0 44px}
+  .figure.q .qopt{display:block;width:100%}
+  .figure.q .qfigs{justify-content:flex-start}
+  
+  tbody td{font-size:16px;padding:11px 12px}
+  thead th{padding:2px 12px 0}
+  .note{font-size:14px}
+}
+@media (max-width:480px){
+  .figure.q .qtext{padding:16px 14px 4px}
+  .figure.q .qhint{padding-right:14px}
+  
+}
+
+.m_img img{max-width:100%}
+.qtext img.qimg{max-width:100%;display:block;margin:10px 0}
+.tex-raw{font-family:ui-monospace,Consolas,monospace;font-size:.92em;color:#33415a;background:#f1f5fa;border-radius:4px;padding:0 3px}
+</style></head><body>
+<div id="progress"></div>
+<section class="page cover"><div class="wrap"><div class="tag">高中物理</div><h1>静电场——力的性质</h1><div class="rule"></div></section><section class="page fresh"><div class="wrap"><p># 静电场 -力的性质</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>一、电荷库仑定律</h2></div></div></section><section class="page fresh"><div class="wrap"><div class="hd"><div class="tag">知识点</div><h2>1. 元电荷、点电荷</h2></div><p>（1)元电荷: <span class="tex" data-tex="e = 1 . 6 \times 1 0 ^ { - 1 9 } \mathrm { C }"></span> ，所有带电体的电荷量都是元电荷的整数倍；(2)点电荷:带电的点，忽略带电体的大小、 形状及电荷分布情况的理想化模型</p></div></section><section class="page fresh"><div class="wrap"><div class="hd"><h2>习题</h2></div><figure class="figure q r" data-q="01" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">1.</b> 下列说法正确的是()</p><p class="qopt">A. 自然界只有三种电荷:正电荷、负电荷和元电荷</p><p class="qopt">B. 元电荷即点电荷</p><p class="qopt">C. “点电荷”是一种理想模型</p><p class="qopt">D. 元电荷实质上是指电子和质子本身</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">A.自然界只有两种电荷:正电荷、负电荷，故A错误；B.元电荷是最小的电荷量，不是点电荷，故B错误；C.点电荷是理想化的物理模型，是对实际带电体的简化，故C正确；D.元电荷等于电子或质子所带的电量，但不是指电子和质子，故D错误故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="02" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">2.</b> 关于元电荷，下列说法中不正确的是()</p><p class="qopt">A. 元电荷实质上是指电子和质子本身</p><p class="qopt">B. 所有带电体的电荷量一定等于元电荷的整数倍</p><p class="qopt">C. 元电荷的值通常取 <span class="tex" data-tex="e = 1 . 6 0 \times 1 0 ^ { - 1 9 } \mathrm { C }"></span></p><p class="qopt">D. 电荷量e的数值最早是由美国物理学家密立根用实验测得的</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p><p class="aexp">电子的带电量最小，质子的带电量与电子相等，但电性相反，故物体的带电量只能是电子电量的整数倍，人们把这个最小的带电量叫元电荷.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="03" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">3.</b> 哪位科学家测定了元电荷的电量（）</p><p class="qopt">A. 安培</p><p class="qopt">B. 卡文迪许</p><p class="qopt">C. 法拉第</p><p class="qopt">D. 密立根</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">密立根通过油滴实验，最早测出了元电荷电量的精确数值，故D正确，ABC错误故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="04" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">4.</b> 带电微粒所带的电荷量不可能是下列值中的（）</p><p class="qopt">A. <span class="tex" data-tex="2 . 4 \times 1 0 ^ { - 1 9 } \mathrm { C }"></span></p><p class="qopt">B. <span class="tex" data-tex="- 6 . 4 \times 1 0 ^ { - 1 9 } \mathrm { C }"></span></p><p class="qopt">C. <span class="tex" data-tex="- 1 . 6 \times 1 0 ^ { - 1 8 } \mathrm { C }"></span></p><p class="qopt">D. <span class="tex" data-tex="4 . 0 \times 1 0 ^ { - 1 7 } \mathrm { C }"></span></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p><p class="aexp">最小的电荷量是 <span class="tex" data-tex="\mathrm { { } _ { t } e = 1 . 6 \times 1 0 ^ { - 1 9 } C }"></span> 我们把这个最小的电荷量叫做元电荷，任何物体的带电量都是元电荷或是元电荷的整数倍. A.由于 <span class="tex" data-tex="\mathrm { { : } 2 . 4 \times 1 0 ^ { - 1 9 } C = 1 . 5 e }"></span> ，故A错误；B.由于 <span class="tex" data-tex="6.4 \times 10^{-19}  C  = 4e"></span> ，故B正确；C.由于1 <span class="tex" data-tex=".6 \times 10^{-19}  C  = 10e"></span> ，故C正确；D.由于 <span class="tex" data-tex="4.0 \times 10^{-17}  C  = 250e"></span> ，故D正确.故选A.</p><p class="aexp">##</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="05" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">5.</b> 保护知识产权、抵制盗版是我们每个公民的责任与义务.盗版书籍影响我们的学习效率甚至会给我们的学习带来隐患.小华有一次不小心购买了盗版的物理参考书，做练习时，他发现有一个关键数字看不清，拿来问老师，如果你是老师，你认为可能是下列几个数字中的哪一个(）</p><p class="qopt">A. <span class="tex" data-tex="6 . 2 \times 1 0 ^ { - 1 9 } \mathrm { C }"></span></p><p class="qopt">B. <span class="tex" data-tex="6 . 4 \times 1 0 ^ { - 1 9 } \mathrm { C }"></span></p><p class="qopt">C. <span class="tex" data-tex="6 . 6 \times 1 0 ^ { - 1 9 } \mathrm { C }"></span></p><p class="qopt">D. <span class="tex" data-tex="6 . 8 \times 1 0 ^ { - 1 9 } \mathrm { C }"></span></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">由于电荷量的大小是最小的，人们把最小电荷叫做元电荷，任何带电体所带电荷都是e的整数倍因此该带电量为电子电量 <span class="tex" data-tex="\mathit { i e } = 1 . 6 \times 1 0 ^ { - 1 9 }"></span> C的整数倍，将四个选项中的电量除以电子电量得数为整数倍的便是可能正确的数字，故A、C、D错误，B正确.故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="06" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">6.</b> 用验电器可以检验甲导体是否带电，带什么电性的电，下列说法正确的是（）</p><p class="qopt">A. 使验电器原先不带电，将甲导体靠近验电器的金属小球，若验电器的箔片张开，则甲一定带电</p><p class="qopt">B. 使验电器原先带少量正电，将甲导体与验电器的金属小球接触，若验电器的箔片张角变大，则甲一定带正电</p><p class="qopt">C. 使验电器原先带少量正电，将甲导体靠近验电器的金属小球，若验电器的箔片张角变小，则甲一定带负电</p><p class="qopt">D. 使验电器原先带少量正电，将甲导体靠近验电器的金属小球，若验电器的箔片张角先变小到闭合，后又张开，则甲一定带负电</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>ABD</b></p><p class="aexp">A.验电器原先不带电，将甲导体靠近验电器的金属小球，若验电器的箔片张开，说明发生了静电感应，故甲一定带电，故A正确；B.根据同种电荷相斥，可知当两片金属箔张开的角度越大，被检验的带电体所带的电荷量越多，故B正确；C.使验电器原先带少量正电，将甲导体靠近验电器的金属小球，若验电器的箔片张角变小，则甲可能不带电或带负电，故C错误；D.使验电器原先带少量正电，将甲导体靠近验电器的金属小球，若验电器的箔片张角先变小到闭合，后又张开，说明甲带负电，异号电荷先吸引，箔片上的正电荷减少，然后负电荷增加，故D正确.故选ABD.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="07" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">7.</b> 关于起电，下列说法正确的是()</p><p class="qopt">A. 摩擦起电是电荷的转移</p><p class="qopt">B. 接触起电可能是产生电荷的过程</p><p class="qopt">C. 感应起电时，由于带电体和被感应导体不接触，所以一定是产生了电荷</p><p class="qopt">D. 摩擦起电和感应起电都可能是创造了电荷</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p><p class="aexp">A.摩擦起电的实质是电子从一个物体转移到另一个物体，即说明了电荷可以从一个物体转移到另一个物体，并没有产生电荷，物体带负电荷是因为在摩擦过程中此物体得到电子，所以A选项是正确的；B.接触起电是电荷转移的过程，没有产生电荷.故B错误；C.感应起电过程电荷在电场力作用下，电荷从物体的一部分转移到另一个部分，总的电荷量并没有改变，故C错误；D.摩擦起电和感应起电的过程都是电子的转移，都没有创造了电荷，故D错误故选A.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="08" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">8.</b> 如图所示，取一对用绝缘柱支持的不带电导体A和B，使它们彼此接触，现在把带正电荷的物体C移近导体A，发现贴在A、B下部的金属箔都张开，下列说法正确的是（)
+
+<img class="qimg" src="img/L12/p-02.jpg"></p><p class="qopt">A. 此时A带负电荷，B带正电荷</p><p class="qopt">B. 此时A和B都带负电荷</p><p class="qopt">C. A和B分开后移去C，A、B上的金属箔仍保持张开</p><p class="qopt">D. 先移去C，再把A和B分开，A、B上的金属箔仍保持张开</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>AC</b></p><p class="aexp">带正电荷的物体C靠近A附近时，由于静电感应，A端带上负电，B端带上正电；故A正确，B错误；C.把AB分开，则A带负电，B带正电，移去C后，电荷不能再进行中和，此时A所带电荷量仍然等于B的带电量，故两金属箔仍然张开；故C正确；D.先移去C后，由于电荷间相互作用，重新中和，达到电中性状态，两金属箔均闭合；故D错误.故选AC.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="09" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">9.</b> 如图所示，Q带负电荷，导体P在a处接地，下列说法中正确的是（) 20</p><p class="qopt">A. 导体P的a端带正电荷，6端不带电</p><p class="qopt">B. 导体P的a端不带电荷，6端带负电荷</p><p class="qopt">C. 导体P的a端带正电荷，6端带负电荷，且正、负电荷的电荷量相等
+
+<img class="qimg" src="img/L12/p-03.jpg"></p><p class="qopt">D. 导体P的a端带正电荷，6端带负电荷，正电荷的电荷量大于负电荷的电荷量</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p><p class="aexp">金属导体P接地时与大地组成一个新的导体，a为新导体靠近Q的一端，而大地是远离Q的一端，由于静电感应的作用，靠近Q的一端会带上与Q相反的电荷，即带上正电荷，接地的过程应是b端感应出来的负电荷被导到大地上，所以b端不带电，故A正确，BCD错误故选A.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="10" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">10.</b> 如图所示，当带正电的球C移近不带电的枕形金属导体时，枕形导体上的电荷移动及分布情况是（C A B十</p><p class="qopt">A. 枕形金属导体上的正电荷向B端移动，负电荷不移动</p><p class="qopt">B. 枕形金属导体上的带负电的电子向A端移动，正电荷不移动</p><p class="qopt">C. 枕形金属导体上的正、负电荷同时分别向B端和A端移动</p><p class="qopt">D. 枕形金属导体上A端带正电荷与B端所带负电荷的电荷量相等</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">金属导电的实质是自由电子的移动，在外电场的作用下，枕形金属导体上的自由电子向A端移动，结果A端得到电子带负电，B端失去电子带正电，A，B两端带上了等量的异种电荷，故B正确，ACD错误.故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="11" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">11.</b> 如图所示，取一对用绝缘柱支撑的导体A和B，使它们彼此接触，起初它们不带电，分别贴在导体A、B下部的金属箔均是闭合的.下列关于实验现象描述中正确的是（）
+
+<img class="qimg" src="img/L12/p-04.jpg"></p><p class="qopt">A. 把带正电荷的物体C移近导体A稳定后，A、B下部的金属箔都会张开</p><p class="qopt">B. 把带正电荷的物体C移近导体A稳定后，只有A下部的金属箔张开</p><p class="qopt">C. 把带正电荷的物体C移近导体A后，再把B向右移动稍许使其与A分开，稳定后A、B下部的金属箔都还是张开的</p><p class="qopt">D. 把带正电荷的物体C移近导体A后，再把B向右移动稍许使其与A分开，稳定后A、B下部的金属箔都闭合</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>AC</b></p><p class="aexp">靠近后一端产生感应电荷，由于电荷守恒，另一端也会带电，故A正确，B错误分开后产生的感应电荷不会中和，故依然带电，故C正确，D错误故选AC.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="12" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">12.</b> 已知存在以下几种使物体带电的办法:①摩擦起电；②接触起电；③静电感应；④电介质的极化其中前三种方式是同学们熟悉的，对第④种方式的简介如下:一些电介质（绝缘体）的分子在受到外电场的作用时，在跟外电场垂直的两个表面上会出现等量的正、负电荷，这种电荷不能离开电介质，也不能在电介质内部自由移动，叫做束缚电荷.用丝绸摩擦过的玻璃棒去靠近碎纸屑，对于可能出现的情况及其分析，下列选项中正确的是（)</p><p class="qopt">A. 玻璃棒会吸引纸屑，这是因为纸屑通过第①种方式带了电</p><p class="qopt">B. 有些纸屑会粘在玻璃棒上，这是因为纸屑通过第④种方式带了电</p><p class="qopt">C. 有些纸屑被玻璃棒吸引，吸上后又马上弹开，整个过程只包含第②种带电方式</p><p class="qopt">D. 有些纸屑被玻璃棒吸引，吸上后又马上弹开，整个过程包括第②和第③两种带电方式</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">用丝绸摩擦过的玻璃棒，会带有正电荷，去靠近碎纸屑，纸屑在外电场的作用下，有些纸屑会极化，在跟外电场垂直的两个表面上会出现等量的正、负电荷，与玻璃棒表面接触面为负电荷，异性相吸，纸屑会粘在玻璃棒上故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="13" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">13.</b> 下列说法中正确的是()</p><p class="qopt">A. 点电荷就是体积很小的带电体</p><p class="qopt">B. 点电荷就是体积和带电荷量都很小的带电体</p><p class="qopt">C. 根据 <span class="tex" data-tex="F = { \frac { k q _ { 1 } q _ { 2 } } { r ^ { 2 } } }"></span> 可知，当r→ 0时 <span class="tex" data-tex="F \to \infty"></span></p><p class="qopt">D. 静电力常量的数值是由实验得出的
+
+【解析】A.点电荷是指本身的线度比相互之间的距离小得多的带电体叫做点电荷，能否看作点电荷与物体本身大小、质量等无关，要看物体本身的大小与物体相互之间的距离能否忽略，故A错误；B.物体是否是点电荷与带电体的大小、体积、质量等因素无关，要看物体本身的大小与物体相互之间的距离能否忽略，故B错误；C.当r→ 0时，带电体不能看作点电荷，公式 <span class="tex" data-tex="F = k { \frac { Q _ { 1 } Q _ { 2 } } { R ^ { 2 } } }"></span> 不再成立，故C错误；D.静电力常量是由实验测得的，不是从理论上推导出来的，故D正确故选D.
+
+【标注】【知识点】库仑定律的计算</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="14" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">14.</b> 关于库仑定律，下列说法正确的是()</p><p class="qopt">A. 库仑定律和万有引力定律的表达式相似，都是平方反比定律 <span class="tex" data-tex="F \propto \frac { 1 } { r ^ { 2 } }"></span></p><p class="qopt">B. 根据 <span class="tex" data-tex="F = k { \frac { q _ { 1 } q _ { 2 } } { r ^ { 2 } } }"></span> ，当两电荷的距离r趋近于零时，静电力将趋向无穷大</p><p class="qopt">C. 库仑定律适用于点电荷，点电荷其实就是体积很小的球体</p><p class="qopt">D. 若点电荷 <span class="tex" data-tex="i _ { q _ { 1 } }"></span> 的电荷量大于 <span class="tex" data-tex="\mathbf { q _ { 2 } }"></span> 的电荷量，则 <span class="tex" data-tex="q_{1}  对  q_{2}"></span> 的静电力大于 <span class="tex" data-tex="q_{2}  对  q_{1}"></span> 的静电力</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p><p class="aexp">库仑定律的表达式为 <span class="tex" data-tex="F = k { \frac { Q _ { 1 } Q _ { 2 } } { r ^ { 2 } } }"></span> ，万有引力定律的表达为 <span class="tex" data-tex="F = G { \frac { m _ { 1 } m _ { 2 } } { r ^ { 2 } } }"></span> ，故两表达式相似，都是平方反比定律，故A正确；当两个点电荷距离趋于0时，两带电体已不能看出点电荷了，该公式 <span class="tex" data-tex="F = k { \frac { Q _ { 1 } Q _ { 2 } } { r ^ { 2 } } }"></span> 不适用了，故电场力并不是趋于无穷大，故B错误；库仑定律适用于点电荷，点电荷并不一定是体积很小的球体，故C错误；两点电荷之间的作用力是相互的，根据牛顿第三定律，无论点电荷 <span class="tex" data-tex="i q _ { 1 }"></span> 的电荷量与 <span class="tex" data-tex="\bar { \mathbf { q _ { 2 } } }"></span> 的电荷量大小如何， <span class="tex" data-tex="q_{1}  对  q_{2}"></span> 的电场力大小上总等于 <span class="tex" data-tex="\mathbf { q _ { 2 } }"></span> 对 <span class="tex" data-tex="\dot { q } _ { 1 }"></span> 电场力，故D错误故选A.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="15" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">15.</b> 两个放在绝缘架上的相同金属球相距r，球的半径比r小得多，带电量大小分别为q和3q，相互斥力大小为3F.现将这两个金属球相接触，然后分开，仍放回原处，则它们之间的相互作用力大小将变为（）</p><p class="qopt">A. F</p><p class="qopt">B. <span class="tex" data-tex="\frac { 4 F } { 3 }"></span></p><p class="qopt">C. <span class="tex" data-tex="4 F"></span></p><p class="qopt">D. <span class="tex" data-tex="\mathbf { 2 } F"></span>
+
+不【解析】由库仑定律可得出两球在接触前后的库仑力表达式，则根据电量的变化可得出接触后的作用力与原来作用力的关系由库仑定律可得:<span class="tex" data-tex="{ \begin{array} { l } { { \displaystyle 3 F = { \frac { k q \times 3 q } { r ^ { 2 } } } = { \frac { 3 k q ^ { 2 } } { r ^ { 2 } } } } } \\ { { \displaystyle F = { \frac { k q ^ { 2 } } { r ^ { 2 } } } } } \end{array} }"></span>而两球接触后再分开平分总电量，故分开后两球的带电量为 <span class="tex" data-tex="2 q"></span>则库仑力 <span class="tex" data-tex="F ^ { \prime } = { \frac { 4 k q ^ { 2 } } { r ^ { 2 } } } = 4 F"></span>故选C.【标注】【素养】科学推理【知识点】库仑定律的计算</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b></b></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="16" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">16.</b> 如图所示，两个质量均为m的完全相同的金属球壳a与b，其壳层的厚度和质量分布均匀，将它们固定于绝缘支座上，两球心间的距离伪球半径的3倍.若使它们带上等量异种电荷，使其电荷量的绝对值均为Q，那么，a、6两球之间的万有引力 <span class="tex" data-tex="F _ { 1 }"></span> 、库仑力 <span class="tex" data-tex="F _ { 2 }"></span> 分别满足() K l a• ·b</p><p class="qopt">A. <span class="tex" data-tex="F _ { 1 } = G \frac { m ^ { 2 } } { l _ { \mathrm { ~ c ~ } } ^ { 2 } } , F _ { 2 } = k \frac { Q ^ { 2 } } { l _ { \mathrm { ~ c ~ } } ^ { 2 } }"></span></p><p class="qopt">B. <span class="tex" data-tex="F _ { 1 } \neq G \frac { m ^ { 2 } } { l ^ { 2 } } ,   F _ { 2 } \neq \overleftarrow { k \frac { Q ^ { 2 } } { l ^ { 2 } } }"></span></p><p class="qopt">C. <span class="tex" data-tex="F _ { 1 } \neq G \frac { \stackrel { \circ } { m } { } ^ { 2 } } { l ^ { 2 } } , \; F _ { 2 } = k \frac { \stackrel { \circ } { Q } { } ^ { 2 } } { l ^ { 2 } }"></span></p><p class="qopt">D. <span class="tex" data-tex="F _ { 1 } = G \frac { \stackrel { \circ } { m } { } ^ { 2 } } { l ^ { 2 } } , \; F _ { 2 } \neq k \frac { \stackrel { \circ } { Q } { } ^ { 2 } } { l ^ { 2 } }"></span>
+
+<img class="qimg" src="img/L12/p-07.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">方法一:万有引力 <span class="tex" data-tex="F _ { 1 } = { \frac { G M m } { r ^ { 2 } } }"></span> ，其中r为两物体质心间的距离.虽然两球心间的距离l只有其半径r的3倍，但由于其壳层的厚度和质量分布均匀，两球壳可看作质量集中于球心的质点.因此，可以应用万有引力定律.</p><p class="aexp">库仑力 <span class="tex" data-tex="F _ { 2 } = { \frac { k Q _ { 1 } Q _ { 2 } } { r ^ { 2 } } }"></span> ，因为异种电荷间的相互吸引，使它们各自的电荷分布不均匀，即相互靠近的一侧电荷分布比较密集， <span class="tex" data-tex="l = 3 r"></span> ，不满足l远远大于r的要求，故不能将两带电球壳看成点电荷，所以不能应用库仑定律</p><p class="aexp">故选D.</p><p class="aexp">方法二:万有引力 <span class="tex" data-tex="F _ { 1 } = { \frac { G M m } { l ^ { 2 } } }"></span> ，其中l为两物体质心间的距离，库仑力 <span class="tex" data-tex="F _ { 2 } = \frac { k Q _ { 1 } Q _ { 2 } } { l ^ { 2 } }"></span> ，因为异种电荷间的相互吸引， <span class="tex" data-tex="l  k \frac { Q ^ { 2 } } { l ^ { 2 } }"></span>故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="17" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">17.</b> 一个半径为R的绝缘球壳上均匀地带有电荷量+Q的电荷，另一电荷量为+g的点电荷放在球心O处，由于对称性，点电荷所受的力为0.则在球壳上挖去半径为 <span class="tex" data-tex="r ( r \ll R )"></span> 的小圆孔，则此时置于球心的点电荷所受静电力的大小为多少？（已知静电常量为k，球的表面积公式 <span class="tex" data-tex="S = 4 \pi R ^ { 2 } \cdot"></span> 0
+
+<img class="qimg" src="img/L12/p-08.jpg"></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>$F</b></p><p class="aexp">由于球壳均匀带电，则根据对称性可知，剩余部分对球心处点电荷的作用力大小等于挖去部分对球心处点电荷的作用力，则:</p><p class="aexp">$<span class="tex" data-tex="
+F = k \frac{\Delta Q q}{R^2} , \Delta Q = \pi r^2 \cdot \frac{Q}{4 \pi R^2}
+"></span>$</p><p class="aexp">则 <span class="tex" data-tex="F = k \frac { q Q r ^ { 2 } } { 4 R ^ { 4 } }"></span></p><p class="aexp">故答案为: <span class="tex" data-tex="\stackrel { \mathrm { . . . } } { F } = k \frac { q Q r ^ { 2 } } { 4 R ^ { 4 } }"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="18" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">18.</b> 两相同带电小球，带有等量的同种电荷，用等长的绝缘细线悬挂于 <span class="tex" data-tex="\cdot O ,"></span> 点，如图所示.平衡时，两小球相距r，两小球的直径比r小得多，若将两小球的电量同时各减少一半，当它们重新平衡时，两小球间的距离()
+
+<img class="qimg" src="img/L12/p-09.jpg"></p><p class="qopt">A. 大于 <span class="tex" data-tex="\lceil \frac { r } { 2 } \rceil"></span></p><p class="qopt">B. 等于 <span class="tex" data-tex="\frac { r } { 2 }"></span></p><p class="qopt">C. 小于 <span class="tex" data-tex="\frac { r } { 2 }"></span></p><p class="qopt">D. 无法确定</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>A</b></p><p class="aexp">电量减小，根据库仑定律知，库仑力减小，两球间的距离减小.假设两球距离等于 <span class="tex" data-tex="\frac { r } { 2 }"></span>则库仑力与开始一样大，重力不变，则绳子的拉力方向应与原来的方向相同，所以两球距离要变大些.则两球的距离大于 <span class="tex" data-tex="\frac { r } { 2 }"></span> .故A正确，B、C、D错误.故选A.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="19" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">19.</b> 如图所示，真空中A、B两个点电荷的电荷量量分别为+Q和+q，放在光滑绝缘水平面上，A、B之间用绝缘的轻弹簧连接.当系统平衡时，弹簧的伸长量为 <span class="tex" data-tex="| \mathbf { x } _ { 0 } |"></span> ，若弹簧发生的均是弹性形变，则下列选项正确的是()
+
+<img class="qimg" src="img/L12/p-10.jpg"></p><p class="qopt">A. 保持 <span class="tex" data-tex="\mathbf { Q }"></span> 不变，将q变为 <span class="tex" data-tex="| \mathbf { 2 } q"></span> ，平衡时弹簧的伸长量等于 <span class="tex" data-tex="\mathbf { \cdot 2 } \boldsymbol { x } _ { 0 }"></span></p><p class="qopt">B. 保持 <span class="tex" data-tex="i q i"></span> 不变，将q变为2Q，平衡时弹簧的伸长量小于 <span class="tex" data-tex="\mathbf { \cdot 2 } x _ { 0 }"></span></p><p class="qopt">C. 保持 <span class="tex" data-tex="\mathbf { Q }"></span> 不变，将 <span class="tex" data-tex="- q i"></span> 变为一q，平衡时弹簧的缩短量等于 <span class="tex" data-tex="\mathbf { x } _ { 0 }"></span></p><p class="qopt">D. 保持 <span class="tex" data-tex="i q ^ { - }"></span> 不变，将 <span class="tex" data-tex="\boldsymbol { Q }"></span> 变为 <span class="tex" data-tex="- Q"></span> ，平衡时弹簧的缩短量小于 <span class="tex" data-tex="- x _ { 0 }"></span></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">AB.系统达到静止状态时，受力平衡，受库仑力和弹力，大小相等，方向相反.即<span class="tex" data-tex="k x _ { 0 } = k \frac { Q q } { \left( x + x _ { 0 } \right) ^ { 2 } }"></span> ，将Q或q变为2倍时，新的平衡为 <span class="tex" data-tex="k x _ { 1 } = k \frac { 2 Q q } { \left( x + x _ { 1 } \right) ^ { 2 } }"></span> ，解得 <span class="tex" data-tex="\mathsf { I } x _ { 1 }  x _ { 0 }"></span> ，故CD错误.故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="20" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">20.</b> 如图，两个带电小球A、B分别处于光滑绝缘的竖直墙面和斜面上，且在同一竖直平面内.用水平向左的推力F作用于B球，两球在图示位置静止.现将B球沿斜面向上移动一小段距离，发现A球随之向上移动少许，两球在虚线位置重新平衡.重新平衡后与移动前相比，下列说法正确的是（)
+
+<img class="qimg" src="img/L12/p-11.jpg"></p><p class="qopt">A. 墙面对A的弹力变小</p><p class="qopt">B. 斜面对B的弹力不变</p><p class="qopt">C. 推力F变大</p><p class="qopt">D. 两球之间的距离变大</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>ABD</b></p><p class="aexp">B、利用整体法可知，斜面对B球支持力的竖直分量等于A、B两带电小球的重力之和，斜面倾角不变，斜面对B球支持力不变，故斜面对B的弹力不变，B选项正确；D、假设A球不动，由于A、B两球间的距离减小，库仑力增大，A球上升，库仑力与竖直方向的夹角变小，而竖直分量不变，故库仑力变小，A、B间的距离变大，故D正确；AC、因水平分量减小，故A正确，C错误.故选ABD.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="21" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">21.</b> 已知如图，带电小球A、B的电荷分别为QA、QB，OA= OB，都用长L的丝线悬挂在O点.静止时A、B相距为d.为使平衡时AB间距离减为 <span class="tex" data-tex="\frac { d } { 2 }"></span> ，可采用以下哪些方法（)
+
+<img class="qimg" src="img/L12/p-12.jpg"></p><p class="qopt">A. 将小球A、B的质量都增加到原来的2倍</p><p class="qopt">B. 将小球B的质量增加到原来的8倍</p><p class="qopt">C. 将小球A、B的电荷量都减小到原来的一半</p><p class="qopt">D. 将小球A、B的电荷量都减小到原来的一半，同时将小球B的质量增加到原来的2倍</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BD</b></p><p class="aexp">由B的共点力平衡图知 <span class="tex" data-tex="\frac { F } { m _ { B } g } = \frac { d } { L }"></span> ，而 <span class="tex" data-tex="i F = { \frac { k Q _ { A } Q _ { B } } { { \it d } ^ { 2 } } }"></span> 可知d <span class="tex" data-tex="\propto \sqrt [ 3 ] { \frac { k Q _ { A } Q _ { B } L } { m g } }"></span>故选BD.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="22" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">22.</b> 如图，真空中A、B两处各有一个正点电荷，若放入第三个点电荷C，只在电场力作用下三个电荷都处于平衡状态，则C的电性及位置是() A B左 右</p><p class="qopt">A. 正电；在A、B之间</p><p class="qopt">B. 正电；在A的左侧</p><p class="qopt">C. 负电；在A、B之间</p><p class="qopt">D. 负电；在B的右侧</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">A、B都是正点电荷，若点电荷C为正电荷，无论放在哪个地方，在中间的电荷可能受力平衡，但是在两边的电荷由于互相排斥，不可能处于平衡状态，所以放正电荷不可能；当点电荷C为负电荷时，无论放在A的左侧还是放在B的右侧，负电荷受到的作用力都是指向同侧的，不可能受力平衡，当负电荷放在A、B中间时，A、B之间的作用力互相排斥，A、B和C之间都是吸引力，所以A、B、C都可能处于受力平衡的状态.</p><p class="aexp">故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="23" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">23.</b> 如图所示，相距为L的点电荷AB带电量分别为+4Q和一Q.今引入第三个点电荷C，使三个点电荷都处于平衡状态，则C的电量和放置的位置是（）A B o O</p><p class="qopt">A. -Q，在A左侧距A为L处</p><p class="qopt">B. -2Q，在A左侧距A为 <span class="tex" data-tex="\frac { L } { 2 }"></span> 处</p><p class="qopt">C. <span class="tex" data-tex="+ 2 Q"></span> ，在B右侧距B为 <span class="tex" data-tex="\frac { 3 L } { 2 }"></span> 处</p><p class="qopt">D. <span class="tex" data-tex="+ 4 Q"></span> ，在B右侧距B为L处</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">引入的电荷C要处于平衡状态，电荷C所在位置的场强就要为零，AB两电荷产生电场的合场强为零处在AB两电荷的外侧，且离电荷量大的点电荷远，由此可知，点电荷C应放在点电荷B的外侧.如图所示，电荷C所在位置处AB两电荷产生电场的合场强为零，即AB两电荷在C处产生电场的大小相等，有</p><p class="aexp">k <span class="tex" data-tex="\frac { 4 Q } { \left( L + x \right) ^ { 2 } } = k \frac { Q } { x ^ { 2 } }"></span></p><p class="aexp"><img class="qimg" src="img/L12/p-13.jpg"></p><p class="aexp">同理，电荷B所在位置，点电荷AC的产生的电场的场强在B处大小也应相等又有: <span class="tex" data-tex="k { \frac { 4 Q } { L ^ { 2 } } } = k { \frac { Q _ { C } } { x ^ { 2 } } }"></span> 1</p><p class="aexp">解上两式即可得C电荷应放在B点电荷的外侧，距B点电荷x=L处，C电荷的电荷量 <span class="tex" data-tex="Q _ { C } = 4 Q"></span>故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="24" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">24.</b> 如图所示， <span class="tex" data-tex="q _ { 1 }"></span> 1 <span class="tex" data-tex="q _ { 2 }"></span> 1 <span class="tex" data-tex="q _ { 3 }"></span> 分别表示在一条直线上的三个点电荷，已知 <span class="tex" data-tex="| q _ { 1 }"></span> 与 <span class="tex" data-tex="q _ { 2 }"></span> 之间的距离为 <span class="tex" data-tex="l _ { 1 }"></span> 1 <span class="tex" data-tex="q _ { 2 }"></span> 与<span class="tex" data-tex="q _ { 3 }"></span> 之间的距离为 <span class="tex" data-tex="l _ { 2 }"></span> ，且每个电荷都处于平衡状态；
+
+<img class="qimg" src="img/L12/p-14.jpg">
+
+（1）如 <span class="tex" data-tex="q _ { 2 }"></span> 为正电荷，则 <span class="tex" data-tex="q _ { 1 }"></span> 为电荷， <span class="tex" data-tex="q _ { 3 }"></span> 为\_\_电荷.
+
+（2） <span class="tex" data-tex="q _ { 1 }"></span> 1 <span class="tex" data-tex="q _ { 2 }"></span> <span class="tex" data-tex="q _ { 3 }"></span> 三者电荷量大小之比为</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）负；负</b></p><p class="aexp">（1）方法一:若 <span class="tex" data-tex="\bar { q } _ { 2 }"></span> 为正电荷，且三个电荷都处于平衡状态， <span class="tex" data-tex="q _ { 1 } q _ { 3 }"></span> 均带负电才能满足要求.方法二:如果 <span class="tex" data-tex="q _ { 2 }"></span> 是正电荷，则如果 <span class="tex" data-tex="q _ { 1 }"></span> 和 <span class="tex" data-tex="| q _ { 3 }"></span> 电性与 <span class="tex" data-tex="i q _ { 2 }"></span> 一样，则 <span class="tex" data-tex="q _ { 1 }"></span> 和 <span class="tex" data-tex="1 q _ { 3 }"></span> 不能保持平衡，同样，如果 <span class="tex" data-tex="q _ { 1 }"></span> 与q3一正一负的话，则带负电的电荷不可能保持平衡，所以 <span class="tex" data-tex="q _ { 1 }"></span> 和 <span class="tex" data-tex="| q _ { 3 }"></span> 电性必然与 <span class="tex" data-tex="q _ { 2 }"></span> 相反，故 <span class="tex" data-tex="\bar { q } _ { 1 }"></span> 和 <span class="tex" data-tex="l q _ { 3 }"></span> 带负电.故答案为: <span class="tex" data-tex="q_{1}  和  q_{3}"></span> 带负电.</p><p class="aexp">（2）方法一:由于三个点电荷都处于平衡状态，由共点力平衡、库仑定律可得<span class="tex" data-tex="k \frac{q_{1} q_{2}}{l_{1}^{2}} = k \frac{q_{1} q_{3}}{\left(l_{1}+l_{2}\right)^{2}}, k \frac{q_{1} q_{2}}{l_{1}^{2}} = k \frac{q_{2} q_{3}}{l_{2}^{2}}, k \frac{q_{1} q_{3}}{\left(l_{1}+l_{2}\right)^{2}} = k \frac{q_{2} q_{3}}{l_{2}^{2}}"></span> 联立以上三式得:<span class="tex" data-tex="q _ { 1 } : q _ { 2 } : q _ { 3 } = { ( \frac { l _ { 1 } + l _ { 2 } } { l _ { 2 } } ) } ^ { 2 } : 1 : { ( \frac { l _ { 1 } + l _ { 2 } } { l _ { 1 } } ) } ^ { 2 }"></span>方法二:先对受力分析，可知k <span class="tex" data-tex="q _ { 2 }"></span> <span class="tex" data-tex="\frac { q _ { 1 } q _ { 2 } } { l _ { 1 } ^ { 2 } } = k \frac { q _ { 2 } q _ { 3 } } { l _ { 2 } ^ { 2 } }"></span> ，所以 <span class="tex" data-tex="\frac { q _ { 1 } } { q _ { 3 } } = \frac { l _ { 1 } ^ { 2 } } { l _ { 2 } ^ { 2 } }"></span> -n再对 <span class="tex" data-tex="q _ { 1 }"></span> 受力分析，可知k <span class="tex" data-tex="\frac { q _ { 1 } q _ { 2 } } { l _ { 1 } ^ { 2 } } = k \frac { q _ { 1 } q _ { 3 } } { \left( l _ { 1 } + l _ { 2 } \right) ^ { 2 } }"></span> ，所以 <span class="tex" data-tex="\frac { q _ { 2 } } { q _ { 3 } } = \frac { l _ { 1 } ^ { 2 } } { \left( l _ { 1 } + l _ { 2 } \right) ^ { 2 } }"></span> 1两个联立可知 <span class="tex" data-tex="q_{1}:q_{2}:q_{3}=\left(\frac{l_{1}+l_{2}}{l_{2}}\right)^{2}:1:\left(\frac{l_{1}+l_{2}}{l_{1}}\right)^{2}"></span>故答案为: <span class="tex" data-tex="\left( \frac{l_{1} + l_{2}}{l_{2}} \right)^{2} : 1 : \left( \frac{l_{1} + l_{2}}{l_{1}} \right)^{2}"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="25" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">25.</b> 在真空中有A、B两个小球，相距10cm，A球带正电，电量大小为 <span class="tex" data-tex="Q _ { 1 } = 1 . 2 \times 1 0 ^ { - 8 } \mathrm { C }"></span> ，B球带负电，电量大小为 <span class="tex" data-tex="Q _ { 2 } = 3 \times 1 0 ^ { - 9 } \mathrm { C }"></span> ，在它们的连线上放一带电小球C，正好使三个球都处于平衡状态，问小球C带的正电荷还是负电荷？应该放在什么位置上，它的电量多大</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C带正电；C的位置在AB方向的延长线上，使B在AC之间，距B的距离为10cm；$1</b></p><p class="aexp">由题可知，可正好使三个球都处于平衡状态，可知:</p><p class="aexp">对于C: <span class="tex" data-tex="F_{BC} = k \frac{Q_2 Q_C}{d_{BC}^2} = F_{AC} = k \frac{Q_1 Q_c}{d_{AC}^2}"></span></p><p class="aexp">又因为 <span class="tex" data-tex="Q _ { 1 } = 4 Q _ { 2 }"></span> ，则可化简此式 <span class="tex" data-tex="\frac { { d _ { A C } } ^ { 2 } } { { d _ { B C } } ^ { 2 } } = \frac { 4 } { 1 }"></span> ，即 <span class="tex" data-tex="\frac { d _ { A C } } { d _ { B C } } = \frac { 2 } { 1 }"></span> I</p><p class="aexp">则C的位置只可能是AB方向的延长线上，使B在AC之间；</p><p class="aexp">且C带正电，距B的距离 <span class="tex" data-tex="d_{BC} = d_{AB} = 10  cm"></span></p><p class="aexp">对于B: <span class="tex" data-tex="F _ { B C } = k \frac { Q _ { 2 } Q _ { C } } { { d _ { B C } } ^ { 2 } } = F _ { A B } = k \frac { Q _ { 1 } Q _ { 2 } } { { d _ { A B } } ^ { 2 } }"></span></p><p class="aexp">由此可知， <span class="tex" data-tex="Q _ { C } = Q _ { 1 } = 1 . 2 \times 1 0 ^ { - 8 } \mathrm { C }"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="26" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">26.</b> 如图所示，真空中两个相同的小球带有等量同种电荷，质量均为0.1g，分别用10cm长的绝缘细线悬挂于绝缘天花板的一点，当平衡时B球偏离于平衡位置 <span class="tex" data-tex="[ 6 0 ^ { \circ }"></span> ，A球的悬线竖直且A球与绝缘墙壁接触.求:
+
+<img class="qimg" src="img/L12/p-15.jpg">
+
+(1）每个小球的带电量.
+
+(2)墙壁受到的压力.
+
+(3)每条细线的拉力.</p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>（1）</b></p><p class="aexp">（1）对B球受力分析如图所示:</p><p class="aexp"><img class="qimg" src="img/L12/p-16.jpg"></p><p class="aexp">B球受三力平衡，则重力与库伦力的合力大小等于绳子拉力，方向与绳子拉力方向相反，</p><p class="aexp">由几何知识可知: <span class="tex" data-tex="F = mg = T_{B}"></span></p><p class="aexp">根据库伦定律 <span class="tex" data-tex="F = K { \frac { q ^ { 2 } } { L ^ { 2 } } } = m g"></span> 。</p><p class="aexp">解得 <span class="tex" data-tex="q = \frac { 1 } { 3 } \times 1 0 ^ { - 7 } \mathrm { C }"></span></p><p class="aexp">故答案为: <span class="tex" data-tex="\frac { 1 } { 3 } \times 1 0 ^ { - 7 } \mathrm { C }"></span></p><p class="aexp">（2）对A球受力分析如图:</p><p class="aexp"><img class="qimg" src="img/L12/p-17.jpg"></p><p class="aexp">A球受力平衡所以: <span class="tex" data-tex="N = F \sin 60^{\circ} = mg \sin 60^{\circ} = 0.1 \times 10^{-2} \times \frac{\sqrt{3}}{2} = \frac{\sqrt{3}}{2} \times 10^{-3}  N"></span>由牛顿第三定律得:墙受到小球的压力大小为 <span class="tex" data-tex="\frac { \sqrt { 3 } } { 2 } \times 1 0 ^ { - 3 } \mathrm { N }"></span> 方向水平向左故答案为: <span class="tex" data-tex="\frac { \sqrt { 3 } } { 2 } \times 1 0 ^ { - 3 } \mathrm { N }"></span></p><p class="aexp">（3）对A球受力平衡: <span class="tex" data-tex="T_{A}=mg+F\cos60^{\circ}=0.1\times10^{-2}\times(1+0.5)=1.5\times10^{-3}N"></span>由前面分析知 <span class="tex" data-tex="T _ { B } = m g = 1 \times 1 0 ^ { - 3 } \mathrm { N }"></span>故答案为: <span class="tex" data-tex="1 \times 1 0 ^ { - 3 } \mathrm { N }"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="27" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">27.</b> 如图所示，在真空中有两个固定的等量异种点电荷+Q和一Q.直线MN是两点电荷连线的中垂线，O是两点电荷连线与直线MN的交点.a、b是两点电荷连线上关于O的对称点，c、d是直线MN上的两个点.下列说法中正确的是()
+
+<img class="qimg" src="img/L12/p-18.jpg"></p><p class="qopt">A. a点的场强大于b点的场强；将一检验电荷沿MN由c移动到d，所受电场力先增大后减小</p><p class="qopt">B. a点的场强小于b点的场强；将一检验电荷沿MN由c移动到d，所受电场力先减小后增大</p><p class="qopt">C. a点的场强等于b点的场强；将一检验电荷沿MN由c移动到d，所受电场力先增大后减小</p><p class="qopt">D. a点的场强等于b点的场强；将一检验电荷沿MN由c移动到d，所受电场力先减小后增大</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">根据等量异种点电荷周围的电场分布可知，a、6两点的电场强度大小相等，方向相同. MN为一条等势线，它上面的场强O点最大，向两边逐渐减小，所以检验电荷在O点受到的电场力最大.一检验电荷沿MN由c移动到d，所受电场力先增大后减小.故选项C正确，选项A、B、D错误.故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="28" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">28.</b> 如图所示，真空中的A、B、C、D四个点在一条直线上， <span class="tex" data-tex="AB = BC = CD"></span> . 如果只在A点放一电荷量为+Q的点电荷，B点的场强为E.若再将一个电荷量为一Q的点电荷放在D点，则（）+Q -Q A B C D</p><p class="qopt">A. B点的场强为 <span class="tex" data-tex="\frac { 3 E } { 4 }"></span> ，方向水平向右</p><p class="qopt">B. B点的场强为 <span class="tex" data-tex="\frac { 5 E } { 4 }"></span> ，方向水平向右</p><p class="qopt">C. BC段中点的场强为零</p><p class="qopt">D. B、C两点的场强相同
+
+<img class="qimg" src="img/L12/p-19.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BD</b></p><p class="aexp">只在A点放正电荷时，B点的场强为: <span class="tex" data-tex="E = { \frac { k Q } { r ^ { 2 } } }"></span>又将等量异号的点电荷-Q放在D点后，B点场强为: <span class="tex" data-tex="\boxed { E _ { B } = { \frac { k Q } { r ^ { 2 } } } + { \frac { k Q } { \left( 2 r \right) ^ { 2 } } } = { \frac { 5 k Q } { 4 r ^ { 2 } } } = { \frac { 5 } { 4 } } E }"></span> 故A错误，B正确. BC线段的中点电场强度: <span class="tex" data-tex="E = { \frac { k Q } { \left( { \frac { 3 } { 2 } } r \right) ^ { 2 } } } + { \frac { k Q } { \left( { \frac { 3 } { 2 } } r \right) ^ { 2 } } } \neq 0 ."></span> ，故C错误. C点场强为: <span class="tex" data-tex="E _ { C } = { \frac { k Q } { \left( 2 r \right) ^ { 2 } } } + { \frac { k Q } { r ^ { 2 } } } ^ { 2 } = { \frac { 5 k Q } { 4 r ^ { 2 } } } ^ { 2 } = { \frac { 5 } { 4 } } E ."></span> ，故D正确.故选BD.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="29" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">29.</b> 下列选项中的各 <span class="tex" data-tex="\frac { 1 } { 4 }"></span> 圆环大小相同，所带电荷量已在图中标出，且电荷均匀分布，各 <span class="tex" data-tex="\frac { 1 } { 4 }"></span> 圆环间彼此绝缘.坐标原点O处电场强度最大的是()</p><p class="qopt">A.
+
+<img class="qimg" src="img/L12/p-20.jpg"></p><p class="qopt">B.
+
+<img class="qimg" src="img/L12/p-21.jpg"></p><p class="qopt">C.
+
+<img class="qimg" src="img/L12/p-22.jpg"></p><p class="qopt">D.
+
+<img class="qimg" src="img/L12/p-23.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">方法一:</p><p class="aexp">将 <span class="tex" data-tex="\frac { 1 } { 4 }"></span> 圆环视为点电荷，圆环半径为r，由 <span class="tex" data-tex="E = k { \frac { Q } { r ^ { 2 } } }"></span> 可求每个点电荷的场强 <span class="tex" data-tex="E = k { \frac { q } { r ^ { 2 } } }"></span>根据场强的合成满足平行四边形定则，可知选项A和C的场强为 <span class="tex" data-tex="E = k { \frac { q } { r ^ { 2 } } }"></span> B的场强为 <span class="tex" data-tex="E = k { \frac { \sqrt { 2 } q } { r ^ { 2 } } }"></span> ，D的场强为0.故选B.方法二:设 <span class="tex" data-tex="\frac { 1 } { 4 }"></span> 带电圆环在O点产生的场强大小为E. A图中坐标原点O处电场强度是 <span class="tex" data-tex="\frac { 1 } { 4 }"></span> 带电圆环产生的，原点O处电场强度大小为E；B图中坐标原点O处电场强度是第一象限 <span class="tex" data-tex="\frac { 1 } { 4 }"></span> 带正电圆环和第二象限 <span class="tex" data-tex="\frac { 1 } { 4 }"></span> 带负电圆环叠加产生，坐标原点O处电场强度大小等于 <span class="tex" data-tex="\sqrt { 2 } E"></span> C图中第一象限 <span class="tex" data-tex="\frac { 1 } { 4 }"></span> 带正电圆环和第三象限 <span class="tex" data-tex="\frac { 1 } { 4 }"></span> 带正电圆环产生电场相互抵消，所以坐标原点O处电场强度是 <span class="tex" data-tex="\frac { 1 } { 4 }"></span> 带电圆环带电圆环产生的，原点O处电场强度大小为E；D图中第一象限 <span class="tex" data-tex="\frac { 1 } { 4 }"></span> 带正电圆环和第三象限 <span class="tex" data-tex="\frac { 1 } { 4 }"></span> 带正电圆环产生电场相互抵消，第二象限 <span class="tex" data-tex="\frac { 1 } { 4 }"></span> 带负电圆环和第四象限 <span class="tex" data-tex="\frac { 1 } { 4 }"></span> 带负电圆环产生电场相互抵消，所以坐标原点O处电场强度为0.所以坐标原点O处电场强度最大的是B故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="30" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">30.</b> 图中边长为a的正三角形ABC的三个顶点分别固定三个点电荷+2q、 <span class="tex" data-tex="+ 2 q"></span> 、一q，则该三角形中心O点处的场强为（）
+
+<img class="qimg" src="img/L12/p-24.jpg"></p><p class="qopt">A. <span class="tex" data-tex="\frac { 6 k q } { a ^ { 2 } }"></span> ，方向由O指向C</p><p class="qopt">B. <span class="tex" data-tex="\frac { 9 k q } { a ^ { 2 } }"></span> ，方向由O指向C</p><p class="qopt">C. <span class="tex" data-tex="\frac { \sqrt { 3 } k q } { a ^ { 2 } }"></span> ，方向由O指向C</p><p class="qopt">D. <span class="tex" data-tex="\frac { 3 \sqrt { 3 } k q } { a ^ { 2 } }"></span> ，方向由O指向C</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">A、B、C到O的距离为 <span class="tex" data-tex="l = \frac{a}{2\cos 30^{\circ}} = \frac{a}{\sqrt{3}} , E_{A} = E_{B} = k\frac{2q}{l^{2}} , E_{C} = k\frac{q}{l^{2}}"></span> <span class="tex" data-tex="E_{A} + E_{B} = 2E_{A}\cos60^{\circ} = E_{A}"></span> <span class="tex" data-tex="E_{总} = E_{A} + E_{B} + E_{C} = E_{B} + E_{C} = k\frac{2q}{l^{2}} + k\frac{q}{l^{2}} = k\frac{3q}{l^{2}} = \frac{9kq}{a^{2}}"></span> ，方向由O指向C故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="31" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">31.</b> 如图所示，16个电荷量均为+q(q&gt;0)的小球（可视为点电荷），均匀分布在半径为R的圆周上，若将圆周上P点的一个小球的电荷量换成一q，则圆心O点处的电场强度为（）C O O O O O 0° OP O O O O O O</p><p class="qopt">A. <span class="tex" data-tex="\frac { k q } { R ^ { 2 } }"></span></p><p class="qopt">B. <span class="tex" data-tex="\frac { 2 k q } { R ^ { 2 } }"></span></p><p class="qopt">C. <span class="tex" data-tex="\frac { 3 k q } { R ^ { 2 } }"></span></p><p class="qopt">D. <span class="tex" data-tex="\frac { 4 k q } { R ^ { 2 } }"></span>
+
+<img class="qimg" src="img/L12/p-25.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">根据对称性和电场的叠加原理，知原来O处场强为零，说明P点处小球在O处产生的电场强度与其余15个小球在0处产生的合场强大小相等、方向相反，则其余15个小球在0处产生的合场强大小为: <span class="tex" data-tex="E = k { \frac { q } { R ^ { 2 } } }"></span> ，方向沿半径向右.将圆周上P点的一个小球的电荷量换成一q，其余15个小球在O处产生的合场强不变，大小仍为:<span class="tex" data-tex="E = k { \frac { q } { R ^ { 2 } } }"></span> ，方向沿半径向右.一q在O处产生的场强大小为； <span class="tex" data-tex="E ^ { \prime } = k { \frac { q } { R ^ { 2 } } }"></span> 方向沿半径向右.所以O点处的电场强度为:<span class="tex" data-tex="E _ { O } = E + E ^ { \prime } = 2 k { \frac { q } { R ^ { 2 } } }"></span> ，方向沿半径向右，故B正确；故ACD错误；故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="32" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">32.</b> 如图，半径为R的水平圆盘均匀分布着电荷量为Q的电荷，在垂直于圆盘且过圆心的c的轴线上有a、b、d三个点，a和b，b和c，c和d间的距离均为R，在a点处有一电荷量为q（q&gt;0）的固定点电荷，已知d点处的场强为零，则b点处场强的大小为（k为静电力常量)（）
+
+q a b C d Q</p><p class="qopt">A. <span class="tex" data-tex="k \frac { 3 q } { R ^ { 2 } }"></span></p><p class="qopt">B. <span class="tex" data-tex="k \frac { 1 0 q } { 9 R ^ { 2 } }"></span></p><p class="qopt">C. <span class="tex" data-tex="k \frac { Q + q } { R ^ { 2 } }"></span></p><p class="qopt">D. <span class="tex" data-tex="k \frac { 9 Q + q } { 9 R ^ { 2 } }"></span>
+
+<img class="qimg" src="img/L12/p-26.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">d处场强为0，可知Q和q在d点形成的场强大小相等，方向相反.根据对称法，Q在d点与b点的场强大小相等，方向相反.所以 <span class="tex" data-tex="E _ { b } = E _ { Q d } + E _ { q b } = E _ { q d } + E _ { q b } = k { \frac { q } { \left( 3 R \right) ^ { 2 } } }"></span> <span class="tex" data-tex="+ k { \frac { q } { { \it R } ^ { 2 } } } = k { \frac { 1 0 q } { q { \it R } ^ { 2 } } }"></span> 综上所述，故B正确；故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="34" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">34.</b> 如图所示，倾角为 <span class="tex" data-tex="1 3 0 ^ { \circ }"></span> 的粗糙绝缘斜面固定在水平地面上，整个装置处在垂直斜面向上的匀强电场之中，一质量为m、电量为一q的小滑块恰能沿斜面匀速下滑，已知滑块与斜面之间的动摩擦因数为<span class="tex" data-tex="\frac { \sqrt { 3 } } { 4 }"></span> ，求该匀强电场场强E的大小
+
+<img class="qimg" src="img/L12/p-28.jpg"></p></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>$E</b></p><p class="aexp">滑块沿斜面匀速下滑，对其受力分析:</p><p class="aexp">$<span class="tex" data-tex="
+mg\sin\theta - f = 0
+"></span>$</p><p class="aexp">$<span class="tex" data-tex="
+N - m g \cos \theta - F = 0
+"></span>$</p><p class="aexp">$<span class="tex" data-tex="
+F = q E \; ;
+"></span>$</p><p class="aexp">$<span class="tex" data-tex="
+f = \mu N \; ,
+"></span>$</p><p class="aexp">联立得 <span class="tex" data-tex="E = { \frac { \sqrt { 3 } m g } { 6 q } }"></span></p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="35" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">35.</b> 在如图所示的各电场中，A、B两点场强相同的是（)</p><p class="qopt">A.</p><p class="qopt">B.
+
+<img class="qimg" src="img/L12/p-35.jpg"></p><p class="qopt">C.
+
+<img class="qimg" src="img/L12/p-36.jpg"></p><p class="qopt">D. 匀强电场A · B V</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BD</b></p><p class="aexp">A图场强方向不同，错误；C图场强大小和方向都不同，错误故选BD.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="36" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">36.</b> 下列关于电场线性质的说法中，正确的是（)</p><p class="qopt">A. 电场线是电荷受到电场力的作用而改变运动状态所做运动的轨迹</p><p class="qopt">B. 相邻两条电场线间的空白处，电场强度一定为零</p><p class="qopt">C. 正电荷在电场中某一点的速度方向，就是通过这一点电场线的切线方向</p><p class="qopt">D. 在电场中没有电荷的空间里，电场线既不中断也不相交</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>D</b></p><p class="aexp">A.在非匀强电场中，初速度为零、重力不计的带电粒子在电场中的运动轨迹不会与电场线重合，所以电场线不是电荷受到电场力的作用而改变运动状态所运动的轨迹，故A错误；B.电场线密的地方电场强度大，电场线疏的地方电场强度小，相邻两条电场线间的空白处，电场强度不是0，故B错误；C.正电荷在电场中某一点受到的电场力的方向，与该点的电场强度的方向相同，就是通过这点电场线的切线方向，故C错误；D.在电场中没有电荷的空间里，电场线既不中断也不相交，故D正确.故选D.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="37" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">37.</b> 关于电场线的说法中，正确的是()</p><p class="qopt">A. 电场线既能描述电场的方向，也能描述电场的强弱</p><p class="qopt">B. 电场线就是带电粒子在电场中运动的轨迹</p><p class="qopt">C. 电场线是人们为了使电场形象化而假设的，它不是实际存在的线</p><p class="qopt">D. 电场线是假想出来的一组曲线（或直线），所以它不能用实验方法来模拟E. 一组疏密均匀、指向一致的平行直线的电场线所表示的电场一定是匀强电场F. 沿电场线方向，场强一定越来越大</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>ACE</b></p><p class="aexp">电场线上每点的切线方向为该点的电场强度方向，电场线的疏密可以表示电场强度的强弱，A正确.电场线可以用来形象描述电场的，实际并不存在.电场线不是带电粒子在电场中运动的轨迹，B错误，CD正确.匀强电场的电场线疏密均匀，指向一致，E正确.电场线的疏密反应场强大小，F错误故选ACE.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="38" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">38.</b> 如图所示，在同一电场中a、b、c、d四点分别引入检验电荷时，测得的检验电荷电量跟它所受电场力的关系图象，下列叙述正确的是（）
+
+<img class="qimg" src="img/L12/p-37.jpg"></p><p class="qopt">A. 该电场是匀强电场</p><p class="qopt">B. 场强大小关系是 <span class="tex" data-tex="E _ { d } &gt; E _ { a } &gt; E _ { b } &gt; E _ { c }"></span></p><p class="qopt">C. 场强大小关系是 <span class="tex" data-tex="E _ { a } &gt; E _ { c } &gt; E _ { b } &gt; E _ { d }"></span></p><p class="qopt">D. a、b、d三点的场强方向不相同</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>C</b></p><p class="aexp">ABC.由F-q图象的斜率大小等于场强的大小得知，四点的场强大小关系是<span class="tex" data-tex="E _ { a } &gt; E _ { c } &gt; E _ { b } &gt; E _ { d }"></span> ，所以此电场是非匀强电场，故AB错误，C正确；D.由 <span class="tex" data-tex="F - q"></span> 图象的斜率正负反映场强的方向得知，a、b、d三条直线的斜率均为正值，说明三点的场强方向均为正方向，方向相同，而c图象的斜率是负值，说明c点的场强方向为负方向，所以D选项是不正确的.</p><p class="aexp">故选C.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="39" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">39.</b> 如图甲是等量异种点电荷形成电场的电场线，图乙是场中的一些点.O是电荷连线的中点，E、F是连线中垂线上相对于O点对称的两点，B、C和A、D也相对于O点对称.则下列说法中错误的是（）
+
+<img class="qimg" src="img/L12/p-38.jpg">
+
+甲
+
+<img class="qimg" src="img/L12/p-39.jpg"></p><p class="qopt">A. B、C两点场强大小和方向都相同</p><p class="qopt">B. A、D两点场强大小相等，方向相反</p><p class="qopt">C. E、O、F三点比较，O点场强最强</p><p class="qopt">D. B、O、C三点比较，O点场强最弱</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">A选项:根据对称性看出，B、C两处电场线疏密程度相同，则B、C两点场强，大小相同.这两点场强的方向均由 <span class="tex" data-tex="B \to C"></span> ，方向相同，故A正确；B选项:根据对称性看出，A、D两处电场线疏密程度相同，则A、D两点场强大小相同.由图看出，A、D两点场强方向相同，故B错误；C选项:由图看出，E、O、F三点比较，O点场强最强，故C正确；D选项:由图看出，B、O、C三点比较，O处电场线最疏，O点场强最弱，故D正确故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="40" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">40.</b> 如图所示，A、B为两个等量的正点电荷，在其连线中垂线上的P点放一个负点电荷q（不计重力），由静止释放后，下列说法中正确的是（）
+
+<img class="qimg" src="img/L12/p-40.jpg"></p><p class="qopt">A. 点电荷在从P点到O点运动的过程中，加速度越来越大，速度越来越大</p><p class="qopt">B. 点电荷在从P点到O点运动的过程中，加速度可能先增大后减小，速度越来越大</p><p class="qopt">C. 点电荷运动到O点时加速度为零，速度达到最大值</p><p class="qopt">D. 点电荷越过O点后，速度越来越小，加速度越来越大，直到粒子速度为零</p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>BC</b></p><p class="aexp">AB选项:根据点电荷电场强度的叠加法则，可知，同种正电荷连线的中垂线上，电场强度方向由O点向两边延伸，且大小先增大后减小，在P点由静止释放一个负点电荷q，在从P点到O运动的过程中，它只在电场力作用下，向下加速，电场强度可能越来越小，电场力可能越来越小，则加速度可能越来越小，故A错误，B正确；C选项:运动到O点时，所受的电场力为零，加速度为零，速度达最大值，故C正确；D选项:点电荷越过O点后，速度越来越小，所受的电场力向上，速度减小，电场强度可能越来越大，加速度可能越来越大，故D错误；故选BC.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+<figure class="figure q r" data-q="41" tabindex="0" role="button">
+  <div class="qtext"><p class="qline"><b class="qno">41.</b> 理论上已经证明:电荷均匀分布的球壳在壳内产生的电场为零.现有一半径为R、电荷均匀分布的实心球体，O为球心，以O为原点建立坐标轴Ox，如右图所示.关于该带电小球产生的电场E随x的变化关系，下图中正确的是()
+
+<img class="qimg" src="img/L12/p-41.jpg"></p><p class="qopt">A.
+
+<img class="qimg" src="img/L12/p-42.jpg"></p><p class="qopt">B.
+
+<img class="qimg" src="img/L12/p-43.jpg"></p><p class="qopt">C.
+
+<img class="qimg" src="img/L12/p-44.jpg"></p><p class="qopt">D.
+
+<img class="qimg" src="img/L12/p-45.jpg"></p><div style="clear:both"></div></div>
+  <div class="ans"><div class="atext"><p class="alab">【答案】<b>B</b></p><p class="aexp">以实心球的圆心为圆心，选取任意半径r的小球，设单位体积内的电荷量为 <span class="tex" data-tex="1 \rho"></span> ，则该半径r的小球的体积 <span class="tex" data-tex="V = { \frac { 4 } { 3 } } \pi r ^ { 3 }"></span> 所带的电量: <span class="tex" data-tex="q = \rho V = \frac { 4 } { 3 } \pi \rho r ^ { 3 }"></span> ，在它的表面处产生的电场强度<span class="tex" data-tex="E _ { r } = { \frac { k q } { r ^ { 2 } } } = { \frac { 4 k \pi \rho r } { 3 } }"></span> ，与改小球半径成正比.所以在(0-R)范围内，球体内部的电场轻度与r成正比.在球体外，球体产生的场强与点电荷产生的场强的表达式即: <span class="tex" data-tex="E = { \frac { k Q } { R ^ { 2 } } }"></span> 所以图像B表达的该球的电场的分布图是正确的故选B.</p></div></div>
+  <div class="qhint">点一下看答案</div>
+</figure>
+</div></section>
+<div id="fabs"><button class="fab ghost" id="fab-note"><span class="dot"></span><span class="t">讲授要点</span></button></div>
+<script src="../lib/katex.min.js"></script>
+<script>/* 课件：滚动阅读 + 三维演示开关 + 备注 */
+(function () {
+  'use strict';
+
+  /* ---------- 滚动出现 ---------- */
+  const io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) {
+        e.target.classList.add('on');
+        io.unobserve(e.target);
+      }
+    });
+  }, { rootMargin: '0px 0px -10% 0px', threshold: 0.05 });
+  document.querySelectorAll('.r').forEach(function (el) { io.observe(el); });
+
+  /* ---------- 题目图：按顺序一张一张加载（前面的先来） ---------- */
+  const qimgs = Array.prototype.slice.call(document.querySelectorAll('img.lazy-q'));
+  let busy = false;
+
+  function pickNext() {
+    const vh = window.innerHeight || 800;
+    // 视口附近优先，其余按文档顺序（从头往后）
+    const near = qimgs.find(function (im) {
+      if (im.dataset.loaded) return false;
+      const r = im.getBoundingClientRect();
+      return r.top < vh + 700 && r.bottom > -400;
+    });
+    if (near) return near;
+    return qimgs.find(function (im) { return !im.dataset.loaded; });
+  }
+
+  function pump() {
+    if (busy) return;
+    const im = pickNext();
+    if (!im) return;
+    busy = true;
+    im.dataset.loaded = '1';
+    im.addEventListener('load', function () {
+      busy = false;
+      im.classList.add('ready');
+      setTimeout(pump, 35);
+    }, { once: true });
+    im.addEventListener('error', function () {
+      busy = false;
+      setTimeout(pump, 500);
+    }, { once: true });
+    im.src = im.dataset.src;
+  }
+
+  let tick = 0;
+  window.addEventListener('scroll', function () {
+    if (++tick % 5) return;
+    if (!busy) pump();
+  }, { passive: true });
+
+  if (qimgs.length) {
+    if (document.readyState === 'complete') setTimeout(pump, 120);
+    else window.addEventListener('load', function () { setTimeout(pump, 120); });
+  }
+
+
+  /* ---------- 顶部进度 ---------- */
+  const bar = document.getElementById('progress');
+  function onScroll() {
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0).toFixed(2) + '%';
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+
+  /* ---------- 备注 ---------- */
+  const noteBtn = document.getElementById('fab-note');
+  function toggleNotes() {
+    const on = document.body.classList.toggle('show-notes');
+    if (noteBtn) noteBtn.querySelector('.t').textContent = on ? '隐藏要点' : '讲授要点';
+  }
+
+  if (noteBtn) noteBtn.addEventListener('click', toggleNotes);
+
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'n' || e.key === 'N') toggleNotes();
+  });
+
+  /* ---------- 题目卡：点一下出答案 ---------- */
+  document.querySelectorAll('.figure.q').forEach(function (fig) {
+    function toggle() {
+      const open = fig.classList.toggle('open');
+      const img = fig.querySelector('.ans img');
+      if (open && img && !img.getAttribute('src')) img.setAttribute('src', img.getAttribute('data-src'));
+      const hint = fig.querySelector('.qhint');
+      if (hint) hint.textContent = open ? '收起答案' : '点一下看答案';
+    }
+    fig.addEventListener('click', toggle);
+    fig.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    });
+  });
+
+  /* ---------- 给验收脚本用 ---------- */
+  window.__deck = {
+    count: document.querySelectorAll('.page').length,
+    notes: toggleNotes,
+    labUrl: (document.getElementById('fab-lab') || {}).href || '',
+    state: function () {
+      return { notes: document.body.classList.contains('show-notes') };
+    }
+  };
+})();
+
+
+/* ---------- 公式渲染（KaTeX） ---------- */
+(function () {
+  if (typeof katex === 'undefined') return;
+  var list = document.querySelectorAll('.tex');
+  for (var i = 0; i < list.length; i++) {
+    var el = list[i];
+    var src = el.getAttribute('data-tex') || '';
+    if (!src) continue;
+    try {
+      katex.render(src, el, { throwOnError: true, displayMode: false, strict: false });
+    } catch (e) {
+      el.textContent = src;
+      el.classList.add('tex-raw');
+    }
+  }
+})();
+</script></body></html>
