@@ -30,30 +30,30 @@ img,svg,canvas{max-width:100%}
   background:linear-gradient(90deg,var(--cyan),var(--blue));transition:width .12s linear}
 
 /* ---------- 页面 ---------- */
-.page{padding:72px 0 64px;position:relative}
+.page{padding:40px 0 34px;position:relative}
 .page .wrap{max-width:1040px;margin:0 auto;padding:0 48px;position:relative}
 .page.fresh{border-top:1px solid var(--line)}
 
-.cover{padding:0;min-height:92vh;display:flex;align-items:center;
+.cover{padding:0;min-height:70vh;display:flex;align-items:center;
   background:linear-gradient(160deg,#ffffff 0%,#f2f6fc 55%,#eaf3f8 100%)}
-.cover .wrap{padding-top:40px;padding-bottom:40px}
+.cover .wrap{padding-top:24px;padding-bottom:24px}
 .cover .eyebrow{font-size:15px;letter-spacing:4px;color:var(--cyan-d);font-weight:700}
-.cover h1{font-size:76px;line-height:1.12;margin:18px 0 18px;letter-spacing:2px;font-weight:800}
+.cover h1{font-size:64px;line-height:1.12;margin:12px 0 12px;letter-spacing:2px;font-weight:800}
 .cover .lead{font-size:22px;color:var(--ink2);max-width:760px}
-.cover .rule{width:92px;height:5px;border-radius:3px;margin:26px 0 0;
+.cover .rule{width:92px;height:5px;border-radius:3px;margin:18px 0 0;
   background:linear-gradient(90deg,var(--cyan),var(--blue))}
 
-.divider .bignum{font-size:120px;font-weight:900;line-height:.92;color:#e9eef7;
+.divider .bignum{font-size:88px;font-weight:900;line-height:.92;color:#e9eef7;
   letter-spacing:-2px;margin-bottom:-6px}
-.divider h2{font-size:46px;margin-bottom:12px}
+.divider h2{font-size:38px;margin-bottom:8px}
 .divider .lead{font-size:20px;color:var(--dim);max-width:720px}
 
 /* ---------- 标题层级 ---------- */
 .tag{display:inline-block;font-size:13px;letter-spacing:3px;color:var(--cyan-d);
-  font-weight:700;margin-bottom:10px}
-h2{font-size:38px;line-height:1.28;font-weight:800;letter-spacing:.3px;margin-bottom:22px}
+  font-weight:700;margin-bottom:6px}
+h2{font-size:38px;line-height:1.28;font-weight:800;letter-spacing:.3px;margin-bottom:12px}
 h3{font-size:19px;font-weight:700;color:var(--ink);margin-bottom:8px}
-p{font-size:18px;color:var(--ink2);margin-bottom:14px}
+p{font-size:18px;color:var(--ink2);margin-bottom:9px}
 .lead{font-size:21px;color:var(--ink2)}
 .small{font-size:15.5px;color:var(--dim);line-height:1.85}
 .hl{color:var(--cyan-d);font-weight:700}
@@ -63,17 +63,17 @@ p{font-size:18px;color:var(--ink2);margin-bottom:14px}
 b{font-weight:700;color:var(--ink)}
 
 /* ---------- 版式 ---------- */
-.cols{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}
 .cols.w6{grid-template-columns:1.05fr .95fr}
 .cols.w3{grid-template-columns:repeat(3,1fr)}
 .cols>*{min-width:0}
 .row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
-.stack{display:flex;flex-direction:column;gap:14px}
-.mt{margin-top:20px}.mt2{margin-top:32px}
+.stack{display:flex;flex-direction:column;gap:10px}
+.mt{margin-top:12px}.mt2{margin-top:20px}
 .ctr{display:flex;align-items:center;justify-content:center}
 
 .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;
-  padding:20px 22px;box-shadow:var(--shadow)}
+  padding:16px 18px;box-shadow:var(--shadow)}
 .card.cy{background:var(--soft-cyan);border-color:#c7e9e2}
 .card.am{background:var(--soft-amber);border-color:#f0dcc0}
 .card p,.card li{font-size:16px;line-height:1.72;color:var(--ink2);margin-bottom:0}
@@ -100,16 +100,16 @@ b{font-weight:700;color:var(--ink)}
 
 .figure.q.open .ans{display:block}
 .figure.q .qhint{font-size:13.5px;font-weight:700;color:var(--cyan-d);text-align:right;
-  padding:4px 16px 12px}
+  padding:2px 16px 8px}
 .figure.q .qhint::after{content:" ↓"}
 .figure.q.open .qhint::after{content:" ↑"}
 
 /* ---------- 列表 ---------- */
-ul.dot{list-style:none;display:flex;flex-direction:column;gap:11px}
+ul.dot{list-style:none;display:flex;flex-direction:column;gap:8px}
 ul.dot>li{font-size:17.5px;line-height:1.7;color:var(--ink2);padding-left:24px;position:relative}
 ul.dot>li::before{content:"";position:absolute;left:2px;top:.66em;width:8px;height:8px;
   border-radius:2px;background:var(--cyan);transform:rotate(45deg)}
-ul.num{list-style:none;counter-reset:n;display:flex;flex-direction:column;gap:13px}
+ul.num{list-style:none;counter-reset:n;display:flex;flex-direction:column;gap:9px}
 ul.num>li{counter-increment:n;position:relative;padding-left:50px;font-size:17.5px;
   line-height:1.7;color:var(--ink2)}
 ul.num>li::before{content:counter(n);position:absolute;left:0;top:2px;width:30px;height:30px;
@@ -119,9 +119,9 @@ ul.num>li::before{content:counter(n);position:absolute;left:0;top:2px;width:30px
 /* ---------- 公式 ---------- */
 .fml{font-family:"Cambria Math",Georgia,"Times New Roman",serif;font-size:30px;line-height:1.7;
   text-align:center;color:var(--ink);background:var(--soft-cyan);border:1px solid #c7e9e2;
-  border-radius:14px;padding:14px 20px;margin:16px 0;overflow-x:auto}
+  border-radius:14px;padding:8px 16px;margin:10px 0;overflow-x:auto}
 .fml i{font-style:italic;color:var(--cyan-d);padding:0 1px}
-.fml.big{font-size:38px;padding:18px 22px;background:var(--panel);border-color:#cfe9e4;
+.fml.big{font-size:30px;padding:10px 16px;background:var(--panel);border-color:#cfe9e4;
   box-shadow:var(--shadow)}
 .fml.am{background:var(--soft-amber);border-color:#f0dcc0}
 .fml.am i{color:var(--amber-d)}
@@ -133,9 +133,9 @@ ul.num>li::before{content:counter(n);position:absolute;left:0;top:2px;width:30px
 /* ---------- 表格 ---------- */
 .tbl{width:100%;border-collapse:collapse;font-size:16.5px;background:var(--panel);
   border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:10px}
-.tbl th{text-align:left;font-weight:700;color:var(--ink);padding:13px 14px;
+.tbl th{text-align:left;font-weight:700;color:var(--ink);padding:10px 14px;
   background:#f1f4fa;border-bottom:1px solid var(--line);font-size:15.5px}
-.tbl td{padding:13px 14px;border-bottom:1px solid var(--line);color:var(--ink2);line-height:1.6}
+.tbl td{padding:10px 14px;border-bottom:1px solid var(--line);color:var(--ink2);line-height:1.6}
 .tbl tr:last-child td{border-bottom:none}
 .tbl .k{color:var(--amber-d);font-weight:700}
 .tbl.center td,.tbl.center th{text-align:center}
@@ -145,7 +145,7 @@ ul.num>li::before{content:counter(n);position:absolute;left:0;top:2px;width:30px
 .r.on{opacity:1;transform:none}
 
 /* ---------- 备注 ---------- */
-.note{display:none;margin-top:26px;padding:16px 18px;border-radius:12px;
+.note{display:none;margin-top:14px;padding:12px 14px;border-radius:12px;
   background:#fffbe9;border:1px dashed #e8d9a8;font-size:15px;line-height:1.8;color:#6b5c2e}
 .note::before{content:"讲授要点";display:block;font-size:11.5px;letter-spacing:2px;
   color:#a8873a;font-weight:700;margin-bottom:6px}
@@ -193,9 +193,9 @@ a.fab{text-decoration:none}
 }
 
 /* ---------- 表格（对比 / 步骤） ---------- */
-table{width:100%;border-collapse:separate;border-spacing:0 9px;margin:4px 0 2px}
+table{width:100%;border-collapse:separate;border-spacing:0 6px;margin:4px 0 2px}
 thead th{font-size:13.5px;color:var(--dim);font-weight:700;text-align:left;padding:2px 16px 0}
-tbody td{padding:14px 16px;background:var(--panel);font-size:19px;color:var(--ink2);
+tbody td{padding:11px 14px;background:var(--panel);font-size:19px;color:var(--ink2);
   border-top:1px solid var(--line);border-bottom:1px solid var(--line);vertical-align:middle}
 tbody td:first-child{border-left:1px solid var(--line);border-radius:13px 0 0 13px;
   font-weight:700;color:var(--cyan-d);white-space:nowrap}
@@ -207,7 +207,7 @@ tbody tr{box-shadow:var(--shadow)}
 .figure.q .qline{margin:0 0 8px;text-align:justify}
 .figure.q .qline .qno{color:var(--cyan-d);margin-right:2px}
 .figure.q .qopt{display:inline-block;width:48%;vertical-align:top;margin:0 0 2px;font-size:17.5px}
-.figure.q .qfigs{margin:12px 0 10px;display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end}
+.figure.q .qfigs{margin:8px 0 6px;display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end}
 .figure.q .qfigs img{display:block;max-width:100%;height:auto}
 
 .figure.q .qfigs .cap{font-size:14px;color:var(--dim);text-align:center;margin-top:4px}
@@ -225,7 +225,7 @@ tbody tr{box-shadow:var(--shadow)}
 .figure.q .atext .aexp:last-child{margin-bottom:0}
 
 /* ---------- 题目卡内边距（别贴着边框） ---------- */
-.figure.q .qtext{padding:22px clamp(18px,2.4vw,30px) 6px}
+.figure.q .qtext{padding:16px clamp(18px,2.4vw,30px) 4px}
 .figure.q .qhint{padding-right:clamp(18px,2.4vw,30px)}
 .figure.q .atext{padding:4px 2px}
 
@@ -244,7 +244,7 @@ table{display:table;width:100%}
 .tblwrap{overflow-x:auto}
 
 @media (max-width:760px){
-  .page{padding:48px 0 44px}
+  .page{padding:26px 0 22px}
   .figure.q .qopt{display:block;width:100%}
   .figure.q .qfigs{justify-content:flex-start}
   
